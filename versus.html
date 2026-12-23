@@ -16,13 +16,16 @@ header{padding:5px 16px;flex:none;display:flex;justify-content:space-between;ali
 .small-btn{padding:4px 10px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.25);color:#fff;border-radius:7px;cursor:pointer;font-size:.82rem;white-space:nowrap}
 .small-btn:hover{background:rgba(255,255,255,.15)}
 #setup-screen .bgm-corner{position:absolute;top:10px;right:12px}
+#setup-screen .tts-corner{position:absolute;top:10px;right:118px}
+.faction-summary{flex:1 1 100%;display:flex;gap:14px;flex-wrap:wrap;font-weight:bold;font-size:.92rem}
+.faction-summary .sea{color:#85c1e9}.faction-summary .land{color:#f1948a}
 #warning{background:#c0392b;color:#fff;text-align:center;padding:6px;font-weight:bold}
 #map-area{background:var(--mapbg);border-top:2px solid #34495e;border-bottom:2px solid #34495e;flex:1 1 auto;min-height:0;display:flex}
 svg{width:100%;height:100%;display:block}
 .country{stroke:#2c3e50;stroke-width:.5;transition:fill .3s}
-.key-star-label{font-size:13px;font-weight:bold;fill:#f1c40f;stroke:#1a252f;stroke-width:.7;text-anchor:middle;pointer-events:none}
+.key-star-label{font-size:13px;font-weight:bold;fill:#ffffff;stroke:#1a252f;stroke-width:.7;text-anchor:middle;pointer-events:none}
 .choke-label{font-size:10px;fill:#f1c40f;stroke:#1a252f;stroke-width:.6;text-anchor:middle;pointer-events:none}
-#map-legend{background:var(--mapbg);color:#f1c40f;text-align:center;font-size:.82rem;padding:3px 8px;flex:none}
+#map-legend{background:var(--mapbg);color:#ffffff;text-align:center;font-size:.82rem;padding:3px 8px;flex:none}
 .country.candidate{stroke:var(--hl);stroke-width:1.6}
 .country.my-target{stroke:#fff;stroke-width:2.2}
 .country.attacked{stroke-width:2;animation:blink .6s infinite alternate}
@@ -123,6 +126,7 @@ h1{font-size:2.4rem;margin:6px 0 2px}
     <div class="stats">残り <span id="timer">3:00</span></div>
     <div class="header-btns">
       <button id="btn-bgm" class="small-btn" type="button">BGM: ON</button>
+      <button id="btn-tts" class="small-btn" type="button">読み上げ: ON</button>
       <button id="btn-title" class="small-btn" type="button">タイトルに戻る</button>
     </div>
   </header>
@@ -146,6 +150,7 @@ h1{font-size:2.4rem;margin:6px 0 2px}
 
   <div id="setup-screen" class="overlay">
     <button id="btn-bgm-setup" class="small-btn bgm-corner" type="button">BGM: ON</button>
+    <button id="btn-tts-setup" class="small-btn tts-corner" type="button">読み上げ: ON</button>
     <h1>WTW 対戦版</h1>
     <div class="subtitle">地政学モードは候補3択を数字キーで選択、初心者モードは攻める国がランダムに提示されます<br>国名（＋首都）（敵国は＋主食）を打って陣地を広げよう・マウス不要・物理キーボード推奨</div>
     <div class="setup-row"><span class="label">対戦形式</span>
@@ -192,7 +197,7 @@ h1{font-size:2.4rem;margin:6px 0 2px}
     <div class="setup-row"><span class="label">あなたの開始国</span></div>
     <div id="start-choices"></div>
     <button id="btn-start" class="big-btn">対戦開始</button>
-    <p class="note">試作の仮置き：領地数には開始国を含めます。主食の割り当てと、15分地政学のハートランド全土／リムランド全土の振り分けは暫定です。地政学モードでは候補の引き直しと選択後の変更はできません。初心者モードでは攻める国がランダムに提示され、領地数で勝敗が決まります。同じ国をCPUに先に取られたら次の国が提示されます。同勢力は仲間なので、仲間の国は奪えません。</p>
+    <p class="note">試作の仮置き：領地数には開始国を含めます。主食の割り当てと、15分地政学のハートランド全土／リムランド全土の振り分けは暫定です。地政学モードでは候補の引き直しと選択後の変更はできません。初心者モードでは攻める国がランダムに提示され、領地数で勝敗が決まります。同じ国をCPUに先に取られたら次の国が提示されます。同勢力は仲間なので、仲間の国は奪えません。勝敗はシーパワー／ランドパワーの勢力単位で判定します。戦況読み上げ（chibi-tts）はON/OFF切替できます。</p>
     </div>
   </div>
 
@@ -228,6 +233,7 @@ h1{font-size:2.4rem;margin:6px 0 2px}
     <h1 id="result-title">結果</h1>
     <p id="result-reason"></p>
     <div id="result-table"></div>
+    <p class="note" id="result-score-note"></p>
     <button id="btn-save-image" class="big-btn">結果を画像で保存</button>
     <button id="btn-rematch" class="big-btn sub">再戦（同じ設定）</button>
     <button id="btn-setup" class="big-btn sub">設定に戻る</button>
@@ -592,31 +598,77 @@ function holdingRate(state, player, durationMin) {
   const set = keySetFor(player, durationMin);
   return holdingCount(state, player, durationMin) / set.length;
 }
-// 即時勝利したプレイヤーがいれば返す（地政学モードのみ）
-function instantWinner(state) {
+// ---- 勢力単位の勝敗判定（v1.0）----
+// 最後の勝利は「シーパワーの勝利」か「ランドパワーの勝利」。同点は引き分け。
+function keySetForFaction(faction, durationMin) {
+  if (durationMin >= 15) return faction === 'land' ? HEARTLAND_FULL : RIMLAND_FULL;
+  return faction === 'land' ? KEY_HEARTLAND : KEY_RIMLAND;
+}
+function factionPlayers(state, faction) {
+  return state.players.filter(p => p.faction === faction);
+}
+function factionTerritoryCount(state, faction) {
+  const ids = new Set(factionPlayers(state, faction).map(p => p.id));
+  return Object.keys(state.owner).filter(id => ids.has(state.owner[id])).length;
+}
+function factionHoldingCount(state, faction, durationMin) {
+  const ids = new Set(factionPlayers(state, faction).map(p => p.id));
+  return keySetForFaction(faction, durationMin).filter(id => ids.has(state.owner[id])).length;
+}
+function factionHoldingRate(state, faction, durationMin) {
+  const set = keySetForFaction(faction, durationMin);
+  return factionHoldingCount(state, faction, durationMin) / set.length;
+}
+// 勢力の判定指標: 地政学=要衝保有率、初心者=領地数合計
+function factionMetric(state, faction) {
+  return state.mode === 'geopolitics'
+    ? factionHoldingRate(state, faction, state.durationMin)
+    : factionTerritoryCount(state, faction);
+}
+// 即時勝利した勢力があれば返す（地政学モードのみ、勢力合計で全制圧）
+function instantWinnerFaction(state) {
   if (state.mode !== 'geopolitics') return null;
-  for (const p of state.players) {
-    if (holdingRate(state, p, state.durationMin) >= 1) return p;
+  for (const faction of ['sea', 'land']) {
+    if (factionPlayers(state, faction).length &&
+        factionHoldingRate(state, faction, state.durationMin) >= 1) return faction;
   }
   return null;
 }
-// 時間切れ判定: 勝者プレイヤー、引き分けなら null
-function winnerAtTimeUp(state) {
-  const metric = p => state.mode === 'geopolitics'
-    ? holdingRate(state, p, state.durationMin)
-    : territoryOf(state, p.id).length;
-  let best = null, bestVal = -Infinity, tie = false;
-  for (const p of state.players) {
-    const v = metric(p);
-    if (v > bestVal) { bestVal = v; best = p; tie = false; }
-    else if (v === bestVal) { tie = true; }
-  }
-  return tie ? null : best;
+// 時間切れ判定: 勝者勢力（'sea'/'land'）、同点なら null（引き分け）
+function winnerFactionAtTimeUp(state) {
+  const sea = factionMetric(state, 'sea');
+  const land = factionMetric(state, 'land');
+  if (sea === land) return null;
+  return sea > land ? 'sea' : 'land';
+}
+// ---- プレイヤー採点（v1.0）----
+// 領地1カ国=100点、要衝1カ国=+300点（自勢力の要衝セット。15分は全土セット）、
+// 制圧1回=+50点（オフラインのみ。オンラインは全員共通に計算できる領地・要衝のみ）。
+// 正確さは点数に含めず、自分の分だけ別表示する（公平のため）。
+const SCORE_RULES = { territory: 100, keypoint: 300, capture: 50 };
+function playerKeypointCount(state, player) {
+  return keySetFor(player, state.durationMin).filter(id => state.owner[id] === player.id).length;
+}
+function scoreForPlayer(state, player, opts) {
+  opts = opts || {};
+  let score = territoryOf(state, player.id).length * SCORE_RULES.territory
+    + playerKeypointCount(state, player) * SCORE_RULES.keypoint;
+  if (opts.includeCaptures) score += (player.captures || 0) * SCORE_RULES.capture;
+  return score;
+}
+function scoreForFaction(state, faction, opts) {
+  return factionPlayers(state, faction).reduce((sum, p) => sum + scoreForPlayer(state, p, opts), 0);
+}
+function scoreRuleText(online) {
+  return online
+    ? '採点: 領地1カ国=100点、要衝1カ国=+300点（オンラインは全員共通に計算できる項目のみ。正確さは自分の分だけ別表示）'
+    : '採点: 領地1カ国=100点、要衝1カ国=+300点、制圧1回=+50点（正確さは自分の分だけ別表示）';
 }
 // 制圧を確定させる。イベント配列を返す
 function capture(state, player, countryId) {
   const prevOwner = state.owner[countryId];
   state.owner[countryId] = player.id;
+  player.captures = (player.captures || 0) + 1;
   const events = [{ type: 'capture', playerId: player.id, countryId, prevOwner }];
   state.players.forEach(p => {
     if (p.alive && territoryOf(state, p.id).length === 0) {
@@ -624,8 +676,8 @@ function capture(state, player, countryId) {
       events.push({ type: 'eliminated', playerId: p.id });
     }
   });
-  const w = instantWinner(state);
-  if (w) events.push({ type: 'instantWin', playerId: w.id });
+  const wf = instantWinnerFaction(state);
+  if (wf) events.push({ type: 'instantWin', faction: wf });
   return events;
 }
 // 初心者モード用: 攻められる隣接国（仲間所有はfrontierOfで除外）からランダムに1国選ぶ
@@ -753,7 +805,7 @@ function beep(freq, dur, type) {
     if (!ctx) return;
     const o = ctx.createOscillator(), g = ctx.createGain();
     o.type = type || 'sine'; o.frequency.value = freq;
-    g.gain.setValueAtTime(0.12, ctx.currentTime);
+    g.gain.setValueAtTime(0.16, ctx.currentTime);
     g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
     o.connect(g).connect(ctx.destination);
     o.start(); o.stop(ctx.currentTime + dur);
@@ -767,9 +819,9 @@ const BGM = {
   timer: null, step: 0, nextTime: 0, master: null,
 };
 const BGM_SONGS = {
-  title: { tempo: 76, volume: 0.12, bassType: 'sine', leadType: 'triangle',
+  title: { tempo: 76, volume: 0.20, bassType: 'sine', leadType: 'triangle',
     chords: [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]] }, // Am F C G
-  play: { tempo: 116, volume: 0.13, bassType: 'triangle', leadType: 'triangle',
+  play: { tempo: 116, volume: 0.21, bassType: 'triangle', leadType: 'triangle',
     chords: [[57, 60, 64], [57, 60, 64], [53, 57, 60], [55, 59, 62]] }, // Am Am F G
 };
 const midiFreq = m => 440 * Math.pow(2, (m - 69) / 12);
@@ -844,6 +896,7 @@ function bgmSyncButtons() {
 // 最初のユーザー操作でBGM開始（自動再生制限対策）
 function bgmFirstInteraction() {
   if (!BGM.started) { BGM.started = true; bgmStart(); }
+  ttsEnsureLoad(); // 読み上げ資産も最初の操作後にバックグラウンドで読み込む
 }
 document.addEventListener('pointerdown', bgmFirstInteraction);
 document.addEventListener('keydown', bgmFirstInteraction);
@@ -855,6 +908,221 @@ const sfx = {
   warn: () => { beep(1175, 0.12, 'square'); setTimeout(() => beep(1175, 0.12, 'square'), 160); },
   win: () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, 0.25), i * 140)),
 };
+
+// ---- 戦況読み上げ（chibi-tts、遅延読み込み＋Web Speechフォールバック）----
+// 資産は本体HTMLと同じ場所の chibi/ 配下に配置する想定（運営側でHTMLと一緒に配置）。
+// 読み上げONでも、最初のユーザー操作後にバックグラウンドで読み込む（ゲーム開始をブロックしない）。
+// 資産が無い環境（file://等）では speechSynthesis にフォールバックする。
+const TTS = {
+  enabled: true, voice: 'yamato', speed: 1.15,
+  status: 'idle', // idle | loading | ready | fallback
+  worker: null, queue: [], speaking: false, seq: 0,
+  pending: new Map(), currentSource: null, currentUtterance: null,
+  lastByKey: {}, loadPromise: null,
+};
+const TTS_ASSET_BASE = (() => {
+  try { return new URL('chibi/', location.href).href; }
+  catch (e) { return 'chibi/'; }
+})();
+function ttsSyncButtons() {
+  const label = '読み上げ: ' + (TTS.enabled ? 'ON' : 'OFF');
+  ['btn-tts', 'btn-tts-setup'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = label;
+  });
+}
+function ttsStopCurrent() {
+  if (TTS.currentSource) { try { TTS.currentSource.stop(); } catch (e) {} TTS.currentSource = null; }
+  if (window.speechSynthesis) { try { speechSynthesis.cancel(); } catch (e) {} }
+  TTS.currentUtterance = null;
+}
+function ttsToggle() {
+  TTS.enabled = !TTS.enabled;
+  if (!TTS.enabled) { TTS.queue = []; ttsStopCurrent(); TTS.speaking = false; }
+  else { ttsEnsureLoad(); }
+  ttsSyncButtons();
+}
+async function ttsFetch(path, asText) {
+  const res = await fetch(TTS_ASSET_BASE + path);
+  if (!res.ok) throw new Error('HTTP ' + res.status + ' ' + path);
+  return asText ? res.text() : res.arrayBuffer();
+}
+function ttsEnsureLoad() {
+  if (!TTS.enabled || TTS.status === 'ready' || TTS.status === 'loading' || TTS.status === 'fallback') {
+    return TTS.loadPromise;
+  }
+  TTS.status = 'loading';
+  TTS.loadPromise = (async () => {
+    try {
+      const [workerSrc, ttsWasm, yomiWasm, ttsModel, yomiModel, words] = await Promise.all([
+        ttsFetch('chibi-worker-bundle.js', true),
+        ttsFetch('chibi_tts_bg.wasm'), ttsFetch('chibi_yomi_bg.wasm'),
+        ttsFetch('chibi-tts-int4.gguf'), ttsFetch('chibi-yomi-int4.gguf'),
+        ttsFetch('words.tsv', true),
+      ]);
+      const workerUrl = URL.createObjectURL(new Blob([workerSrc], { type: 'text/javascript' }));
+      const worker = new Worker(workerUrl);
+      TTS.worker = worker;
+      await new Promise((resolve, reject) => {
+        const onMessage = ev => {
+          const msg = ev.data || {};
+          if (msg.type === 'ready') { worker.removeEventListener('message', onMessage); resolve(msg); }
+          else if (msg.type === 'error' && msg.init) {
+            worker.removeEventListener('message', onMessage);
+            reject(new Error(msg.message || 'chibi-tts初期化エラー'));
+          }
+        };
+        worker.addEventListener('message', onMessage);
+        worker.addEventListener('error', e => reject(new Error(e.message || 'chibi-tts workerエラー')), { once: true });
+        worker.postMessage({
+          type: 'init',
+          ttsWasm: new Uint8Array(ttsWasm), yomiWasm: new Uint8Array(yomiWasm),
+          ttsModel: new Uint8Array(ttsModel), yomiModel: new Uint8Array(yomiModel),
+          words,
+        });
+      });
+      worker.addEventListener('message', ev => {
+        const msg = ev.data || {};
+        const pending = TTS.pending.get(msg.id);
+        if (!pending) return;
+        TTS.pending.delete(msg.id);
+        if (msg.type === 'audio') pending.resolve(msg);
+        else pending.reject(new Error(msg.message || '合成エラー'));
+      });
+      TTS.status = 'ready';
+    } catch (e) {
+      // 資産が無い・読めない環境ではWeb Speech APIにフォールバック
+      TTS.status = 'fallback';
+      if (TTS.worker) { try { TTS.worker.terminate(); } catch (err) {} TTS.worker = null; }
+    }
+    ttsProcessQueue();
+  })();
+  return TTS.loadPromise;
+}
+// 読み上げをキューに入れる。opts: {priority, key, minIntervalMs}
+function narrate(text, opts) {
+  if (!TTS.enabled || !text) return;
+  opts = opts || {};
+  const now = Date.now();
+  if (opts.key && opts.minIntervalMs &&
+      now - (TTS.lastByKey[opts.key] || 0) < opts.minIntervalMs) return;
+  if (opts.key) TTS.lastByKey[opts.key] = now;
+  if (opts.priority) { TTS.queue = []; }
+  else if (TTS.queue.length >= 2) return; // 溜まりすぎたら間引く
+  TTS.queue.push({ text, at: now, priority: !!opts.priority });
+  ttsEnsureLoad();
+  ttsProcessQueue();
+}
+async function ttsProcessQueue() {
+  if (TTS.speaking || !TTS.enabled) return;
+  const item = TTS.queue[0];
+  if (!item) return;
+  if (TTS.status === 'loading' && Date.now() - item.at < 8000) return; // 準備待ち（古くなったら落とす）
+  TTS.queue.shift();
+  if (Date.now() - item.at > 12000 && !item.priority) { ttsProcessQueue(); return; }
+  TTS.speaking = true;
+  try {
+    if (TTS.status === 'ready' && TTS.worker) await ttsSpeakChibi(item.text);
+    else await ttsSpeakFallback(item.text);
+  } catch (e) {
+    try { await ttsSpeakFallback(item.text); } catch (err) { /* 読み上げ失敗は無視 */ }
+  }
+  TTS.speaking = false;
+  ttsProcessQueue();
+}
+function ttsSpeakChibi(text) {
+  return new Promise((resolve, reject) => {
+    const id = ++TTS.seq;
+    TTS.pending.set(id, {
+      resolve: msg => {
+        try {
+          const ctx = ensureAudio();
+          if (!ctx) { resolve(); return; }
+          const audio = new Float32Array(msg.audio);
+          const buffer = ctx.createBuffer(1, audio.length, msg.sampleRate);
+          buffer.copyToChannel(audio, 0);
+          const src = ctx.createBufferSource();
+          src.buffer = buffer;
+          const gain = ctx.createGain();
+          gain.gain.value = 1.0;
+          src.connect(gain).connect(ctx.destination);
+          TTS.currentSource = src;
+          src.onended = () => { if (TTS.currentSource === src) TTS.currentSource = null; resolve(); };
+          src.start();
+        } catch (e) { reject(e); }
+      },
+      reject,
+    });
+    TTS.worker.postMessage({ type: 'speak', id, text, voice: TTS.voice, speed: TTS.speed });
+    setTimeout(() => {
+      if (TTS.pending.has(id)) { TTS.pending.delete(id); reject(new Error('chibi-tts合成タイムアウト')); }
+    }, 15000);
+  });
+}
+function ttsSpeakFallback(text) {
+  return new Promise(resolve => {
+    if (!window.speechSynthesis || typeof SpeechSynthesisUtterance === 'undefined') { resolve(); return; }
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'ja-JP';
+    u.rate = 1.1;
+    TTS.currentUtterance = u;
+    u.onend = () => resolve();
+    u.onerror = () => resolve();
+    speechSynthesis.speak(u);
+    setTimeout(resolve, 10000); // onendが来ない環境向けの保険
+  });
+}
+// ---- 勢力表示・戦況アナウンスの共通ヘルパー ----
+const factionLabel = f => f === 'sea' ? 'シーパワー' : 'ランドパワー';
+function factionSummaryLine(state) {
+  return ['sea', 'land'].map(f => {
+    if (state.mode === 'geopolitics') {
+      const set = keySetForFaction(f, state.durationMin);
+      return `${factionLabel(f)} 要衝 ${factionHoldingCount(state, f, state.durationMin)}/${set.length}`;
+    }
+    return `${factionLabel(f)} 領地 ${factionTerritoryCount(state, f)}`;
+  }).join(' ／ ');
+}
+function narrateAdvantage() {
+  if (!G || !G.playing) return;
+  const diff = factionMetric(G, 'sea') - factionMetric(G, 'land');
+  const sign = diff > 0 ? 1 : diff < 0 ? -1 : 0;
+  if (G.advantageSign === undefined) { G.advantageSign = sign; return; }
+  if (sign !== 0 && sign !== G.advantageSign) {
+    G.advantageSign = sign;
+    narrate(`${factionLabel(sign > 0 ? 'sea' : 'land')}が優勢になりました。`,
+      { key: 'advantage', minIntervalMs: 15000 });
+  } else if (sign !== 0) {
+    G.advantageSign = sign;
+  }
+}
+function narrateCapture(capturer, countryId, prevOwner) {
+  if (!G || !capturer) return;
+  const country = byId[countryId];
+  if (!country) return;
+  const isKey = G.mode === 'geopolitics' &&
+    keySetForFaction(capturer.faction, G.durationMin).includes(countryId);
+  if (prevOwner === G.myId && capturer.id !== G.myId) {
+    narrate(`${country.name}を奪われました。`, { priority: true, key: 'lost', minIntervalMs: 4000 });
+  } else if (isKey && capturer.id === G.myId) {
+    narrate(`要衝、${country.name}を制圧しました。`, { key: 'key-mine', minIntervalMs: 3000 });
+  } else if (isKey) {
+    narrate(`${factionLabel(capturer.faction)}が要衝、${country.name}を制圧しました。`,
+      { key: 'key-' + capturer.faction, minIntervalMs: 5000 });
+  }
+  narrateAdvantage();
+}
+function narrateTimeLeft() {
+  if (!G || !G.playing) return;
+  if (!G.announced60 && G.timeLeft <= 60 && G.timeLeft > 55) {
+    G.announced60 = true;
+    narrate('残り1分です。', { priority: true });
+  }
+  if (!G.announced30 && G.timeLeft <= 30 && G.timeLeft > 25) {
+    G.announced30 = true;
+    narrate('残り30秒です。', { priority: true });
+  }
+}
 // ---- セットアップ画面 ----
 function segWire(id, key, parse) {
   $(id).querySelectorAll('button').forEach(b => {
@@ -891,7 +1159,7 @@ renderStartChoices();
 function startGame() {
   const players = [{
     id: 0, name: 'あなた', faction: setup.faction, color: factionColor(setup.faction, 0),
-    isCpu: false, alive: true, targetId: null, progress: 0,
+    isCpu: false, alive: true, targetId: null, progress: 0, captures: 0,
   }];
   const usedStarts = new Set([setup.startId]);
   const factionCount = { sea: 0, land: 0 };
@@ -910,7 +1178,7 @@ function startGame() {
     usedStarts.add(startId);
     const cpu = {
       id: i + 1, name: 'CPU' + (i + 1), faction, color,
-      isCpu: true, alive: true, targetId: null, progress: 0, progressTotal: 1,
+      isCpu: true, alive: true, targetId: null, progress: 0, progressTotal: 1, captures: 0,
       speed: CPU_SPEEDS[setup.cpuStrength],
     };
     players.push(cpu);
@@ -921,6 +1189,7 @@ function startGame() {
     timeLeft: setup.durationMin * 60, playing: true, finished: false,
     candidates: [], target: null, typed: '', phaseIndex: 0,
     keystrokes: 0, errors: 0, lastWarnAt: 0, log: [], online: false, myId: 0,
+    announced60: false, announced30: false, advantageSign: undefined,
   };
   $('setup-screen').classList.add('hidden');
   $('result-screen').classList.add('hidden');
@@ -931,6 +1200,8 @@ function startGame() {
   newCandidates();
   renderAll();
   logMsg(G.mode === 'beginner' ? '対戦開始！ 提示された国を打ってください' : '対戦開始！ 数字キーで攻める国を選んでください');
+  narrateAdvantage();
+  narrate('対戦開始。シーパワー対ランドパワーです。', { priority: true });
   G.timer = setInterval(tick, 100);
 }
 function me() { return playerById(G, G.myId); }
@@ -1026,9 +1297,11 @@ document.addEventListener('keydown', e => {
     return;
   }
   if (G.online) { onlineSendAttack(countryId, G.target.expectedOwner); return; }
+  const prevOwner = G.owner[countryId];
   const events = capture(G, me(), countryId);
   sfx.capture();
   logMsg(`${byId[countryId].name} を制圧！`);
+  narrateCapture(me(), countryId, prevOwner);
   handleEvents(events);
   if (!G.finished) newCandidates();
   renderAll();
@@ -1039,6 +1312,7 @@ function handleEvents(events) {
       const p = playerById(G, ev.playerId);
       logMsg(`${p.name} は全滅して脱落`);
       if (ev.playerId === G.myId) {
+        narrate('全滅しました。観戦に移ります。', { priority: true });
         $('spectate').classList.remove('hidden');
         G.candidates = [];
         G.target = null;
@@ -1046,7 +1320,7 @@ function handleEvents(events) {
       }
     }
     if (ev.type === 'instantWin') {
-      finishGame(playerById(G, ev.playerId), 'geopolitics');
+      finishGame(ev.faction, 'geopolitics');
     }
   }
 }
@@ -1054,10 +1328,11 @@ function handleEvents(events) {
 function tick() {
   if (!G || G.finished) return;
   G.timeLeft -= 0.1;
+  narrateTimeLeft();
   if (G.timeLeft <= 0) {
     G.timeLeft = 0;
     renderAll();
-    finishGame(winnerAtTimeUp(G), 'timeup');
+    finishGame(winnerFactionAtTimeUp(G), 'timeup');
     return;
   }
   for (const cpu of G.players.filter(p => p.isCpu)) {
@@ -1069,10 +1344,13 @@ function tick() {
           G.lastWarnAt = now;
           sfx.warn();
           showWarning(`⚠ ${byId[ev.countryId].name} が ${cpu.name} に攻められています！`);
+          narrate(`${byId[ev.countryId].name}が攻められています。`,
+            { key: 'warn-' + ev.countryId, minIntervalMs: 10000 });
         }
       }
       if (ev.type === 'capture') {
         logMsg(`${cpu.name} が ${byId[ev.countryId].name} を制圧`);
+        narrateCapture(cpu, ev.countryId, ev.prevOwner);
         // 自分が攻めていた国を取られたら選び直し（敵なら負け音、仲間なら音なし）
         if (G.target && G.target.countryId === ev.countryId) {
           if (cpu.faction === me().faction) {
@@ -1102,29 +1380,58 @@ function showWarning(msg) {
   clearTimeout(showWarning.t);
   showWarning.t = setTimeout(() => w.classList.add('hidden'), 3000);
 }
-function finishGame(winner, reason) {
+function resultRowsHtml() {
+  const includeCaptures = !G.online;
+  const factionRows = ['sea', 'land'].map(f => {
+    const members = factionPlayers(G, f);
+    if (!members.length) return '';
+    const score = scoreForFaction(G, f, { includeCaptures });
+    const detail = G.mode === 'geopolitics'
+      ? `要衝 ${factionHoldingCount(G, f, G.durationMin)}/${keySetForFaction(f, G.durationMin).length}・領地 ${factionTerritoryCount(G, f)}`
+      : `領地 ${factionTerritoryCount(G, f)}`;
+    return `<div class="result-row"><b>${factionLabel(f)}</b> ${detail} ／ <b>${score}点</b></div>`;
+  }).join('');
+  const playerRows = [...G.players]
+    .sort((a, b) => scoreForPlayer(G, b, { includeCaptures }) - scoreForPlayer(G, a, { includeCaptures }))
+    .map(p => {
+      const terr = territoryOf(G, p.id).length;
+      const gauge = G.mode === 'geopolitics'
+        ? ` ／ ${p.faction === 'land' ? 'ハートランド支配' : 'リムランド封鎖'} ${holdingCount(G, p, G.durationMin)}/${keySetFor(p, G.durationMin).length}`
+        : '';
+      const caps = includeCaptures ? ` ／ 制圧 ${p.captures || 0}回` : '';
+      const score = scoreForPlayer(G, p, { includeCaptures });
+      return `<div class="result-row"><span class="dot" style="background:${p.color}"></span>${escHtml(p.name)}（${p.faction === 'sea' ? '海洋' : '大陸'}）領地 ${terr}${gauge}${caps} ／ <b>${score}点</b>${p.alive ? '' : '（脱落）'}</div>`;
+    }).join('');
+  return factionRows + playerRows;
+}
+function showFactionResult(winnerFaction, reasonText) {
+  const title = !winnerFaction ? '引き分け' : factionLabel(winnerFaction) + 'の勝利';
+  $('result-title').textContent = title;
+  $('result-reason').textContent = reasonText +
+    ` ／ ${factionSummaryLine(G)}` +
+    ` ／ あなたの正確さ ${G.keystrokes ? Math.round((1 - G.errors / G.keystrokes) * 100) : 100}%（${G.keystrokes}打中ミス${G.errors}）`;
+  $('result-table').innerHTML = resultRowsHtml();
+  $('result-score-note').textContent = scoreRuleText(G.online);
+  G.resultTitle = title;
+  G.resultReason = reasonText;
+  G.winnerFaction = winnerFaction;
+  return title;
+}
+function finishGame(winnerFaction, reason) {
   if (G.finished) return;
   G.finished = true;
   G.playing = false;
   clearInterval(G.timer);
   bgmSetScene('result');
-  if (winner && winner.id === G.myId) sfx.win(); else if (winner) sfx.lose();
-  const title = !winner ? '引き分け' : (winner.id === G.myId ? '勝利！' : winner.name + ' の勝利');
+  const myFaction = me() ? me().faction : null;
+  if (winnerFaction && winnerFaction === myFaction) sfx.win();
+  else if (winnerFaction) sfx.lose();
   const reasonText = reason === 'geopolitics'
-    ? (winner.faction === 'land' ? 'ハートランド要衝を全制圧' : 'リムランド要衝を全制圧')
-    : '時間切れ判定';
-  $('result-title').textContent = title;
-  $('result-reason').textContent = reasonText +
-    ` ／ あなたの正確さ ${G.keystrokes ? Math.round((1 - G.errors / G.keystrokes) * 100) : 100}%（${G.keystrokes}打中ミス${G.errors}）`;
-  $('result-table').innerHTML = G.players.map(p => {
-    const terr = territoryOf(G, p.id).length;
-    const gauge = G.mode === 'geopolitics'
-      ? ` ／ ${p.faction === 'land' ? 'ハートランド支配' : 'リムランド封鎖'} ${holdingCount(G, p, G.durationMin)}/${keySetFor(p, G.durationMin).length}`
-      : '';
-    return `<div class="result-row"><span class="dot" style="background:${p.color}"></span>${p.name}（${p.faction === 'sea' ? '海洋' : '大陸'}）領地 ${terr}${gauge}${p.alive ? '' : '（脱落）'}</div>`;
-  }).join('');
-  G.resultTitle = title;
-  G.resultReason = reasonText;
+    ? (winnerFaction === 'land' ? 'ハートランド要衝を勢力で全制圧' : 'リムランド要衝を勢力で全制圧')
+    : '時間切れ判定（勢力単位）';
+  showFactionResult(winnerFaction, reasonText);
+  narrate(!winnerFaction ? '引き分けです。' : `${factionLabel(winnerFaction)}の勝利です。`,
+    { priority: true });
   $('result-screen').classList.remove('hidden');
   renderMap();
 }
@@ -1141,7 +1448,7 @@ function buildResultSvg() {
   if (geo) {
     COUNTRY_DATA.forEach(c => {
       if (KEY_RIMLAND.includes(c.id)) {
-        anchors += `<text x="${c.x}" y="${c.y + 4}" font-size="13" font-weight="bold" fill="#f1c40f" stroke="#1a252f" stroke-width="0.7" text-anchor="middle">★</text>`;
+        anchors += `<text x="${c.x}" y="${c.y + 4}" font-size="13" font-weight="bold" fill="#ffffff" stroke="#1a252f" stroke-width="0.7" text-anchor="middle">★</text>`;
       }
       if (CHOKEPOINTS[c.id]) {
         anchors += `<text x="${c.x + 10}" y="${c.y + 4}" font-size="10" fill="#f1c40f" stroke="#1a252f" stroke-width="0.6" text-anchor="middle">⚓</text>`;
@@ -1154,7 +1461,7 @@ function buildResultSvg() {
 }
 function saveResultImage() {
   if (!G || !G.finished) return;
-  const W = 1600, H = 1120;
+  const W = 1600, H = 1360;
   const canvas = document.createElement('canvas');
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext('2d');
@@ -1180,25 +1487,43 @@ function saveResultImage() {
     // 地図（1000x433）を横幅いっぱいに描く
     const mapW = W - 80, mapH = mapW * 433 / 1000;
     ctx.drawImage(img, 40, 240, mapW, mapH);
-    let y = 240 + mapH + 56;
+    let y = 240 + mapH + 52;
     ctx.textAlign = 'left';
-    ctx.font = '30px sans-serif';
-    G.players.forEach(p => {
-      const terr = territoryOf(G, p.id).length;
-      const gauge = G.mode === 'geopolitics'
-        ? ` ／ ${p.faction === 'land' ? 'ハートランド支配' : 'リムランド封鎖'} ${holdingCount(G, p, G.durationMin)}/${keySetFor(p, G.durationMin).length}`
-        : '';
-      ctx.fillStyle = p.color;
-      ctx.beginPath();
-      ctx.arc(150, y - 10, 13, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#ecf0f1';
-      ctx.fillText(`${p.name}（${p.faction === 'sea' ? '海洋' : '大陸'}）領地 ${terr}${gauge}${p.alive ? '' : '（脱落）'}`, 180, y);
-      y += 46;
+    const includeCaptures = !G.online;
+    ctx.font = 'bold 30px sans-serif';
+    ['sea', 'land'].forEach(f => {
+      if (!factionPlayers(G, f).length) return;
+      const detail = G.mode === 'geopolitics'
+        ? `要衝 ${factionHoldingCount(G, f, G.durationMin)}/${keySetForFaction(f, G.durationMin).length}・領地 ${factionTerritoryCount(G, f)}`
+        : `領地 ${factionTerritoryCount(G, f)}`;
+      ctx.fillStyle = f === 'sea' ? '#85c1e9' : '#f1948a';
+      ctx.fillText(`${factionLabel(f)} ${detail} ／ ${scoreForFaction(G, f, { includeCaptures })}点`, 180, y);
+      y += 44;
     });
+    ctx.font = '30px sans-serif';
+    [...G.players]
+      .sort((a, b) => scoreForPlayer(G, b, { includeCaptures }) - scoreForPlayer(G, a, { includeCaptures }))
+      .forEach(p => {
+        const terr = territoryOf(G, p.id).length;
+        const gauge = G.mode === 'geopolitics'
+          ? ` ／ ${p.faction === 'land' ? 'ハートランド支配' : 'リムランド封鎖'} ${holdingCount(G, p, G.durationMin)}/${keySetFor(p, G.durationMin).length}`
+          : '';
+        const caps = includeCaptures ? ` ／ 制圧 ${p.captures || 0}回` : '';
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(150, y - 10, 13, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ecf0f1';
+        ctx.fillText(`${p.name}（${p.faction === 'sea' ? '海洋' : '大陸'}）領地 ${terr}${gauge}${caps} ／ ${scoreForPlayer(G, p, { includeCaptures })}点${p.alive ? '' : '（脱落）'}`, 180, y);
+        y += 44;
+      });
+    ctx.font = '23px sans-serif';
+    ctx.fillStyle = '#bdc3c7';
+    ctx.fillText(scoreRuleText(G.online), 180, y + 4);
+    y += 38;
     if (G.mode === 'geopolitics') {
       ctx.font = '24px sans-serif';
-      ctx.fillStyle = '#f1c40f';
+      ctx.fillStyle = '#ffffff';
       ctx.fillText('★＝リムランド要衝15カ国　⚓＝チョークポイント要衝', 180, y + 6);
     }
     canvas.toBlob(blob => {
@@ -1337,7 +1662,14 @@ function renderCpuProgress() {
   wrap.classList.remove('hidden');
 }
 function renderPlayers() {
-  $('players').innerHTML = G.players.map(p => {
+  const factionSummary = `<div class="faction-summary">` + ['sea', 'land'].map(f => {
+    if (!factionPlayers(G, f).length) return '';
+    const detail = G.mode === 'geopolitics'
+      ? `要衝 ${factionHoldingCount(G, f, G.durationMin)}/${keySetForFaction(f, G.durationMin).length}`
+      : `領地 ${factionTerritoryCount(G, f)}`;
+    return `<span class="${f}">${factionLabel(f)} ${detail}</span>`;
+  }).join('') + `</div>`;
+  $('players').innerHTML = factionSummary + G.players.map(p => {
     const terr = territoryOf(G, p.id).length;
     let gauge = '';
     if (G.mode === 'geopolitics') {
@@ -1487,7 +1819,7 @@ function syncOnlineState(state, event) {
       targetId: prev.targetId || null, expectedOwner: prev.expectedOwner ?? null,
       progress: prev.progress || 0, progressTotal: prev.progressTotal || 1,
       pendingAttack: !!prev.pendingAttack, pendingSince: prev.pendingSince || 0,
-      speed: CPU_SPEEDS[online.cpuStrength],
+      speed: CPU_SPEEDS[online.cpuStrength], captures: prev.captures || 0,
     };
   });
   const owner = {};
@@ -1504,6 +1836,8 @@ function syncOnlineState(state, event) {
     lastWarnAt: keep ? keep.lastWarnAt : 0, log: keep ? keep.log : [],
     online: true, myId: online.myId, pendingAttack: keep ? !!keep.pendingAttack : false,
     resultTitle: keep ? keep.resultTitle : null, resultReason: keep ? keep.resultReason : null,
+    announced60: keep ? !!keep.announced60 : false, announced30: keep ? !!keep.announced30 : false,
+    advantageSign: keep ? keep.advantageSign : undefined,
   };
   if (state.phase === 'lobby') {
     $('setup-screen').classList.add('hidden');
@@ -1521,12 +1855,16 @@ function syncOnlineState(state, event) {
     $('result-screen').classList.add('hidden');
     if (prevPhase !== 'playing') {
       G.keystrokes = 0; G.errors = 0; G.log = []; G.target = null; G.candidates = []; G.pendingAttack = false;
+      G.announced60 = false; G.announced30 = false; G.advantageSign = undefined;
+      G.players.forEach(pl => { pl.captures = 0; });
       $('warning').classList.add('hidden');
       $('spectate').classList.toggle('hidden', me().alive);
       bgmSetScene('play');
       initMap();
       newCandidates();
       logMsg(G.mode === 'beginner' ? '対戦開始！ 提示された国を打ってください' : '対戦開始！ 数字キーで攻める国を選んでください');
+      narrateAdvantage();
+      narrate('対戦開始。シーパワー対ランドパワーです。', { priority: true });
     }
     handleOnlineEvent(event);
     renderAll();
@@ -1548,7 +1886,11 @@ function handleOnlineEvent(event) {
   if (!event || !G) return;
   if (event.kind === 'captured') {
     const capturer = playerById(G, event.to);
-    if (capturer) logMsg(`${capturer.name} が ${byId[event.countryId].name} を制圧`);
+    if (capturer) {
+      capturer.captures = (capturer.captures || 0) + 1;
+      logMsg(`${capturer.name} が ${byId[event.countryId].name} を制圧`);
+      narrateCapture(capturer, event.countryId, event.from ?? null);
+    }
     if (event.to === G.myId) {
       G.pendingAttack = false;
       clearTimeout(online.pendingTimer);
@@ -1570,6 +1912,7 @@ function handleOnlineEvent(event) {
       const p = playerById(G, event.eliminatedId);
       if (p) logMsg(`${p.name} は全滅して脱落`);
       if (event.eliminatedId === G.myId) {
+        narrate('全滅しました。観戦に移ります。', { priority: true });
         $('spectate').classList.remove('hidden');
         G.candidates = []; G.target = null;
         renderCandidates(); renderTarget();
@@ -1596,6 +1939,7 @@ function handleAttackFailed(msg) {
     } else {
       sfx.lose();
       logMsg(`${cname} を先に取られた！ 選び直し`);
+      narrate(`${cname}を先に取られました。`, { key: 'taken', minIntervalMs: 5000 });
     }
   } else if (msg.reason === 'ally') {
     logMsg(`${cname} は仲間の領地なので奪えません。選び直し`);
@@ -1626,6 +1970,7 @@ function startOnlineTick() {
   online.tickTimer = setInterval(() => {
     if (!G || !G.online || !online.state) return;
     G.timeLeft = onlineTimeLeft(online.state);
+    narrateTimeLeft();
     if (G.playing && isOnlineHost()) {
       for (const cpu of G.players.filter(p => p.isCpu)) {
         if (cpu.pendingAttack && Date.now() - cpu.pendingSince > 4000) {
@@ -1639,6 +1984,8 @@ function startOnlineTick() {
               G.lastWarnAt = now;
               sfx.warn();
               showWarning(`⚠ ${byId[ev.countryId].name} が ${cpu.name} に攻められています！`);
+              narrate(`${byId[ev.countryId].name}が攻められています。`,
+                { key: 'warn-' + ev.countryId, minIntervalMs: 10000 });
             }
           }
           if (ev.type === 'cpuAttack') {
@@ -1658,30 +2005,32 @@ function finishOnline(state) {
   G.pendingAttack = false;
   bgmSetScene('result');
   const result = state.result || { winners: [], draw: true, standings: [], reason: '' };
-  const winners = (result.winners || []).map(id => playerById(G, id)).filter(Boolean);
-  const iWon = winners.some(p => p.id === G.myId);
-  if (!already) { if (iWon) sfx.win(); else if (winners.length) sfx.lose(); }
-  const title = result.draw || winners.length === 0 ? '引き分け'
-    : iWon ? '勝利！' : winners.map(p => p.name).join('・') + ' の勝利';
+  // 勝敗は勢力単位。サーバーresultが個人単位のため、ownersから勢力判定を計算して表示する。
+  // （サーバー側の即時勝利タイミングが個人単位のままだと、勢力合計で全制圧しても
+  //   サーバーが終了させない場合がある。サーバー側の勢力判定化が必要。引き渡しメモ参照）
+  let winnerFaction = winnerFactionAtTimeUp(G);
+  if (result.reason === 'last_survivor') {
+    const aliveFactions = ['sea', 'land'].filter(f =>
+      factionPlayers(G, f).some(pl => pl.alive));
+    if (aliveFactions.length === 1) winnerFaction = aliveFactions[0];
+  }
+  if (result.reason === 'keypoints_complete') {
+    winnerFaction = instantWinnerFaction(G) || winnerFaction;
+  }
+  const myFaction = me() ? me().faction : null;
+  if (!already) {
+    if (winnerFaction && winnerFaction === myFaction) sfx.win();
+    else if (winnerFaction) sfx.lose();
+    narrate(!winnerFaction ? '引き分けです。' : `${factionLabel(winnerFaction)}の勝利です。`,
+      { priority: true });
+  }
   const reasonMap = {
-    time_up: '時間切れ判定',
-    keypoints_complete: '要衝セット全制圧',
-    last_survivor: '最後の1人',
+    time_up: '時間切れ判定（勢力単位）',
+    keypoints_complete: '要衝セット全制圧（勢力単位）',
+    last_survivor: '相手勢力の全滅',
   };
   const reasonText = reasonMap[result.reason] || result.reason || '';
-  $('result-title').textContent = title;
-  $('result-reason').textContent = reasonText +
-    ` ／ あなたの正確さ ${G.keystrokes ? Math.round((1 - G.errors / G.keystrokes) * 100) : 100}%（${G.keystrokes}打中ミス${G.errors}）`;
-  const standings = [...(result.standings || [])].sort((a, b) => (b.score ?? 0) - (a.score ?? 0));
-  $('result-table').innerHTML = standings.map(st => {
-    const p = playerById(G, st.playerId);
-    const gauge = G.mode === 'geopolitics'
-      ? ` ／ ${st.faction === 'land' ? 'ハートランド支配' : 'リムランド封鎖'} ${st.keypoints}/${st.keypointTotal}`
-      : '';
-    return `<div class="result-row"><span class="dot" style="background:${p ? p.color : '#95a5a6'}"></span>${escHtml(st.name)}（${st.faction === 'sea' ? '海洋' : '大陸'}）領地 ${st.territory}${gauge}${st.eliminated ? '（脱落）' : ''}</div>`;
-  }).join('');
-  G.resultTitle = title;
-  G.resultReason = reasonText;
+  showFactionResult(winnerFaction, reasonText);
   const rematchBtn = $('btn-rematch');
   if (isOnlineHost()) { rematchBtn.textContent = '再戦（ロビーに戻る）'; rematchBtn.disabled = false; }
   else { rematchBtn.textContent = 'ホストの再戦待ち'; rematchBtn.disabled = true; }
@@ -1814,6 +2163,9 @@ $('btn-setup').addEventListener('click', () => {
 $('btn-bgm').addEventListener('click', bgmToggle);
 $('btn-bgm-setup').addEventListener('click', bgmToggle);
 bgmSyncButtons();
+$('btn-tts').addEventListener('click', ttsToggle);
+$('btn-tts-setup').addEventListener('click', ttsToggle);
+ttsSyncButtons();
 // 対戦中にタイトルへ戻る（確認あり）
 $('btn-title').addEventListener('click', () => {
   if (G && G.online) {
