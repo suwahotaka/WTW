@@ -193,6 +193,35 @@ h1{font-size:2.4rem;margin:6px 0 2px}
     <div id="start-choices"></div>
     <button id="btn-start" class="big-btn">対戦開始</button>
     <p class="note">試作の仮置き：領地数には開始国を含めます。主食の割り当てと、15分地政学のハートランド全土／リムランド全土の振り分けは暫定です。地政学モードでは候補の引き直しと選択後の変更はできません。初心者モードでは攻める国がランダムに提示され、領地数で勝敗が決まります。同じ国をCPUに先に取られたら次の国が提示されます。同勢力は仲間なので、仲間の国は奪えません。</p>
+    </div>
+  </div>
+
+  <div id="lobby-screen" class="overlay hidden">
+    <h1>ロビー　部屋コード <span id="lobby-code"></span></h1>
+    <div class="lobby-box">
+      <h3>招待リンク</h3>
+      <div id="invite-row">
+        <input id="invite-link" class="text-input" readonly>
+        <button id="btn-copy-invite" class="small-btn" type="button">コピー</button>
+      </div>
+      <p class="note" id="lobby-count"></p>
+    </div>
+    <div class="lobby-box">
+      <h3>参加者</h3>
+      <div id="lobby-players"></div>
+    </div>
+    <div class="lobby-box">
+      <h3>あなたの設定</h3>
+      <div id="lobby-my-controls"></div>
+    </div>
+    <div class="lobby-box">
+      <h3>対戦設定（ホストのみ変更可）</h3>
+      <div id="lobby-settings"></div>
+    </div>
+    <div id="lobby-error"></div>
+    <button id="btn-ready" class="big-btn" type="button">準備完了</button>
+    <button id="btn-lobby-start" class="big-btn" type="button">対戦開始</button>
+    <button id="btn-lobby-leave" class="big-btn sub" type="button">退出してタイトルに戻る</button>
   </div>
 
   <div id="result-screen" class="overlay hidden">
