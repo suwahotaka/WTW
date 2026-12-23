@@ -116,6 +116,20 @@ h1{font-size:2.4rem;margin:6px 0 2px}
 #lobby-error{color:#f5b7b1;min-height:1.3em;text-align:center;font-size:.9rem}
 .seg button:disabled{opacity:.38;cursor:not-allowed}
 .big-btn:disabled{opacity:.45;cursor:not-allowed}
+/* チュートリアル: 地図上のオーバーレイに大きな指示文を出す（レイアウトを押し出さない） */
+#map-area{position:relative}
+#tutorial-overlay{position:absolute;inset:0;z-index:50;pointer-events:none;display:flex;flex-direction:column;align-items:center;padding:10px 14px}
+#btn-tutorial-skip{position:absolute;top:10px;right:12px;pointer-events:auto}
+#tutorial-instruction{margin-top:2vh;max-width:92%;text-align:center;font-size:clamp(1.5rem,4.2vw,2.6rem);font-weight:bold;line-height:1.3;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.9),0 0 26px rgba(0,0,0,.75)}
+#tutorial-advisor{margin-top:8px;max-width:88%;text-align:center;font-size:clamp(.92rem,2vw,1.15rem);line-height:1.5;color:#f9e79f;background:rgba(0,0,0,.55);border-radius:10px;padding:6px 14px}
+#tutorial-next{pointer-events:auto;margin-top:auto;margin-bottom:12px}
+#tutorial-finish-btns{pointer-events:auto;margin-top:auto;margin-bottom:12px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#tutorial-finish-btns .big-btn{margin-top:0;padding:10px 20px;font-size:1rem}
+#world-map.tutorial-dim{filter:brightness(.62) saturate(.75)}
+.country.tutorial-target{stroke:#fff;stroke-width:3;animation:blink .55s infinite alternate;filter:brightness(1.45) drop-shadow(0 0 6px rgba(255,255,255,.95))}
+#tutorial-arrow{pointer-events:none}
+#players.tutorial-gauge-highlight{outline:3px solid var(--hl);outline-offset:-3px}
+@media (max-height:700px){#tutorial-instruction{font-size:clamp(1.25rem,3.6vw,1.9rem)}#tutorial-advisor{font-size:.88rem}}
 </style>
 </head>
 <body>
@@ -132,7 +146,20 @@ h1{font-size:2.4rem;margin:6px 0 2px}
   </header>
   <div id="warning" class="hidden"></div>
   <div id="spectate" class="hidden">全滅しました。結果が出るまで観戦中です</div>
-  <div id="map-area"><svg id="world-map" viewBox="0 0 1000 433" preserveAspectRatio="xMidYMid meet"></svg></div>
+  <div id="map-area"><svg id="world-map" viewBox="0 0 1000 433" preserveAspectRatio="xMidYMid meet"></svg>
+    <div id="tutorial-overlay" class="hidden">
+      <button id="btn-tutorial-skip" class="small-btn" type="button">スキップ</button>
+      <div id="tutorial-instruction"></div>
+      <div id="tutorial-advisor"></div>
+      <button id="btn-tutorial-next" class="big-btn hidden" type="button">次へ</button>
+      <div id="tutorial-finish-btns" class="hidden">
+        <button id="btn-tutorial-beginner" class="big-btn" type="button">初心者モードで対戦</button>
+        <button id="btn-tutorial-geopolitics" class="big-btn" type="button">地政学モードで対戦</button>
+        <button id="btn-tutorial-online" class="big-btn sub" type="button">オンライン対戦</button>
+        <button id="btn-tutorial-title" class="big-btn sub" type="button">タイトルに戻る</button>
+      </div>
+    </div>
+  </div>
   <div id="map-legend" class="hidden">★＝リムランド要衝15カ国　⚓＝チョークポイント要衝（ハートランド要衝は表示なし）</div>
   <div id="players"></div>
   <div id="control">
@@ -157,7 +184,9 @@ h1{font-size:2.4rem;margin:6px 0 2px}
       <div class="seg" id="seg-playtype">
         <button data-v="cpu" class="sel">CPU対戦（オフライン）</button>
         <button data-v="online">オンライン対戦（部屋コード）</button>
-      </div></div>
+      </div>
+      <button id="btn-tutorial" class="small-btn" type="button" style="font-weight:bold">チュートリアル</button>
+    </div>
     <div id="online-panel" class="hidden">
       <div class="setup-row"><span class="label">あなたの名前</span>
         <input id="online-name" class="text-input" maxlength="16" placeholder="名前（16文字まで）"></div>
@@ -1250,7 +1279,7 @@ function currentPhase() {
 }
 document.addEventListener('keydown', e => {
   if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
-  if (!G || !G.playing || G.finished || G.pendingAttack) return;
+  if (!G || G.tutorial || !G.playing || G.finished || G.pendingAttack) return;
   if (!me().alive) return;
   if (!G.target) {
     const cand = G.candidates.find(c => String(c.digit) === e.key);
@@ -1694,6 +1723,277 @@ function renderAll() {
   renderPlayers();
   renderCpuProgress();
 }
+// ===== チュートリアル（台本固定・約2分） =====
+// マップ上の大きな指示文で「次にやること」を1つだけ示し、実際に操作してもらう。
+// 制限時間なし・失敗なし。候補と敵イベントは台本どおりに進む。
+const TUT = { active: false, stepIndex: 0, step: null };
+const TUT_STEPS = [
+  { kind: 'message', instruction: 'あなたは国家のリーダーです',
+    advisor: '参謀「世界は、シーパワーとランドパワー、二つの勢力に分かれています」' },
+  { kind: 'message', instruction: 'あなたの国は日本です', highlight: 'Japan',
+    advisor: '参謀「青い国があなた、緑は仲間です。同じシーパワーの仲間の国は奪えません」' },
+  { kind: 'select', instruction: '隣の国を攻めましょう。数字キーを押してください',
+    advisor: '参謀「攻める国の候補は3つ出ます。光っている韓国を選んでください」',
+    highlight: 'SouthKorea', targetId: 'SouthKorea',
+    candidates: [{ countryId: 'SouthKorea', digit: 3 }, { countryId: 'Taiwan', digit: 5 }, { countryId: 'Siberia', digit: 8 }] },
+  { kind: 'type', instruction: '国名を打ってください',
+    advisor: '参謀「表示されたローマ字をそのまま打ってください」', highlight: 'SouthKorea', targetId: 'SouthKorea' },
+  { kind: 'message', instruction: '制圧しました！ 領地が広がりました', highlight: 'SouthKorea',
+    advisor: '参謀「国を取るたびに、攻められる範囲が広がります」' },
+  { kind: 'select', instruction: '★は要衝です。台湾を攻めましょう',
+    advisor: '参謀「大陸を囲む沿岸地帯をリムランドと呼びます。白い★の国を集めるのがシーパワーの目標です」',
+    highlight: 'Taiwan', targetId: 'Taiwan',
+    candidates: [{ countryId: 'Taiwan', digit: 5 }, { countryId: 'NorthKorea', digit: 2 }, { countryId: 'Siberia', digit: 8 }] },
+  { kind: 'type', instruction: '台湾の国名を打ってください',
+    advisor: '参謀「要衝を取ると、勢力のゲージが進みます」', highlight: 'Taiwan', targetId: 'Taiwan' },
+  { kind: 'select', instruction: '内陸の国は、首都も打つ必要があります',
+    advisor: '参謀「中国は仲間の領地です。その先のモンゴルを攻めましょう」',
+    highlight: 'Mongolia', targetId: 'Mongolia',
+    candidates: [{ countryId: 'Mongolia', digit: 4 }, { countryId: 'NorthKorea', digit: 2 }, { countryId: 'Siberia', digit: 8 }] },
+  { kind: 'type', instruction: 'モンゴルの国名を打ってください',
+    advisor: '参謀「シーパワーは沿岸が得意で、内陸は苦手です。ランドパワーは逆です」',
+    highlight: 'Mongolia', targetId: 'Mongolia',
+    phaseInstructions: ['モンゴルの国名を打ってください', '首都も打ってください'] },
+  { kind: 'message', instruction: '敵にフィリピンを奪われました！', highlight: 'Philippines',
+    advisor: '参謀「赤い国がランドパワーです。仲間が守っていたフィリピンが落ちました」',
+    onEnter: () => { G.owner.Philippines = 1; sfx.warn(); setTimeout(() => sfx.lose(), 250); logMsg('ランドパワーがフィリピンを制圧'); } },
+  { kind: 'select', instruction: '取り返すには、主食も打つ必要があります',
+    advisor: '参謀「フィリピンを攻め返しましょう。主食は米です」',
+    highlight: 'Philippines', targetId: 'Philippines',
+    candidates: [{ countryId: 'Philippines', digit: 6 }, { countryId: 'NorthKorea', digit: 2 }, { countryId: 'Siberia', digit: 8 }] },
+  { kind: 'type', instruction: 'フィリピンの国名を打ってください',
+    advisor: '参謀「主食が長い国ほど、取り返しにくい要塞になります」',
+    highlight: 'Philippines', targetId: 'Philippines',
+    phaseInstructions: ['フィリピンの国名を打ってください', '主食も打ってください'] },
+  { kind: 'message', instruction: '勝つのは、あなた個人ではなく勢力です', gauge: true,
+    advisor: () => `参謀「いまのリムランド封鎖は ${factionHoldingCount(G, 'sea', G.durationMin)}/15。仲間と力を合わせて、★の国をすべて集めればシーパワーの勝利です」` },
+  { kind: 'finish', instruction: '準備は整いました。世界へ出発しましょう',
+    advisor: '参謀「まずは初心者モードがおすすめです。慣れたら地政学モードとオンライン対戦へどうぞ」' },
+];
+function startTutorial() {
+  const owner = {};
+  COUNTRY_DATA.forEach(c => { owner[c.id] = null; });
+  owner.Japan = 0;
+  owner.China = 2; owner.Philippines = 2; // 仲間（緑）
+  owner.Russia = 1; owner.Siberia = 1; owner.Germany = 1; // 敵（赤）
+  G = {
+    mode: 'geopolitics', durationMin: 3, tutorial: true, online: false, myId: 0,
+    players: [
+      { id: 0, name: 'あなた', faction: 'sea', color: factionColor('sea', 0), isCpu: false, alive: true, targetId: null, progress: 0, captures: 0 },
+      { id: 1, name: 'ランドパワー', faction: 'land', color: factionColor('land', 0), isCpu: true, alive: true, targetId: null, progress: 0, progressTotal: 1, captures: 0 },
+      { id: 2, name: '仲間', faction: 'sea', color: factionColor('sea', 1), isCpu: true, alive: true, targetId: null, progress: 0, progressTotal: 1, captures: 0 },
+    ],
+    owner, timeLeft: 180, playing: true, finished: false,
+    candidates: [], target: null, typed: '', phaseIndex: 0,
+    keystrokes: 0, errors: 0, lastWarnAt: 0, log: [],
+    announced60: true, announced30: true, advantageSign: undefined,
+  };
+  TUT.active = true;
+  TUT.stepIndex = 0;
+  $('setup-screen').classList.add('hidden');
+  $('result-screen').classList.add('hidden');
+  $('lobby-screen').classList.add('hidden');
+  $('warning').classList.add('hidden');
+  $('spectate').classList.add('hidden');
+  $('tutorial-overlay').classList.remove('hidden');
+  bgmSetScene('play');
+  initMap();
+  $('world-map').classList.add('tutorial-dim');
+  logMsg('チュートリアル開始');
+  tutShowStep(0);
+}
+function tutAdvisorText(step) {
+  return typeof step.advisor === 'function' ? step.advisor() : (step.advisor || '');
+}
+function tutShowStep(index) {
+  TUT.stepIndex = index;
+  const step = TUT_STEPS[index];
+  TUT.step = step;
+  if (!step) { exitTutorial(); return; }
+  if (step.onEnter) step.onEnter();
+  if (step.kind === 'select') {
+    G.target = null; G.typed = ''; G.phaseIndex = 0;
+    G.candidates = step.candidates.map(c => ({ ...c }));
+  } else if (step.kind === 'type') {
+    G.candidates = [];
+    selectCandidate({ countryId: step.targetId });
+  } else {
+    G.target = null; G.typed = ''; G.phaseIndex = 0; G.candidates = [];
+  }
+  tutRender();
+  narrate(step.instruction + '。' + tutAdvisorText(step).replace(/^参謀「/, '').replace(/」$/, ''),
+    { priority: true });
+}
+function tutRender() {
+  const step = TUT.step;
+  renderAll();
+  renderCandidates();
+  renderTarget();
+  if (step.kind === 'message' || step.kind === 'finish') {
+    $('candidates').innerHTML =
+      `<div class="hint">チュートリアル ${TUT.stepIndex + 1} / ${TUT_STEPS.length}</div>`;
+    $('target-jp').textContent = step.highlight ? byId[step.highlight].name : '世界タイピング戦争';
+    $('target-hint').textContent = '';
+    $('typed').textContent = '';
+    $('phase-badge').classList.add('hidden');
+  }
+  $('timer').textContent = '--:--';
+  $('timer').style.color = '#f1c40f';
+  $('mode-label').textContent = 'チュートリアル';
+  $('header-title').textContent = '世界タイピング戦争 チュートリアル';
+  const phaseInstruction = step.phaseInstructions
+    ? step.phaseInstructions[Math.min(G.phaseIndex, step.phaseInstructions.length - 1)]
+    : step.instruction;
+  $('tutorial-instruction').textContent = phaseInstruction;
+  $('tutorial-advisor').textContent = tutAdvisorText(step);
+  $('btn-tutorial-next').classList.toggle('hidden', step.kind !== 'message');
+  $('tutorial-finish-btns').classList.toggle('hidden', step.kind !== 'finish');
+  $('players').classList.toggle('tutorial-gauge-highlight', !!step.gauge);
+  // 対象国の強調と矢印
+  document.querySelectorAll('.tutorial-target').forEach(el => el.classList.remove('tutorial-target'));
+  const svg = $('world-map');
+  const oldArrow = document.getElementById('tutorial-arrow');
+  if (oldArrow) oldArrow.remove();
+  KEY_RIMLAND.forEach(id => {
+    const star = document.getElementById('key-star-' + id);
+    if (star) star.style.fontSize = (step.highlight === id) ? '26px' : '';
+  });
+  if (step.highlight && byId[step.highlight]) {
+    const el = document.getElementById('map-' + step.highlight);
+    if (el) el.classList.add('tutorial-target');
+    const c = byId[step.highlight];
+    const sx = Math.max(30, Math.min(970, c.x + 85));
+    const sy = Math.max(25, c.y - 60);
+    const angle = Math.atan2(c.y - sy, c.x - sx);
+    const tipX = c.x - Math.cos(angle) * 14, tipY = c.y - Math.sin(angle) * 14;
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    g.setAttribute('id', 'tutorial-arrow');
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line.setAttribute('x1', sx); line.setAttribute('y1', sy);
+    line.setAttribute('x2', tipX); line.setAttribute('y2', tipY);
+    line.setAttribute('stroke', '#ffffff'); line.setAttribute('stroke-width', '3');
+    line.setAttribute('stroke-linecap', 'round');
+    const head = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+    const hx = tipX, hy = tipY;
+    const bx = hx - Math.cos(angle) * 16, by = hy - Math.sin(angle) * 16;
+    const px = Math.cos(angle + Math.PI / 2) * 7, py = Math.sin(angle + Math.PI / 2) * 7;
+    head.setAttribute('points', `${hx},${hy} ${bx + px},${by + py} ${bx - px},${by - py}`);
+    head.setAttribute('fill', '#ffffff');
+    g.appendChild(line); g.appendChild(head);
+    svg.appendChild(g);
+  }
+}
+function tutNext() { tutShowStep(TUT.stepIndex + 1); }
+function exitTutorial(next) {
+  TUT.active = false;
+  TUT.step = null;
+  $('tutorial-overlay').classList.add('hidden');
+  $('world-map').classList.remove('tutorial-dim');
+  $('players').classList.remove('tutorial-gauge-highlight');
+  document.querySelectorAll('.tutorial-target').forEach(el => el.classList.remove('tutorial-target'));
+  const arrow = document.getElementById('tutorial-arrow');
+  if (arrow) arrow.remove();
+  G = null;
+  $('warning').classList.add('hidden');
+  $('spectate').classList.add('hidden');
+  $('result-screen').classList.add('hidden');
+  $('lobby-screen').classList.add('hidden');
+  $('candidates').innerHTML = '';
+  $('target-jp').textContent = '世界タイピング戦争';
+  $('target-hint').textContent = '';
+  $('typed').textContent = '';
+  $('phase-badge').classList.add('hidden');
+  $('players').innerHTML = '';
+  $('log').innerHTML = '';
+  $('timer').textContent = '3:00';
+  $('mode-label').textContent = '';
+  if (next === 'beginner' || next === 'geopolitics') {
+    setup.mode = next;
+    document.querySelectorAll('#seg-mode button').forEach(b => b.classList.toggle('sel', b.dataset.v === next));
+    setPlayType('cpu');
+  } else if (next === 'online') {
+    setPlayType('online');
+  } else {
+    setPlayType('cpu');
+  }
+  $('setup-screen').classList.remove('hidden');
+  bgmSetScene('title');
+}
+document.addEventListener('keydown', e => {
+  if (!TUT.active || !G || !G.tutorial) return;
+  if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+  const step = TUT.step;
+  if (!step) return;
+  if (step.kind === 'message' || step.kind === 'finish') {
+    if (step.kind === 'message' && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault();
+      tutNext();
+    }
+    return;
+  }
+  if (step.kind === 'select') {
+    const cand = G.candidates.find(c => String(c.digit) === e.key);
+    if (!cand) return;
+    e.preventDefault();
+    if (cand.countryId !== step.targetId) {
+      sfx.error();
+      $('tutorial-advisor').textContent =
+        `参謀「まずは光っている${byId[step.targetId].name}を選んでください」`;
+      return;
+    }
+    sfx.key();
+    tutNext();
+    return;
+  }
+  if (step.kind === 'type') {
+    const phase = currentPhase();
+    if (!phase) return;
+    if (e.key === 'Backspace') {
+      e.preventDefault();
+      G.typed = G.typed.slice(0, -1);
+      tutRender();
+      return;
+    }
+    if (e.key.length !== 1 || !/[a-z0-9\-]/i.test(e.key)) return;
+    e.preventDefault();
+    G.keystrokes++;
+    const nextTyped = G.typed + e.key.toLowerCase();
+    if (!romajiIsPrefix(nextTyped, phase.keys)) {
+      G.errors++;
+      sfx.error();
+      $('typed').classList.add('error');
+      setTimeout(() => $('typed').classList.remove('error'), 200);
+      return;
+    }
+    G.typed = nextTyped;
+    sfx.key();
+    if (!romajiIsComplete(nextTyped, phase.keys)) { tutRender(); return; }
+    if (G.phaseIndex < G.target.phases.length - 1) {
+      G.phaseIndex++;
+      G.typed = '';
+      tutRender();
+      const nextInstruction = step.phaseInstructions
+        ? step.phaseInstructions[Math.min(G.phaseIndex, step.phaseInstructions.length - 1)]
+        : step.instruction;
+      narrate(nextInstruction + '。', { priority: true });
+      return;
+    }
+    const countryId = G.target.countryId;
+    G.owner[countryId] = G.myId;
+    me().captures = (me().captures || 0) + 1;
+    sfx.capture();
+    logMsg(`${byId[countryId].name} を制圧！`);
+    tutNext();
+  }
+});
+$('btn-tutorial').addEventListener('click', startTutorial);
+$('btn-tutorial-skip').addEventListener('click', () => exitTutorial());
+$('btn-tutorial-next').addEventListener('click', tutNext);
+$('btn-tutorial-beginner').addEventListener('click', () => exitTutorial('beginner'));
+$('btn-tutorial-geopolitics').addEventListener('click', () => exitTutorial('geopolitics'));
+$('btn-tutorial-online').addEventListener('click', () => exitTutorial('online'));
+$('btn-tutorial-title').addEventListener('click', () => exitTutorial());
+
 // ===== オンライン対戦（部屋サーバー接続） =====
 // 接続先は本番。開発時は ?server=http://127.0.0.1:8799 のように上書きできる。
 const ONLINE_BASE = (() => {
@@ -2168,6 +2468,7 @@ $('btn-tts-setup').addEventListener('click', ttsToggle);
 ttsSyncButtons();
 // 対戦中にタイトルへ戻る（確認あり）
 $('btn-title').addEventListener('click', () => {
+  if (G && G.tutorial) { exitTutorial(); return; }
   if (G && G.online) {
     if (!confirm('対戦から退出してタイトルに戻りますか？')) return;
     leaveOnline();
