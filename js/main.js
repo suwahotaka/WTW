@@ -1,7 +1,7 @@
 // --- ゲーム状態管理 ---
 let state = { faction: null, friendlyCountries: [], target: null, score: 0, time: 90, interval: null, isPlaying: false };
 const HIGH_SCORE_KEY = 'wtw_highscore'; 
-const GAME_URL = 'https://plicy.net/GamePlay/220963'; // 拡散用URL
+const GAME_URL = 'https://worldtypingwar.blogspot.com/'; // 拡散用URL
 
 const el = {
     svg: document.getElementById('world-map'),
