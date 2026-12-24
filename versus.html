@@ -1021,7 +1021,7 @@ function romajiIsComplete(typed, keys) {
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'v2026.12.24.2';
+const APP_VERSION = 'v2026.12.24.3';
 const $ = id => document.getElementById(id);
 $('app-version').textContent = APP_VERSION;
 const setup = { mode: 'geopolitics', durationMin: 3, cpuCount: 1, cpuStrength: 'normal', faction: 'sea', startId: 'Japan' };
@@ -2341,6 +2341,8 @@ function renderAll() {
 // 制限時間なし・失敗なし。候補と敵イベントは台本どおりに進む。
 const TUT = { active: false, stepIndex: 0, step: null };
 const TUT_STEPS = [
+  { kind: 'message', instruction: 'すべてがタイピングで決まる世界へようこそ',
+    advisor: '' },
   { kind: 'message', instruction: '世界は、シーパワーとランドパワー、二つの勢力に分かれています',
     advisor: '参謀「あなたはシーパワー国家のリーダーです」' },
   { kind: 'message', instruction: '', regionGlow: 'heartland',
@@ -2440,7 +2442,7 @@ function tutShowStep(index) {
     G.target = null; G.typed = ''; G.phaseIndex = 0; G.candidates = [];
   }
   tutRender();
-  // 指示文が空のステップ（ステップ2）は参謀セリフだけ読み上げる
+  // 指示文が空のステップ（ステップ3）は参謀セリフだけ読み上げる
   const narrationParts = [step.instruction,
     tutAdvisorText(step).replace(/^参謀「/, '').replace(/」$/, '')].filter(Boolean);
   const narration = narrationParts.reduce((acc, part) =>
@@ -2472,6 +2474,7 @@ function tutRender() {
   // 指示文が空のステップは大きな指示文の行自体を隠し、参謀セリフだけ出す
   $('tutorial-instruction').classList.toggle('hidden', !phaseInstruction);
   $('tutorial-advisor').textContent = tutAdvisorText(step);
+  $('tutorial-advisor').classList.toggle('hidden', !tutAdvisorText(step));
   $('btn-tutorial-next').classList.toggle('hidden', step.kind !== 'message');
   $('tutorial-finish-btns').classList.toggle('hidden', step.kind !== 'finish');
   $('players').classList.toggle('tutorial-gauge-highlight', !!step.gauge);
