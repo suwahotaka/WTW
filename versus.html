@@ -59,6 +59,13 @@ svg{width:100%;height:100%;display:block}
 #cpu-progress-label{font-size:.85rem;color:#f5b7b1}
 #cpu-progress-track{height:10px;background:rgba(255,255,255,.15);border-radius:5px;overflow:hidden}
 #cpu-progress-bar{height:100%;width:0;transition:width .15s}
+#mini-keyboard{width:min(560px,98%);margin:7px auto 0;padding:5px 6px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.22);border-radius:10px}
+.kb-row{display:flex;justify-content:center;gap:3px;margin:3px 0}
+.kb-key{flex:1 1 0;min-width:0;height:21px;line-height:21px;border-radius:5px;background:rgba(255,255,255,.13);color:#d6dbdf;font-family:'Courier New',monospace;font-size:.78rem;font-weight:bold;text-transform:uppercase}
+.kb-key.wide{flex:2.4 1 0}
+.kb-key.next{background:var(--hl);color:#2c3e50;box-shadow:0 0 0 2px #fff,0 0 10px rgba(241,196,15,.95)}
+@media (max-height:700px){#mini-keyboard{margin-top:4px;padding:3px 5px}.kb-row{gap:2px;margin:2px 0}.kb-key{height:16px;line-height:16px;font-size:.66rem}}
+@media (max-width:760px){#mini-keyboard{width:99%}.kb-key{height:18px;line-height:18px;font-size:.68rem}}
 #log{padding:4px 14px;font-size:.8rem;line-height:1.35;color:#bdc3c7;background:rgba(0,0,0,.15);flex:none;max-height:52px;overflow:hidden}
 @media (max-width:760px){header{padding:5px 8px}.stats{font-size:.82rem}#timer{font-size:1.05rem}.small-btn{padding:3px 6px;font-size:.72rem}}
 @media (max-height:700px){#target-jp{font-size:1.35rem}#typed{font-size:1.2rem}#candidates{min-height:40px}.candidate-card{padding:5px 10px;font-size:1rem}#log{display:none}}
@@ -286,6 +293,7 @@ h1{font-size:2.4rem;margin:6px 0 2px}
     <div class="stats">残り <span id="timer">3:00</span></div>
     <div class="header-btns">
       <button id="btn-bgm" class="small-btn" type="button">BGM: ON</button>
+      <button id="btn-keyboard" class="small-btn" type="button" aria-pressed="true">キーボード: ON</button>
       <button id="btn-tts" class="small-btn" type="button">読み上げ: ON</button>
       <button id="btn-fullscreen" class="small-btn" type="button" aria-pressed="false">全画面</button>
       <button id="btn-title" class="small-btn" type="button">タイトルに戻る</button>
@@ -311,7 +319,7 @@ h1{font-size:2.4rem;margin:6px 0 2px}
       </div>
     </div>
   </div>
-  <div id="map-legend" class="hidden">★＝リムランド要衝15カ国　⚓＝チョークポイント要衝（ハートランド要衝は表示なし）</div>
+  <div id="map-legend" class="hidden">★＝リムランド要衝15カ国　⚓＝チョークポイント要衝</div>
   <div id="players"></div>
   <div id="control">
     <div id="candidates"></div>
@@ -319,6 +327,7 @@ h1{font-size:2.4rem;margin:6px 0 2px}
     <div id="target-jp">世界タイピング戦争</div>
     <div id="target-hint"></div>
     <div id="typed"></div>
+    <div id="mini-keyboard" aria-label="次に打つキーを示す小さいキーボード"></div>
     <div id="cpu-progress-wrap" class="hidden">
       <div id="cpu-progress-label"></div>
       <div id="cpu-progress-track"><div id="cpu-progress-bar"></div></div>
@@ -330,6 +339,7 @@ h1{font-size:2.4rem;margin:6px 0 2px}
     <div id="app-version" aria-label="バージョン"></div>
     <div class="corner-btns">
       <button id="btn-tts-setup" class="small-btn" type="button">読み上げ: ON</button>
+      <button id="btn-keyboard-setup" class="small-btn" type="button" aria-pressed="true">キーボード: ON</button>
       <button id="btn-bgm-setup" class="small-btn" type="button">BGM: ON</button>
       <button id="btn-fullscreen-setup" class="small-btn" type="button" aria-pressed="false">全画面</button>
     </div>
@@ -396,14 +406,14 @@ h1{font-size:2.4rem;margin:6px 0 2px}
       <div id="title-settings">
         <span class="label">モード</span>
         <div class="seg" id="seg-mode">
-          <button data-v="beginner" type="button" title="攻める国がランダムに提示され、領地数で勝敗が決まります">初心者</button>
-          <button data-v="geopolitics" class="sel" type="button" title="候補3択を数字キーで選択し、要衝の制圧で勝敗が決まります">地政学</button>
+          <button data-v="beginner" type="button" title="攻める国がランダムに提示され、リムランド要衝15カ国の保有数で勝敗が決まります">初心者</button>
+          <button data-v="geopolitics" class="sel" type="button" title="候補3択を数字キーで選択し、リムランド要衝15カ国の保有数で勝敗が決まります">地政学</button>
         </div>
         <span class="label">時間</span>
         <div class="seg" id="seg-time">
           <button data-v="1" type="button" title="試作用">1分</button>
           <button data-v="3" class="sel" type="button">3分</button>
-          <button data-v="15" type="button" title="長時間（地政学モードでは全土制圧が目標）">15分</button>
+          <button data-v="15" type="button" title="長時間（勝利条件はリムランド要衝15カ国）">15分</button>
         </div>
         <span class="label">CPU</span>
         <div class="seg" id="seg-cpu">
@@ -716,8 +726,7 @@ const STAPLE_OF = {
   Antarctica:'potato',
 };
 const START_COUNTRIES = { sea: ['Japan', 'USA', 'UK'], land: ['Russia', 'China', 'Germany'] };
-// 要衝セット（仕様書v0.7。リムランドはチョークポイント代表国を加えて15カ国、ハートランドはロシア分割で9カ国）
-const KEY_HEARTLAND = ['Germany','Poland','Ukraine','Belarus','Russia','Siberia','Kazakhstan','Mongolia','China'];
+// 要衝セット（仕様書v1.1。両陣営ともリムランド要衝15カ国の保有数を競う）
 const KEY_RIMLAND = ['UK','Denmark','Spain','Turkey','Egypt','Yemen','Iran','India','Singapore','Vietnam','Philippines','Taiwan','SouthKorea','Japan','Panama'];
 // チョークポイント要衝（主要海峡・運河ごとに代表国1つ）
 const CHOKEPOINTS = {
@@ -725,7 +734,7 @@ const CHOKEPOINTS = {
   Spain: 'ジブラルタル海峡', Turkey: 'ボスポラス海峡', Yemen: 'バブ・エル・マンデブ海峡',
   Iran: 'ホルムズ海峡', Denmark: 'デンマーク海峡', UK: '英仏海峡',
 };
-// ハートランド全土／リムランド全土（15分地政学用・暫定の振り分け。仕様書では未決定）
+// ハートランド全土／リムランド全土（チュートリアルの領域説明表示用。勝利判定には使わない）
 const HEARTLAND_FULL = ['Germany','Poland','Czechia','Slovakia','Hungary','Austria','Liechtenstein','Switzerland','Slovenia','Croatia','Bosnia','Serbia','Kosovo','Montenegro','Albania','NorthMacedonia','Greece','Romania','Bulgaria','Moldova','Ukraine','Belarus','Lithuania','Latvia','Estonia','Russia','Siberia','Georgia','Armenia','Azerbaijan','Kazakhstan','Uzbekistan','Turkmenistan','Kyrgyzstan','Tajikistan','Afghanistan','Mongolia','China','NorthKorea','Nepal','Bhutan','Laos'];
 const RIMLAND_FULL = ['Iceland','UK','Ireland','Norway','Sweden','Finland','Denmark','Portugal','Spain','Andorra','France','Monaco','Belgium','Netherlands','Luxembourg','Italy','SanMarino','Vatican','Malta','Cyprus','Turkey','Syria','Lebanon','Israel','Jordan','Iraq','Iran','SaudiArabia','Yemen','Oman','UAE','Qatar','Bahrain','Kuwait','Pakistan','India','Bangladesh','SriLanka','Maldives','SouthKorea','Japan','Taiwan','Vietnam','Cambodia','Thailand','Myanmar','Malaysia','Singapore','Brunei','Philippines','Indonesia','TimorLeste','Panama'];
 const CPU_SPEEDS = { weak: 1.2, normal: 2.2, strong: 3.5 }; // 文字/秒
@@ -743,6 +752,9 @@ const byId = {};
 COUNTRY_DATA.forEach(c => { byId[c.id] = c; });
 const shortest = keys => Math.min(...keys.map(k => k.length));
 function needsCapital(country, faction) {
+  // リムランド要衝は、シーパワーもランドパワーの妨害を受けるため首都入力が必要。
+  // 要衝以外の沿岸国は従来どおりシーパワー国名のみ。
+  if (KEY_RIMLAND.includes(country.id)) return true;
   return faction === 'sea' ? country.type === 'land' : country.type === 'coast';
 }
 // 制圧に必要な入力フェーズ列を返す
@@ -820,21 +832,16 @@ function generateCandidates(state, player, rng) {
   return picked.map((id, i) => ({ countryId: id, digit: digits[i] }));
 }
 function keySetFor(player, durationMin) {
-  if (durationMin >= 15) return player.faction === 'land' ? HEARTLAND_FULL : RIMLAND_FULL;
-  return player.faction === 'land' ? KEY_HEARTLAND : KEY_RIMLAND;
+  return KEY_RIMLAND; // 15分モード・両モード共通
 }
 function holdingCount(state, player, durationMin) {
   return keySetFor(player, durationMin).filter(id => state.owner[id] === player.id).length;
 }
-function holdingRate(state, player, durationMin) {
-  const set = keySetFor(player, durationMin);
-  return holdingCount(state, player, durationMin) / set.length;
-}
-// ---- 勢力単位の勝敗判定（v1.0）----
-// 最後の勝利は「シーパワーの勝利」か「ランドパワーの勝利」。同点は引き分け。
+// ---- 勢力単位の勝敗判定（v1.1）----
+// 両陣営ともリムランド要衝15カ国の保有数を競う。15すべてで即時勝利、
+// 時間切れは保有数が多い陣営の勝利、同数なら引き分け。
 function keySetForFaction(faction, durationMin) {
-  if (durationMin >= 15) return faction === 'land' ? HEARTLAND_FULL : RIMLAND_FULL;
-  return faction === 'land' ? KEY_HEARTLAND : KEY_RIMLAND;
+  return KEY_RIMLAND;
 }
 function factionPlayers(state, faction) {
   return state.players.filter(p => p.faction === faction);
@@ -847,22 +854,15 @@ function factionHoldingCount(state, faction, durationMin) {
   const ids = new Set(factionPlayers(state, faction).map(p => p.id));
   return keySetForFaction(faction, durationMin).filter(id => ids.has(state.owner[id])).length;
 }
-function factionHoldingRate(state, faction, durationMin) {
-  const set = keySetForFaction(faction, durationMin);
-  return factionHoldingCount(state, faction, durationMin) / set.length;
-}
-// 勢力の判定指標: 地政学=要衝保有率、初心者=領地数合計
+// 勢力の判定指標: 地政学・初心者ともリムランド要衝15カ国の保有数
 function factionMetric(state, faction) {
-  return state.mode === 'geopolitics'
-    ? factionHoldingRate(state, faction, state.durationMin)
-    : factionTerritoryCount(state, faction);
+  return factionHoldingCount(state, faction, state.durationMin);
 }
-// 即時勝利した勢力があれば返す（地政学モードのみ、勢力合計で全制圧）
+// 即時勝利した勢力があれば返す（両モード共通、勢力合計で15カ国すべて）
 function instantWinnerFaction(state) {
-  if (state.mode !== 'geopolitics') return null;
   for (const faction of ['sea', 'land']) {
     if (factionPlayers(state, faction).length &&
-        factionHoldingRate(state, faction, state.durationMin) >= 1) return faction;
+        factionHoldingCount(state, faction, state.durationMin) >= KEY_RIMLAND.length) return faction;
   }
   return null;
 }
@@ -874,7 +874,7 @@ function winnerFactionAtTimeUp(state) {
   return sea > land ? 'sea' : 'land';
 }
 // ---- プレイヤー採点（v1.0）----
-// 領地1カ国=100点、要衝1カ国=+300点（自勢力の要衝セット。15分は全土セット）、
+// 領地1カ国=100点、リムランド要衝1カ国=+300点（15分も同じ15カ国）、
 // 制圧1回=+50点（オフラインのみ。オンラインは全員共通に計算できる領地・要衝のみ）。
 // 正確さは点数に含めず、自分の分だけ別表示する（公平のため）。
 const SCORE_RULES = { territory: 100, keypoint: 300, capture: 50 };
@@ -925,7 +925,7 @@ function chooseCpuTarget(state, cpu, rng) {
   if (state.mode === 'beginner') return chooseRandomTarget(state, cpu, rng);
   const frontier = frontierOf(state, cpu.id);
   if (frontier.length === 0) return null;
-  const keySet = new Set(state.mode === 'geopolitics' ? keySetFor(cpu, state.durationMin) : []);
+  const keySet = new Set(KEY_RIMLAND);
   const scored = frontier.map(f => {
     const c = byId[f.id];
     let score = costFor(c, cpu.faction, state.owner[f.id], cpu.id);
@@ -1021,7 +1021,7 @@ function romajiIsComplete(typed, keys) {
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'v2026.12.24.1';
+const APP_VERSION = 'v2026.12.24.2';
 const $ = id => document.getElementById(id);
 $('app-version').textContent = APP_VERSION;
 const setup = { mode: 'geopolitics', durationMin: 3, cpuCount: 1, cpuStrength: 'normal', faction: 'sea', startId: 'Japan' };
@@ -1239,8 +1239,8 @@ function ttsEnsureLoad() {
 function ttsText(text) {
   return String(text)
     // 分数（4/15等）は読み間違えるため、達成率のパーセントで読む
-    .replace(/(リムランド封鎖|ハートランド支配)は\s*(\d+)\/(\d+)/g,
-      (m, label, n, total) => `${label}を${Math.round(Number(n) / Number(total) * 100)}％達成しました`)
+    .replace(/リムランド要衝\s*(\d+)\/(\d+)/g,
+      (m, n, total) => `リムランド要衝を${Math.round(Number(n) / Number(total) * 100)}％達成しました`)
     .replace(/要衝\s*(\d+)\/(\d+)/g,
       (m, n, total) => `要衝を${Math.round(Number(n) / Number(total) * 100)}％達成しました`)
     .replace(/★/g, '星')
@@ -1324,13 +1324,8 @@ function ttsSpeakFallback(text) {
 // ---- 勢力表示・戦況アナウンスの共通ヘルパー ----
 const factionLabel = f => f === 'sea' ? 'シーパワー' : 'ランドパワー';
 function factionSummaryLine(state) {
-  return ['sea', 'land'].map(f => {
-    if (state.mode === 'geopolitics') {
-      const set = keySetForFaction(f, state.durationMin);
-      return `${factionLabel(f)} 要衝 ${factionHoldingCount(state, f, state.durationMin)}/${set.length}`;
-    }
-    return `${factionLabel(f)} 領地 ${factionTerritoryCount(state, f)}`;
-  }).join(' ／ ');
+  return `リムランド要衝 シーパワー ${factionHoldingCount(state, 'sea', state.durationMin)}/${KEY_RIMLAND.length}` +
+    ` 対 ランドパワー ${factionHoldingCount(state, 'land', state.durationMin)}/${KEY_RIMLAND.length}`;
 }
 function narrateAdvantage() {
   if (!G || !G.playing) return;
@@ -1339,7 +1334,8 @@ function narrateAdvantage() {
   if (G.advantageSign === undefined) { G.advantageSign = sign; return; }
   if (sign !== 0 && sign !== G.advantageSign) {
     G.advantageSign = sign;
-    narrate(`${factionLabel(sign > 0 ? 'sea' : 'land')}が優勢になりました。`,
+    narrate(`${factionLabel(sign > 0 ? 'sea' : 'land')}が優勢になりました。` +
+      `リムランド要衝はシーパワー${factionHoldingCount(G, 'sea', G.durationMin)}、ランドパワー${factionHoldingCount(G, 'land', G.durationMin)}です。`,
       { key: 'advantage', minIntervalMs: 15000 });
   } else if (sign !== 0) {
     G.advantageSign = sign;
@@ -1349,8 +1345,7 @@ function narrateCapture(capturer, countryId, prevOwner) {
   if (!G || !capturer) return;
   const country = byId[countryId];
   if (!country) return;
-  const isKey = G.mode === 'geopolitics' &&
-    keySetForFaction(capturer.faction, G.durationMin).includes(countryId);
+  const isKey = KEY_RIMLAND.includes(countryId);
   if (prevOwner === G.myId && capturer.id !== G.myId) {
     narrate(`${country.name}を奪われました。`, { priority: true, key: 'lost', minIntervalMs: 4000 });
   } else if (isKey && capturer.id === G.myId) {
@@ -1372,6 +1367,93 @@ function narrateTimeLeft() {
     narrate('残り30秒です。', { priority: true });
   }
 }
+
+// ---- 小さいキーボード（次に打つキーを光らせる） ----
+const KB_ROWS = ['1234567890-', 'qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
+let keyboardEnabled = true;
+try {
+  const savedKeyboard = localStorage.getItem('wtw-mini-keyboard');
+  if (savedKeyboard !== null) keyboardEnabled = savedKeyboard !== 'off';
+} catch (e) { /* localStorageが使えない環境では初期値ON */ }
+function buildMiniKeyboard() {
+  const box = $('mini-keyboard');
+  if (!box || box.childElementCount) return;
+  KB_ROWS.forEach(row => {
+    const rowEl = document.createElement('div');
+    rowEl.className = 'kb-row';
+    [...row].forEach(key => {
+      const keyEl = document.createElement('div');
+      keyEl.className = 'kb-key';
+      keyEl.dataset.key = key;
+      keyEl.textContent = key;
+      rowEl.appendChild(keyEl);
+    });
+    if (row === 'zxcvbnm') {
+      const space = document.createElement('div');
+      space.className = 'kb-key wide';
+      space.dataset.key = ' ';
+      space.textContent = 'SPACE';
+      rowEl.appendChild(space);
+    }
+    box.appendChild(rowEl);
+  });
+}
+function nextKeyboardKeys() {
+  const keys = new Set();
+  if (!G || !G.playing || G.finished) return keys;
+  if (TUT.active && TUT.step && TUT.step.kind === 'message') {
+    keys.add(' ');
+    return keys;
+  }
+  if (!G.target) {
+    (G.candidates || []).forEach(c => keys.add(String(c.digit)));
+    return keys;
+  }
+  const phase = currentPhase();
+  if (!phase) return keys;
+  phase.keys.forEach(key => {
+    expandRomajiVariants(key).forEach(variant => {
+      if (variant.startsWith(G.typed) && variant.length > G.typed.length) {
+        keys.add(variant[G.typed.length].toLowerCase());
+      }
+    });
+  });
+  return keys;
+}
+function renderMiniKeyboard() {
+  buildMiniKeyboard();
+  const box = $('mini-keyboard');
+  if (!box) return;
+  box.classList.toggle('hidden', !keyboardEnabled);
+  const next = keyboardEnabled ? nextKeyboardKeys() : new Set();
+  box.querySelectorAll('.kb-key').forEach(el => {
+    el.classList.toggle('next', next.has(el.dataset.key));
+  });
+}
+function syncKeyboardButtons() {
+  ['btn-keyboard', 'btn-keyboard-setup'].forEach(id => {
+    const btn = $(id);
+    if (!btn) return;
+    btn.textContent = 'キーボード: ' + (keyboardEnabled ? 'ON' : 'OFF');
+    btn.setAttribute('aria-pressed', keyboardEnabled ? 'true' : 'false');
+  });
+}
+function setKeyboardEnabled(enabled) {
+  keyboardEnabled = !!enabled;
+  try { localStorage.setItem('wtw-mini-keyboard', keyboardEnabled ? 'on' : 'off'); } catch (e) {}
+  syncKeyboardButtons();
+  renderMiniKeyboard();
+}
+['btn-keyboard', 'btn-keyboard-setup'].forEach(id => {
+  const btn = $(id);
+  if (btn) btn.addEventListener('click', e => {
+    setKeyboardEnabled(!keyboardEnabled);
+    e.currentTarget.blur();
+  });
+});
+buildMiniKeyboard();
+syncKeyboardButtons();
+renderMiniKeyboard();
 // ---- セットアップ画面 ----
 function segWire(id, key, parse) {
   $(id).querySelectorAll('button').forEach(b => {
@@ -1675,7 +1757,7 @@ function handleEvents(events) {
       }
     }
     if (ev.type === 'instantWin') {
-      finishGame(ev.faction, 'geopolitics');
+      finishGame(ev.faction, 'keypoints_complete');
     }
   }
 }
@@ -1741,18 +1823,14 @@ function resultRowsHtml() {
     const members = factionPlayers(G, f);
     if (!members.length) return '';
     const score = scoreForFaction(G, f, { includeCaptures });
-    const detail = G.mode === 'geopolitics'
-      ? `要衝 ${factionHoldingCount(G, f, G.durationMin)}/${keySetForFaction(f, G.durationMin).length}・領地 ${factionTerritoryCount(G, f)}`
-      : `領地 ${factionTerritoryCount(G, f)}`;
+    const detail = `リムランド要衝 ${factionHoldingCount(G, f, G.durationMin)}/${KEY_RIMLAND.length}・領地 ${factionTerritoryCount(G, f)}`;
     return `<div class="result-row"><b>${factionLabel(f)}</b> ${detail} ／ <b>${score}点</b></div>`;
   }).join('');
   const playerRows = [...G.players]
     .sort((a, b) => scoreForPlayer(G, b, { includeCaptures }) - scoreForPlayer(G, a, { includeCaptures }))
     .map(p => {
       const terr = territoryOf(G, p.id).length;
-      const gauge = G.mode === 'geopolitics'
-        ? ` ／ ${p.faction === 'land' ? 'ハートランド支配' : 'リムランド封鎖'} ${holdingCount(G, p, G.durationMin)}/${keySetFor(p, G.durationMin).length}`
-        : '';
+      const gauge = ` ／ リムランド要衝 ${holdingCount(G, p, G.durationMin)}/${KEY_RIMLAND.length}`;
       const caps = includeCaptures ? ` ／ 制圧 ${p.captures || 0}回` : '';
       const score = scoreForPlayer(G, p, { includeCaptures });
       return `<div class="result-row"><span class="dot" style="background:${p.color}"></span>${escHtml(p.name)}（${p.faction === 'sea' ? '海洋' : '大陸'}）領地 ${terr}${gauge}${caps} ／ <b>${score}点</b>${p.alive ? '' : '（脱落）'}</div>`;
@@ -1781,18 +1859,18 @@ function finishGame(winnerFaction, reason) {
   const myFaction = me() ? me().faction : null;
   if (winnerFaction && winnerFaction === myFaction) sfx.win();
   else if (winnerFaction) sfx.lose();
-  const reasonText = reason === 'geopolitics'
-    ? (winnerFaction === 'land' ? 'ハートランド要衝を勢力で全制圧' : 'リムランド要衝を勢力で全制圧')
-    : '時間切れ判定（勢力単位）';
+  const reasonText = reason === 'keypoints_complete'
+    ? 'リムランド要衝15カ国を勢力で全制圧'
+    : '時間切れ判定（リムランド要衝の保有数）';
   showFactionResult(winnerFaction, reasonText);
   narrate(!winnerFaction ? '引き分けです。' : `${factionLabel(winnerFaction)}の勝利です。`,
     { priority: true });
   $('result-screen').classList.remove('hidden');
   renderMap();
+  renderMiniKeyboard();
 }
 // ---- 結果を画像（PNG）で保存 ----
 function buildResultSvg() {
-  const geo = G.mode === 'geopolitics';
   let paths = '';
   COUNTRY_DATA.forEach(c => {
     const ownerId = G.owner[c.id];
@@ -1800,7 +1878,7 @@ function buildResultSvg() {
     paths += `<path d="${c.path}" fill="${fill}" stroke="#2c3e50" stroke-width="0.5"/>`;
   });
   let anchors = '';
-  if (geo) {
+  {
     COUNTRY_DATA.forEach(c => {
       if (KEY_RIMLAND.includes(c.id)) {
         anchors += `<text x="${c.x}" y="${c.y + 4}" font-size="13" font-weight="bold" fill="#ffffff" stroke="#1a252f" stroke-width="0.7" text-anchor="middle">★</text>`;
@@ -2008,9 +2086,7 @@ function saveResultImage() {
     ctx.font = 'bold 30px sans-serif';
     ['sea', 'land'].forEach(f => {
       if (!factionPlayers(G, f).length) return;
-      const detail = G.mode === 'geopolitics'
-        ? `要衝 ${factionHoldingCount(G, f, G.durationMin)}/${keySetForFaction(f, G.durationMin).length}・領地 ${factionTerritoryCount(G, f)}`
-        : `領地 ${factionTerritoryCount(G, f)}`;
+      const detail = `リムランド要衝 ${factionHoldingCount(G, f, G.durationMin)}/${KEY_RIMLAND.length}・領地 ${factionTerritoryCount(G, f)}`;
       ctx.fillStyle = f === 'sea' ? '#85c1e9' : '#f1948a';
       ctx.fillText(`${factionLabel(f)} ${detail} ／ ${scoreForFaction(G, f, { includeCaptures })}点`, 180, y, 1140);
       y += 44;
@@ -2020,9 +2096,7 @@ function saveResultImage() {
       .sort((a, b) => scoreForPlayer(G, b, { includeCaptures }) - scoreForPlayer(G, a, { includeCaptures }))
       .forEach(p => {
         const terr = territoryOf(G, p.id).length;
-        const gauge = G.mode === 'geopolitics'
-          ? ` ／ ${p.faction === 'land' ? 'ハートランド支配' : 'リムランド封鎖'} ${holdingCount(G, p, G.durationMin)}/${keySetFor(p, G.durationMin).length}`
-          : '';
+        const gauge = ` ／ リムランド要衝 ${holdingCount(G, p, G.durationMin)}/${KEY_RIMLAND.length}`;
         const caps = includeCaptures ? ` ／ 制圧 ${p.captures || 0}回` : '';
         ctx.fillStyle = p.color;
         ctx.beginPath();
@@ -2036,7 +2110,7 @@ function saveResultImage() {
     ctx.fillStyle = '#bdc3c7';
     ctx.fillText(scoreRuleText(G.online), 180, y + 4, 1140);
     y += 38;
-    if (G.mode === 'geopolitics') {
+    {
       ctx.font = '24px sans-serif';
       ctx.fillStyle = '#ffffff';
       ctx.fillText('★＝リムランド要衝15カ国　⚓＝チョークポイント要衝', 180, y + 6, 1140);
@@ -2072,7 +2146,7 @@ function initMap() {
     path.appendChild(title);
     svg.appendChild(path);
   });
-  // リムランド要衝の★とチョークポイントの⚓表示（地政学モードでのみ表示。renderMapで切替）
+  // リムランド要衝の★とチョークポイントの⚓表示（両モードで表示）
   COUNTRY_DATA.forEach(c => {
     if (KEY_RIMLAND.includes(c.id)) {
       const star = document.createElementNS('http://www.w3.org/2000/svg', 'text');
@@ -2093,15 +2167,14 @@ function initMap() {
 }
 function renderMap() {
   if (!G) return;
-  const geo = G.mode === 'geopolitics';
-  $('map-legend').classList.toggle('hidden', !geo);
+  $('map-legend').classList.remove('hidden');
   KEY_RIMLAND.forEach(id => {
     const star = document.getElementById('key-star-' + id);
-    if (star) star.style.display = geo ? '' : 'none';
+    if (star) star.style.display = '';
   });
   Object.keys(CHOKEPOINTS).forEach(id => {
     const t = document.getElementById('choke-' + id);
-    if (t) t.style.display = geo ? '' : 'none';
+    if (t) t.style.display = '';
   });
   const attacking = {}; // countryId -> player
   G.players.forEach(p => { if (p.isCpu && p.targetId) attacking[p.targetId] = p; });
@@ -2172,6 +2245,7 @@ function renderMapTargetLabels() {
   }
 }
 function renderCandidates() {
+  renderMiniKeyboard();
   const box = $('candidates');
   box.innerHTML = '';
   if (!me().alive) { box.innerHTML = '<div class="hint">脱落しました。観戦中…</div>'; return; }
@@ -2189,8 +2263,7 @@ function renderCandidates() {
     const breakdown = costBreakdown(c, me().faction, ownerId, G.myId);
     const div = document.createElement('div');
     div.className = 'candidate-card';
-    const keyNote = G.mode !== 'geopolitics' ? ''
-      : CHOKEPOINTS[c.id] ? `／⚓チョークポイント（${CHOKEPOINTS[c.id]}）`
+    const keyNote = CHOKEPOINTS[c.id] ? `／⚓チョークポイント（${CHOKEPOINTS[c.id]}）`
       : KEY_RIMLAND.includes(c.id) ? '／★リムランド要衝' : '';
     div.innerHTML = `<span class="digit">${cand.digit}</span> <b>${c.name}</b>` +
       `<small>${ownerLabel}／${breakdown}／約${cost}打${keyNote}</small>`;
@@ -2198,6 +2271,7 @@ function renderCandidates() {
   });
 }
 function renderTarget() {
+  renderMiniKeyboard();
   const phase = currentPhase();
   if (!G.target || !phase) {
     $('target-jp').textContent = !me().alive ? '観戦中'
@@ -2234,22 +2308,17 @@ function renderCpuProgress() {
   wrap.classList.remove('hidden');
 }
 function renderPlayers() {
-  const factionSummary = `<div class="faction-summary">` + ['sea', 'land'].map(f => {
-    if (!factionPlayers(G, f).length) return '';
-    const detail = G.mode === 'geopolitics'
-      ? `要衝 ${factionHoldingCount(G, f, G.durationMin)}/${keySetForFaction(f, G.durationMin).length}`
-      : `領地 ${factionTerritoryCount(G, f)}`;
-    return `<span class="${f}">${factionLabel(f)} ${detail}</span>`;
-  }).join('') + `</div>`;
+  const factionSummary = `<div class="faction-summary">` +
+    `<span>リムランド要衝</span>` +
+    `<span class="sea">シーパワー ${factionHoldingCount(G, 'sea', G.durationMin)}/${KEY_RIMLAND.length}</span>` +
+    `<span>対</span>` +
+    `<span class="land">ランドパワー ${factionHoldingCount(G, 'land', G.durationMin)}/${KEY_RIMLAND.length}</span>` +
+    `</div>`;
   $('players').innerHTML = factionSummary + G.players.map(p => {
     const terr = territoryOf(G, p.id).length;
-    let gauge = '';
-    if (G.mode === 'geopolitics') {
-      const set = keySetFor(p, G.durationMin);
-      const n = holdingCount(G, p, G.durationMin);
-      gauge = `<div class="gauge-label">${p.faction === 'land' ? 'ハートランド支配' : 'リムランド封鎖'} ${n}/${set.length}</div>` +
-        `<div class="gauge"><div style="width:${Math.round(n / set.length * 100)}%;background:${p.color}"></div></div>`;
-    }
+    const n = holdingCount(G, p, G.durationMin);
+    const gauge = `<div class="gauge-label">リムランド要衝 ${n}/${KEY_RIMLAND.length}</div>` +
+      `<div class="gauge"><div style="width:${Math.round(n / KEY_RIMLAND.length * 100)}%;background:${p.color}"></div></div>`;
     return `<div class="player-card${p.alive ? '' : ' dead'}">
       <span class="dot" style="background:${p.color}"></span><b>${p.name}</b>
       <small>${p.faction === 'sea' ? '海洋' : '大陸'}</small> 領地 ${terr}${p.alive ? '' : '（脱落）'}${gauge}</div>`;
@@ -2265,6 +2334,7 @@ function renderAll() {
   renderMap();
   renderPlayers();
   renderCpuProgress();
+  renderMiniKeyboard();
 }
 // ===== チュートリアル（台本固定・約2分） =====
 // マップ上の大きな指示文で「次にやること」を1つだけ示し、実際に操作してもらう。
@@ -2282,15 +2352,19 @@ const TUT_STEPS = [
     highlight: 'SouthKorea', targetId: 'SouthKorea',
     candidates: [{ countryId: 'SouthKorea', digit: 3 }, { countryId: 'Taiwan', digit: 5 }, { countryId: 'Siberia', digit: 8 }] },
   { kind: 'type', instruction: '国名を打ってください',
-    advisor: '参謀「表示されたローマ字をそのまま打ってください」', highlight: 'SouthKorea', targetId: 'SouthKorea' },
+    advisor: '参謀「表示されたローマ字をそのまま打ってください。韓国は要衝なので、首都も必要です」',
+    highlight: 'SouthKorea', targetId: 'SouthKorea',
+    phaseInstructions: ['国名を打ってください', '首都も打ってください'] },
   { kind: 'message', instruction: '制圧しました！ 領地が広がりました', highlight: 'SouthKorea',
     advisor: '参謀「国を取るたびに、攻略できる範囲が広がります」' },
   { kind: 'select', instruction: '★は要衝です。台湾を攻めましょう', regionGlow: 'rimland',
-    advisor: '参謀「青く光る沿岸地帯、大陸を囲むリムランドです。白い★の国を集めて、ランドパワーを封じ込めるのがシーパワーの目標です」',
+    advisor: '参謀「青く光る沿岸地帯、大陸を囲むリムランドです。両陣営とも、白い★の要衝15カ国を多く取った方が勝ちます。すべて取れば即時勝利です」',
     highlight: 'Taiwan', targetId: 'Taiwan',
     candidates: [{ countryId: 'Taiwan', digit: 5 }, { countryId: 'NorthKorea', digit: 2 }, { countryId: 'Siberia', digit: 8 }] },
   { kind: 'type', instruction: '台湾の国名を打ってください',
-    advisor: '参謀「要衝を取ると、勢力のゲージが進みます」', highlight: 'Taiwan', targetId: 'Taiwan' },
+    advisor: '参謀「要衝を狙うとランドパワーの妨害が入るため、シーパワーも首都が必要です」',
+    highlight: 'Taiwan', targetId: 'Taiwan',
+    phaseInstructions: ['台湾の国名を打ってください', '首都も打ってください'] },
   { kind: 'select', instruction: '内陸の国は、首都も打つ必要があります',
     advisor: '参謀「赤い中国はランドパワーです。その北の内陸、モンゴルを攻略しましょう」',
     highlight: 'Mongolia', targetId: 'Mongolia',
@@ -2303,15 +2377,15 @@ const TUT_STEPS = [
     advisor: '参謀「赤い国がランドパワーです。仲間のアメリカが守っていたフィリピンが落ちました」',
     onEnter: () => { G.owner.Philippines = 1; sfx.warn(); setTimeout(() => sfx.lose(), 250); logMsg('ランドパワーがフィリピンを制圧'); } },
   { kind: 'select', instruction: 'フィリピンをとりかえしましょう。',
-    advisor: '参謀「取り返すには、主食も打つ必要があります。主食は米です」',
+    advisor: '参謀「取り返すには、首都と主食も打つ必要があります。主食は米です」',
     highlight: 'Philippines', targetId: 'Philippines',
     candidates: [{ countryId: 'Philippines', digit: 6 }, { countryId: 'NorthKorea', digit: 2 }, { countryId: 'Siberia', digit: 8 }] },
   { kind: 'type', instruction: 'フィリピンの国名を打ってください',
     advisor: '参謀「主食が長い国ほど、取り返しにくい要塞になります」',
     highlight: 'Philippines', targetId: 'Philippines',
-    phaseInstructions: ['フィリピンの国名を打ってください', '主食も打ってください'] },
+    phaseInstructions: ['フィリピンの国名を打ってください', '首都も打ってください', '主食も打ってください'] },
   { kind: 'message', instruction: '勝つのは、あなた個人ではなく勢力です', gauge: true, regionGlow: 'rimland',
-    advisor: () => { const set = keySetForFaction('sea', G.durationMin); const pct = Math.round(factionHoldingCount(G, 'sea', G.durationMin) / set.length * 100); return `参謀「今回、リムランド封鎖を${pct}％達成しました。仲間と力を合わせて、★の国をすべて集めればシーパワーの勝利です」`; } },
+    advisor: () => { const sea = factionHoldingCount(G, 'sea', G.durationMin); const land = factionHoldingCount(G, 'land', G.durationMin); const pct = Math.round(sea / KEY_RIMLAND.length * 100); return `参謀「今回、シーパワーはリムランド要衝を${pct}％達成しました（${sea}対${land}）。時間切れで多い陣営が勝ち、15カ国すべて取れば即時勝利です」`; } },
   { kind: 'finish', instruction: '準備は整いました。世界へ出発しましょう',
     advisor: '参謀「まずは初心者モードがおすすめです。慣れたら地政学モードとオンライン対戦へどうぞ」' },
 ];
@@ -2376,6 +2450,7 @@ function tutShowStep(index) {
 function tutRender() {
   const step = TUT.step;
   renderAll();
+  renderMiniKeyboard();
   renderCandidates();
   renderTarget();
   if (step.kind === 'message' || step.kind === 'finish') {
@@ -2986,9 +3061,9 @@ function finishOnline(state) {
   G.pendingAttack = false;
   bgmSetScene('result');
   const result = state.result || { winners: [], draw: true, standings: [], reason: '' };
-  // 勝敗は勢力単位。サーバーresultが個人単位のため、ownersから勢力判定を計算して表示する。
-  // （サーバー側の即時勝利タイミングが個人単位のままだと、勢力合計で全制圧しても
-  //   サーバーが終了させない場合がある。サーバー側の勢力判定化が必要。引き渡しメモ参照）
+  // 勝敗はリムランド要衝15カ国の保有数で判定する。サーバーresultに依存しすぎず、
+  // ownersから勢力判定を計算して表示する。サーバー側も、両モード共通で
+  // 15カ国全制圧の即時終了と時間切れの保有数判定に合わせる必要がある。
   let winnerFaction = winnerFactionAtTimeUp(G);
   if (result.reason === 'last_survivor') {
     const aliveFactions = ['sea', 'land'].filter(f =>
@@ -3006,8 +3081,8 @@ function finishOnline(state) {
       { priority: true });
   }
   const reasonMap = {
-    time_up: '時間切れ判定（勢力単位）',
-    keypoints_complete: '要衝セット全制圧（勢力単位）',
+    time_up: '時間切れ判定（リムランド要衝の保有数）',
+    keypoints_complete: 'リムランド要衝15カ国を勢力で全制圧',
     last_survivor: '相手勢力の全滅',
   };
   const reasonText = reasonMap[result.reason] || result.reason || '';
