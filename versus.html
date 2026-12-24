@@ -307,7 +307,7 @@ h1{font-size:2.4rem;margin:6px 0 2px}
   </header>
   <div id="warning" class="hidden"></div>
   <div id="spectate" class="hidden">全滅しました。結果が出るまで観戦中です</div>
-  <div id="map-area"><svg id="world-map" viewBox="0 0 1000 433" preserveAspectRatio="xMidYMid meet"></svg>
+  <div id="map-area"><svg id="world-map" viewBox="45.5 -2 1000 437" preserveAspectRatio="xMidYMid meet"></svg>
     <div id="tutorial-overlay" class="hidden">
       <button id="btn-tutorial-skip" class="small-btn" type="button">スキップ</button>
       <div id="tutorial-bottom">
@@ -371,7 +371,7 @@ h1{font-size:2.4rem;margin:6px 0 2px}
       </div>
     </div>
     <div id="title-map-panel">
-      <svg id="title-map" viewBox="220 -2 870 437" preserveAspectRatio="xMidYMid meet" role="group" aria-label="開始国を選ぶ世界地図"></svg>
+      <svg id="title-map" viewBox="45.5 -2 1000 437" preserveAspectRatio="xMidYMid meet" role="group" aria-label="開始国を選ぶ世界地図"></svg>
       <div class="faction-sign land">
         <div class="sign-name">ランドパワー</div>
         <div class="sign-sub">（大陸勢力）</div>
@@ -456,7 +456,7 @@ h1{font-size:2.4rem;margin:6px 0 2px}
       <button id="btn-lobby-leave" class="small-btn" type="button">退出</button>
     </div>
     <div id="lobby-map-panel">
-      <svg id="lobby-map" viewBox="220 -2 870 437" preserveAspectRatio="xMidYMid meet" role="group" aria-label="開始国を選ぶ世界地図"></svg>
+      <svg id="lobby-map" viewBox="45.5 -2 1000 437" preserveAspectRatio="xMidYMid meet" role="group" aria-label="開始国を選ぶ世界地図"></svg>
       <div id="lobby-map-message">開始国を地図で選んでください</div>
     </div>
     <div id="lobby-bottom">
@@ -1038,7 +1038,16 @@ function romajiIsComplete(typed, keys) {
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'v2026.12.24.4';
+const APP_VERSION = 'v2026.12.24.5';
+// 世界地図の表示範囲は全画面共通。左端 x=45.5 は南米北端（コロンビア北岸）、
+// 右端 x=1045.5 は +1000 ずらしたパナマの東端に合わせる。
+const MAP_X_MIN = 45.5;
+const MAP_X_MAX = 1045.5;
+const MAP_VIEWBOX = '45.5 -2 1000 437';
+const MAP_WRAP_IDS = ['Cuba', 'Panama'];
+function mapDisplayX(country) {
+  return country.x < MAP_X_MIN ? country.x + 1000 : country.x;
+}
 const $ = id => document.getElementById(id);
 $('app-version').textContent = APP_VERSION;
 const setup = { mode: 'geopolitics', durationMin: 3, cpuCount: 1, cpuStrength: 'normal', faction: 'sea', startId: 'Japan' };
@@ -1525,10 +1534,9 @@ function buildTitleMap() {
     }
     svg.appendChild(path);
   });
-  // タイトル地図は左の余白（南米パネル）を切り取り、表示範囲を右へずらしている
-  // （viewBox x=220〜1090）。中米（キューバ・パナマ）は元データでは左端
-  // （x<50）にあるため、+1000 ずらした複製を右側（メキシコの先）に描く。
-  ['Cuba', 'Panama'].forEach(id => {
+  // 表示範囲は全画面共通（x=45.5〜1045.5）。元データで左端にある
+  // 中米（キューバ・パナマ）は +1000 ずらした複製を右端に描く。
+  MAP_WRAP_IDS.forEach(id => {
     const c = byId[id];
     if (!c) return;
     const path = document.createElementNS(NS, 'path');
@@ -1896,20 +1904,23 @@ function buildResultSvg() {
     const ownerId = G.owner[c.id];
     const fill = (ownerId === null || ownerId === undefined) ? '#95a5a6' : (playerById(G, ownerId) || {}).color || '#95a5a6';
     paths += `<path d="${c.path}" fill="${fill}" stroke="#2c3e50" stroke-width="0.5"/>`;
+    if (MAP_WRAP_IDS.includes(c.id)) {
+      paths += `<path d="${c.path}" fill="${fill}" stroke="#2c3e50" stroke-width="0.5" transform="translate(1000 0)"/>`;
+    }
   });
   let anchors = '';
   {
     COUNTRY_DATA.forEach(c => {
       if (KEY_RIMLAND.includes(c.id)) {
-        anchors += `<text x="${c.x}" y="${c.y + 4}" font-size="13" font-weight="bold" fill="#ffffff" stroke="#1a252f" stroke-width="0.7" text-anchor="middle">★</text>`;
+        anchors += `<text x="${mapDisplayX(c)}" y="${c.y + 4}" font-size="13" font-weight="bold" fill="#ffffff" stroke="#1a252f" stroke-width="0.7" text-anchor="middle">★</text>`;
       }
       if (CHOKEPOINTS[c.id]) {
-        anchors += `<text x="${c.x + 10}" y="${c.y + 4}" font-size="10" fill="#f1c40f" stroke="#1a252f" stroke-width="0.6" text-anchor="middle">⚓</text>`;
+        anchors += `<text x="${mapDisplayX(c) + 10}" y="${c.y + 4}" font-size="10" fill="#f1c40f" stroke="#1a252f" stroke-width="0.6" text-anchor="middle">⚓</text>`;
       }
     });
   }
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 433" width="1000" height="433">` +
-    `<rect x="0" y="0" width="1000" height="433" fill="#1a252f"/>` +
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${MAP_VIEWBOX}" width="1000" height="437">` +
+    `<rect x="${MAP_X_MIN}" y="-2" width="1000" height="437" fill="#1a252f"/>` +
     paths + anchors + `</svg>`;
 }
 // ---- 結果画像用QRコード（外部ライブラリなし・クライアント内生成） ----
@@ -2097,8 +2108,8 @@ function saveResultImage() {
   ctx.fillText(`あなたの正確さ ${accuracy}%（${G.keystrokes}打中ミス${G.errors}）`, W / 2, 218);
   const img = new Image();
   img.onload = () => {
-    // 地図（1000x433）を横幅いっぱいに描く
-    const mapW = W - 80, mapH = mapW * 433 / 1000;
+    // 地図（1000x437）を横幅いっぱいに描く
+    const mapW = W - 80, mapH = mapW * 437 / 1000;
     ctx.drawImage(img, 40, 240, mapW, mapH);
     let y = 240 + mapH + 52;
     ctx.textAlign = 'left';
@@ -2165,12 +2176,21 @@ function initMap() {
     title.textContent = c.name + (CHOKEPOINTS[c.id] ? `（⚓${CHOKEPOINTS[c.id]}）` : '');
     path.appendChild(title);
     svg.appendChild(path);
+    if (MAP_WRAP_IDS.includes(c.id)) {
+      const wrap = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      wrap.setAttribute('d', c.path);
+      wrap.setAttribute('class', 'country country-wrap');
+      wrap.setAttribute('id', 'map-' + c.id + '-wrap');
+      wrap.dataset.countryId = c.id;
+      wrap.setAttribute('transform', 'translate(1000 0)');
+      svg.appendChild(wrap);
+    }
   });
   // リムランド要衝の★とチョークポイントの⚓表示（両モードで表示）
   COUNTRY_DATA.forEach(c => {
     if (KEY_RIMLAND.includes(c.id)) {
       const star = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-      star.setAttribute('x', c.x); star.setAttribute('y', c.y + 4);
+      star.setAttribute('x', mapDisplayX(c)); star.setAttribute('y', c.y + 4);
       star.setAttribute('class', 'key-star-label');
       star.setAttribute('id', 'key-star-' + c.id);
       star.textContent = '★';
@@ -2178,7 +2198,7 @@ function initMap() {
     }
     if (!CHOKEPOINTS[c.id]) return;
     const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-    t.setAttribute('x', c.x + 10); t.setAttribute('y', c.y + 4);
+    t.setAttribute('x', mapDisplayX(c) + 10); t.setAttribute('y', c.y + 4);
     t.setAttribute('class', 'choke-label');
     t.setAttribute('id', 'choke-' + c.id);
     t.textContent = '⚓';
@@ -2199,16 +2219,18 @@ function renderMap() {
   const attacking = {}; // countryId -> player
   G.players.forEach(p => { if (p.isCpu && p.targetId) attacking[p.targetId] = p; });
   COUNTRY_DATA.forEach(c => {
-    const el = document.getElementById('map-' + c.id);
-    if (!el) return;
     const ownerId = G.owner[c.id];
-    el.setAttribute('fill', (ownerId === null || ownerId === undefined) ? '#95a5a6' : (playerById(G, ownerId) || {}).color || '#95a5a6');
-    el.classList.toggle('attacked', !!attacking[c.id]);
     const isMyTarget = !!(G.target && G.target.countryId === c.id);
-    // 自分の攻撃対象は白枠を優先し、敵の攻撃中表示（色枠）と競合させない
-    el.style.stroke = isMyTarget ? '#ffffff' : (attacking[c.id] ? attacking[c.id].color : '');
-    el.classList.toggle('my-target', isMyTarget);
-    el.classList.toggle('candidate', !G.target && G.candidates.some(x => x.countryId === c.id));
+    ['map-' + c.id, 'map-' + c.id + '-wrap'].forEach(elementId => {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      el.setAttribute('fill', (ownerId === null || ownerId === undefined) ? '#95a5a6' : (playerById(G, ownerId) || {}).color || '#95a5a6');
+      el.classList.toggle('attacked', !!attacking[c.id]);
+      // 自分の攻撃対象は白枠を優先し、敵の攻撃中表示（色枠）と競合させない
+      el.style.stroke = isMyTarget ? '#ffffff' : (attacking[c.id] ? attacking[c.id].color : '');
+      el.classList.toggle('my-target', isMyTarget);
+      el.classList.toggle('candidate', !G.target && G.candidates.some(x => x.countryId === c.id));
+    });
   });
   renderMapTargetLabels();
 }
@@ -2226,7 +2248,7 @@ function renderMapTargetLabels() {
     const c = byId[G.target.countryId];
     const label = `攻撃中：${c.name}`;
     const w = label.length * 16 + 20, h = 26;
-    const x = Math.max(4, Math.min(1000 - w - 4, c.x - w / 2));
+    const x = Math.max(MAP_X_MIN + 4, Math.min(MAP_X_MAX - w - 4, mapDisplayX(c) - w / 2));
     const y = c.y - 44 >= 4 ? c.y - 44 : Math.min(433 - h - 4, c.y + 18);
     const g = document.createElementNS(NS, 'g');
     g.setAttribute('id', 'my-target-label');
@@ -2253,10 +2275,10 @@ function renderMapTargetLabels() {
       if (!c) return;
       const cy = Math.max(14, c.y - 16);
       const circle = document.createElementNS(NS, 'circle');
-      circle.setAttribute('cx', c.x); circle.setAttribute('cy', cy); circle.setAttribute('r', '10');
+      circle.setAttribute('cx', mapDisplayX(c)); circle.setAttribute('cy', cy); circle.setAttribute('r', '10');
       circle.setAttribute('class', 'candidate-map-badge');
       const text = document.createElementNS(NS, 'text');
-      text.setAttribute('x', c.x); text.setAttribute('y', cy + 4);
+      text.setAttribute('x', mapDisplayX(c)); text.setAttribute('y', cy + 4);
       text.setAttribute('class', 'candidate-map-digit');
       text.textContent = cand.digit;
       g.appendChild(circle); g.appendChild(text);
@@ -2510,13 +2532,16 @@ function tutRender() {
     if (star) star.style.fontSize = (step.highlight === id) ? '26px' : '';
   });
   if (step.highlight && byId[step.highlight]) {
-    const el = document.getElementById('map-' + step.highlight);
-    if (el) el.classList.add('tutorial-target');
+    ['map-' + step.highlight, 'map-' + step.highlight + '-wrap'].forEach(elementId => {
+      const el = document.getElementById(elementId);
+      if (el) el.classList.add('tutorial-target');
+    });
     const c = byId[step.highlight];
-    const sx = Math.max(30, Math.min(970, c.x + 85));
+    const displayX = mapDisplayX(c);
+    const sx = Math.max(MAP_X_MIN + 30, Math.min(MAP_X_MAX - 30, displayX + 85));
     const sy = Math.max(25, c.y - 60);
-    const angle = Math.atan2(c.y - sy, c.x - sx);
-    const tipX = c.x - Math.cos(angle) * 14, tipY = c.y - Math.sin(angle) * 14;
+    const angle = Math.atan2(c.y - sy, displayX - sx);
+    const tipX = displayX - Math.cos(angle) * 14, tipY = c.y - Math.sin(angle) * 14;
     const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
     g.setAttribute('id', 'tutorial-arrow');
     const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
@@ -2553,6 +2578,15 @@ function tutRenderRegionGlow(svg, kind) {
     path.setAttribute('class', 'tutorial-region-glow-path');
     path.dataset.countryId = id;
     g.appendChild(path);
+    if (MAP_WRAP_IDS.includes(id)) {
+      const wrap = document.createElementNS(NS, 'path');
+      wrap.setAttribute('d', byId[id].path);
+      wrap.setAttribute('fill', 'none');
+      wrap.setAttribute('class', 'tutorial-region-glow-path');
+      wrap.dataset.countryId = id;
+      wrap.setAttribute('transform', 'translate(1000 0)');
+      g.appendChild(wrap);
+    }
   });
   // ★表示より下、国の塗りより上に置く
   const firstStar = svg.querySelector('.key-star-label');
@@ -3192,8 +3226,8 @@ function buildLobbyMap() {
     }
     svg.appendChild(path);
   });
-  // タイトル地図と同じく、切り取った左端の中米を右側へ複製する
-  ['Cuba', 'Panama'].forEach(id => {
+  // 全画面共通の表示範囲に合わせ、左端の中米を右端へ複製する
+  MAP_WRAP_IDS.forEach(id => {
     const c = byId[id];
     if (!c) return;
     const path = document.createElementNS(NS, 'path');
