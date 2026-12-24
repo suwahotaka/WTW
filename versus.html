@@ -39,6 +39,12 @@ svg{width:100%;height:100%;display:block}
 #players{display:flex;gap:8px;flex-wrap:wrap;padding:6px 12px;background:rgba(0,0,0,.2);flex:none}
 .player-card{background:rgba(255,255,255,.06);border-radius:8px;padding:4px 10px;font-size:.92rem;min-width:170px;flex:1}
 .player-card.dead{opacity:.45}
+#players.many{gap:5px;padding:4px 8px}
+#players.many .player-card{min-width:0;flex:1 1 17%;padding:3px 7px;font-size:.78rem;line-height:1.25}
+#players.many .gauge-label{font-size:.68rem}
+#players.many .gauge{height:5px}
+#result-table.many .result-row{font-size:.9rem;margin:2px 0}
+#seg-cpu button{padding:5px 8px!important}
 .dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
 .gauge{height:8px;background:rgba(255,255,255,.15);border-radius:4px;margin-top:4px;overflow:hidden}
 .gauge>div{height:100%;transition:width .3s}
@@ -198,18 +204,18 @@ h1{font-size:2.4rem;margin:6px 0 2px}
 .lobby-col.sea .lobby-col-head h2{color:#5dade2}
 .lobby-col.settings .lobby-col-head h2{color:#f39c12}
 .lobby-col-sub{color:#d6dbdf;font-size:.8rem;white-space:nowrap}
-.lobby-cards{display:flex;flex-direction:column;gap:6px}
-.lobby-card{border:2px solid rgba(255,255,255,.35);border-radius:10px;padding:6px 10px;background:rgba(0,0,0,.28)}
+.lobby-cards{display:flex;flex-direction:column;gap:4px}
+.lobby-card{border:2px solid rgba(255,255,255,.35);border-radius:9px;padding:3px 8px;background:rgba(0,0,0,.28)}
 .lobby-card-main{display:flex;align-items:center;gap:7px;min-width:0}
 .lobby-card .dot{width:16px;height:16px;margin:0;flex:none}
-.lobby-card-name{flex:1;min-width:0;font-weight:bold;font-size:1.02rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lobby-card-name{flex:1;min-width:0;font-weight:bold;font-size:.94rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #lobby-name{flex:1;min-width:50px;padding:2px 7px;font-size:.98rem;font-weight:bold}
 .lobby-ready{flex:none;font-size:.85rem;font-weight:bold}
 .lobby-ready.ok{color:#2ecc71}
 .lobby-ready.wait{color:var(--hl)}
-.lobby-card-sub{font-size:.82rem;color:#d6dbdf;margin-left:23px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.lobby-card-sub{font-size:.76rem;color:#d6dbdf;margin-left:23px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .lobby-card-sub .small-btn{padding:1px 8px;font-size:.76rem}
-.lobby-empty{border:2px dashed rgba(255,255,255,.35);border-radius:10px;padding:6px 10px;color:#d6dbdf;margin-top:auto}
+.lobby-empty{border:2px dashed rgba(255,255,255,.35);border-radius:9px;padding:4px 8px;color:#d6dbdf;margin-top:auto}
 .lobby-empty.disabled{opacity:.55}
 .lobby-empty-main{display:flex;justify-content:space-between;align-items:center;gap:6px;font-weight:bold}
 .lobby-empty-note{font-size:.75rem;color:#95a5a6}
@@ -360,7 +366,7 @@ h1{font-size:2.4rem;margin:6px 0 2px}
         <button data-v="online" class="entrance online" type="button">
           <span class="sel-mark">● 選択中</span>
           <span class="entrance-main">オンライン対戦</span>
-          <span class="entrance-sub">今ある部屋から最大4人</span>
+          <span class="entrance-sub">今ある部屋から最大10人</span>
         </button>
       </div>
     </div>
@@ -370,13 +376,13 @@ h1{font-size:2.4rem;margin:6px 0 2px}
         <div class="sign-name">ランドパワー</div>
         <div class="sign-sub">（大陸勢力）</div>
         <div class="sign-strong">内陸の国が得意</div>
-        <div class="sign-countries">ロシア・中国・ドイツ</div>
+        <div class="sign-countries">ロシア・中国・ドイツ<br>カザフスタン・ウクライナ</div>
       </div>
       <div class="faction-sign sea">
         <div class="sign-name">シーパワー</div>
         <div class="sign-sub">（海洋勢力）</div>
         <div class="sign-strong">沿岸の国が得意</div>
-        <div class="sign-countries">日本・アメリカ・イギリス</div>
+        <div class="sign-countries">日本・アメリカ・イギリス<br>インド・オーストラリア</div>
       </div>
       <div id="title-map-message">開始国を地図で選んでください</div>
     </div>
@@ -417,9 +423,15 @@ h1{font-size:2.4rem;margin:6px 0 2px}
         </div>
         <span class="label">CPU</span>
         <div class="seg" id="seg-cpu">
-          <button data-v="1" class="sel" type="button" title="1対1">1体</button>
+          <button data-v="1" class="sel" type="button" title="2人戦">1体</button>
           <button data-v="2" type="button" title="3人戦">2体</button>
           <button data-v="3" type="button" title="4人戦">3体</button>
+          <button data-v="4" type="button" title="5人戦">4体</button>
+          <button data-v="5" type="button" title="6人戦">5体</button>
+          <button data-v="6" type="button" title="7人戦">6体</button>
+          <button data-v="7" type="button" title="8人戦">7体</button>
+          <button data-v="8" type="button" title="9人戦">8体</button>
+          <button data-v="9" type="button" title="10人戦">9体</button>
         </div>
         <span class="label">強さ</span>
         <div class="seg" id="seg-strength">
@@ -725,7 +737,12 @@ const STAPLE_OF = {
   Lesotho:'corn', Eswatini:'corn', Madagascar:'rice', Comoros:'cassava', Mauritius:'rice',
   Antarctica:'potato',
 };
-const START_COUNTRIES = { sea: ['Japan', 'USA', 'UK'], land: ['Russia', 'China', 'Germany'] };
+const MAX_PLAYERS = 10;
+const MAX_PER_FACTION = 5;
+const START_COUNTRIES = {
+  sea: ['Japan', 'USA', 'UK', 'India', 'Australia'],
+  land: ['Russia', 'China', 'Germany', 'Kazakhstan', 'Ukraine'],
+};
 // 要衝セット（仕様書v1.1。両陣営ともリムランド要衝15カ国の保有数を競う）
 const KEY_RIMLAND = ['UK','Denmark','Spain','Turkey','Egypt','Yemen','Iran','India','Singapore','Vietnam','Philippines','Taiwan','SouthKorea','Japan','Panama'];
 // チョークポイント要衝（主要海峡・運河ごとに代表国1つ）
@@ -738,10 +755,10 @@ const CHOKEPOINTS = {
 const HEARTLAND_FULL = ['Germany','Poland','Czechia','Slovakia','Hungary','Austria','Liechtenstein','Switzerland','Slovenia','Croatia','Bosnia','Serbia','Kosovo','Montenegro','Albania','NorthMacedonia','Greece','Romania','Bulgaria','Moldova','Ukraine','Belarus','Lithuania','Latvia','Estonia','Russia','Siberia','Georgia','Armenia','Azerbaijan','Kazakhstan','Uzbekistan','Turkmenistan','Kyrgyzstan','Tajikistan','Afghanistan','Mongolia','China','NorthKorea','Nepal','Bhutan','Laos'];
 const RIMLAND_FULL = ['Iceland','UK','Ireland','Norway','Sweden','Finland','Denmark','Portugal','Spain','Andorra','France','Monaco','Belgium','Netherlands','Luxembourg','Italy','SanMarino','Vatican','Malta','Cyprus','Turkey','Syria','Lebanon','Israel','Jordan','Iraq','Iran','SaudiArabia','Yemen','Oman','UAE','Qatar','Bahrain','Kuwait','Pakistan','India','Bangladesh','SriLanka','Maldives','SouthKorea','Japan','Taiwan','Vietnam','Cambodia','Thailand','Myanmar','Malaysia','Singapore','Brunei','Philippines','Indonesia','TimorLeste','Panama'];
 const CPU_SPEEDS = { weak: 1.2, normal: 2.2, strong: 3.5 }; // 文字/秒
-// 勢力色系統: シーパワー=青・緑・紫、ランドパワー=赤・茶色・オレンジ（同勢力内の順に割り当て）
+// 勢力色系統: 各勢力5色（同勢力内の順に割り当て。検討資料の色案）
 const FACTION_COLORS = {
-  sea: ['#2471a3', '#27ae60', '#8e44ad'],
-  land: ['#c0392b', '#935116', '#e67e22'],
+  sea: ['#2471a3', '#27ae60', '#8e44ad', '#16a085', '#00acc1'],
+  land: ['#c0392b', '#935116', '#e67e22', '#c2185b', '#b7950b'],
 };
 function factionColor(faction, indexInFaction) {
   const list = FACTION_COLORS[faction];
@@ -1021,7 +1038,7 @@ function romajiIsComplete(typed, keys) {
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'v2026.12.24.3';
+const APP_VERSION = 'v2026.12.24.4';
 const $ = id => document.getElementById(id);
 $('app-version').textContent = APP_VERSION;
 const setup = { mode: 'geopolitics', durationMin: 3, cpuCount: 1, cpuStrength: 'normal', faction: 'sea', startId: 'Japan' };
@@ -1471,8 +1488,10 @@ segWire('seg-strength', 'cpuStrength');
 // シーパワー開始国は青、ランドパワー開始国は赤、他は中立グレー。
 // 選択中の国も勢力色のまま塗り、白枠＋黄色「●選択中」ラベルで示す。
 const TITLE_START_LABEL_POS = {
-  UK: [466, 22], Germany: [560, 24], Russia: [580, 82],
-  China: [606, 260], Japan: [756, 230], USA: [920, 190],
+  UK: [466, 22], Germany: [560, 24], Russia: [590, 82],
+  Ukraine: [498, 106], Kazakhstan: [662, 104],
+  India: [548, 238], China: [624, 260], Japan: [756, 230],
+  Australia: [658, 420], USA: [920, 190],
 };
 const TITLE_FACTION_FILL = { sea: '#2471a3', land: '#c0392b' };
 const TITLE_FACTION_TEXT = { sea: '#5dade2', land: '#f1948a' };
@@ -1526,7 +1545,7 @@ function buildTitleMap() {
       const c = byId[id];
       const hit = document.createElementNS(NS, 'circle');
       hit.setAttribute('cx', c.x); hit.setAttribute('cy', c.y);
-      hit.setAttribute('r', 30);
+      hit.setAttribute('r', 22);
       hit.setAttribute('class', 'title-hit');
       hit.setAttribute('id', 'title-hit-' + id);
       hit.addEventListener('click', () => selectTitleStart(faction, id));
@@ -1605,9 +1624,9 @@ function startGame() {
   COUNTRY_DATA.forEach(c => { owner[c.id] = null; });
   owner[setup.startId] = 0;
   for (let i = 0; i < setup.cpuCount; i++) {
-    // 1体目は反対勢力、以降は同勢力最大3人の範囲で交互に
+    // 1体目は反対勢力、以降は同勢力最大5人の範囲で交互に（合計最大10人）
     let faction = i % 2 === 0 ? (setup.faction === 'sea' ? 'land' : 'sea') : setup.faction;
-    if (factionCount[faction] >= 3) faction = faction === 'sea' ? 'land' : 'sea';
+    if (factionCount[faction] >= MAX_PER_FACTION) faction = faction === 'sea' ? 'land' : 'sea';
     const color = factionColor(faction, factionCount[faction]);
     factionCount[faction]++;
     const pool = START_COUNTRIES[faction].filter(id => !usedStarts.has(id));
@@ -1843,6 +1862,7 @@ function showFactionResult(winnerFaction, reasonText) {
   $('result-reason').textContent = reasonText +
     ` ／ ${factionSummaryLine(G)}` +
     ` ／ あなたの正確さ ${G.keystrokes ? Math.round((1 - G.errors / G.keystrokes) * 100) : 100}%（${G.keystrokes}打中ミス${G.errors}）`;
+  $('result-table').classList.toggle('many', G.players.length > 6);
   $('result-table').innerHTML = resultRowsHtml();
   $('result-score-note').textContent = scoreRuleText(G.online);
   G.resultTitle = title;
@@ -2050,7 +2070,7 @@ function drawResultQr(ctx, W, H) {
 }
 function saveResultImage() {
   if (!G || !G.finished) return;
-  const W = 1600, H = 1360;
+  const W = 1600, H = 1360 + Math.max(0, G.players.length - 4) * 40; // 10人分でもQRと重ならない高さ
   const canvas = document.createElement('canvas');
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext('2d');
@@ -2314,6 +2334,7 @@ function renderPlayers() {
     `<span>対</span>` +
     `<span class="land">ランドパワー ${factionHoldingCount(G, 'land', G.durationMin)}/${KEY_RIMLAND.length}</span>` +
     `</div>`;
+  $('players').classList.toggle('many', G.players.length > 4);
   $('players').innerHTML = factionSummary + G.players.map(p => {
     const terr = territoryOf(G, p.id).length;
     const n = holdingCount(G, p, G.durationMin);
@@ -2741,7 +2762,7 @@ function renderRoomList(rooms) {
     return `<button class="room-row${sel}" type="button" data-code="${escHtml(r.code)}" data-locked="${r.hasPassword ? '1' : ''}">`
       + `<span class="rname">${lock}${escHtml(r.name || '名前のない部屋')}</span>`
       + `<span class="rmeta">ホスト: ${escHtml(r.hostName || '?')}</span>`
-      + `<span class="rmeta">${r.playerCount ?? '?'} / ${r.maxPlayers ?? 4}人</span>`
+      + `<span class="rmeta">${r.playerCount ?? '?'} / ${r.maxPlayers ?? MAX_PLAYERS}人</span>`
       + `<span class="rmeta">${escHtml(roomModeLabel(r.mode))}・${mins}分</span>`
       + `</button>`;
   }).join('');
@@ -3145,8 +3166,8 @@ function selectLobbyStart(faction, id) {
     return;
   }
   if (faction !== my.faction
-      && G.players.filter(p => p.faction === faction).length >= 3) {
-    lobbyError(`${factionLabel(faction)}は最大3人です`);
+      && G.players.filter(p => p.faction === faction).length >= MAX_PER_FACTION) {
+    lobbyError(`${factionLabel(faction)}は最大${MAX_PER_FACTION}人です`);
     return;
   }
   lobbyError('');
@@ -3189,7 +3210,7 @@ function buildLobbyMap() {
       const c = byId[id];
       const hit = document.createElementNS(NS, 'circle');
       hit.setAttribute('cx', c.x); hit.setAttribute('cy', c.y);
-      hit.setAttribute('r', 30);
+      hit.setAttribute('r', 22);
       hit.setAttribute('class', 'lobby-hit');
       hit.setAttribute('id', 'lobby-hit-' + id);
       hit.addEventListener('click', () => selectLobbyStart(faction, id));
@@ -3237,7 +3258,7 @@ function updateLobbyMap() {
   G.players.forEach(p => { ownerByStart[p.startCountry] = p; });
   ['sea', 'land'].forEach(faction => {
     const factionFull = faction !== my.faction
-      && G.players.filter(p => p.faction === faction).length >= 3;
+      && G.players.filter(p => p.faction === faction).length >= MAX_PER_FACTION;
     START_COUNTRIES[faction].forEach(id => {
       const owner = ownerByStart[id] || null;
       const mine = owner && owner.id === G.myId;
@@ -3302,13 +3323,13 @@ function lobbyCardHtml(p, state, host) {
 function lobbyEmptyHtml(faction, host) {
   const total = G.players.length;
   const factionCount = G.players.filter(p => p.faction === faction).length;
-  if (total >= 4) {
+  if (total >= MAX_PLAYERS) {
     return `<div class="lobby-empty disabled"><div class="lobby-empty-main">空き枠なし</div>` +
-      `<div class="lobby-empty-note">合計4人です</div></div>`;
+      `<div class="lobby-empty-note">合計${MAX_PLAYERS}人です</div></div>`;
   }
-  if (factionCount >= 3) {
+  if (factionCount >= MAX_PER_FACTION) {
     return `<div class="lobby-empty disabled"><div class="lobby-empty-main">空き枠なし</div>` +
-      `<div class="lobby-empty-note">同陣営は最大3人です</div></div>`;
+      `<div class="lobby-empty-note">同陣営は最大${MAX_PER_FACTION}人です</div></div>`;
   }
   if (!host) {
     return `<div class="lobby-empty"><div class="lobby-empty-main">空き枠</div>` +
@@ -3346,7 +3367,7 @@ function renderLobby() {
   const host = isOnlineHost();
   const humanCount = G.players.filter(p => !p.isCpu).length;
   const cpuCount = G.players.filter(p => p.isCpu).length;
-  $('lobby-count').textContent = `人間 ${humanCount}人／CPU ${cpuCount}体（最大4人）`;
+  $('lobby-count').textContent = `人間 ${humanCount}人／CPU ${cpuCount}体（最大${MAX_PLAYERS}人）`;
   // 下段左＝ランドパワー、中央＝シーパワー。陣営変更でカードは反対側へ移る
   for (const faction of ['land', 'sea']) {
     const members = G.players.filter(p => p.faction === faction);
@@ -3405,8 +3426,8 @@ function renderLobby() {
     b.addEventListener('click', () => {
       const faction = b.dataset.addCpu;
       const choice = online.lobbyCpuChoice[faction];
-      if (!choice.country || G.players.length >= 4
-          || G.players.filter(p => p.faction === faction).length >= 3
+      if (!choice.country || G.players.length >= MAX_PLAYERS
+          || G.players.filter(p => p.faction === faction).length >= MAX_PER_FACTION
           || G.players.some(p => p.startCountry === choice.country)) return;
       const pending = { faction, country: choice.country, strength: choice.strength,
         existingIds: G.players.map(p => p.id), at: Date.now() };
@@ -3427,7 +3448,7 @@ function renderLobby() {
   const seg = (key, options, current) => `<div class="seg">` + options.map(([v, label]) =>
     `<button data-setting="${key}" data-v="${v}" class="${String(current) === String(v) ? 'sel' : ''}" ${host ? '' : 'disabled'} type="button">${label}</button>`).join('') + `</div>`;
   $('lobby-settings').innerHTML =
-    `<div class="lobby-setting-row"><span class="label">形式</span>${seg('format', [['duel', '1対1'], ['ffa', '2〜4人']], st.format)}</div>` +
+    `<div class="lobby-setting-row"><span class="label">形式</span>${seg('format', [['duel', '1対1'], ['ffa', '2〜10人']], st.format)}</div>` +
     `<div class="lobby-setting-row"><span class="label">モード</span>${seg('mode', [['beginner', '初心者'], ['geopolitics', '地政学']], st.mode)}</div>` +
     `<div class="lobby-setting-row"><span class="label">時間</span>${seg('durationSec', [[60, '1分'], [180, '3分'], [900, '15分']], st.durationSec)}</div>`;
   document.querySelectorAll('[data-setting]').forEach(b => {
