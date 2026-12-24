@@ -159,18 +159,98 @@ h1{font-size:2.4rem;margin:6px 0 2px}
 .text-input{padding:7px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.3);color:#fff;font-size:1rem}
 #online-panel{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:8px}
 #online-status{color:#f9e79f;min-height:1.3em;font-size:.9rem;text-align:center;max-width:640px}
-#lobby-screen{overflow-y:auto;justify-content:flex-start;padding:14px 16px}
-#lobby-screen h1{font-size:1.5rem;margin:0}
-.lobby-box{width:min(680px,96vw);background:rgba(0,0,0,.22);border-radius:12px;padding:10px 14px;margin:7px 0}
-.lobby-box h3{margin:2px 0 8px;font-size:1rem;color:var(--hl)}
-.lobby-player{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.08);flex-wrap:wrap}
-.lobby-player:last-child{border-bottom:none}
-.lobby-player .grow{flex:1;min-width:150px}
+/* ロビー（案2改「上地図＋左右2陣営」）: 上は地図で国選び、下はランド／シー／部屋設定の3列。スクロールなし1画面 */
+#lobby-screen{overflow:hidden;justify-content:flex-start;align-items:stretch;padding:8px 12px 10px;gap:6px}
+#lobby-top{display:flex;align-items:center;gap:8px;flex:none;min-width:0}
+#lobby-top h1{font-size:clamp(1.05rem,2.6vw,1.5rem);margin:0;white-space:nowrap}
+#lobby-room-name{font-weight:bold;color:var(--hl);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lobby-count{color:#bdc3c7;font-size:.8rem;white-space:nowrap}
+#lobby-top .spacer{flex:1}
+#lobby-code-wrap{font-weight:bold;white-space:nowrap}
+#lobby-code{color:var(--hl);letter-spacing:.08em}
+#invite-link{width:min(300px,30vw);padding:5px 8px;font-size:.78rem}
+#lobby-map-panel{position:relative;flex:1 1 auto;min-height:110px;background:var(--mapbg);border:1px solid #34495e;border-radius:12px;overflow:hidden}
+#lobby-map{width:100%;height:100%;display:block}
+.lobby-country{stroke:#1a252f;stroke-width:.5}
+.lobby-start-country{cursor:pointer}
+.lobby-start-country.taken,.lobby-hit.taken,.lobby-start-label.taken{cursor:not-allowed}
+.lobby-hit{fill:transparent;cursor:pointer}
+.lobby-start-label{cursor:pointer}
+.lobby-start-label rect{fill:rgba(10,18,26,.85);stroke-width:1.6}
+.lobby-start-label text{font-size:17px;font-weight:bold;text-anchor:middle;pointer-events:none}
+#lobby-map-message{position:absolute;left:50%;transform:translateX(-50%);bottom:8px;max-width:92%;text-align:center;color:var(--hl);font-weight:bold;font-size:clamp(.78rem,1.9vw,1rem);background:rgba(0,0,0,.6);border:1.5px solid var(--hl);border-radius:9px;padding:4px 14px;pointer-events:none;white-space:nowrap}
+#lobby-bottom{display:grid;grid-template-columns:1fr 1fr .95fr;gap:10px;flex:none;align-items:stretch}
+.lobby-col{border:2px solid;border-radius:12px;padding:8px 10px;background:rgba(0,0,0,.22);display:flex;flex-direction:column;gap:6px;min-width:0}
+.lobby-col.land{border-color:#922b21;background:rgba(80,18,12,.35)}
+.lobby-col.sea{border-color:#1a5276;background:rgba(10,42,72,.35)}
+.lobby-col.settings{border-color:#34495e}
+.lobby-col-head{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.lobby-col-head h2{margin:0;font-size:clamp(1rem,2.2vw,1.25rem);white-space:nowrap}
+.lobby-col.land .lobby-col-head h2{color:#f1948a}
+.lobby-col.sea .lobby-col-head h2{color:#5dade2}
+.lobby-col.settings .lobby-col-head h2{color:#f39c12}
+.lobby-col-sub{color:#d6dbdf;font-size:.8rem;white-space:nowrap}
+.lobby-cards{display:flex;flex-direction:column;gap:6px}
+.lobby-card{border:2px solid rgba(255,255,255,.35);border-radius:10px;padding:6px 10px;background:rgba(0,0,0,.28)}
+.lobby-card-main{display:flex;align-items:center;gap:7px;min-width:0}
+.lobby-card .dot{width:16px;height:16px;margin:0;flex:none}
+.lobby-card-name{flex:1;min-width:0;font-weight:bold;font-size:1.02rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#lobby-name{flex:1;min-width:50px;padding:2px 7px;font-size:.98rem;font-weight:bold}
+.lobby-ready{flex:none;font-size:.85rem;font-weight:bold}
+.lobby-ready.ok{color:#2ecc71}
+.lobby-ready.wait{color:var(--hl)}
+.lobby-card-sub{font-size:.82rem;color:#d6dbdf;margin-left:23px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.lobby-card-sub .small-btn{padding:1px 8px;font-size:.76rem}
+.lobby-empty{border:2px dashed rgba(255,255,255,.35);border-radius:10px;padding:6px 10px;color:#d6dbdf;margin-top:auto}
+.lobby-empty.disabled{opacity:.55}
+.lobby-empty-main{display:flex;justify-content:space-between;align-items:center;gap:6px;font-weight:bold}
+.lobby-empty-note{font-size:.75rem;color:#95a5a6}
+.lobby-empty-controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:5px;align-items:center}
+.lobby-mini-seg{display:flex;gap:4px}
+.lobby-mini-seg button{padding:3px 8px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.25);color:#fff;border-radius:7px;cursor:pointer;font-size:.8rem;font-family:inherit}
+.lobby-mini-seg button.sel{background:var(--hl);color:#2c3e50;font-weight:bold;border-color:var(--hl)}
+.lobby-mini-seg button:disabled{opacity:.35;cursor:not-allowed;text-decoration:line-through}
+.lobby-add-cpu{padding:4px 12px;border:none;background:#27ae60;color:#fff;border-radius:8px;cursor:pointer;font-size:.88rem;font-weight:bold;font-family:inherit;white-space:nowrap}
+.lobby-add-cpu:disabled{background:#5d6d7e;cursor:not-allowed}
+#lobby-settings{display:flex;flex-direction:column;gap:7px}
+.lobby-setting-row{display:flex;align-items:center;gap:8px}
+.lobby-setting-row .label{width:44px;flex:none;color:#d6dbdf}
+#lobby-settings .seg button{padding:5px 12px;font-size:.9rem}
+#lobby-settings .seg button.sel{background:#e67e22;color:#fff;border-color:#e67e22}
+#lobby-action-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:auto}
+#lobby-action-row .big-btn{margin:0;padding:11px 6px;font-size:1.05rem;white-space:nowrap}
+#btn-ready.is-ready{box-shadow:inset 0 0 0 2px #fff}
+#lobby-footnote{flex:none;color:#95a5a6;font-size:.76rem}
+#lobby-error{position:absolute;top:50px;left:50%;transform:translateX(-50%);z-index:5;color:#f5b7b1;background:rgba(120,20,10,.88);border-radius:8px;padding:4px 14px;text-align:center;font-size:.9rem;white-space:nowrap}
+#lobby-error:empty{display:none}
 .badge{background:rgba(255,255,255,.16);border-radius:6px;padding:1px 7px;font-size:.78rem}
 .badge.ready{background:#27ae60}
-#invite-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-#invite-link{flex:1;min-width:220px}
-#lobby-error{color:#f5b7b1;min-height:1.3em;text-align:center;font-size:.9rem}
+@media (max-height:700px){
+  .lobby-card{padding:4px 8px}
+  .lobby-card-sub{font-size:.76rem}
+  .lobby-col{padding:6px 8px;gap:4px}
+  .lobby-cards{gap:4px}
+  .lobby-empty{padding:4px 8px}
+  #lobby-settings{gap:5px}
+  #lobby-action-row .big-btn{padding:8px 6px}
+  #lobby-footnote{display:none}
+  #lobby-map-panel{min-height:80px}
+}
+@media (max-width:760px){
+  #lobby-screen{padding:6px 8px 8px}
+  #lobby-bottom{gap:6px}
+  #invite-link,#lobby-count{display:none}
+  .lobby-card-name{font-size:.92rem}
+  .lobby-setting-row .label{width:36px}
+  #lobby-settings .seg button{padding:4px 7px;font-size:.82rem}
+  .lobby-mini-seg button{padding:3px 6px;font-size:.76rem}
+}
+@media (max-width:560px){
+  #lobby-bottom{grid-template-columns:1fr 1fr}
+  .lobby-col.settings{grid-column:1 / -1}
+  #lobby-settings{flex-direction:row;flex-wrap:wrap}
+  #lobby-map-panel{min-height:70px}
+}
 .seg button:disabled{opacity:.38;cursor:not-allowed}
 .big-btn:disabled{opacity:.45;cursor:not-allowed}
 /* チュートリアル: 地図下段に指示文、右下に次へボタンを出す（レイアウトを押し出さない） */
@@ -341,31 +421,42 @@ h1{font-size:2.4rem;margin:6px 0 2px}
   </div>
 
   <div id="lobby-screen" class="overlay hidden">
-    <h1>ロビー　部屋コード <span id="lobby-code"></span></h1>
-    <div class="lobby-box">
-      <h3>招待リンク（Blogger経由）</h3>
-      <div id="invite-row">
-        <input id="invite-link" class="text-input" readonly>
-        <button id="btn-copy-invite" class="small-btn" type="button">コピー</button>
-      </div>
-      <p class="note" id="lobby-count"></p>
+    <div id="lobby-top">
+      <h1>ロビー</h1>
+      <span id="lobby-room-name"></span>
+      <span id="lobby-count"></span>
+      <div class="spacer"></div>
+      <span id="lobby-code-wrap">部屋コード <span id="lobby-code"></span></span>
+      <input id="invite-link" class="text-input" readonly aria-label="招待リンク（Blogger経由）">
+      <button id="btn-copy-invite" class="small-btn" type="button">招待リンクをコピー</button>
+      <button id="btn-lobby-leave" class="small-btn" type="button">退出</button>
     </div>
-    <div class="lobby-box">
-      <h3>参加者</h3>
-      <div id="lobby-players"></div>
+    <div id="lobby-map-panel">
+      <svg id="lobby-map" viewBox="220 -2 870 437" preserveAspectRatio="xMidYMid meet" role="group" aria-label="開始国を選ぶ世界地図"></svg>
+      <div id="lobby-map-message">開始国を地図で選んでください</div>
     </div>
-    <div class="lobby-box">
-      <h3>あなたの設定</h3>
-      <div id="lobby-my-controls"></div>
+    <div id="lobby-bottom">
+      <section class="lobby-col land" id="lobby-col-land">
+        <div class="lobby-col-head"><h2>ランドパワー</h2><span class="lobby-col-sub" id="lobby-land-count"></span></div>
+        <div class="lobby-cards" id="lobby-land-players"></div>
+        <div id="lobby-land-empty"></div>
+      </section>
+      <section class="lobby-col sea" id="lobby-col-sea">
+        <div class="lobby-col-head"><h2>シーパワー</h2><span class="lobby-col-sub" id="lobby-sea-count"></span></div>
+        <div class="lobby-cards" id="lobby-sea-players"></div>
+        <div id="lobby-sea-empty"></div>
+      </section>
+      <section class="lobby-col settings" id="lobby-col-settings">
+        <div class="lobby-col-head"><h2 id="lobby-settings-title">部屋の設定（ホスト）</h2></div>
+        <div id="lobby-settings"></div>
+        <div id="lobby-action-row">
+          <button id="btn-ready" class="big-btn" type="button">準備OK</button>
+          <button id="btn-lobby-start" class="big-btn" type="button">対戦開始</button>
+        </div>
+      </section>
     </div>
-    <div class="lobby-box">
-      <h3>対戦設定（ホストのみ変更可）</h3>
-      <div id="lobby-settings"></div>
-    </div>
+    <div id="lobby-footnote">自分の名前・開始国は、自分のカードと地図から変更できます</div>
     <div id="lobby-error"></div>
-    <button id="btn-ready" class="big-btn" type="button">準備完了</button>
-    <button id="btn-lobby-start" class="big-btn" type="button">対戦開始</button>
-    <button id="btn-lobby-leave" class="big-btn sub" type="button">退出してタイトルに戻る</button>
   </div>
 
   <div id="result-screen" class="overlay hidden">
@@ -2327,6 +2418,10 @@ const online = {
   intentionalClose: false, reconnectTimer: null, reconnectAttempts: 0,
   clockOffset: 0, cpuStrength: 'normal', tickTimer: null, pendingTimer: null,
   joinPassword: '', roomListTimer: null, selectedRoomCode: null,
+  // ロビー: CPUごとの強さ（ホストのクライアント内のみ）、追加直後に陣営・開始国を
+  // set_profile（asPlayerId）で指定するための待ち行列、空き枠での選択状態
+  cpuStrengthById: {}, pendingCpuAdds: [],
+  lobbyCpuChoice: { land: { country: null, strength: 'normal' }, sea: { country: null, strength: 'normal' } },
 };
 const escHtml = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function onlineStatus(msg) { $('online-status').textContent = msg || ''; }
@@ -2538,7 +2633,7 @@ function syncOnlineState(state, event) {
       targetId: prev.targetId || null, expectedOwner: prev.expectedOwner ?? null,
       progress: prev.progress || 0, progressTotal: prev.progressTotal || 1,
       pendingAttack: !!prev.pendingAttack, pendingSince: prev.pendingSince || 0,
-      speed: CPU_SPEEDS[online.cpuStrength], captures: prev.captures || 0,
+      speed: CPU_SPEEDS[online.cpuStrengthById[sp.id] || online.cpuStrength], captures: prev.captures || 0,
     };
   });
   const owner = {};
@@ -2558,6 +2653,7 @@ function syncOnlineState(state, event) {
     announced60: keep ? !!keep.announced60 : false, announced30: keep ? !!keep.announced30 : false,
     advantageSign: keep ? keep.advantageSign : undefined,
   };
+  applyPendingCpuAdds(state, event);
   if (state.phase === 'lobby') {
     $('setup-screen').classList.add('hidden');
     $('result-screen').classList.add('hidden');
@@ -2762,72 +2858,334 @@ let mapInitialized = false;
 function initMapIfNeeded() {
   if (!document.getElementById('map-Japan')) initMap();
 }
+// ===== ロビー（案2改「上地図＋左右2陣営」） =====
+// 上部地図で開始国を選び（タイトル画面と同じ方式）、下段は左＝ランドパワー、
+// 中央＝シーパワー、右＝部屋設定。陣営を変えるとカードは反対側の列へ移る。
+const CPU_STRENGTH_LABEL = { weak: '弱', normal: '普通', strong: '強' };
+// CPUの陣営・開始国指定: add_cpuは自動割当のみなので、追加で増えたCPUを
+// 特定して set_profile（asPlayerId指定・ホストのみ可）で上書きする。
+// 強さはプロトコルに無いためホストのクライアント内（cpuStrengthById）で保持する。
+function applyPendingCpuAdds(state, event) {
+  if (!online.pendingCpuAdds.length || state.phase !== 'lobby') return;
+  const now = Date.now();
+  const claimed = new Set();
+  const remaining = [];
+  for (const pending of online.pendingCpuAdds) {
+    if (now - pending.at > 15000) continue; // 追加に失敗した待ちは捨てる
+    let cpu = null;
+    if (event && event.kind === 'cpu_added' && event.playerId
+        && !pending.existingIds.includes(event.playerId)) {
+      cpu = state.players.find(p => p.id === event.playerId && p.isCpu) || null;
+    }
+    if (!cpu) {
+      cpu = state.players.find(p => p.isCpu
+        && !pending.existingIds.includes(p.id) && !claimed.has(p.id)) || null;
+    }
+    if (!cpu) { remaining.push(pending); continue; }
+    claimed.add(cpu.id);
+    online.cpuStrengthById[cpu.id] = pending.strength;
+    const local = playerById(G, cpu.id);
+    if (local) local.speed = CPU_SPEEDS[pending.strength];
+    onlineSend({ type: 'set_profile', asPlayerId: cpu.id,
+      faction: pending.faction, startCountry: pending.country });
+  }
+  online.pendingCpuAdds = remaining;
+}
+function selectLobbyStart(faction, id) {
+  if (!G || !online.state || online.state.phase !== 'lobby') return;
+  const my = me();
+  if (!my || my.startCountry === id) return;
+  const owner = G.players.find(p => p.id !== G.myId && p.startCountry === id);
+  if (owner) {
+    lobbyError(`${byId[id].name}は${owner.name}が選択中です`);
+    return;
+  }
+  if (faction !== my.faction
+      && G.players.filter(p => p.faction === faction).length >= 3) {
+    lobbyError(`${factionLabel(faction)}は最大3人です`);
+    return;
+  }
+  lobbyError('');
+  onlineSend({ type: 'set_profile', faction, startCountry: id });
+}
+function buildLobbyMap() {
+  const svg = $('lobby-map');
+  if (!svg || svg.childElementCount) return;
+  const NS = 'http://www.w3.org/2000/svg';
+  COUNTRY_DATA.forEach(c => {
+    const faction = titleStartFaction(c.id);
+    const path = document.createElementNS(NS, 'path');
+    path.setAttribute('d', c.path);
+    path.setAttribute('id', 'lobby-map-' + c.id);
+    path.setAttribute('class', 'lobby-country' + (faction ? ' lobby-start-country' : ''));
+    path.setAttribute('fill', faction ? TITLE_FACTION_FILL[faction] : '#5d6d7e');
+    if (faction) {
+      const title = document.createElementNS(NS, 'title');
+      title.textContent = c.name + 'から開始';
+      path.appendChild(title);
+      path.addEventListener('click', () => selectLobbyStart(faction, c.id));
+    }
+    svg.appendChild(path);
+  });
+  // タイトル地図と同じく、切り取った左端の中米を右側へ複製する
+  ['Cuba', 'Panama'].forEach(id => {
+    const c = byId[id];
+    if (!c) return;
+    const path = document.createElementNS(NS, 'path');
+    path.setAttribute('d', c.path);
+    path.setAttribute('id', 'lobby-map-' + id + '-wrap');
+    path.setAttribute('class', 'lobby-country');
+    path.setAttribute('fill', '#5d6d7e');
+    path.setAttribute('transform', 'translate(1000 0)');
+    svg.appendChild(path);
+  });
+  // 小さい国でも選べるよう、開始国の周囲に大きめの透明な当たり判定を置く
+  ['sea', 'land'].forEach(faction => {
+    START_COUNTRIES[faction].forEach(id => {
+      const c = byId[id];
+      const hit = document.createElementNS(NS, 'circle');
+      hit.setAttribute('cx', c.x); hit.setAttribute('cy', c.y);
+      hit.setAttribute('r', 30);
+      hit.setAttribute('class', 'lobby-hit');
+      hit.setAttribute('id', 'lobby-hit-' + id);
+      hit.addEventListener('click', () => selectLobbyStart(faction, id));
+      svg.appendChild(hit);
+    });
+  });
+  // 名前ラベル（文字は勢力色。ラベル自体もクリック可能）
+  ['sea', 'land'].forEach(faction => {
+    START_COUNTRIES[faction].forEach(id => {
+      const c = byId[id];
+      const pos = TITLE_START_LABEL_POS[id] || [c.x, c.y];
+      const g = document.createElementNS(NS, 'g');
+      g.setAttribute('class', 'lobby-start-label');
+      g.setAttribute('id', 'lobby-label-' + id);
+      g.setAttribute('role', 'button');
+      g.setAttribute('aria-label', c.name + 'から開始');
+      const rect = document.createElementNS(NS, 'rect');
+      rect.setAttribute('y', pos[1] - 14);
+      rect.setAttribute('height', 28);
+      rect.setAttribute('rx', 7);
+      rect.setAttribute('stroke', TITLE_FACTION_FILL[faction]);
+      const text = document.createElementNS(NS, 'text');
+      text.setAttribute('x', pos[0]);
+      text.setAttribute('y', pos[1] + 6);
+      const nameSpan = document.createElementNS(NS, 'tspan');
+      nameSpan.setAttribute('class', 'lobby-label-name');
+      nameSpan.setAttribute('fill', TITLE_FACTION_TEXT[faction]);
+      nameSpan.textContent = c.name;
+      const suffixSpan = document.createElementNS(NS, 'tspan');
+      suffixSpan.setAttribute('class', 'lobby-label-suffix');
+      text.appendChild(nameSpan);
+      text.appendChild(suffixSpan);
+      g.appendChild(rect);
+      g.appendChild(text);
+      g.addEventListener('click', () => selectLobbyStart(faction, id));
+      svg.appendChild(g);
+    });
+  });
+}
+function updateLobbyMap() {
+  buildLobbyMap();
+  const my = me();
+  if (!my) return;
+  const ownerByStart = {};
+  G.players.forEach(p => { ownerByStart[p.startCountry] = p; });
+  ['sea', 'land'].forEach(faction => {
+    const factionFull = faction !== my.faction
+      && G.players.filter(p => p.faction === faction).length >= 3;
+    START_COUNTRIES[faction].forEach(id => {
+      const owner = ownerByStart[id] || null;
+      const mine = owner && owner.id === G.myId;
+      const taken = !!owner && !mine;
+      const unselectable = taken || (!owner && factionFull);
+      const path = document.getElementById('lobby-map-' + id);
+      if (path) {
+        // 空き＝勢力色、自分＝勢力色＋白枠、他参加者＝その人の色を薄く（グレー寄り）
+        path.setAttribute('fill', owner ? owner.color : TITLE_FACTION_FILL[faction]);
+        path.setAttribute('opacity', unselectable ? '0.45' : '1');
+        path.style.stroke = mine ? '#ffffff' : '';
+        path.style.strokeWidth = mine ? '2' : '';
+        path.classList.toggle('taken', unselectable);
+      }
+      const hit = document.getElementById('lobby-hit-' + id);
+      if (hit) hit.classList.toggle('taken', unselectable);
+      const label = document.getElementById('lobby-label-' + id);
+      if (!label) return;
+      label.classList.toggle('taken', unselectable);
+      let suffix = '';
+      let suffixFill = '#ecf0f1';
+      if (mine) { suffix = ' ●選択中'; suffixFill = '#f1c40f'; }
+      else if (taken) {
+        suffix = ' ' + (owner.isCpu ? 'CPU'
+          : owner.faction === my.faction ? '仲間' : '敵');
+      } else if (factionFull) { suffix = ' 上限'; suffixFill = '#95a5a6'; }
+      const suffixSpan = label.querySelector('.lobby-label-suffix');
+      suffixSpan.textContent = suffix;
+      suffixSpan.setAttribute('fill', suffixFill);
+      const rect = label.querySelector('rect');
+      rect.setAttribute('stroke', owner ? owner.color : TITLE_FACTION_FILL[faction]);
+      const pos = TITLE_START_LABEL_POS[id] || [byId[id].x, byId[id].y];
+      const width = [...(byId[id].name + suffix)]
+        .reduce((sum, ch) => sum + (ch === ' ' || ch === '●' ? 10 : 18), 20);
+      rect.setAttribute('x', pos[0] - width / 2);
+      rect.setAttribute('width', width);
+    });
+  });
+  $('lobby-map-message').textContent =
+    `開始国を地図で選んでください（あなた：${byId[my.startCountry] ? byId[my.startCountry].name : my.startCountry} ●）`;
+}
+function lobbyCardHtml(p, state, host) {
+  const mine = p.id === G.myId;
+  const ready = p.ready || p.isCpu;
+  const nameHtml = mine
+    ? `<input id="lobby-name" class="text-input" maxlength="16" value="${escHtml(p.name)}" aria-label="あなたの名前">` +
+      `<button id="btn-lobby-name" class="small-btn" type="button">変更</button>`
+    : `<span class="lobby-card-name">${escHtml(p.name)}</span>`;
+  const strength = online.cpuStrengthById[p.id];
+  const cpuHtml = !p.isCpu ? ''
+    : host
+      ? ` <button class="small-btn" data-cpu-strength-cycle="${escHtml(p.id)}" type="button" title="クリックで強さを変更">CPU・強さ：${CPU_STRENGTH_LABEL[strength || online.cpuStrength]}</button>` +
+        ` <button class="small-btn" data-remove-cpu="${escHtml(p.id)}" type="button">削除</button>`
+      : ' CPU';
+  return `<div class="lobby-card" data-player-id="${escHtml(p.id)}" style="border-color:${p.color}">` +
+    `<div class="lobby-card-main"><span class="dot" style="background:${p.color}"></span>${nameHtml}` +
+    `<span class="lobby-ready ${ready ? 'ok' : 'wait'}">${ready ? '準備OK' : '準備中…'}</span></div>` +
+    `<div class="lobby-card-sub">開始国：${byId[p.startCountry] ? byId[p.startCountry].name : escHtml(p.startCountry)}` +
+    `${p.id === state.hostId ? '（ホスト）' : ''}${cpuHtml}` +
+    `${!p.connected && !p.isCpu ? ' 切断中' : ''}</div></div>`;
+}
+function lobbyEmptyHtml(faction, host) {
+  const total = G.players.length;
+  const factionCount = G.players.filter(p => p.faction === faction).length;
+  if (total >= 4) {
+    return `<div class="lobby-empty disabled"><div class="lobby-empty-main">空き枠なし</div>` +
+      `<div class="lobby-empty-note">合計4人です</div></div>`;
+  }
+  if (factionCount >= 3) {
+    return `<div class="lobby-empty disabled"><div class="lobby-empty-main">空き枠なし</div>` +
+      `<div class="lobby-empty-note">同陣営は最大3人です</div></div>`;
+  }
+  if (!host) {
+    return `<div class="lobby-empty"><div class="lobby-empty-main">空き枠</div>` +
+      `<div class="lobby-empty-note">ホストがこの陣営にCPUを追加できます</div></div>`;
+  }
+  const takenStarts = new Set(G.players.map(p => p.startCountry));
+  const choice = online.lobbyCpuChoice[faction];
+  if (!choice.country || takenStarts.has(choice.country)
+      || !START_COUNTRIES[faction].includes(choice.country)) {
+    choice.country = START_COUNTRIES[faction].find(id => !takenStarts.has(id)) || null;
+  }
+  const pending = online.pendingCpuAdds.some(p => p.faction === faction);
+  const countryBtns = START_COUNTRIES[faction].map(id =>
+    `<button data-lobby-cpu-country="${faction}:${id}" class="${choice.country === id ? 'sel' : ''}" ` +
+    `${takenStarts.has(id) ? 'disabled title="使用中"' : ''} type="button">${byId[id].name}</button>`).join('');
+  const strengthBtns = ['weak', 'normal', 'strong'].map(v =>
+    `<button data-lobby-cpu-strength="${faction}:${v}" class="${choice.strength === v ? 'sel' : ''}" type="button">${CPU_STRENGTH_LABEL[v]}</button>`).join('');
+  return `<div class="lobby-empty"><div class="lobby-empty-main"><span>空き枠</span>` +
+    `<button class="lobby-add-cpu" id="btn-add-cpu-${faction}" data-add-cpu="${faction}" type="button" ` +
+    `${pending || !choice.country ? 'disabled' : ''}>${pending ? '追加中…' : '＋CPU追加'}</button></div>` +
+    `<div class="lobby-empty-note">この陣営側から国を選んで追加（${choice.country ? byId[choice.country].name : '空きなし'}・強さ選択）</div>` +
+    `<div class="lobby-empty-controls"><div class="lobby-mini-seg">${countryBtns}</div>` +
+    `<div class="lobby-mini-seg">${strengthBtns}</div></div></div>`;
+}
 function renderLobby() {
   const state = online.state;
-  if (!state) return;
+  if (!state || !G) return;
+  // 名前入力中に入力値・フォーカスを失わないよう退避する
+  const nameInput = $('lobby-name');
+  const nameDraft = nameInput && document.activeElement === nameInput
+    ? { value: nameInput.value, start: nameInput.selectionStart } : null;
   $('lobby-code').textContent = state.code || online.code;
+  $('lobby-room-name').textContent = state.name ? `「${state.name}」` : '';
   $('invite-link').value = inviteText(state.code || online.code, state.name);
   const host = isOnlineHost();
   const humanCount = G.players.filter(p => !p.isCpu).length;
   const cpuCount = G.players.filter(p => p.isCpu).length;
-  $('lobby-count').textContent = `人間 ${humanCount}人／CPU ${cpuCount}体。CPUなしで人間だけ（最大4人）でも対戦開始できます。CPU追加は空き枠を埋めたい場合のみ任意です。`;
-  $('lobby-players').innerHTML = G.players.map(p => {
-    const badges = [
-      p.id === state.hostId ? '<span class="badge">ホスト</span>' : '',
-      p.isCpu ? '<span class="badge">CPU</span>' : '',
-      p.id === G.myId ? '<span class="badge">あなた</span>' : '',
-      !p.connected && !p.isCpu ? '<span class="badge">切断中</span>' : '',
-      p.ready || p.isCpu ? '<span class="badge ready">準備完了</span>' : '<span class="badge">準備中</span>',
-    ].join(' ');
-    const removeBtn = host && p.isCpu
-      ? `<button class="small-btn" data-remove-cpu="${p.id}" type="button">CPU削除</button>` : '';
-    return `<div class="lobby-player"><span class="dot" style="background:${p.color}"></span>` +
-      `<span class="grow"><b>${escHtml(p.name)}</b>（${p.faction === 'sea' ? '海洋' : '大陸'}・開始国 ${byId[p.startCountry] ? byId[p.startCountry].name : p.startCountry}）</span>${badges}${removeBtn}</div>`;
-  }).join('');
-  document.querySelectorAll('[data-remove-cpu]').forEach(b => {
-    b.addEventListener('click', () => onlineSend({ type: 'remove_cpu', playerId: b.dataset.removeCpu }));
-  });
-  // 自分の設定
-  const my = me();
-  const takenStarts = new Set(G.players.filter(p => p.id !== G.myId).map(p => p.startCountry));
-  const startBtns = START_COUNTRIES[my.faction].map(id =>
-    `<button data-my-start="${id}" class="${my.startCountry === id ? 'sel' : ''}" ${takenStarts.has(id) ? 'disabled' : ''} type="button">${byId[id].name}${takenStarts.has(id) ? '（使用中）' : ''}</button>`).join('');
-  $('lobby-my-controls').innerHTML =
-    `<div class="setup-row"><span class="label">名前</span>` +
-    `<input id="lobby-name" class="text-input" maxlength="16" value="${escHtml(my.name)}">` +
-    `<button id="btn-lobby-name" class="small-btn" type="button">変更</button></div>` +
-    `<div class="setup-row"><span class="label">勢力</span><div class="seg">` +
-    `<button data-my-faction="sea" class="${my.faction === 'sea' ? 'sel' : ''}" type="button">SEA POWER（海洋）</button>` +
-    `<button data-my-faction="land" class="${my.faction === 'land' ? 'sel' : ''}" type="button">LAND POWER（大陸）</button></div></div>` +
-    `<div class="setup-row"><span class="label">開始国</span><div class="seg">${startBtns}</div></div>`;
-  $('btn-lobby-name').addEventListener('click', () => {
+  $('lobby-count').textContent = `人間 ${humanCount}人／CPU ${cpuCount}体（最大4人）`;
+  // 下段左＝ランドパワー、中央＝シーパワー。陣営変更でカードは反対側へ移る
+  for (const faction of ['land', 'sea']) {
+    const members = G.players.filter(p => p.faction === faction);
+    $(`lobby-${faction}-count`).textContent =
+      `${faction === 'land' ? '大陸勢力' : '海洋勢力'} ${members.length}人`;
+    $(`lobby-${faction}-players`).innerHTML =
+      members.map(p => lobbyCardHtml(p, state, host)).join('');
+    $(`lobby-${faction}-empty`).innerHTML = lobbyEmptyHtml(faction, host);
+  }
+  if (nameDraft) {
+    const restored = $('lobby-name');
+    if (restored) {
+      restored.value = nameDraft.value;
+      restored.focus();
+      try { restored.setSelectionRange(nameDraft.start, nameDraft.start); } catch (e) {}
+    }
+  }
+  const nameBtn = $('btn-lobby-name');
+  if (nameBtn) nameBtn.addEventListener('click', () => {
     const name = $('lobby-name').value.trim();
     if (name) onlineSend({ type: 'set_profile', name });
   });
-  document.querySelectorAll('[data-my-faction]').forEach(b => {
+  document.querySelectorAll('[data-remove-cpu]').forEach(b => {
     b.addEventListener('click', () => {
-      const faction = b.dataset.myFaction;
-      if (faction === my.faction) return;
-      const free = START_COUNTRIES[faction].find(id => !takenStarts.has(id));
-      onlineSend({ type: 'set_profile', faction, startCountry: free || START_COUNTRIES[faction][0] });
+      delete online.cpuStrengthById[b.dataset.removeCpu];
+      onlineSend({ type: 'remove_cpu', playerId: b.dataset.removeCpu });
     });
   });
-  document.querySelectorAll('[data-my-start]').forEach(b => {
-    b.addEventListener('click', () => onlineSend({ type: 'set_profile', startCountry: b.dataset.myStart }));
+  document.querySelectorAll('[data-cpu-strength-cycle]').forEach(b => {
+    b.addEventListener('click', () => {
+      const order = ['weak', 'normal', 'strong'];
+      const current = online.cpuStrengthById[b.dataset.cpuStrengthCycle] || online.cpuStrength;
+      const next = order[(order.indexOf(current) + 1) % order.length];
+      online.cpuStrengthById[b.dataset.cpuStrengthCycle] = next;
+      online.cpuStrength = next;
+      const cpu = playerById(G, b.dataset.cpuStrengthCycle);
+      if (cpu) cpu.speed = CPU_SPEEDS[next];
+      renderLobby();
+    });
   });
-  // 対戦設定
+  document.querySelectorAll('[data-lobby-cpu-country]').forEach(b => {
+    b.addEventListener('click', () => {
+      const [faction, country] = b.dataset.lobbyCpuCountry.split(':');
+      online.lobbyCpuChoice[faction].country = country;
+      renderLobby();
+    });
+  });
+  document.querySelectorAll('[data-lobby-cpu-strength]').forEach(b => {
+    b.addEventListener('click', () => {
+      const [faction, strength] = b.dataset.lobbyCpuStrength.split(':');
+      online.lobbyCpuChoice[faction].strength = strength;
+      renderLobby();
+    });
+  });
+  document.querySelectorAll('[data-add-cpu]').forEach(b => {
+    b.addEventListener('click', () => {
+      const faction = b.dataset.addCpu;
+      const choice = online.lobbyCpuChoice[faction];
+      if (!choice.country || G.players.length >= 4
+          || G.players.filter(p => p.faction === faction).length >= 3
+          || G.players.some(p => p.startCountry === choice.country)) return;
+      const pending = { faction, country: choice.country, strength: choice.strength,
+        existingIds: G.players.map(p => p.id), at: Date.now() };
+      online.pendingCpuAdds.push(pending);
+      if (!onlineSend({ type: 'add_cpu' })) {
+        online.pendingCpuAdds = online.pendingCpuAdds.filter(p => p !== pending);
+        lobbyError('接続されていません');
+        return;
+      }
+      lobbyError('');
+      renderLobby();
+    });
+  });
+  // 右側: 部屋設定（形式・モード・制限時間）
+  $('lobby-settings-title').textContent =
+    host ? '部屋の設定（ホスト）' : '部屋の設定（ホストのみ変更可）';
   const st = state.settings;
   const seg = (key, options, current) => `<div class="seg">` + options.map(([v, label]) =>
     `<button data-setting="${key}" data-v="${v}" class="${String(current) === String(v) ? 'sel' : ''}" ${host ? '' : 'disabled'} type="button">${label}</button>`).join('') + `</div>`;
   $('lobby-settings').innerHTML =
-    `<div class="setup-row"><span class="label">形式</span>${seg('format', [['duel', '1対1'], ['ffa', '2〜4人']], st.format)}</div>` +
-    `<div class="setup-row"><span class="label">モード</span>${seg('mode', [['beginner', '初心者'], ['geopolitics', '地政学']], st.mode)}</div>` +
-    `<div class="setup-row"><span class="label">制限時間</span>${seg('durationSec', [[60, '1分（試作用）'], [180, '3分'], [900, '15分']], st.durationSec)}</div>` +
-    (host ? `<div class="setup-row"><span class="label">CPUの強さ</span><div class="seg">` +
-      [['weak', '弱'], ['normal', '普通'], ['strong', '強']].map(([v, label]) =>
-        `<button data-cpu-strength="${v}" class="${online.cpuStrength === v ? 'sel' : ''}" type="button">${label}</button>`).join('') +
-      `</div><small>（ホストの画面でのみ有効）</small></div>` +
-      `<div class="setup-row"><button id="btn-add-cpu" class="small-btn" type="button">CPUを追加</button></div>` : '');
+    `<div class="lobby-setting-row"><span class="label">形式</span>${seg('format', [['duel', '1対1'], ['ffa', '2〜4人']], st.format)}</div>` +
+    `<div class="lobby-setting-row"><span class="label">モード</span>${seg('mode', [['beginner', '初心者'], ['geopolitics', '地政学']], st.mode)}</div>` +
+    `<div class="lobby-setting-row"><span class="label">時間</span>${seg('durationSec', [[60, '1分'], [180, '3分'], [900, '15分']], st.durationSec)}</div>`;
   document.querySelectorAll('[data-setting]').forEach(b => {
     b.addEventListener('click', () => {
       const key = b.dataset.setting;
@@ -2835,17 +3193,15 @@ function renderLobby() {
       onlineSend({ type: 'set_settings', [key]: value });
     });
   });
-  document.querySelectorAll('[data-cpu-strength]').forEach(b => {
-    b.addEventListener('click', () => { online.cpuStrength = b.dataset.cpuStrength; renderLobby(); });
-  });
-  const addCpuBtn = $('btn-add-cpu');
-  if (addCpuBtn) addCpuBtn.addEventListener('click', () => onlineSend({ type: 'add_cpu' }));
-  // 準備・開始ボタン
+  // 準備OK・対戦開始（開始はホストのみ。ホストも準備OKを押せる）
+  const my = me();
   const readyBtn = $('btn-ready');
-  readyBtn.style.display = host ? 'none' : '';
-  readyBtn.textContent = my.ready ? '準備を取り消す' : '準備完了';
+  readyBtn.textContent = my && my.ready ? '準備OK✓' : '準備OK';
+  readyBtn.classList.toggle('is-ready', !!(my && my.ready));
   const startBtn = $('btn-lobby-start');
-  startBtn.style.display = host ? '' : 'none';
+  startBtn.disabled = !host;
+  startBtn.title = host ? '' : 'ホストのみ開始できます';
+  updateLobbyMap();
 }
 function leaveOnline() {
   online.intentionalClose = true;
@@ -2854,6 +3210,7 @@ function leaveOnline() {
   onlineSend({ type: 'leave' });
   if (online.ws) { try { online.ws.close(); } catch (e) {} }
   online.ws = null; online.code = null; online.myId = null; online.token = null; online.state = null;
+  online.cpuStrengthById = {}; online.pendingCpuAdds = [];
   if (online.tickTimer) { clearInterval(online.tickTimer); online.tickTimer = null; }
   G = null;
   $('lobby-screen').classList.add('hidden');
