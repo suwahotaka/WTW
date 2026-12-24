@@ -15,8 +15,9 @@ header{padding:5px 16px;flex:none;display:flex;justify-content:space-between;ali
 .header-btns{display:flex;gap:6px;align-items:center}
 .small-btn{padding:4px 10px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.25);color:#fff;border-radius:7px;cursor:pointer;font-size:.82rem;white-space:nowrap}
 .small-btn:hover{background:rgba(255,255,255,.15)}
-#setup-screen .bgm-corner{position:absolute;top:10px;right:12px}
-#setup-screen .tts-corner{position:absolute;top:10px;right:118px}
+#setup-screen .corner-btns{position:absolute;top:10px;right:12px;display:flex;gap:6px;z-index:2}
+html:fullscreen #game-container{width:100vw;max-width:none;height:100dvh}
+html:-webkit-full-screen #game-container{width:100vw;max-width:none;height:100dvh}
 .faction-summary{flex:1 1 100%;display:flex;gap:14px;flex-wrap:wrap;font-weight:bold;font-size:.92rem}
 .faction-summary .sea{color:#85c1e9}.faction-summary .land{color:#f1948a}
 #warning{background:#c0392b;color:#fff;text-align:center;padding:6px;font-weight:bold}
@@ -77,8 +78,6 @@ h1{font-size:2.4rem;margin:6px 0 2px}
 .result-row{font-size:1.05rem;margin:6px 0}
 /* タイトル画面（案A＋地図選択）: 大きなタイトル＋入口3択＋開始国は地図で選ぶ。スクロールなし1画面 */
 #setup-screen{overflow:hidden;justify-content:flex-start;padding:8px 12px 10px;gap:6px}
-#setup-screen .bgm-corner{top:10px;right:12px}
-#setup-screen .tts-corner{top:10px;right:112px}
 #setup-screen h1{font-size:clamp(1.7rem,5.2vw,3rem);margin:0;line-height:1.15;text-align:center}
 #setup-screen .subtitle{font-size:clamp(.82rem,1.8vw,1rem);margin:0;line-height:1.3}
 #entrance-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;width:100%;max-width:980px;flex:none}
@@ -147,8 +146,7 @@ h1{font-size:2.4rem;margin:6px 0 2px}
 @media (max-width:640px){
   #setup-screen{padding:6px 8px 8px;gap:5px}
   #setup-screen h1{margin-top:24px}
-  #setup-screen .bgm-corner{top:6px;right:8px}
-  #setup-screen .tts-corner{top:6px;right:92px}
+  #setup-screen .corner-btns{top:6px;right:8px}
   #entrance-row{gap:6px}
   .faction-sign{width:35%;padding:5px 6px;bottom:6px}
   .faction-sign.land{left:6px}
@@ -208,6 +206,7 @@ h1{font-size:2.4rem;margin:6px 0 2px}
     <div class="header-btns">
       <button id="btn-bgm" class="small-btn" type="button">BGM: ON</button>
       <button id="btn-tts" class="small-btn" type="button">読み上げ: ON</button>
+      <button id="btn-fullscreen" class="small-btn" type="button" aria-pressed="false">全画面</button>
       <button id="btn-title" class="small-btn" type="button">タイトルに戻る</button>
     </div>
   </header>
@@ -247,8 +246,11 @@ h1{font-size:2.4rem;margin:6px 0 2px}
   <div id="log"></div>
 
   <div id="setup-screen" class="overlay">
-    <button id="btn-bgm-setup" class="small-btn bgm-corner" type="button">BGM: ON</button>
-    <button id="btn-tts-setup" class="small-btn tts-corner" type="button">読み上げ: ON</button>
+    <div class="corner-btns">
+      <button id="btn-tts-setup" class="small-btn" type="button">読み上げ: ON</button>
+      <button id="btn-bgm-setup" class="small-btn" type="button">BGM: ON</button>
+      <button id="btn-fullscreen-setup" class="small-btn" type="button" aria-pressed="false">全画面</button>
+    </div>
     <h1>世界タイピング戦争</h1>
     <div class="subtitle">国名を打って、世界を制圧しよう</div>
     <div id="entrance-row">
@@ -341,7 +343,7 @@ h1{font-size:2.4rem;margin:6px 0 2px}
   <div id="lobby-screen" class="overlay hidden">
     <h1>ロビー　部屋コード <span id="lobby-code"></span></h1>
     <div class="lobby-box">
-      <h3>招待リンク</h3>
+      <h3>招待リンク（Blogger経由）</h3>
       <div id="invite-row">
         <input id="invite-link" class="text-input" readonly>
         <button id="btn-copy-invite" class="small-btn" type="button">コピー</button>
@@ -2337,8 +2339,14 @@ function onlineSend(obj) {
   return false;
 }
 function isOnlineHost() { return online.state && online.state.hostId === online.myId; }
-function inviteUrl(code) {
-  return location.origin + location.pathname + '?room=' + encodeURIComponent(code);
+// 招待はBlogger対戦版ページ経由にする（広告収入のため）。?room=CODEはiframe内に
+// 渡らないので付けず、部屋名／部屋コードを添えて「今ある部屋」一覧から選んでもらう。
+// 直接リンク（?room=CODE）で開かれた場合の参加自体は従来どおり動く。
+const INVITE_PAGE_URL = 'https://worldtypingwar.blogspot.com/p/blog-page_914.html';
+function inviteText(code, roomName) {
+  const name = (roomName || '').trim();
+  if (name) return `部屋「${name}」で対戦しよう ${INVITE_PAGE_URL} （今ある部屋の一覧から選んでください）`;
+  return `部屋コード ${code || ''} で対戦しよう ${INVITE_PAGE_URL} （今ある部屋の一覧から選んでください）`;
 }
 async function createRoom() {
   const name = $('online-name').value.trim() || 'プレイヤー';
@@ -2758,7 +2766,7 @@ function renderLobby() {
   const state = online.state;
   if (!state) return;
   $('lobby-code').textContent = state.code || online.code;
-  $('invite-link').value = inviteUrl(state.code || online.code);
+  $('invite-link').value = inviteText(state.code || online.code, state.name);
   const host = isOnlineHost();
   const humanCount = G.players.filter(p => !p.isCpu).length;
   const cpuCount = G.players.filter(p => p.isCpu).length;
@@ -2878,6 +2886,47 @@ bgmSyncButtons();
 $('btn-tts').addEventListener('click', ttsToggle);
 $('btn-tts-setup').addEventListener('click', ttsToggle);
 ttsSyncButtons();
+// ---- 全画面（Blogger iframe内でも大きく遊べるように） ----
+// iframe側に allowfullscreen がない等で拒否されても、エラーで落ちず通常表示のままにする。
+function fullscreenElement() {
+  return document.fullscreenElement || document.webkitFullscreenElement || null;
+}
+function fullscreenSupported() {
+  const el = document.documentElement;
+  return !!(el && (el.requestFullscreen || el.webkitRequestFullscreen));
+}
+function fullscreenSyncButtons() {
+  const active = !!fullscreenElement();
+  ['btn-fullscreen', 'btn-fullscreen-setup'].forEach(id => {
+    const b = $(id);
+    if (!b) return;
+    b.textContent = active ? '全画面解除' : '全画面';
+    b.setAttribute('aria-pressed', active ? 'true' : 'false');
+  });
+}
+async function fullscreenToggle() {
+  try {
+    if (fullscreenElement()) {
+      if (document.exitFullscreen) await document.exitFullscreen();
+      else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+    } else {
+      const el = document.documentElement;
+      if (el.requestFullscreen) await el.requestFullscreen();
+      else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+    }
+  } catch (e) { /* 全画面化できない環境では通常表示のまま */ }
+  fullscreenSyncButtons();
+}
+if (fullscreenSupported()) {
+  $('btn-fullscreen').addEventListener('click', fullscreenToggle);
+  $('btn-fullscreen-setup').addEventListener('click', fullscreenToggle);
+  document.addEventListener('fullscreenchange', fullscreenSyncButtons);
+  document.addEventListener('webkitfullscreenchange', fullscreenSyncButtons);
+  fullscreenSyncButtons();
+} else {
+  $('btn-fullscreen').classList.add('hidden');
+  $('btn-fullscreen-setup').classList.add('hidden');
+}
 // 対戦中にタイトルへ戻る（確認あり）
 $('btn-title').addEventListener('click', () => {
   if (G && G.tutorial) { exitTutorial(); return; }
