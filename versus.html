@@ -120,6 +120,20 @@ h1{font-size:2.4rem;margin:6px 0 2px}
 #online-panel .setup-row{margin:0}
 #online-panel .big-btn{margin:0;padding:9px 24px;font-size:1.05rem}
 #online-panel .note{margin:0;font-size:.75rem}
+#online-panel .setup-row{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+#room-list-box{width:min(980px,100%);background:rgba(0,0,0,.22);border:1px solid #34495e;border-radius:10px;padding:6px 10px}
+#room-list-head{display:flex;align-items:center;gap:8px;font-weight:bold;font-size:.92rem}
+#room-list-head .spacer{flex:1}
+#btn-refresh-rooms{padding:3px 12px}
+#room-list{max-height:104px;overflow-y:auto;margin-top:4px}
+.room-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:rgba(255,255,255,.05);color:#fff;border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:5px 10px;margin:3px 0;cursor:pointer;font-family:inherit;font-size:.9rem}
+.room-row:hover{background:rgba(255,255,255,.13)}
+.room-row.sel{border-color:var(--hl);box-shadow:inset 0 0 0 1px var(--hl)}
+.room-row .rname{font-weight:bold;flex:1;min-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.room-row .rmeta{color:#bdc3c7;font-size:.82rem;white-space:nowrap}
+#room-list-empty{color:#bdc3c7;font-size:.88rem;padding:6px 2px;text-align:center}
+#join-password-row{display:flex;align-items:center;gap:6px;justify-content:center;flex-wrap:wrap}
+@media (max-height:700px){#room-list{max-height:72px}}
 @media (max-height:700px){
   #setup-screen h1{font-size:clamp(1.35rem,4.4vw,2rem)}
   #setup-screen .subtitle{display:none}
@@ -252,7 +266,7 @@ h1{font-size:2.4rem;margin:6px 0 2px}
         <button data-v="online" class="entrance online" type="button">
           <span class="sel-mark">● 選択中</span>
           <span class="entrance-main">オンライン対戦</span>
-          <span class="entrance-sub">部屋コードで最大4人</span>
+          <span class="entrance-sub">今ある部屋から最大4人</span>
         </button>
       </div>
     </div>
@@ -273,15 +287,26 @@ h1{font-size:2.4rem;margin:6px 0 2px}
       <div id="title-map-message">開始国を地図で選んでください</div>
     </div>
     <div id="online-panel" class="hidden">
+      <div id="room-list-box">
+        <div id="room-list-head"><span>今ある部屋（参加待ち）</span><span class="spacer"></span><button id="btn-refresh-rooms" class="small-btn" type="button">更新</button></div>
+        <div id="room-list"><div id="room-list-empty">部屋一覧を読み込んでいます…</div></div>
+      </div>
       <div class="setup-row">
         <input id="online-name" class="text-input" maxlength="16" placeholder="あなたの名前（16文字まで）">
+        <input id="room-name-input" class="text-input" maxlength="24" placeholder="部屋名（任意）" style="width:170px">
+        <input id="room-password-input" class="text-input" maxlength="32" type="password" placeholder="入室パスワード（任意）" style="width:190px">
         <button id="btn-create-room" class="big-btn" type="button">部屋を作る</button>
-        <span>または</span>
+      </div>
+      <div class="setup-row">
+        <span>部屋コードで入る:</span>
         <input id="room-code-input" class="text-input" maxlength="6" placeholder="部屋コード" style="width:130px;text-transform:uppercase">
+        <span id="join-password-row" class="hidden">
+          <input id="join-password-input" class="text-input" maxlength="32" type="password" placeholder="入室パスワード" style="width:170px">
+        </span>
         <button id="btn-join-room" class="big-btn sub" type="button">部屋に入る</button>
       </div>
       <div id="online-status"></div>
-      <p class="note">オンライン対戦はBlogger／GitHub Pages／localhostから接続できます（ファイル直接表示では接続できません）。開始国はロビーでも変更できます。</p>
+      <p class="note">一覧の部屋をクリックすると参加できます。🔒は入室パスワード付きです。開始国はロビーでも変更できます。</p>
     </div>
     <div id="cpu-setup">
       <div id="title-settings">
@@ -2299,6 +2324,7 @@ const online = {
   ws: null, code: null, myId: null, token: null, state: null,
   intentionalClose: false, reconnectTimer: null, reconnectAttempts: 0,
   clockOffset: 0, cpuStrength: 'normal', tickTimer: null, pendingTimer: null,
+  joinPassword: '', roomListTimer: null, selectedRoomCode: null,
 };
 const escHtml = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function onlineStatus(msg) { $('online-status').textContent = msg || ''; }
@@ -2316,12 +2342,21 @@ function inviteUrl(code) {
 }
 async function createRoom() {
   const name = $('online-name').value.trim() || 'プレイヤー';
+  const roomName = $('room-name-input').value.trim();
+  const password = $('room-password-input').value;
   onlineStatus('部屋を作成しています…');
   try {
-    const res = await fetch(ONLINE_BASE + '/rooms', { method: 'POST' });
+    const body = {};
+    if (roomName) body.name = roomName;
+    if (password) body.password = password;
+    const res = await fetch(ONLINE_BASE + '/rooms', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const data = await res.json();
-    connectRoom(data.code, name);
+    connectRoom(data.code, name, password);
   } catch (e) {
     onlineStatus('部屋を作成できませんでした（' + e.message + '）。Blogger／GitHub Pages／localhostから開いているか確認してください。');
   }
@@ -2330,15 +2365,80 @@ function joinRoomFromInput() {
   const code = $('room-code-input').value.trim().toUpperCase();
   const name = $('online-name').value.trim() || 'プレイヤー';
   if (!code) { onlineStatus('部屋コードを入力してください。'); return; }
-  connectRoom(code, name);
+  connectRoom(code, name, $('join-password-input').value);
 }
-function connectRoom(code, name) {
+function connectRoom(code, name, password) {
   online.code = code.toUpperCase();
   online.intentionalClose = false;
   online.myName = name;
+  online.joinPassword = password || '';
   const saved = localStorage.getItem('wtw-online-' + online.code);
   online.token = saved || null;
+  stopRoomListAutoRefresh();
   openWebSocket();
+}
+// ---- 今ある部屋一覧 ----
+function roomModeLabel(mode) {
+  return mode === 'beginner' ? '初心者' : mode === 'geopolitics' ? '地政学' : (mode || '');
+}
+function renderRoomList(rooms) {
+  const box = $('room-list');
+  if (!rooms || rooms.length === 0) {
+    box.innerHTML = '<div id="room-list-empty">今、参加できる部屋はありません。「部屋を作る」から新しい部屋を作れます。</div>';
+    return;
+  }
+  box.innerHTML = rooms.map(r => {
+    const mins = Math.round(((r.timeLimitSec ?? r.durationSec) || 180) / 60);
+    const lock = r.hasPassword ? '🔒 ' : '';
+    const sel = online.selectedRoomCode === r.code ? ' sel' : '';
+    return `<button class="room-row${sel}" type="button" data-code="${escHtml(r.code)}" data-locked="${r.hasPassword ? '1' : ''}">`
+      + `<span class="rname">${lock}${escHtml(r.name || '名前のない部屋')}</span>`
+      + `<span class="rmeta">ホスト: ${escHtml(r.hostName || '?')}</span>`
+      + `<span class="rmeta">${r.playerCount ?? '?'} / ${r.maxPlayers ?? 4}人</span>`
+      + `<span class="rmeta">${escHtml(roomModeLabel(r.mode))}・${mins}分</span>`
+      + `</button>`;
+  }).join('');
+  box.querySelectorAll('.room-row').forEach(btn => {
+    btn.addEventListener('click', () => selectRoomFromList(btn.dataset.code, btn.dataset.locked === '1'));
+  });
+}
+function selectRoomFromList(code, locked) {
+  online.selectedRoomCode = code;
+  $('room-code-input').value = code;
+  document.querySelectorAll('#room-list .room-row').forEach(b =>
+    b.classList.toggle('sel', b.dataset.code === code));
+  if (locked) {
+    $('join-password-row').classList.remove('hidden');
+    onlineStatus('この部屋は入室パスワードが必要です。パスワードを入れて「部屋に入る」を押してください。');
+    $('join-password-input').focus();
+    return;
+  }
+  $('join-password-row').classList.add('hidden');
+  $('join-password-input').value = '';
+  const name = $('online-name').value.trim() || 'プレイヤー';
+  connectRoom(code, name, '');
+}
+async function refreshRoomList() {
+  try {
+    const res = await fetch(ONLINE_BASE + '/rooms');
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    const rooms = Array.isArray(data) ? data : (data.rooms || []);
+    renderRoomList(rooms);
+  } catch (e) {
+    $('room-list').innerHTML = '<div id="room-list-empty">部屋一覧を取得できませんでした。部屋コードでの参加は使えます。</div>';
+  }
+}
+function startRoomListAutoRefresh() {
+  stopRoomListAutoRefresh();
+  refreshRoomList();
+  online.roomListTimer = setInterval(() => {
+    if (!$('online-panel').classList.contains('hidden')
+        && !$('setup-screen').classList.contains('hidden')) refreshRoomList();
+  }, 5000);
+}
+function stopRoomListAutoRefresh() {
+  if (online.roomListTimer) { clearInterval(online.roomListTimer); online.roomListTimer = null; }
 }
 function openWebSocket() {
   const wsBase = ONLINE_BASE.replace(/^http/, 'ws');
@@ -2349,8 +2449,11 @@ function openWebSocket() {
   online.ws = ws;
   ws.onopen = () => {
     online.reconnectAttempts = 0;
-    if (online.token) onlineSend({ type: 'join', token: online.token });
-    else onlineSend({ type: 'join', name: online.myName || 'プレイヤー' });
+    const joinMsg = online.token
+      ? { type: 'join', token: online.token }
+      : { type: 'join', name: online.myName || 'プレイヤー' };
+    if (online.joinPassword) joinMsg.password = online.joinPassword;
+    onlineSend(joinMsg);
   };
   ws.onmessage = ev => {
     let msg;
@@ -2385,6 +2488,19 @@ function handleOnlineMessage(msg) {
   if (msg.type === 'state') { syncOnlineState(msg.state, msg.event || {}); return; }
   if (msg.type === 'attack_failed') { handleAttackFailed(msg); return; }
   if (msg.type === 'error') {
+    if (msg.code === 'password_required' || msg.code === 'password_incorrect') {
+      online.intentionalClose = true;
+      if (online.ws) { try { online.ws.close(); } catch (e) {} online.ws = null; }
+      $('setup-screen').classList.remove('hidden');
+      $('lobby-screen').classList.add('hidden');
+      $('join-password-row').classList.remove('hidden');
+      onlineStatus(msg.code === 'password_required'
+        ? 'この部屋は入室パスワードが必要です。パスワードを入れて「部屋に入る」を押してください。'
+        : '入室パスワードが違います。もう一度入力して「部屋に入る」を押してください。');
+      $('join-password-input').focus();
+      $('join-password-input').select();
+      return;
+    }
     const text = msg.message || ('エラー: ' + msg.code);
     if (!$('lobby-screen').classList.contains('hidden')) lobbyError(text);
     else if (G && G.online && G.playing) { showWarning(text); logMsg(text); }
@@ -2737,6 +2853,7 @@ function leaveOnline() {
   $('warning').classList.add('hidden');
   $('spectate').classList.add('hidden');
   $('setup-screen').classList.remove('hidden');
+  if (!$('online-panel').classList.contains('hidden')) startRoomListAutoRefresh();
   $('btn-rematch').disabled = false;
   $('btn-rematch').textContent = '再戦（同じ設定）';
   $('btn-setup').textContent = '設定に戻る';
@@ -2787,6 +2904,8 @@ function setPlayType(type) {
   $('online-panel').classList.toggle('hidden', type !== 'online');
   $('cpu-setup').classList.toggle('hidden', type === 'online');
   $('header-title').textContent = type === 'online' ? '世界タイピング戦争 オンライン対戦' : '世界タイピング戦争 CPU対戦試作';
+  if (type === 'online') startRoomListAutoRefresh();
+  else stopRoomListAutoRefresh();
 }
 document.querySelectorAll('#seg-playtype button').forEach(b => {
   b.addEventListener('click', () => setPlayType(b.dataset.v));
@@ -2794,6 +2913,8 @@ document.querySelectorAll('#seg-playtype button').forEach(b => {
 $('btn-create-room').addEventListener('click', createRoom);
 $('btn-join-room').addEventListener('click', joinRoomFromInput);
 $('room-code-input').addEventListener('keydown', e => { if (e.key === 'Enter') joinRoomFromInput(); });
+$('join-password-input').addEventListener('keydown', e => { if (e.key === 'Enter') joinRoomFromInput(); });
+$('btn-refresh-rooms').addEventListener('click', refreshRoomList);
 $('btn-copy-invite').addEventListener('click', async () => {
   const input = $('invite-link');
   try { await navigator.clipboard.writeText(input.value); lobbyError('招待リンクをコピーしました'); }
