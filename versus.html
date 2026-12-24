@@ -16,6 +16,7 @@ header{padding:5px 16px;flex:none;display:flex;justify-content:space-between;ali
 .small-btn{padding:4px 10px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.25);color:#fff;border-radius:7px;cursor:pointer;font-size:.82rem;white-space:nowrap}
 .small-btn:hover{background:rgba(255,255,255,.15)}
 #setup-screen .corner-btns{position:absolute;top:10px;right:12px;display:flex;gap:6px;z-index:2}
+#app-version{position:absolute;top:12px;left:14px;z-index:2;color:#bdc3c7;font-size:.82rem;font-weight:bold;letter-spacing:.03em;pointer-events:none}
 html:fullscreen #game-container{width:100vw;max-width:none;height:100dvh}
 html:-webkit-full-screen #game-container{width:100vw;max-width:none;height:100dvh}
 .faction-summary{flex:1 1 100%;display:flex;gap:14px;flex-wrap:wrap;font-weight:bold;font-size:.92rem}
@@ -326,6 +327,7 @@ h1{font-size:2.4rem;margin:6px 0 2px}
   <div id="log"></div>
 
   <div id="setup-screen" class="overlay">
+    <div id="app-version" aria-label="バージョン"></div>
     <div class="corner-btns">
       <button id="btn-tts-setup" class="small-btn" type="button">読み上げ: ON</button>
       <button id="btn-bgm-setup" class="small-btn" type="button">BGM: ON</button>
@@ -1018,7 +1020,10 @@ function romajiIsComplete(typed, keys) {
 </script>
 <script>
 // ===== WTW CPU対戦試作 UI =====
+// バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
+const APP_VERSION = 'v2026.12.24.1';
 const $ = id => document.getElementById(id);
+$('app-version').textContent = APP_VERSION;
 const setup = { mode: 'geopolitics', durationMin: 3, cpuCount: 1, cpuStrength: 'normal', faction: 'sea', startId: 'Japan' };
 let G = null; // ゲーム状態
 let audioCtx = null;
@@ -1973,6 +1978,10 @@ function saveResultImage() {
   const ctx = canvas.getContext('2d');
   ctx.fillStyle = '#2c3e50';
   ctx.fillRect(0, 0, W, H);
+  ctx.textAlign = 'right';
+  ctx.font = 'bold 24px sans-serif';
+  ctx.fillStyle = '#bdc3c7';
+  ctx.fillText(APP_VERSION, W - 36, 44);
   ctx.fillStyle = '#ecf0f1';
   ctx.textAlign = 'center';
   ctx.font = 'bold 54px sans-serif';
