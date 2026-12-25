@@ -1557,7 +1557,7 @@ function romajiIsComplete(typed, keys) {
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'v2026.12.25.7';
+const APP_VERSION = 'v2026.12.25.8';
 // 世界地図の表示範囲は全画面共通。左端 x=45.5 は南米北端（コロンビア北岸）、
 // 右端 x=1045.5 は +1000 ずらしたパナマの東端に合わせる。
 const MAP_X_MIN = 45.5;
@@ -3411,10 +3411,10 @@ function onlineSend(obj) {
   return false;
 }
 function isOnlineHost() { return online.state && online.state.hostId === online.myId; }
-// 招待はBlogger対戦版ページ経由にする（広告収入のため）。?room=CODEはiframe内に
+// 招待はBloggerトップページ経由にする（広告収入のため）。?room=CODEはiframe内に
 // 渡らないので付けず、部屋名／部屋コードを添えて「今ある部屋」一覧から選んでもらう。
 // 直接リンク（?room=CODE）で開かれた場合の参加自体は従来どおり動く。
-const INVITE_PAGE_URL = 'https://worldtypingwar.blogspot.com/p/blog-page_914.html';
+const INVITE_PAGE_URL = 'https://worldtypingwar.blogspot.com/';
 function inviteText(code, roomName) {
   const name = (roomName || '').trim();
   if (name) return `部屋「${name}」で対戦しよう ${INVITE_PAGE_URL} （今ある部屋の一覧から選んでください）`;
