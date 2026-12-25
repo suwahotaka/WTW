@@ -162,7 +162,15 @@ h1{font-size:2.4rem;margin:6px 0 2px}
 #room-list-head{display:flex;align-items:center;gap:8px;font-weight:bold;font-size:.92rem}
 #room-list-head .spacer{flex:1}
 #btn-refresh-rooms{padding:3px 12px}
-#room-list{max-height:104px;overflow-y:auto;margin-top:4px}
+#scheduled-box{width:min(980px,100%);background:rgba(243,156,18,.14);border:1.5px solid #f39c12;border-radius:10px;padding:6px 12px;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+#scheduled-box .scheduled-title{font-weight:bold;color:#f9e79f;font-size:1rem}
+#scheduled-countdown{font-weight:bold;color:#fff}
+#scheduled-box .note{margin:0}
+#btn-join-scheduled{margin:0;padding:8px 22px;font-size:1rem}
+#lobby-scheduled-countdown{font-weight:bold;color:var(--hl);white-space:nowrap}
+.scheduled-waiting{font-size:1.05rem;font-weight:bold;color:#f9e79f;text-align:center;line-height:1.5}
+.scheduled-waiting .note{font-weight:normal}
+#room-list{max-height:76px;overflow-y:auto;margin-top:4px}
 .room-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:rgba(255,255,255,.05);color:#fff;border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:5px 10px;margin:3px 0;cursor:pointer;font-family:inherit;font-size:.9rem}
 .room-row:hover{background:rgba(255,255,255,.13)}
 .room-row.sel{border-color:var(--hl);box-shadow:inset 0 0 0 1px var(--hl)}
@@ -170,7 +178,7 @@ h1{font-size:2.4rem;margin:6px 0 2px}
 .room-row .rmeta{color:#bdc3c7;font-size:.82rem;white-space:nowrap}
 #room-list-empty{color:#bdc3c7;font-size:.88rem;padding:6px 2px;text-align:center}
 #join-password-row{display:flex;align-items:center;gap:6px;justify-content:center;flex-wrap:wrap}
-@media (max-height:700px){#room-list{max-height:72px}}
+@media (max-height:700px){#room-list{max-height:52px}}
 @media (max-height:700px){
   #setup-screen h1{font-size:clamp(1.35rem,4.4vw,2rem)}
   #setup-screen .subtitle{display:none}
@@ -410,6 +418,12 @@ h1{font-size:2.4rem;margin:6px 0 2px}
       <div id="title-map-message">開始国を地図で選んでください</div>
     </div>
     <div id="online-panel" class="hidden">
+      <div id="scheduled-box">
+        <span class="scheduled-title">定期試合</span>
+        <span id="scheduled-countdown">次回開始を確認中…</span>
+        <button id="btn-join-scheduled" class="big-btn" type="button">定期試合に参加</button>
+        <span class="note">15分ごと開始・地政学3分・人数不足はCPU補充</span>
+      </div>
       <div id="room-list-box">
         <div id="room-list-head"><span>今ある部屋（参加待ち）</span><span class="spacer"></span><button id="btn-refresh-rooms" class="small-btn" type="button">更新</button></div>
         <div id="room-list"><div id="room-list-empty">部屋一覧を読み込んでいます…</div></div>
@@ -472,6 +486,7 @@ h1{font-size:2.4rem;margin:6px 0 2px}
       <h1>ロビー</h1>
       <span id="lobby-room-name"></span>
       <span id="lobby-count"></span>
+      <span id="lobby-scheduled-countdown" class="hidden"></span>
       <div class="spacer"></div>
       <span id="lobby-code-wrap">部屋コード <span id="lobby-code"></span></span>
       <input id="invite-link" class="text-input" readonly aria-label="招待リンク（Blogger経由）">
@@ -1557,7 +1572,7 @@ function romajiIsComplete(typed, keys) {
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'v2026.12.25.8';
+const APP_VERSION = 'v2026.12.25.9';
 // 世界地図の表示範囲は全画面共通。左端 x=45.5 は南米北端（コロンビア北岸）、
 // 右端 x=1045.5 は +1000 ずらしたパナマの東端に合わせる。
 const MAP_X_MIN = 45.5;
@@ -3394,7 +3409,7 @@ const online = {
   ws: null, code: null, myId: null, token: null, state: null,
   intentionalClose: false, reconnectTimer: null, reconnectAttempts: 0,
   clockOffset: 0, cpuStrength: 'normal', tickTimer: null, pendingTimer: null,
-  joinPassword: '', roomListTimer: null, selectedRoomCode: null,
+  joinPassword: '', roomListTimer: null, selectedRoomCode: null, scheduledStartsAt: null,
   // ロビー: CPUごとの強さ（ホストのクライアント内のみ）、追加直後に陣営・開始国を
   // set_profile（asPlayerId）で指定するための待ち行列、空き枠での選択状態
   cpuStrengthById: {}, pendingCpuAdds: [], remoteAttacks: {},
@@ -3419,6 +3434,50 @@ function inviteText(code, roomName) {
   const name = (roomName || '').trim();
   if (name) return `部屋「${name}」で対戦しよう ${INVITE_PAGE_URL} （今ある部屋の一覧から選んでください）`;
   return `部屋コード ${code || ''} で対戦しよう ${INVITE_PAGE_URL} （今ある部屋の一覧から選んでください）`;
+}
+// ===== 定期試合（15分ごと・地政学3分固定） =====
+// 次スロットは毎時0/15/30/45分。サーバーがスロット部屋を用意し、
+// 開始時刻に自動開始する（人数不足はCPU補充で合計4人）。
+const SCHEDULED_INTERVAL_MS = 15 * 60 * 1000;
+function nextScheduledStart(now = Date.now()) {
+  return (Math.floor(now / SCHEDULED_INTERVAL_MS) + 1) * SCHEDULED_INTERVAL_MS;
+}
+function formatCountdown(ms) {
+  const sec = Math.max(0, Math.ceil(ms / 1000));
+  return `あと${Math.floor(sec / 60)}分${String(sec % 60).padStart(2, '0')}秒`;
+}
+function formatClock(ms) {
+  const d = new Date(ms);
+  return `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`;
+}
+function updateScheduledCountdowns() {
+  const next = nextScheduledStart();
+  const el = $('scheduled-countdown');
+  if (el) el.textContent = `次回 ${formatClock(next)} 開始（${formatCountdown(next - Date.now())}）`;
+  const lobbyEl = $('lobby-scheduled-countdown');
+  const st = online.state;
+  if (lobbyEl && st && st.kind === 'scheduled' && st.phase === 'lobby' && st.scheduledStartAt) {
+    const remain = st.scheduledStartAt - (Date.now() + online.clockOffset);
+    lobbyEl.textContent = remain > 0
+      ? `${formatClock(st.scheduledStartAt)} 開始（${formatCountdown(remain)}）`
+      : 'まもなく開始します…';
+    const waiting = $('scheduled-waiting-countdown');
+    if (waiting) waiting.textContent = lobbyEl.textContent;
+  }
+}
+setInterval(updateScheduledCountdowns, 1000);
+async function joinScheduled() {
+  const name = $('online-name').value.trim() || 'プレイヤー';
+  onlineStatus('定期試合の部屋に接続しています…');
+  try {
+    const res = await fetch(ONLINE_BASE + '/scheduled', { method: 'POST' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    online.scheduledStartsAt = data.startsAt;
+    connectRoom(data.code, name, '');
+  } catch (e) {
+    onlineStatus('定期試合に接続できませんでした（' + e.message + '）。Blogger／GitHub Pages／localhostから開いているか確認してください。');
+  }
 }
 async function createRoom() {
   const name = $('online-name').value.trim() || 'プレイヤー';
@@ -3590,6 +3649,17 @@ function handleOnlineMessage(msg) {
         : '入室パスワードが違います。もう一度入力して「部屋に入る」を押してください。');
       $('join-password-input').focus();
       $('join-password-input').select();
+      return;
+    }
+    if (msg.code === 'scheduled_started' || msg.code === 'already_started' || msg.code === 'room_full') {
+      // 定期試合の開始後・満員など参加できない場合は入口に戻して案内する
+      online.intentionalClose = true;
+      if (online.ws) { try { online.ws.close(); } catch (e) {} online.ws = null; }
+      online.code = null; online.state = null;
+      $('setup-screen').classList.remove('hidden');
+      $('lobby-screen').classList.add('hidden');
+      onlineStatus(msg.message || '参加できませんでした。');
+      if (!$('online-panel').classList.contains('hidden')) startRoomListAutoRefresh();
       return;
     }
     const text = msg.message || ('エラー: ' + msg.code);
@@ -3860,7 +3930,8 @@ function finishOnline(state) {
   const reasonText = reasonMap[result.reason] || result.reason || '';
   showFactionResult(winnerFaction, reasonText);
   const rematchBtn = $('btn-rematch');
-  if (isOnlineHost()) { rematchBtn.textContent = '再戦（ロビーに戻る）'; rematchBtn.disabled = false; }
+  if (state.kind === 'scheduled') { rematchBtn.textContent = '次の定期試合はタイトルから参加'; rematchBtn.disabled = true; }
+  else if (isOnlineHost()) { rematchBtn.textContent = '再戦（ロビーに戻る）'; rematchBtn.disabled = false; }
   else { rematchBtn.textContent = 'ホストの再戦待ち'; rematchBtn.disabled = true; }
   $('btn-setup').textContent = 'タイトルに戻る（退出）';
   $('result-screen').classList.remove('hidden');
@@ -4070,6 +4141,10 @@ function lobbyCardHtml(p, state, host) {
     `${!p.connected && !p.isCpu ? ' 切断中' : ''}</div></div>`;
 }
 function lobbyEmptyHtml(faction, host) {
+  if (online.state && online.state.kind === 'scheduled') {
+    return `<div class="lobby-empty"><div class="lobby-empty-main">空き枠</div>` +
+      `<div class="lobby-empty-note">参加者を待っています。開始時にCPUが自動補充されます</div></div>`;
+  }
   const total = G.players.length;
   const factionCount = G.players.filter(p => p.faction === faction).length;
   if (total >= MAX_PLAYERS) {
@@ -4117,6 +4192,16 @@ function renderLobby() {
   const humanCount = G.players.filter(p => !p.isCpu).length;
   const cpuCount = G.players.filter(p => p.isCpu).length;
   $('lobby-count').textContent = `人間 ${humanCount}人／CPU ${cpuCount}体（最大${MAX_PLAYERS}人）`;
+  const scheduled = state.kind === 'scheduled';
+  document.querySelector('#lobby-top h1').textContent = scheduled ? '定期試合ロビー' : 'ロビー';
+  $('lobby-code-wrap').classList.toggle('hidden', scheduled);
+  $('invite-link').classList.toggle('hidden', scheduled);
+  $('btn-copy-invite').classList.toggle('hidden', scheduled);
+  $('lobby-scheduled-countdown').classList.toggle('hidden', !scheduled);
+  $('lobby-footnote').textContent = scheduled
+    ? '開始時刻になると自動で始まります。開始国は地図から変更できます'
+    : '自分の名前・開始国は、自分のカードと地図から変更できます';
+  updateScheduledCountdowns();
   // 下段左＝ランドパワー、中央＝シーパワー。陣営変更でカードは反対側へ移る
   for (const faction of ['land', 'sea']) {
     const members = G.players.filter(p => p.faction === faction);
@@ -4190,7 +4275,22 @@ function renderLobby() {
       renderLobby();
     });
   });
-  // 右側: 部屋設定（形式・モード・制限時間）
+  // 右側: 部屋設定（形式・モード・制限時間）。定期試合は固定＋待機案内
+  if (scheduled) {
+    $('lobby-settings-title').textContent = '定期試合（地政学・3分固定）';
+    // 広告枠の差し込み口: H5ゲーム広告が承認されたら、この待機案内の位置に
+    // 任意リワード広告（「広告を見て待つ」）等を置く想定。現時点は案内表示のみ。
+    $('lobby-settings').innerHTML =
+      `<div class="scheduled-waiting">開始まで待機中<br>` +
+      `<span id="scheduled-waiting-countdown"></span><br>` +
+      `<span class="note">人数不足はCPU補充で合計4人（2対2）になります。<br>` +
+      `開始後の途中参加はできません。</span></div>`;
+    $('lobby-action-row').classList.add('hidden');
+    updateLobbyMap();
+    updateScheduledCountdowns();
+    return;
+  }
+  $('lobby-action-row').classList.remove('hidden');
   $('lobby-settings-title').textContent =
     host ? '部屋の設定（ホスト）' : '部屋の設定（ホストのみ変更可）';
   const st = state.settings;
@@ -4331,6 +4431,8 @@ document.querySelectorAll('#seg-playtype button').forEach(b => {
   b.addEventListener('click', () => setPlayType(b.dataset.v));
 });
 $('btn-create-room').addEventListener('click', createRoom);
+$('btn-join-scheduled').addEventListener('click', joinScheduled);
+updateScheduledCountdowns();
 $('btn-join-room').addEventListener('click', joinRoomFromInput);
 $('room-code-input').addEventListener('keydown', e => { if (e.key === 'Enter') joinRoomFromInput(); });
 $('join-password-input').addEventListener('keydown', e => { if (e.key === 'Enter') joinRoomFromInput(); });
