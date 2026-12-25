@@ -458,7 +458,7 @@ h1{font-size:2.4rem;margin:6px 0 2px}
         <span class="scheduled-title">定期試合</span>
         <span id="scheduled-countdown">次回開始を確認中…</span>
         <button id="btn-join-scheduled" class="big-btn" type="button">定期試合に参加</button>
-        <span class="note">15分ごと開始・地政学3分・人数不足はCPU補充</span>
+        <span class="note">15分ごと開始・地政学3分・両陣営同人数（最低3対3）になるようCPU補充</span>
       </div>
       <div id="room-list-box">
         <div id="room-list-head"><span>今ある部屋（参加待ち）</span><span class="spacer"></span><button id="btn-refresh-rooms" class="small-btn" type="button">更新</button></div>
@@ -466,7 +466,7 @@ h1{font-size:2.4rem;margin:6px 0 2px}
       </div>
       <div class="setup-row">
         <input id="online-name" class="text-input" maxlength="16" placeholder="あなたの名前（16文字まで）">
-        <input id="room-name-input" class="text-input" maxlength="24" placeholder="部屋名（任意）" style="width:170px">
+        <input id="room-name-input" class="text-input" maxlength="24" placeholder="部屋名" title="百人一首の上の句からランダムに入ります。書き換えできます" style="width:170px">
         <input id="room-password-input" class="text-input" maxlength="32" type="password" placeholder="入室パスワード（任意）" style="width:190px">
         <button id="btn-create-room" class="big-btn" type="button">部屋を作る</button>
       </div>
@@ -1729,7 +1729,7 @@ function romajiIsComplete(typed, keys) {
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'v2026.12.25.15';
+const APP_VERSION = 'v2026.12.25.17';
 // 世界地図の表示範囲は全画面共通。左端 x=45.5 は南米北端（コロンビア北岸）、
 // 右端 x=1045.5 は +1000 ずらしたパナマの東端に合わせる。
 const MAP_X_MIN = 45.5;
@@ -3790,18 +3790,52 @@ function onlineSend(obj) {
   return false;
 }
 function isOnlineHost() { return online.state && online.state.hostId === online.myId; }
+// 部屋名の初期値は百人一首の上の句の最初の五音からランダムに選ぶ
+// （例: 秋の田の）。「部屋」の漢字は付けず、表示は「部屋名：秋の田の」。
+// 五音で重なる3組（わたの原／君がため／朝ぼらけ）は決まり字の6音形。
+const HYAKUNIN_ROOM_NAMES = [
+  '秋の田の', '春過ぎて', 'あしびきの', '田子の浦に', '奥山に',
+  'かささぎの', '天の原', 'わが庵は', '花の色は', 'これやこの',
+  'わたの原や', '天つ風', '筑波嶺の', '陸奥の', '君がためは',
+  '立ち別れ', 'ちはやぶる', '住の江の', '難波潟', 'わびぬれば',
+  '今来むと', '吹くからに', '月見れば', 'このたびは', '名にし負はば',
+  '小倉山', 'みかの原', '山里は', '心あてに', '有明の',
+  '朝ぼらけあ', '山川に', 'ひさかたの', '誰をかも', '人はいさ',
+  '夏の夜は', '白露に', '忘らるる', '浅茅生の', 'しのぶれど',
+  '恋すてふ', '契りきな', '逢ひ見ての', '逢ふことの', 'あはれとも',
+  '由良のとを', '八重むぐら', '風をいたみ', 'みかきもり', '君がためを',
+  'かくとだに', '明けぬれば', '嘆きつつ', '忘れじの', '滝の音は',
+  'あらざらむ', 'めぐり逢ひて', '有馬山', 'やすらはで', '大江山',
+  'いにしへの', '夜をこめて', '今はただ', '朝ぼらけう', '恨みわび',
+  'もろともに', '春の夜の', '心にも', '嵐吹く', 'さびしさに',
+  '夕されば', '音に聞く', '高砂の', '憂かりける', '契りおきし',
+  'わたの原こ', '瀬をはやみ', '淡路島', '秋風に', '長からむ',
+  'ほととぎす', '思ひわび', '世の中よ', 'ながらへば', '夜もすがら',
+  '嘆けとて', '村雨の', '難波江の', '玉の緒よ', '見せばやな',
+  'きりぎりす', 'わが袖は', '世の中は', 'み吉野の', 'おほけなく',
+  '花さそふ', '来ぬ人を', '風そよぐ', '人もをし', 'ももしきや',
+];
+function randomRoomName() {
+  return HYAKUNIN_ROOM_NAMES[Math.floor(Math.random() * HYAKUNIN_ROOM_NAMES.length)];
+}
+function fillRandomRoomNameIfEmpty() {
+  const input = $('room-name-input');
+  if (input && !input.value.trim()) input.value = randomRoomName();
+  return input ? input.value.trim() : '';
+}
 // 招待はBloggerトップページ経由にする（広告収入のため）。?room=CODEはiframe内に
 // 渡らないので付けず、部屋名／部屋コードを添えて「今ある部屋」一覧から選んでもらう。
 // 直接リンク（?room=CODE）で開かれた場合の参加自体は従来どおり動く。
 const INVITE_PAGE_URL = 'https://worldtypingwar.blogspot.com/';
 function inviteText(code, roomName) {
   const name = (roomName || '').trim();
-  if (name) return `部屋「${name}」で対戦しよう ${INVITE_PAGE_URL} （今ある部屋の一覧から選んでください）`;
+  if (name) return `部屋名：${name} で対戦しよう ${INVITE_PAGE_URL} （今ある部屋の一覧から選んでください）`;
   return `部屋コード ${code || ''} で対戦しよう ${INVITE_PAGE_URL} （今ある部屋の一覧から選んでください）`;
 }
 // ===== 定期試合（15分ごと・地政学3分固定） =====
 // 次スロットは毎時0/15/30/45分。サーバーがスロット部屋を用意し、
-// 開始時刻に自動開始する（人数不足はCPU補充で合計4人）。
+// 開始時刻に自動開始する（両陣営同人数・最低3対3になるようCPUが補充され、
+// CPUの開始国は両陣営の開始国GP合計の差が最小になる組み合わせが選ばれる）。
 const SCHEDULED_INTERVAL_MS = 15 * 60 * 1000;
 function nextScheduledStart(now = Date.now()) {
   return (Math.floor(now / SCHEDULED_INTERVAL_MS) + 1) * SCHEDULED_INTERVAL_MS;
@@ -3845,12 +3879,12 @@ async function joinScheduled() {
 }
 async function createRoom() {
   const name = $('online-name').value.trim() || 'プレイヤー';
-  const roomName = $('room-name-input').value.trim();
+  // 空欄なら百人一首の名前をランダムに入れて、その名前で作成する
+  const roomName = fillRandomRoomNameIfEmpty();
   const password = $('room-password-input').value;
   onlineStatus('部屋を作成しています…');
   try {
-    const body = {};
-    if (roomName) body.name = roomName;
+    const body = { name: roomName };
     if (password) body.password = password;
     const res = await fetch(ONLINE_BASE + '/rooms', {
       method: 'POST',
@@ -3895,7 +3929,7 @@ function renderRoomList(rooms) {
     const lock = r.hasPassword ? '🔒 ' : '';
     const sel = online.selectedRoomCode === r.code ? ' sel' : '';
     return `<button class="room-row${sel}" type="button" data-code="${escHtml(r.code)}" data-locked="${r.hasPassword ? '1' : ''}">`
-      + `<span class="rname">${lock}${escHtml(r.name || '名前のない部屋')}</span>`
+      + `<span class="rname">${lock}部屋名：${escHtml(r.name || '名前のない部屋')}</span>`
       + `<span class="rmeta">ホスト: ${escHtml(r.hostName || '?')}</span>`
       + `<span class="rmeta">${r.playerCount ?? '?'} / ${r.maxPlayers ?? MAX_PLAYERS}人</span>`
       + `<span class="rmeta">${escHtml(roomModeLabel(r.mode))}・${mins}分</span>`
@@ -4605,7 +4639,7 @@ function lobbyCardHtml(p, state, host) {
 function lobbyEmptyHtml(faction, host) {
   if (online.state && online.state.kind === 'scheduled') {
     return `<div class="lobby-empty"><div class="lobby-empty-main">空き枠</div>` +
-      `<div class="lobby-empty-note">参加者を待っています。開始時にCPUが自動補充されます</div></div>`;
+      `<div class="lobby-empty-note">参加者を待っています。開始時に両陣営同人数（最低3対3）になるようCPUが自動補充されます</div></div>`;
   }
   const total = G.players.length;
   const factionCount = G.players.filter(p => p.faction === faction).length;
@@ -4648,7 +4682,7 @@ function renderLobby() {
   const nameDraft = nameInput && document.activeElement === nameInput
     ? { value: nameInput.value, start: nameInput.selectionStart } : null;
   $('lobby-code').textContent = state.code || online.code;
-  $('lobby-room-name').textContent = state.name ? `「${state.name}」` : '';
+  $('lobby-room-name').textContent = state.name ? `部屋名：${state.name}` : '';
   $('invite-link').value = inviteText(state.code || online.code, state.name);
   const host = isOnlineHost();
   const humanCount = G.players.filter(p => !p.isCpu).length;
@@ -4745,7 +4779,7 @@ function renderLobby() {
     $('lobby-settings').innerHTML =
       `<div class="scheduled-waiting">開始まで待機中<br>` +
       `<span id="scheduled-waiting-countdown"></span><br>` +
-      `<span class="note">人数不足はCPU補充で合計4人（2対2）になります。<br>` +
+      `<span class="note">両陣営同人数（最低3対3）になるようCPUが補充され、開始国はGPが均等に近づくよう選ばれます。<br>` +
       `開始後の途中参加はできません。</span></div>`;
     $('lobby-action-row').classList.add('hidden');
     updateLobbyMap();
@@ -4886,12 +4920,13 @@ function setPlayType(type) {
   $('online-panel').classList.toggle('hidden', type !== 'online');
   $('cpu-setup').classList.toggle('hidden', type === 'online');
   $('header-title').textContent = type === 'online' ? '世界タイピング戦争 オンライン対戦' : '世界タイピング戦争 CPU対戦試作';
-  if (type === 'online') startRoomListAutoRefresh();
+  if (type === 'online') { fillRandomRoomNameIfEmpty(); startRoomListAutoRefresh(); }
   else stopRoomListAutoRefresh();
 }
 document.querySelectorAll('#seg-playtype button').forEach(b => {
   b.addEventListener('click', () => setPlayType(b.dataset.v));
 });
+fillRandomRoomNameIfEmpty();
 $('btn-create-room').addEventListener('click', createRoom);
 $('btn-join-scheduled').addEventListener('click', joinScheduled);
 updateScheduledCountdowns();
