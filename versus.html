@@ -39,6 +39,15 @@ svg{width:100%;height:100%;display:block}
 .candidate-map-badge{fill:var(--hl);stroke:#1a252f;stroke-width:1.2}
 .candidate-map-digit{font-size:12px;font-weight:bold;fill:#2c3e50;text-anchor:middle}
 .country.attacked{stroke-width:2;animation:blink .6s infinite alternate}
+#attack-arrows{pointer-events:none}
+.attack-arrow{fill:none;stroke-linecap:round}
+.attack-arrow.sea{stroke:#2d9cdb}
+.attack-arrow.land{stroke:#e02626}
+.attack-arrow-head.sea{fill:#2d9cdb}
+.attack-arrow-head.land{fill:#e02626}
+.attack-arrow.mine{stroke-width:5;filter:drop-shadow(0 0 5px rgba(255,255,255,.95)) drop-shadow(0 0 9px currentColor)}
+.attack-arrow-head.mine{filter:drop-shadow(0 0 5px rgba(255,255,255,.95)) drop-shadow(0 0 9px currentColor)}
+.attack-target-ring{fill:none;stroke-width:2.5;filter:drop-shadow(0 0 5px rgba(255,255,255,.95))}
 @keyframes blink{from{stroke-opacity:1}to{stroke-opacity:.15}}
 #players{display:flex;gap:8px;flex-wrap:wrap;padding:6px 12px;background:rgba(0,0,0,.2);flex:none}
 .player-card{background:rgba(255,255,255,.06);border-radius:8px;padding:4px 10px;font-size:.92rem;min-width:170px;flex:1}
@@ -1548,7 +1557,7 @@ function romajiIsComplete(typed, keys) {
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'v2026.12.25.6';
+const APP_VERSION = 'v2026.12.25.7';
 // 世界地図の表示範囲は全画面共通。左端 x=45.5 は南米北端（コロンビア北岸）、
 // 右端 x=1045.5 は +1000 ずらしたパナマの東端に合わせる。
 const MAP_X_MIN = 45.5;
@@ -2188,6 +2197,7 @@ function logMsg(msg) {
 }
 // ---- 候補と入力 ----
 function newCandidates() {
+  if (G.target) onlineNotifyAttackEnded(G.target.countryId, 'reselect');
   G.target = null;
   G.typed = '';
   G.phaseIndex = 0;
@@ -2219,6 +2229,7 @@ function selectCandidate(cand) {
     phases: phasesFor(country, me().faction, G.owner[cand.countryId], G.myId, { expedition: info.expedition }),
   };
   if (info.expedition) logMsg(`遠征！ ${country.name} まで海路約${info.seaKm.toLocaleString()}km。主要産業も入力してください`);
+  onlineNotifyAttackStarted(cand.countryId);
   G.phaseIndex = 0;
   G.typed = '';
   renderCandidates();
@@ -2732,6 +2743,128 @@ function initMap() {
     svg.appendChild(t);
   });
 }
+
+// ===== 攻撃矢印 =====
+// 攻撃中の全プレイヤーについて、最寄りの自領地から被侵略国へ矢印を引く。
+// 色は陣営で統一（シーパワー青／ランドパワー赤）、縁取りなし、矢じりは三角形、
+// 凡例なし、不透明。自分の攻撃だけ太く光らせ、対象国にリングを付けて区別する。
+// オンラインで他人の人間プレイヤーの攻撃は、サーバーが
+// state.players[].attackTargetId（または attack_started / attack_ended 通知）を
+// 送るようになればそのまま表示される。現行サーバーは送らないため、
+// オンラインでは自分とホスト代理CPU分だけが見える。
+function currentAttacks() {
+  if (!G || !G.players) return [];
+  const byPlayer = new Map();
+  const add = (player, targetId) => {
+    if (!player || !targetId || !byId[targetId] || !player.alive) return;
+    if (G.owner[targetId] === player.id) return;
+    if (isAllyOwner(G, player, G.owner[targetId])) return;
+    byPlayer.set(player.id, { player, targetId, mine: player.id === G.myId });
+  };
+  if (G.target) add(me(), G.target.countryId);
+  const remoteFirst = G.remoteAttacks || {};
+  G.players.forEach(pl => {
+    if (pl.id === G.myId) return;
+    // attack_started通知の方がstateより新しいので優先する
+    add(pl, remoteFirst[pl.id] || pl.attackTargetId || pl.targetId || null);
+  });
+  // サーバー通知で受けた他人の攻撃（将来対応。playerId -> countryId）
+  const remote = G.remoteAttacks || {};
+  Object.entries(remote).forEach(([pid, targetId]) => {
+    const pl = playerById(G, isNaN(+pid) ? pid : +pid) || playerById(G, pid);
+    if (pl && pl.id !== G.myId && !byPlayer.has(pl.id)) add(pl, targetId);
+  });
+  return [...byPlayer.values()];
+}
+// 矢印の始点: 自領地の中で対象国に最も近い国（地図座標距離、左右継ぎ目を考慮）
+function nearestOwnedCountry(player, target) {
+  const mine = territoryOf(G, player.id);
+  let best = null, bestDist = Infinity;
+  mine.forEach(id => {
+    const c = byId[id];
+    if (!c) return;
+    const dxRaw = Math.abs(target.x - c.x);
+    const d = Math.hypot(Math.min(dxRaw, 1000 - dxRaw), target.y - c.y);
+    if (d < bestDist) { bestDist = d; best = c; }
+  });
+  return best;
+}
+function renderAttackArrows() {
+  const svg = $('world-map');
+  if (!svg) return;
+  const old = document.getElementById('attack-arrows');
+  if (old) old.remove();
+  if (!G) return;
+  const attacks = currentAttacks();
+  if (!attacks.length) return;
+  const NS = 'http://www.w3.org/2000/svg';
+  const g = document.createElementNS(NS, 'g');
+  g.setAttribute('id', 'attack-arrows');
+  // 他人の矢印を先に、自分の矢印を最後に描いて前面に出す
+  const ordered = [...attacks.filter(a => !a.mine), ...attacks.filter(a => a.mine)];
+  ordered.forEach(({ player, targetId, mine }) => {
+    const target = byId[targetId];
+    const from = nearestOwnedCountry(player, target);
+    if (!from) return;
+    const tx = mapDisplayX(target), ty = target.y;
+    // 始点は対象に最も近い表示位置を選ぶ（キューバ・パナマの継ぎ目対策）
+    let fx = mapDisplayX(from);
+    [fx - 1000, fx, fx + 1000].forEach(x => {
+      if (Math.abs(tx - x) < Math.abs(tx - fx)) fx = x;
+    });
+    const fy = from.y;
+    const dx = tx - fx, dy = ty - fy;
+    const dist = Math.hypot(dx, dy);
+    if (dist < 4) return;
+    const ux = dx / dist, uy = dy / dist;
+    const headLen = mine ? 19 : 15;
+    const headHalf = mine ? 9 : 7;
+    // 始点と矢じりの先端は国中心から少し離す
+    const sx = fx + ux * Math.min(9, dist * 0.25);
+    const sy = fy + uy * Math.min(9, dist * 0.25);
+    const tipX = tx - ux * Math.min(11, dist * 0.3);
+    const tipY = ty - uy * Math.min(11, dist * 0.3);
+    // わずかに曲げて、重なった矢印同士と国境線から離す
+    const bend = Math.min(26, dist * 0.16);
+    const cx = (sx + tipX) / 2 - uy * bend;
+    const cy = (sy + tipY) / 2 + ux * bend;
+    const color = player.faction === 'sea' ? '#2d9cdb' : '#e02626';
+    const path = document.createElementNS(NS, 'path');
+    path.setAttribute('d', `M${sx.toFixed(1)} ${sy.toFixed(1)} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${tipX.toFixed(1)} ${tipY.toFixed(1)}`);
+    path.setAttribute('class', `attack-arrow ${player.faction}${mine ? ' mine' : ''}`);
+    path.setAttribute('stroke-width', mine ? 5 : 3);
+    path.style.color = color;
+    path.dataset.playerId = player.id;
+    path.dataset.fromId = from.id;
+    path.dataset.targetId = targetId;
+    g.appendChild(path);
+    // 矢じりは塗りつぶしの三角形（縁取りなし）。向きは曲線の終端方向
+    const ang = Math.atan2(tipY - cy, tipX - cx);
+    const bx = tipX - Math.cos(ang) * headLen, by = tipY - Math.sin(ang) * headLen;
+    const px = Math.cos(ang + Math.PI / 2) * headHalf;
+    const py = Math.sin(ang + Math.PI / 2) * headHalf;
+    const head = document.createElementNS(NS, 'polygon');
+    head.setAttribute('points',
+      `${tipX.toFixed(1)},${tipY.toFixed(1)} ${(bx + px).toFixed(1)},${(by + py).toFixed(1)} ${(bx - px).toFixed(1)},${(by - py).toFixed(1)}`);
+    head.setAttribute('class', `attack-arrow-head ${player.faction}${mine ? ' mine' : ''}`);
+    head.style.color = color;
+    head.dataset.playerId = player.id;
+    head.dataset.targetId = targetId;
+    g.appendChild(head);
+    if (mine) {
+      const ring = document.createElementNS(NS, 'circle');
+      ring.setAttribute('cx', tx); ring.setAttribute('cy', ty); ring.setAttribute('r', 15);
+      ring.setAttribute('class', 'attack-target-ring');
+      ring.setAttribute('stroke', color);
+      ring.dataset.targetId = targetId;
+      g.appendChild(ring);
+    }
+  });
+  // ★・⚓より下、国名ラベルより下に置く
+  const firstStar = svg.querySelector('.key-star-label');
+  if (firstStar) svg.insertBefore(g, firstStar);
+  else svg.appendChild(g);
+}
 function renderMap() {
   if (!G) return;
   KEY_RIMLAND.forEach(id => {
@@ -2742,8 +2875,8 @@ function renderMap() {
     const t = document.getElementById('choke-' + id);
     if (t) t.style.display = '';
   });
-  const attacking = {}; // countryId -> player
-  G.players.forEach(p => { if (p.isCpu && p.targetId) attacking[p.targetId] = p; });
+  const attacking = {}; // countryId -> player（攻撃中の全員分）
+  currentAttacks().forEach(a => { if (!a.mine) attacking[a.targetId] = a.player; });
   COUNTRY_DATA.forEach(c => {
     const ownerId = G.owner[c.id];
     const isMyTarget = !!(G.target && G.target.countryId === c.id);
@@ -2754,7 +2887,8 @@ function renderMap() {
       el.setAttribute('fill', ownerPlayer ? ownerPlayer.color : neutralFill(c));
       el.classList.toggle('attacked', !!attacking[c.id]);
       // 自分の攻撃対象は白枠を優先し、敵の攻撃中表示（色枠）と競合させない
-      el.style.stroke = isMyTarget ? '#ffffff' : (attacking[c.id] ? attacking[c.id].color : '');
+      el.style.stroke = isMyTarget ? '#ffffff'
+        : (attacking[c.id] ? (attacking[c.id].faction === 'sea' ? '#2d9cdb' : '#e02626') : '');
       el.classList.toggle('my-target', isMyTarget);
       el.classList.toggle('candidate', !G.target && G.candidates.some(x => x.countryId === c.id));
     });
@@ -2764,6 +2898,7 @@ function renderMap() {
       if (el) el.setAttribute('fill', patId ? `url(#${patId})` : 'none');
     });
   });
+  renderAttackArrows();
   renderMapTargetLabels();
 }
 // 地図上に「今攻めている国」を国名ラベルで示す（候補選択中は数字バッジ）
@@ -3074,7 +3209,7 @@ function tutRender() {
     const star = document.getElementById('key-star-' + id);
     if (star) star.style.fontSize = (step.highlight === id) ? '26px' : '';
   });
-  if (step.highlight && byId[step.highlight]) {
+  if (step.highlight && byId[step.highlight] && !G.target) {
     ['map-' + step.highlight, 'map-' + step.highlight + '-wrap'].forEach(elementId => {
       const el = document.getElementById(elementId);
       if (el) el.classList.add('tutorial-target');
@@ -3262,7 +3397,7 @@ const online = {
   joinPassword: '', roomListTimer: null, selectedRoomCode: null,
   // ロビー: CPUごとの強さ（ホストのクライアント内のみ）、追加直後に陣営・開始国を
   // set_profile（asPlayerId）で指定するための待ち行列、空き枠での選択状態
-  cpuStrengthById: {}, pendingCpuAdds: [],
+  cpuStrengthById: {}, pendingCpuAdds: [], remoteAttacks: {},
   lobbyCpuChoice: { land: { country: null, strength: 'normal' }, sea: { country: null, strength: 'normal' } },
 };
 const escHtml = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -3432,6 +3567,17 @@ function handleOnlineMessage(msg) {
   }
   if (msg.type === 'state') { syncOnlineState(msg.state, msg.event || {}); return; }
   if (msg.type === 'attack_failed') { handleAttackFailed(msg); return; }
+  if (msg.type === 'attack_started' || msg.type === 'attack_ended') {
+    if (msg.playerId !== undefined && msg.playerId !== online.myId) {
+      if (msg.type === 'attack_started' && msg.countryId) {
+        online.remoteAttacks[msg.playerId] = msg.countryId;
+      } else {
+        delete online.remoteAttacks[msg.playerId];
+      }
+      if (G && G.online) { G.remoteAttacks = online.remoteAttacks; renderMap(); }
+    }
+    return;
+  }
   if (msg.type === 'error') {
     if (msg.code === 'password_required' || msg.code === 'password_incorrect') {
       online.intentionalClose = true;
@@ -3476,6 +3622,8 @@ function syncOnlineState(state, event) {
       alive: !sp.eliminated && !sp.abandoned, eliminated: !!sp.eliminated, abandoned: !!sp.abandoned,
       ready: !!sp.ready, connected: sp.connected !== false,
       targetId: prev.targetId || null, expectedOwner: prev.expectedOwner ?? null,
+      attackTargetId: ('attackTargetId' in sp ? sp.attackTargetId
+        : ('targetId' in sp ? sp.targetId : (prev.attackTargetId || null))),
       progress: prev.progress || 0, progressTotal: prev.progressTotal || 1,
       pendingAttack: !!prev.pendingAttack, pendingSince: prev.pendingSince || 0,
       speed: CPU_SPEEDS[online.cpuStrengthById[sp.id] || online.cpuStrength], captures: prev.captures || 0,
@@ -3497,8 +3645,10 @@ function syncOnlineState(state, event) {
     resultTitle: keep ? keep.resultTitle : null, resultReason: keep ? keep.resultReason : null,
     announced60: keep ? !!keep.announced60 : false, announced30: keep ? !!keep.announced30 : false,
     advantageSign: keep ? keep.advantageSign : undefined,
+    remoteAttacks: online.remoteAttacks,
   };
   applyPendingCpuAdds(state, event);
+  if (state.phase !== 'playing') online.remoteAttacks = {};
   if (state.phase === 'lobby') {
     $('setup-screen').classList.add('hidden');
     $('result-screen').classList.add('hidden');
@@ -3545,7 +3695,9 @@ function onlineTimeLeft(state) {
 function handleOnlineEvent(event) {
   if (!event || !G) return;
   if (event.kind === 'captured') {
+    delete online.remoteAttacks[event.to];
     const capturer = playerById(G, event.to);
+    if (capturer) capturer.attackTargetId = null;
     if (capturer) {
       capturer.captures = (capturer.captures || 0) + 1;
       logMsg(`${capturer.name} が ${byId[event.countryId].name} を制圧`);
@@ -3610,6 +3762,22 @@ function handleAttackFailed(msg) {
   }
   if (G.playing && me().alive) newCandidates();
   renderAll();
+}
+// サーバーが攻撃矢印に対応している場合だけ、自分の攻撃開始/終了を通知する。
+// 対応の有無は state.capabilities.attackArrows か state.attackArrowsSupported で示す想定。
+function onlineAttackArrowsSupported() {
+  const st = online.state;
+  return !!(st && ((st.capabilities && st.capabilities.attackArrows) || st.attackArrowsSupported));
+}
+function onlineNotifyAttackStarted(countryId) {
+  if (G && G.online && onlineAttackArrowsSupported()) {
+    onlineSend({ type: 'attack_started', countryId });
+  }
+}
+function onlineNotifyAttackEnded(countryId, reason) {
+  if (G && G.online && onlineAttackArrowsSupported()) {
+    onlineSend({ type: 'attack_ended', countryId: countryId || null, reason: reason || 'cancelled' });
+  }
 }
 function onlineSendAttack(countryId, expectedOwner) {
   G.pendingAttack = true;
