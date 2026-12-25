@@ -1503,6 +1503,72 @@ function capture(state, player, countryId) {
   if (wf) events.push({ type: 'instantWin', faction: wf });
   return events;
 }
+// ===== 母国防衛 =====
+// 防衛できるのは自分の母国（開始国）だけ。味方の母国は防衛できない。
+// 防衛側は母国の国名だけを打ち、先に打ち終えればその時点で母国を
+// 攻撃している全ての攻撃を退ける。攻める側は従来どおり国名＋首都＋主食等。
+const CPU_DEFENSE_CHANCE = 0.5; // CPUが母国攻撃に気づいて防衛判断する確率
+function attackTargetOf(state, player) {
+  if (!player) return null;
+  if (state.remoteAttacks && state.remoteAttacks[player.id]) return state.remoteAttacks[player.id];
+  if (player.targetId) return player.targetId;
+  if (player.attackTargetId) return player.attackTargetId;
+  // 人間プレイヤーの攻撃対象は state.target にある（防衛中は攻撃ではない）
+  if (state.target && player.id === state.myId && !state.target.defense) return state.target.countryId;
+  return null;
+}
+function homelandAttackers(state, player) {
+  if (!player || !player.startCountry || state.owner[player.startCountry] !== player.id) return [];
+  return state.players.filter(p => p.id !== player.id && p.alive &&
+    p.faction !== player.faction && attackTargetOf(state, p) === player.startCountry);
+}
+// 防衛成功: 母国を攻撃している全員の攻撃を中止させる。退けた攻撃者を返す。
+function repelHomelandAttackers(state, player) {
+  const attackers = homelandAttackers(state, player);
+  attackers.forEach(p => {
+    p.targetId = null;
+    p.progress = 0;
+    p.pendingAttack = false;
+    p.attackTargetId = null;
+    if (state.remoteAttacks) delete state.remoteAttacks[p.id];
+  });
+  return attackers;
+}
+// CPUの防衛判断と進行。防衛中（判断含む）ならイベント配列、そうでなければ null。
+// 母国が攻められたら一定確率で現在の攻撃を中止して防衛に入る（判断は攻撃が
+// 続いている間1回だけ。攻撃が止めば次の攻撃で改めて判断する）。
+function tickCpuDefense(state, cpu, dt, rng) {
+  rng = rng || Math.random;
+  const attackers = homelandAttackers(state, cpu);
+  if (attackers.length === 0) {
+    cpu.defending = false;
+    cpu.defenseProgress = 0;
+    cpu.defenseDecided = false;
+    return null;
+  }
+  if (!cpu.defending) {
+    if (cpu.defenseDecided) return null;
+    cpu.defenseDecided = true;
+    if (rng() >= CPU_DEFENSE_CHANCE) return null; // 防衛しない判断（攻撃を続ける）
+    cpu.defending = true;
+    cpu.targetId = null;
+    cpu.progress = 0;
+    cpu.pendingAttack = false;
+    cpu.defenseProgress = 0;
+    cpu.defenseTotal = shortest(byId[cpu.startCountry].keys);
+    return [{ type: 'cpuDefenseStart', playerId: cpu.id, countryId: cpu.startCountry }];
+  }
+  cpu.defenseProgress += (cpu.speed || 2.2) * dt * (0.85 + rng() * 0.3);
+  if (cpu.defenseProgress >= cpu.defenseTotal) {
+    const repelled = repelHomelandAttackers(state, cpu);
+    cpu.defending = false;
+    cpu.defenseProgress = 0;
+    cpu.defenseDecided = false;
+    return [{ type: 'defenseSuccess', playerId: cpu.id, countryId: cpu.startCountry,
+              attackerIds: repelled.map(p => p.id) }];
+  }
+  return [];
+}
 // 初心者モード用: 攻められる隣接国（仲間所有はfrontierOfで除外）から、
 // 地政学スコアが高い国ほど出やすい重み付き抽選で1国選ぶ（スコアの低い国も除外しない）
 function chooseRandomTarget(state, player, rng) {
@@ -1543,6 +1609,8 @@ function chooseCpuTarget(state, cpu, rng) {
 function tickCpu(state, cpu, dt, rng) {
   const events = [];
   if (!cpu.alive) return events;
+  const defenseEvents = tickCpuDefense(state, cpu, dt, rng);
+  if (defenseEvents) return defenseEvents;
   if (!cpu.targetId || state.owner[cpu.targetId] === cpu.id ||
       isAllyOwner(state, cpu, state.owner[cpu.targetId])) {
     cpu.targetId = chooseCpuTarget(state, cpu, rng);
@@ -1568,6 +1636,8 @@ function tickCpu(state, cpu, dt, rng) {
 function tickCpuOnline(state, cpu, dt, rng) {
   const events = [];
   if (!cpu.alive) return events;
+  const defenseEvents = tickCpuDefense(state, cpu, dt, rng);
+  if (defenseEvents) return defenseEvents;
   if (!cpu.targetId || state.owner[cpu.targetId] === cpu.id ||
       isAllyOwner(state, cpu, state.owner[cpu.targetId])) {
     cpu.targetId = chooseCpuTarget(state, cpu, rng);
@@ -1596,12 +1666,45 @@ const ROMAJI_VARIANTS = [
   ['ja', 'zya'], ['ja', 'jya'], ['ju', 'zyu'], ['ju', 'jyu'], ['jo', 'zyo'], ['jo', 'jyo'],
   ['sha', 'sya'], ['shu', 'syu'], ['sho', 'syo'],
   ['cha', 'tya'], ['chu', 'tyu'], ['cho', 'tyo'],
+  // チェ・シェ・ジェ（チェコ cheko / tyeko、セーシェル、ナイジェリア等）
+  ['che', 'tye'], ['she', 'sye'], ['je', 'zye'], ['je', 'jye'],
+  // ウィ・ウェ（ウィーン、スウェーデン等）、ヴィ（ヴィリニュス等）
+  ['wi', 'ui'], ['we', 'ue'], ['vi', 'bi'],
+  // ファ行（ブルキナファソ、フィリピン等）
+  ['fa', 'hua'], ['fi', 'hui'], ['fe', 'hue'], ['fo', 'huo'],
+  // ディ・ドゥ（ディリ、ドゥシャンベ等）
+  ['di', 'dyi'], ['du', 'dyu'],
+  // ん＋b/p/m は m で打つ形（コロンビア korombia、ティンプー timpu- 等）
+  ['nb', 'mb'], ['np', 'mp'], ['nm', 'mm'],
+  // ん＋y は nn で打つ形（平壌 pyonnyan 等）
+  ['nya', 'nnya'], ['nyu', 'nnyu'], ['nyo', 'nnyo'],
 ];
 function expandRomajiVariants(key) {
   const seen = new Set([key]);
   const queue = [key];
+  // 長音まわりのゆれ: 「-」の省略・母音重ね（デンマーク denma-ku / denmaku / denmaaku）、
+  // ou の o・oo（とうもろこし toumorokoshi / tomorokoshi）、uu の u（中国 chuugoku / chugoku）
+  const longVowel = k => {
+    const out = [];
+    for (let i = 0; i < k.length; i++) {
+      if (k[i] === '-' && i > 0 && 'aiueo'.includes(k[i - 1])) {
+        out.push(k.slice(0, i) + k.slice(i + 1));
+        out.push(k.slice(0, i) + k[i - 1] + k.slice(i + 1));
+      }
+      if (k.startsWith('ou', i)) {
+        out.push(k.slice(0, i) + 'o' + k.slice(i + 2));
+        out.push(k.slice(0, i) + 'oo' + k.slice(i + 2));
+      }
+      if (k.startsWith('uu', i)) out.push(k.slice(0, i) + 'u' + k.slice(i + 2));
+    }
+    return out;
+  };
+  longVowel(key).forEach(v => { if (!seen.has(v)) { seen.add(v); queue.push(v); } });
   while (queue.length && seen.size < 128) {
     const cur = queue.shift();
+    for (const v of longVowel(cur)) {
+      if (!seen.has(v)) { seen.add(v); queue.push(v); }
+    }
     for (const [a, b] of ROMAJI_VARIANTS) {
       for (const [from, to] of [[a, b], [b, a]]) {
         let idx = cur.indexOf(from);
@@ -1626,7 +1729,7 @@ function romajiIsComplete(typed, keys) {
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'v2026.12.25.14';
+const APP_VERSION = 'v2026.12.25.15';
 // 世界地図の表示範囲は全画面共通。左端 x=45.5 は南米北端（コロンビア北岸）、
 // 右端 x=1045.5 は +1000 ずらしたパナマの東端に合わせる。
 const MAP_X_MIN = 45.5;
@@ -2040,6 +2143,7 @@ function nextKeyboardKeys() {
     keys.add(' ');
     return keys;
   }
+  if (homelandUnderAttack() && !(G.target && G.target.defense)) keys.add('0');
   if (!G.target) {
     (G.candidates || []).forEach(c => keys.add(String(c.digit)));
     return keys;
@@ -2265,6 +2369,7 @@ function startGame() {
     candidates: [], target: null, typed: '', phaseIndex: 0,
     keystrokes: 0, errors: 0, lastWarnAt: 0, log: [], online: false, myId: 0,
     announced60: false, announced30: false, advantageSign: undefined,
+    homelandWarned: new Set(),
   };
   $('setup-screen').classList.add('hidden');
   $('result-screen').classList.add('hidden');
@@ -2280,6 +2385,61 @@ function startGame() {
   G.timer = setInterval(tick, 100);
 }
 function me() { return playerById(G, G.myId); }
+// ===== 母国防衛（人間プレイヤー） =====
+function myHomelandAttackers() {
+  if (!G || !G.players || !me() || !me().startCountry) return [];
+  if (G.owner[me().startCountry] !== G.myId) return [];
+  return currentAttacks()
+    .filter(a => !a.mine && a.targetId === me().startCountry)
+    .map(a => a.player);
+}
+function homelandUnderAttack() { return myHomelandAttackers().length > 0; }
+// 母国攻撃の警告表示＋読み上げ（攻撃者が増えたときだけ知らせる）
+function checkHomelandWarning() {
+  if (!G || !G.playing || G.finished || G.tutorial) return;
+  const attackers = myHomelandAttackers();
+  const warned = G.homelandWarned || (G.homelandWarned = new Set());
+  const fresh = attackers.filter(p => !warned.has(p.id));
+  G.homelandWarned = new Set(attackers.map(p => p.id));
+  if (!fresh.length) return;
+  const name = byId[me().startCountry].name;
+  sfx.warn();
+  showWarning(`⚠ 母国${name}が攻められています！ 0キーで防衛`);
+  narrate(`母国${name}が攻められています。0キーで防衛できます。`,
+    { key: 'homeland-warn', minIntervalMs: 8000 });
+}
+// 「0」で現在の攻撃を中止して防衛モードに入る。防衛判断しなければ攻撃を続けられる。
+function enterDefense() {
+  if (!homelandUnderAttack() || (G.target && G.target.defense)) return false;
+  if (G.target) onlineNotifyAttackEnded(G.target.countryId, 'defense');
+  const c = byId[me().startCountry];
+  G.target = {
+    countryId: c.id, expectedOwner: G.myId, defense: true, expedition: false,
+    phases: [{ kind: 'defense', label: '防衛', jp: c.name, keys: c.keys }],
+  };
+  G.candidates = [];
+  G.phaseIndex = 0;
+  G.typed = '';
+  onlineNotifyDefenseStarted(c.id);
+  logMsg(`母国${c.name}の防衛に入った！ 国名を打って守り切れ`);
+  narrate(`母国${c.name}の防衛に入りました。`, { priority: true });
+  renderCandidates();
+  renderTarget();
+  renderMap();
+  return true;
+}
+// 防衛成功: その時点で母国を攻撃している全ての攻撃を退け、候補選択に戻る
+function completeDefense() {
+  const countryId = G.target.countryId;
+  const attackers = repelHomelandAttackers(G, me());
+  G.homelandWarned = new Set();
+  onlineNotifyDefenseSucceeded(countryId);
+  sfx.capture();
+  logMsg(`母国防衛成功！ ${attackers.length}人の攻撃を退けた`);
+  narrate('母国防衛成功です。', { priority: true });
+  newCandidates();
+  renderAll();
+}
 function logMsg(msg) {
   G.log.unshift(msg);
   G.log = G.log.slice(0, 5);
@@ -2287,7 +2447,7 @@ function logMsg(msg) {
 }
 // ---- 候補と入力 ----
 function newCandidates() {
-  if (G.target) onlineNotifyAttackEnded(G.target.countryId, 'reselect');
+  if (G.target && !G.target.defense) onlineNotifyAttackEnded(G.target.countryId, 'reselect');
   G.target = null;
   G.typed = '';
   G.phaseIndex = 0;
@@ -2333,6 +2493,13 @@ document.addEventListener('keydown', e => {
   if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
   if (!G || G.tutorial || !G.playing || G.finished || G.pendingAttack) return;
   if (!me().alive) return;
+  // 母国が攻められている間、「0」で攻撃を中止して防衛モードに入る
+  // （候補の数字が0の場合も防衛を優先する）
+  if (e.key === '0' && homelandUnderAttack() && !(G.target && G.target.defense)) {
+    e.preventDefault();
+    enterDefense();
+    return;
+  }
   if (!G.target) {
     const cand = G.candidates.find(c => String(c.digit) === e.key);
     if (cand) { e.preventDefault(); selectCandidate(cand); }
@@ -2369,6 +2536,8 @@ document.addEventListener('keydown', e => {
     renderTarget();
     return;
   }
+  // 防衛完了（母国の国名を打ち終えたら攻撃を全て退ける）
+  if (G.target.defense) { completeDefense(); return; }
   // 制圧完了（直前に仲間の所有になっていたら奪わずに選び直し）
   const countryId = G.target.countryId;
   if (isAllyOwner(G, me(), G.owner[countryId])) {
@@ -2424,7 +2593,20 @@ function tick() {
   for (const cpu of G.players.filter(p => p.isCpu)) {
     const events = tickCpu(G, cpu, 0.1);
     for (const ev of events) {
-      if (ev.type === 'cpuTarget' && G.owner[ev.countryId] === G.myId) {
+      if (ev.type === 'cpuDefenseStart' && G.target && !G.target.defense &&
+          G.target.countryId === ev.countryId) {
+        logMsg(`${cpu.name} が母国防衛に入った！ 先に打ち終えろ`);
+        narrate(`${cpu.name}が母国防衛に入りました。`, { key: 'cpu-defense', minIntervalMs: 8000 });
+      }
+      if (ev.type === 'defenseSuccess') {
+        logMsg(`${cpu.name} が母国防衛に成功！ 攻撃を退けられた`);
+        if (G.target && !G.target.defense && G.target.countryId === ev.countryId) {
+          sfx.lose();
+          newCandidates();
+        }
+      }
+      if (ev.type === 'cpuTarget' && G.owner[ev.countryId] === G.myId &&
+          ev.countryId !== me().startCountry) {
         const now = Date.now();
         if (now - G.lastWarnAt > 3000) {
           G.lastWarnAt = now;
@@ -2439,7 +2621,11 @@ function tick() {
         narrateCapture(cpu, ev.countryId, ev.prevOwner);
         // 自分が攻めていた国を取られたら選び直し（敵なら負け音、仲間なら音なし）
         if (G.target && G.target.countryId === ev.countryId) {
-          if (cpu.faction === me().faction) {
+          if (G.target.defense) {
+            sfx.lose();
+            logMsg(`防衛失敗…母国${byId[ev.countryId].name}を失った`);
+            narrate(`母国${byId[ev.countryId].name}を失いました。`, { priority: true });
+          } else if (cpu.faction === me().faction) {
             logMsg(`仲間の ${cpu.name} が ${byId[ev.countryId].name} を制圧。選び直し`);
           } else {
             sfx.lose();
@@ -2457,6 +2643,7 @@ function tick() {
     handleEvents(events.filter(ev => ev.type !== 'capture'));
     if (G.finished) return;
   }
+  checkHomelandWarning();
   renderAll();
 }
 function showWarning(msg) {
@@ -3092,7 +3279,7 @@ function renderMapTargetLabels() {
   if (!G) return;
   if (G.target && byId[G.target.countryId]) {
     const c = byId[G.target.countryId];
-    const label = `攻撃中：${c.name}`;
+    const label = G.target.defense ? `防衛中：${c.name}` : `攻撃中：${c.name}`;
     const w = label.length * 16 + 20, h = 26;
     const x = Math.max(MAP_X_MIN + 4, Math.min(MAP_X_MAX - w - 4, mapDisplayX(c) - w / 2));
     const y = c.y - 44 >= 4 ? c.y - 44 : Math.min(433 - h - 4, c.y + 18);
@@ -3139,10 +3326,18 @@ function renderCandidates() {
   if (!me().alive) { box.innerHTML = `<div class="hint">${escHtml(eliminatedText(me()))}観戦中…</div>`; return; }
   if (G.target) {
     const c = byId[G.target.countryId];
-    box.innerHTML = '<div class="hint">攻撃中（変更不可）</div>';
+    box.innerHTML = G.target.defense
+      ? `<div class="hint">🛡 防衛中：母国${escHtml(c.name)}を守れ（国名を打つ）</div>`
+      : `<div class="hint">攻撃中（変更不可）${homelandUnderAttack() ? '／0キーで中止して母国防衛' : ''}</div>`;
     return;
   }
-  if (G.candidates.length === 0) { box.innerHTML = '<div class="hint">攻められる国がありません</div>'; return; }
+  if (homelandUnderAttack()) {
+    box.innerHTML = `<div class="hint">⚠ 母国${escHtml(byId[me().startCountry].name)}が攻撃中！ 0キーで防衛</div>`;
+  }
+  if (G.candidates.length === 0) {
+    box.innerHTML += '<div class="hint">攻められる国がありません</div>';
+    return;
+  }
   G.candidates.forEach(cand => {
     const c = byId[cand.countryId];
     const div = document.createElement('div');
@@ -3176,7 +3371,7 @@ function renderTarget() {
   const badge = $('phase-badge');
   badge.textContent = phase.label + 'を入力' +
     `（${G.phaseIndex + 1}/${G.target.phases.length}）` +
-    (G.mode === 'beginner' ? `／${c.name} GP${countryValue(c.id)}` : '');
+    (G.mode === 'beginner' && !G.target.defense ? `／${c.name} GP${countryValue(c.id)}` : '');
   badge.classList.remove('hidden');
   renderCpuProgress();
 }
@@ -3290,6 +3485,8 @@ const TUT_STEPS = [
     phaseInstructions: ['フィリピンの国名を打ってください', '首都も打ってください', '主食も打ってください'] },
   { kind: 'message', instruction: '勝つのは、あなた個人ではなく勢力です', gauge: true, regionGlow: 'rimland',
     advisor: () => { const sea = keySharePctText(G, 'sea'); const land = keySharePctText(G, 'land'); return `参謀「今回、要衝GPシェアはシーパワー${sea}、ランドパワー${land}です。時間切れでシェアが多い陣営が勝ち、要衝20カ国すべて取れば即時勝利です」`; } },
+  { kind: 'message', instruction: '母国が攻められたら、0キーで防衛できます', highlight: 'Japan',
+    advisor: '参謀「0を打つと攻撃を中止して防衛モードに入ります。母国の国名を先に打ち終えれば、その時点の攻撃をすべて退けられます。防衛できるのは自分の母国だけです」' },
   { kind: 'finish', instruction: '準備は整いました。世界へ出発しましょう',
     advisor: '参謀「まずは初心者モードがおすすめです。シーパワーは海路800km超の遠征もできますが、主要産業の入力が増えます」' },
 ];
@@ -3310,6 +3507,7 @@ function startTutorial() {
     candidates: [], target: null, typed: '', phaseIndex: 0,
     keystrokes: 0, errors: 0, lastWarnAt: 0, log: [],
     announced60: true, announced30: true, advantageSign: undefined,
+    homelandWarned: new Set(),
   };
   TUT.active = true;
   TUT.stepIndex = 0;
@@ -3799,8 +3997,18 @@ function handleOnlineMessage(msg) {
       } else {
         delete online.remoteAttacks[msg.playerId];
       }
-      if (G && G.online) { G.remoteAttacks = online.remoteAttacks; renderMap(); }
+      if (G && G.online) {
+        G.remoteAttacks = online.remoteAttacks;
+        renderMap();
+        checkHomelandWarning();
+        renderCandidates();
+      }
     }
+    return;
+  }
+  // 母国防衛の通知（サーバー対応時）。防衛成功で、その母国への攻撃は全て失敗する。
+  if (msg.type === 'defense_started' || msg.type === 'defense_succeeded' || msg.type === 'defense_failed') {
+    if (G && G.online) handleDefenseMessage(msg);
     return;
   }
   if (msg.type === 'error') {
@@ -3861,6 +4069,8 @@ function syncOnlineState(state, event) {
       attackTargetId: ('attackTargetId' in sp ? sp.attackTargetId
         : ('targetId' in sp ? sp.targetId : (prev.attackTargetId || null))),
       progress: prev.progress || 0, progressTotal: prev.progressTotal || 1,
+      defending: !!prev.defending, defenseProgress: prev.defenseProgress || 0,
+      defenseTotal: prev.defenseTotal || 1, defenseDecided: !!prev.defenseDecided,
       pendingAttack: !!prev.pendingAttack, pendingSince: prev.pendingSince || 0,
       speed: CPU_SPEEDS[online.cpuStrengthById[sp.id] || online.cpuStrength], captures: prev.captures || 0,
     };
@@ -3881,6 +4091,7 @@ function syncOnlineState(state, event) {
     resultTitle: keep ? keep.resultTitle : null, resultReason: keep ? keep.resultReason : null,
     announced60: keep ? !!keep.announced60 : false, announced30: keep ? !!keep.announced30 : false,
     advantageSign: keep ? keep.advantageSign : undefined,
+    homelandWarned: keep && keep.homelandWarned ? keep.homelandWarned : new Set(),
     remoteAttacks: online.remoteAttacks,
   };
   applyPendingCpuAdds(state, event);
@@ -3902,6 +4113,7 @@ function syncOnlineState(state, event) {
     if (prevPhase !== 'playing') {
       G.keystrokes = 0; G.errors = 0; G.log = []; G.target = null; G.candidates = []; G.pendingAttack = false;
       G.announced60 = false; G.announced30 = false; G.advantageSign = undefined;
+      G.homelandWarned = new Set();
       G.players.forEach(pl => { pl.captures = 0; });
       $('warning').classList.add('hidden');
       if (me().alive) $('spectate').classList.add('hidden'); else showSpectate();
@@ -3913,6 +4125,7 @@ function syncOnlineState(state, event) {
       narrate('対戦開始。シーパワー対ランドパワーです。', { priority: true });
     }
     handleOnlineEvent(event);
+    checkHomelandWarning();
     renderAll();
     renderCandidates();
     if (!G.pendingAttack) renderTarget();
@@ -3945,7 +4158,11 @@ function handleOnlineEvent(event) {
       sfx.capture();
       if (G.playing && me().alive) newCandidates();
     } else if (G.target && G.target.countryId === event.countryId && !G.pendingAttack) {
-      if (capturer && capturer.faction === me().faction) {
+      if (G.target.defense) {
+        sfx.lose();
+        logMsg(`防衛失敗…母国${byId[event.countryId].name}を失った`);
+        narrate(`母国${byId[event.countryId].name}を失いました。`, { priority: true });
+      } else if (capturer && capturer.faction === me().faction) {
         logMsg(`仲間の ${capturer.name} が ${byId[event.countryId].name} を制圧。選び直し`);
       } else {
         sfx.lose();
@@ -3966,6 +4183,9 @@ function handleOnlineEvent(event) {
         renderCandidates(); renderTarget();
       }
     }
+  }
+  if (event.kind === 'defense_success' || event.kind === 'defense_succeeded') {
+    handleDefenseMessage({ type: 'defense_succeeded', playerId: event.playerId, countryId: event.countryId });
   }
   if (event.kind === 'player_disconnected') logMsg('参加者の接続が切れました');
   if (event.kind === 'player_reconnected') logMsg('参加者が再接続しました');
@@ -3993,6 +4213,10 @@ function handleAttackFailed(msg) {
     logMsg(`${cname} は仲間の領地なので奪えません。選び直し`);
   } else if (msg.reason === 'not_adjacent') {
     logMsg(`${cname} には隣接していないため制圧できません。選び直し`);
+  } else if (msg.reason === 'defended') {
+    sfx.lose();
+    logMsg(`${cname} の母国防衛に退けられた！ 選び直し`);
+    narrate(`${cname}の防衛に退けられました。`, { key: 'defended', minIntervalMs: 5000 });
   } else if (msg.reason === 'too_fast') {
     logMsg('制圧の間隔が短すぎます。選び直し');
   }
@@ -4014,6 +4238,60 @@ function onlineNotifyAttackEnded(countryId, reason) {
   if (G && G.online && onlineAttackArrowsSupported()) {
     onlineSend({ type: 'attack_ended', countryId: countryId || null, reason: reason || 'cancelled' });
   }
+}
+// サーバーが母国防衛に対応している場合だけ防衛開始/成功を通知する。
+// 対応の有無は state.capabilities.defense か state.defenseSupported で示す想定。
+// 未対応サーバーでは、オンラインの防衛成功は自分の画面表示のみで、
+// 攻撃側の制圧を止めるにはサーバー側の判定追加が必要（引き渡しメモ参照）。
+function onlineDefenseSupported() {
+  const st = online.state;
+  return !!(st && ((st.capabilities && st.capabilities.defense) || st.defenseSupported));
+}
+function onlineNotifyDefenseStarted(countryId, asPlayerId) {
+  if (G && G.online && onlineDefenseSupported()) {
+    const msg = { type: 'defense_started', countryId };
+    if (asPlayerId !== undefined && asPlayerId !== null) msg.asPlayerId = asPlayerId;
+    onlineSend(msg);
+  }
+}
+function onlineNotifyDefenseSucceeded(countryId, asPlayerId) {
+  if (G && G.online && onlineDefenseSupported()) {
+    const msg = { type: 'defense_succeeded', countryId };
+    if (asPlayerId !== undefined && asPlayerId !== null) msg.asPlayerId = asPlayerId;
+    onlineSend(msg);
+  }
+}
+// 他人の母国防衛通知の受け口。防衛成功なら、その母国への攻撃（自分の分含む）を退ける。
+function handleDefenseMessage(msg) {
+  if (!G || !msg.countryId || !byId[msg.countryId]) return;
+  const defender = msg.playerId !== undefined ? playerById(G, msg.playerId) : null;
+  if (msg.type === 'defense_started') {
+    if (defender && defender.id !== G.myId && G.target && !G.target.defense &&
+        G.target.countryId === msg.countryId) {
+      logMsg(`${defender.name} が母国防衛に入った！ 先に打ち終えろ`);
+      narrate(`${defender.name}が母国防衛に入りました。`, { key: 'cpu-defense', minIntervalMs: 8000 });
+    }
+    return;
+  }
+  if (msg.type === 'defense_failed') return; // 制圧イベント側で処理する
+  // defense_succeeded
+  Object.entries(online.remoteAttacks).forEach(([pid, cid]) => {
+    if (cid === msg.countryId) delete online.remoteAttacks[pid];
+  });
+  G.players.forEach(pl => {
+    if (pl.attackTargetId === msg.countryId) pl.attackTargetId = null;
+    if (pl.isCpu && pl.targetId === msg.countryId) { pl.targetId = null; pl.progress = 0; pl.pendingAttack = false; }
+  });
+  if (defender && defender.id !== G.myId) {
+    logMsg(`${defender.name} が母国防衛に成功！ 攻撃を退けられた`);
+  }
+  if (G.target && !G.target.defense && G.target.countryId === msg.countryId && !G.pendingAttack) {
+    sfx.lose();
+    newCandidates();
+  }
+  checkHomelandWarning();
+  renderAll();
+  renderCandidates();
 }
 function onlineSendAttack(countryId, expectedOwner) {
   G.pendingAttack = true;
@@ -4042,7 +4320,23 @@ function startOnlineTick() {
         }
         const events = tickCpuOnline(G, cpu, 0.1);
         for (const ev of events) {
-          if (ev.type === 'cpuTarget' && G.owner[ev.countryId] === G.myId) {
+          if (ev.type === 'cpuDefenseStart') {
+            onlineNotifyDefenseStarted(ev.countryId, cpu.id);
+            if (G.target && !G.target.defense && G.target.countryId === ev.countryId) {
+              logMsg(`${cpu.name} が母国防衛に入った！ 先に打ち終えろ`);
+              narrate(`${cpu.name}が母国防衛に入りました。`, { key: 'cpu-defense', minIntervalMs: 8000 });
+            }
+          }
+          if (ev.type === 'defenseSuccess') {
+            onlineNotifyDefenseSucceeded(ev.countryId, cpu.id);
+            logMsg(`${cpu.name} が母国防衛に成功！ 攻撃を退けられた`);
+            if (G.target && !G.target.defense && G.target.countryId === ev.countryId && !G.pendingAttack) {
+              sfx.lose();
+              newCandidates();
+            }
+          }
+          if (ev.type === 'cpuTarget' && G.owner[ev.countryId] === G.myId &&
+              ev.countryId !== me().startCountry) {
             const now = Date.now();
             if (now - G.lastWarnAt > 3000) {
               G.lastWarnAt = now;
@@ -4058,6 +4352,7 @@ function startOnlineTick() {
         }
       }
     }
+    if (G.playing) checkHomelandWarning();
     if (G.playing || G.finished) renderAll();
   }, 100);
 }
