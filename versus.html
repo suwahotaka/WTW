@@ -17,6 +17,8 @@ header{padding:5px 16px;flex:none;display:flex;justify-content:space-between;ali
 .small-btn:hover{background:rgba(255,255,255,.15)}
 #setup-screen .corner-btns{position:absolute;top:10px;right:12px;display:flex;gap:6px;z-index:2}
 #app-version{position:absolute;top:12px;left:14px;z-index:2;color:#bdc3c7;font-size:.82rem;font-weight:bold;letter-spacing:.03em;pointer-events:none}
+.gp-note{color:#95a5a6;font-size:.78rem;font-weight:normal;white-space:nowrap}
+#tutorial-gp-note{position:absolute;top:10px;left:12px;color:#d5dbdb;background:rgba(0,0,0,.45);border-radius:7px;padding:3px 9px}
 html:fullscreen #game-container{width:100vw;max-width:none;height:100dvh}
 html:-webkit-full-screen #game-container{width:100vw;max-width:none;height:100dvh}
 .faction-bar{position:relative;flex:1 1 100%;height:24px;border-radius:5px;overflow:hidden;background:rgba(255,255,255,.12);font-weight:bold}
@@ -159,6 +161,9 @@ h1{font-size:2.4rem;margin:6px 0 2px}
 .entrance-main{display:block;font-size:clamp(1.05rem,2.8vw,1.7rem);font-weight:bold;line-height:1.2}
 .entrance-sub{display:block;color:#bdc3c7;font-size:clamp(.7rem,1.6vw,.88rem);margin-top:2px}
 #setup-screen .entrance.tutorial{border-color:#af7ac5}
+.tutorial-choices{display:flex;gap:6px;justify-content:center;margin-top:7px;flex-wrap:wrap}
+.tutorial-choices button{padding:6px 12px;border:1px solid rgba(255,255,255,.45);background:rgba(175,122,197,.28);color:#fff;border-radius:8px;cursor:pointer;font-family:inherit;font-weight:bold;font-size:.92rem}
+.tutorial-choices button:hover{background:rgba(175,122,197,.55)}
 #setup-screen .entrance.cpu{border-color:#27ae60}
 #setup-screen .entrance.online{border-color:#3498db}
 #setup-screen .entrance .sel-mark{display:block;visibility:hidden;color:var(--hl);font-size:.82rem;font-weight:bold;line-height:1.1}
@@ -364,6 +369,7 @@ h1{font-size:2.4rem;margin:6px 0 2px}
   <header>
     <div class="stats" id="header-title">世界タイピング戦争 CPU対戦試作</div>
     <div class="stats" id="mode-label"></div>
+    <div class="gp-note">GP＝地政学ポイント</div>
     <div class="stats">残り <span id="timer">3:00</span></div>
     <div class="header-btns">
       <button id="btn-bgm" class="small-btn" type="button">BGM: ON</button>
@@ -390,6 +396,7 @@ h1{font-size:2.4rem;margin:6px 0 2px}
     </div>
     <div id="log"></div>
     <div id="tutorial-overlay" class="hidden">
+      <div id="tutorial-gp-note" class="gp-note">GP＝地政学ポイント</div>
       <button id="btn-tutorial-skip" class="small-btn" type="button">スキップ</button>
       <div id="tutorial-bottom">
         <div id="tutorial-text">
@@ -417,13 +424,18 @@ h1{font-size:2.4rem;margin:6px 0 2px}
       <button id="btn-fullscreen-setup" class="small-btn" type="button" aria-pressed="false">全画面</button>
     </div>
     <h1>世界タイピング戦争</h1>
-    <div class="subtitle">国名を打って、世界を制圧しよう</div>
+    <div class="subtitle">国名を打って、世界を制圧しよう　<span class="gp-note">GP＝地政学ポイント</span></div>
     <div id="entrance-row">
-      <button id="btn-tutorial" class="entrance tutorial" type="button">
+      <div class="entrance tutorial" id="tutorial-entrance">
         <span class="sel-mark">&nbsp;</span>
         <span class="entrance-main">チュートリアル</span>
-        <span class="entrance-sub">初めての人へ</span>
-      </button>
+        <span class="entrance-sub">初めての人は初心者版から</span>
+        <div class="tutorial-choices">
+          <button id="btn-tutorial-beginner-edition" type="button">初心者版</button>
+          <button id="btn-tutorial-intermediate-edition" type="button">中級版</button>
+          <button id="btn-tutorial-legacy-edition" type="button">旧版</button>
+        </div>
+      </div>
       <div class="seg" id="seg-playtype">
         <button data-v="cpu" class="entrance cpu sel" type="button">
           <span class="sel-mark">● 選択中</span>
@@ -553,7 +565,7 @@ h1{font-size:2.4rem;margin:6px 0 2px}
         </div>
       </section>
     </div>
-    <div id="lobby-footnote">自分の名前・開始国は、自分のカードと地図から変更できます</div>
+    <div id="lobby-footnote">GP＝地政学ポイント。自分の名前・開始国は、自分のカードと地図から変更できます</div>
     <div id="lobby-error"></div>
   </div>
 
@@ -1248,14 +1260,15 @@ function costBreakdown(country, faction, ownerId, playerId, opts) {
   if (opts && opts.expedition) parts.push('主要産業');
   return parts.join('＋');
 }
-// 地政学スコア GP（GDP＋位置、等バランス。2026-12-25 v3再計算）
-// GP = 0.5×GDPスコア + 0.5×位置スコア。位置スコアは陸の媒介中心性20点＋
-// 海上中心性（海上交通路の中心性）20点＋隣接国の数15点＋チョークポイント点
-// （閉鎖時の増加距離×通行荷物金額の指標×2、最大38.6点）。要衝点は循環になるためなし。
-// 検討資料 WTW-gp-recalculation-v3-study.md / WTW-chokepoint-cargo-value-study.md、
-// データ WTW-country-values-v3.csv（チョーク×2本案の整数GP）。
-// COUNTRY_DATA の順に、整数化した地政学スコアを2桁ずつ詰めたもの。
-const COUNTRY_VALUE_PACKED = '684721444641503824163144553026434128316135474936463675166120404929584519456212002649393641323629382226312847453922433127293031574927276429273629294131396257584237332631433632272531476125153436182370244556424928264340504920505913504033181813140574412745464230343333351421183418203731372229443627251431294024253830303440231642213834213529273049131728182100';
+// GP＝地政学ポイント（Geopolitical Point。GDP＋位置、等バランス。2026-12-25 v4再計算）
+// GP = 0.5×GDPスコア（100点満点） + 0.5×位置スコア（100点満点）。
+// 位置スコアは陸の媒介中心性20点＋海上中心性20点＋隣接国の数20点＋
+// チョークポイント40点（各トップ国を満点に規格化。チョークは閉鎖時の
+// 増加距離×通行荷物金額の最大国イエメンを40点とし、×2は廃止）。要衝点は循環になるためなし。
+// 検討資料 WTW-gp-recalculation-v4-study.md / WTW-chokepoint-cargo-value-study.md、
+// データ WTW-country-values-v4.csv（整数GP。要衝20カ国合計1114）。
+// COUNTRY_DATA の順に、整数化したGPを2桁ずつ詰めたもの。
+const COUNTRY_VALUE_PACKED = '684721444641503824163145553126434128316235484936473676166220414929584519466412012650393741333629382226322848463922433127293031575027276529283630294231406358594337332631443633272631476225153436182373244557434929264340504920516013504033181813140575422746474230353333361421183418213731372230443627251431294125253831313441231643213835213529273149131728182201';
 const COUNTRY_VALUE = {};
 const COUNTRY_VALUE_RANK = {};
 COUNTRY_DATA.forEach((c, i) => {
@@ -1485,7 +1498,7 @@ function playerKeypointCount(state, player) {
   return keySetFor(player, state.durationMin).filter(id => state.owner[id] === player.id).length;
 }
 function scoreRuleText() {
-  return `勝敗は要衝20カ国のGPシェア（要衝合計GP${KEY_TOTAL_GP}に対する獲得GP）。個人成績はΔGP（現在のGP合計−開始国のGP）。国を取れば増え、取られれば減ります（正確さは自分の分だけ別表示）`;
+  return `GP＝地政学ポイント。勝敗は要衝20カ国のGPシェア（要衝合計GP${KEY_TOTAL_GP}に対する獲得GP）。個人成績はΔGP（現在のGP合計−開始国のGP）。国を取れば増え、取られれば減ります（正確さは自分の分だけ別表示）`;
 }
 // 制圧を確定させる。イベント配列を返す
 function capture(state, player, countryId) {
@@ -1729,7 +1742,7 @@ function romajiIsComplete(typed, keys) {
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'v2026.12.25.18';
+const APP_VERSION = 'v2026.12.25.20';
 // 世界地図の表示範囲は全画面共通。左端 x=45.5 は南米北端（コロンビア北岸）、
 // 右端 x=1045.5 は +1000 ずらしたパナマの東端に合わせる。
 const MAP_X_MIN = 45.5;
@@ -3440,8 +3453,8 @@ function renderAll() {
 // ===== チュートリアル（台本固定・約2分） =====
 // マップ上の大きな指示文で「次にやること」を1つだけ示し、実際に操作してもらう。
 // 制限時間なし・失敗なし。候補と敵イベントは台本どおりに進む。
-const TUT = { active: false, stepIndex: 0, step: null };
-const TUT_STEPS = [
+const TUT = { active: false, stepIndex: 0, step: null, variant: 'legacy', steps: [] };
+const TUT_STEPS_LEGACY = [
   { kind: 'message', instruction: 'すべてがタイピングで決まる世界へようこそ',
     advisor: '' },
   { kind: 'message', instruction: '世界は、シーパワーとランドパワー、二つの勢力に分かれています',
@@ -3494,14 +3507,121 @@ const TUT_STEPS = [
   { kind: 'finish', instruction: '準備は整いました。世界へ出発しましょう',
     advisor: '参謀「まずは初心者モードがおすすめです。シーパワーは海路800km超の遠征もできますが、主要産業の入力が増えます」' },
 ];
-function startTutorial() {
+
+// 初心者版: 初心者モード（自動提示）／CPU対戦を最後まで遊べる内容
+const TUT_STEPS_BEGINNER = [
+  { kind: 'message', instruction: 'すべてがタイピングで決まる世界へようこそ',
+    advisor: '参謀「初心者版では、攻める国が自動で提示されます。選ばなくて大丈夫です」' },
+  { kind: 'message', instruction: '世界は、シーパワーとランドパワー、二つの勢力に分かれています',
+    advisor: '参謀「青系がシーパワー、赤系がランドパワーです。あなたはシーパワーのリーダーです」' },
+  { kind: 'message', instruction: '今回、あなたの国は日本です。', highlight: 'Japan',
+    advisor: '参謀「空色のアメリカは仲間です。同じ陣営の仲間の国は奪えません。沿岸の国々がリムランドです」' },
+  { kind: 'type', instruction: '提示された韓国を打ってください',
+    advisor: '参謀「表示されたローマ字をそのまま打ってください。小さいキーボードで次に打つキーが光ります。韓国は★の要衝なので首都も必要です」',
+    highlight: 'SouthKorea', targetId: 'SouthKorea',
+    phaseInstructions: ['提示された韓国を打ってください', '首都も打ってください'] },
+  { kind: 'message', instruction: '制圧しました！ 領地が広がりました', highlight: 'SouthKorea',
+    advisor: '参謀「国を取るたびに攻められる範囲が広がります。地図の矢印は攻撃中を示し、自分の矢印だけ太く光ります」' },
+  { kind: 'type', instruction: '提示された台湾を打ってください', regionGlow: 'rimland',
+    advisor: '参謀「白い★は要衝です。青く光るリムランドの要衝20カ国が勝敗の対象です」',
+    highlight: 'Taiwan', targetId: 'Taiwan',
+    phaseInstructions: ['提示された台湾を打ってください', '首都も打ってください'] },
+  { kind: 'message', instruction: '勝つのは、あなた個人ではなく陣営です', gauge: true, regionGlow: 'rimland',
+    advisor: () => { const sea = keySharePctText(G, 'sea'); const land = keySharePctText(G, 'land'); return `参謀「上のバーで優勢が分かります。今は要衝シェアがシーパワー${sea}、ランドパワー${land}です。★の要衝を多く取る陣営が勝ち、20カ国すべて取れば即時勝利です」`; } },
+  { kind: 'type', instruction: '提示されたモンゴルを打ってください',
+    advisor: '参謀「モンゴルは内陸の国です。シーパワーは内陸が苦手なので、首都も打つ必要があります」',
+    highlight: 'Mongolia', targetId: 'Mongolia',
+    phaseInstructions: ['提示されたモンゴルを打ってください', '首都も打ってください'] },
+  { kind: 'message', instruction: '敵にフィリピンを奪われました！', highlight: 'Philippines',
+    advisor: '参謀「仲間のアメリカが守っていたフィリピンが落ちました。取り返しましょう」',
+    onEnter: () => { G.owner.Philippines = 1; sfx.warn(); setTimeout(() => sfx.lose(), 250); logMsg('ランドパワーがフィリピンを制圧'); } },
+  { kind: 'type', instruction: 'フィリピンをとりかえしましょう。',
+    advisor: '参謀「敵の国を取り返すときは、国名と首都に加えて主食も打ちます。フィリピンの主食は米です」',
+    highlight: 'Philippines', targetId: 'Philippines',
+    phaseInstructions: ['フィリピンの国名を打ってください', '首都も打ってください', '主食も打ってください'] },
+  { kind: 'message', instruction: '対戦は3分で終わります', gauge: true,
+    advisor: '参謀「勝敗は陣営単位で、個人成績は別に表示されます。結果は画像で保存できます。まずはCPU対戦の初心者モードがおすすめです」' },
+  { kind: 'finish', instruction: '準備は整いました。世界へ出発しましょう',
+    advisor: '参謀「慣れたら中級版チュートリアルで、地政学モードとオンライン対戦を覚えましょう」' },
+];
+// 中級版: 地政学モード・オンライン対戦・定期試合へ進める内容
+const TUT_STEPS_INTERMEDIATE = [
+  { kind: 'message', instruction: '中級版へようこそ',
+    advisor: '参謀「地政学モード、オンライン対戦、定期試合へ進むためのルールを実際に操作して覚えます」' },
+  { kind: 'select', instruction: '候補3択から数字キーで選んでください',
+    advisor: '参謀「候補は近い国2つとランダム1つです。カードは国名とGPだけです。GP＝地政学ポイントで、高い国ほど価値があります。選んだ国は変更できません」',
+    highlight: 'SouthKorea', targetId: 'SouthKorea',
+    candidates: [{ countryId: 'SouthKorea', digit: 3 }, { countryId: 'Taiwan', digit: 5 }, { countryId: 'Siberia', digit: 8 }] },
+  { kind: 'type', instruction: '韓国の国名を打ってください',
+    advisor: '参謀「要衝は両陣営とも首都が必要です。候補のGPと打つ長さを比べて選ぶのが地政学モードです」',
+    highlight: 'SouthKorea', targetId: 'SouthKorea',
+    phaseInstructions: ['韓国の国名を打ってください', '首都も打ってください'] },
+  { kind: 'message', instruction: 'GPと個人成績の見方', gauge: true, highlight: 'SouthKorea',
+    advisor: '参謀「プレイヤーカードの棒グラフは所有国のGPの積み上げです。ΔGPは現在の個人GPから開始国のGPを引いた個人成績で、取れば増え、取られれば減ります」' },
+  { kind: 'select', instruction: '★は要衝です。台湾を攻めましょう', regionGlow: 'rimland',
+    advisor: '参謀「要衝は20カ国、うち⚓は海峡・運河の代表11カ国です。勝敗は要衝20カ国の合計GP1114に対する要衝シェアで決まります」',
+    highlight: 'Taiwan', targetId: 'Taiwan',
+    candidates: [{ countryId: 'Taiwan', digit: 5 }, { countryId: 'NorthKorea', digit: 2 }, { countryId: 'Siberia', digit: 8 }] },
+  { kind: 'type', instruction: '台湾の国名を打ってください',
+    advisor: '参謀「時間切れでは要衝シェアが多い陣営が勝ち、同率なら引き分けです。20カ国すべて取れば即時勝利です」',
+    highlight: 'Taiwan', targetId: 'Taiwan',
+    phaseInstructions: ['台湾の国名を打ってください', '首都も打ってください'] },
+  { kind: 'select', instruction: '内陸の国は、首都も打つ必要があります',
+    advisor: '参謀「シーパワーは内陸、ランドパワーは沿岸が苦手で首都が必要です。要衝は両陣営とも首都が必要です」',
+    highlight: 'Mongolia', targetId: 'Mongolia',
+    candidates: [{ countryId: 'Mongolia', digit: 4 }, { countryId: 'NorthKorea', digit: 2 }, { countryId: 'Siberia', digit: 8 }] },
+  { kind: 'type', instruction: 'モンゴルの国名を打ってください',
+    advisor: '参謀「主食の長さも判断材料です。米は4打、とうもろこしは12打で、長い主食の国は取り返しにくい要塞になります」',
+    highlight: 'Mongolia', targetId: 'Mongolia',
+    phaseInstructions: ['モンゴルの国名を打ってください', '首都も打ってください'] },
+  { kind: 'message', instruction: '敵にフィリピンを奪われました！', highlight: 'Philippines',
+    advisor: '参謀「同じ国を同時に攻めたら、先に打ち終わった方が取ります。開始国も奪え、領地が0になると脱落して観戦になります」',
+    onEnter: () => { G.owner.Philippines = 1; sfx.warn(); setTimeout(() => sfx.lose(), 250); logMsg('ランドパワーがフィリピンを制圧'); } },
+  { kind: 'select', instruction: 'フィリピンをとりかえしましょう。',
+    advisor: '参謀「取り返すには首都と主食も打ちます。フィリピンは⚓の要衝で、主食は米です」',
+    highlight: 'Philippines', targetId: 'Philippines',
+    candidates: [{ countryId: 'Philippines', digit: 6 }, { countryId: 'NorthKorea', digit: 2 }, { countryId: 'Siberia', digit: 8 }] },
+  { kind: 'type', instruction: 'フィリピンの国名を打ってください',
+    advisor: '参謀「先に取られたら選び直しです。入力済みの分は引き継がれません」',
+    highlight: 'Philippines', targetId: 'Philippines',
+    phaseInstructions: ['フィリピンの国名を打ってください', '首都も打ってください', '主食も打ってください'] },
+  { kind: 'defense', instruction: '母国日本が攻められています！ 0キーで防衛',
+    advisor: '参謀「防衛できるのは自分の母国だけです。0を打つと攻撃を中止して防衛モードに入ります。防衛しなければ攻撃を続けられます」',
+    highlight: 'Japan',
+    phaseInstructions: ['母国日本が攻められています！ 0キーで防衛', '母国の国名を打ってください'],
+    onEnter: () => { const enemy = G.players.find(p => p.id === 1); if (enemy) enemy.targetId = 'Japan'; sfx.warn(); logMsg('母国日本が攻められています！'); } },
+  { kind: 'message', instruction: '母国防衛に成功しました', highlight: 'Japan',
+    advisor: '参謀「母国の国名を先に打ち終えれば、その時点の攻撃をすべて退けられます」',
+    onEnter: () => { const enemy = G.players.find(p => p.id === 1); if (enemy) enemy.targetId = null; } },
+  { kind: 'select', instruction: '遠いインドネシアへ遠征しましょう',
+    advisor: '参謀「シーパワーだけ、海路800km超の沿岸国へ遠征できます。距離は最寄りの自領地から測るので、中継国を取ると近くなります」',
+    highlight: 'Indonesia', targetId: 'Indonesia',
+    candidates: [{ countryId: 'Indonesia', digit: 7 }, { countryId: 'NorthKorea', digit: 2 }, { countryId: 'Siberia', digit: 8 }] },
+  { kind: 'type', instruction: 'インドネシアの国名を打ってください', expedition: true,
+    advisor: '参謀「遠征のときだけ、主要産業も打つ必要があります」',
+    highlight: 'Indonesia', targetId: 'Indonesia',
+    phaseInstructions: ['インドネシアの国名を打ってください', '首都も打ってください', '主要産業も打ってください'] },
+  { kind: 'message', instruction: 'オンライン対戦と定期試合', gauge: true,
+    advisor: '参謀「オンラインは部屋一覧から選ぶか、部屋を作って招待リンクを送ります。ロビーで開始国と準備を決めます。定期試合は15分ごとに始まり、両陣営同人数、最低3対3になるようCPUが補充されます」' },
+  { kind: 'message', instruction: '人数・時間・結果画面', gauge: true,
+    advisor: '参謀「最大10人、同陣営5人までです。時間は3分と15分があり、結果画面では陣営の勝敗とΔGP順の個人成績、正確さを見られます。地図の模様で同じ陣営の個人を見分けます」' },
+  { kind: 'finish', instruction: '準備は整いました。世界へ出発しましょう',
+    advisor: '参謀「地政学モード、オンライン対戦、定期試合へどうぞ」' },
+];
+const TUT_VARIANTS = {
+  beginner: { label: '初心者版', mode: 'beginner', steps: TUT_STEPS_BEGINNER },
+  intermediate: { label: '中級版', mode: 'geopolitics', steps: TUT_STEPS_INTERMEDIATE },
+  legacy: { label: '旧版', mode: 'geopolitics', steps: TUT_STEPS_LEGACY },
+};
+const TUT_STEPS = TUT_STEPS_LEGACY; // 旧版への参照（互換用）
+function startTutorial(variant) {
   const owner = {};
   COUNTRY_DATA.forEach(c => { owner[c.id] = null; });
   owner.Japan = 0;
   owner.USA = 2; owner.Philippines = 2; // 仲間アメリカ（空色・斜線）。フィリピンは奪還イベントの対象
   owner.China = 1; owner.Russia = 1; owner.Siberia = 1; owner.Germany = 1; // 敵ランドパワー（赤）
   G = {
-    mode: 'geopolitics', durationMin: 3, tutorial: true, online: false, myId: 0,
+    mode: (TUT_VARIANTS[variant] || TUT_VARIANTS.legacy).mode, durationMin: 3, tutorial: true, online: false, myId: 0,
     players: [
       { id: 0, name: 'あなた', faction: 'sea', startCountry: 'Japan', color: factionColor('sea', 0), pattern: 0, isCpu: false, alive: true, targetId: null, progress: 0, captures: 0 },
       { id: 1, name: 'ランドパワー', faction: 'land', startCountry: 'Russia', color: factionColor('land', 0), pattern: 0, isCpu: true, alive: true, targetId: null, progress: 0, progressTotal: 1, captures: 0 },
@@ -3514,6 +3634,8 @@ function startTutorial() {
     homelandWarned: new Set(),
   };
   TUT.active = true;
+  TUT.variant = TUT_VARIANTS[variant] ? variant : 'legacy';
+  TUT.steps = TUT_VARIANTS[TUT.variant].steps;
   TUT.stepIndex = 0;
   $('setup-screen').classList.add('hidden');
   $('result-screen').classList.add('hidden');
@@ -3524,7 +3646,7 @@ function startTutorial() {
   bgmSetScene('play');
   initMap();
   $('world-map').classList.add('tutorial-dim');
-  logMsg('チュートリアル開始');
+  logMsg(`チュートリアル開始（${TUT_VARIANTS[TUT.variant].label}）`);
   tutShowStep(0);
 }
 function tutAdvisorText(step) {
@@ -3532,7 +3654,7 @@ function tutAdvisorText(step) {
 }
 function tutShowStep(index) {
   TUT.stepIndex = index;
-  const step = TUT_STEPS[index];
+  const step = TUT.steps[index];
   TUT.step = step;
   if (!step) { exitTutorial(); return; }
   if (step.onEnter) step.onEnter();
@@ -3542,6 +3664,13 @@ function tutShowStep(index) {
   } else if (step.kind === 'type') {
     G.candidates = [];
     selectCandidate({ countryId: step.targetId });
+    if (step.expedition) {
+      // 遠征体験ステップ: 主要産業フェーズを付ける
+      G.target.expedition = true;
+      G.target.phases = phasesFor(byId[step.targetId], me().faction,
+        G.owner[step.targetId], G.myId, { expedition: true });
+      G.phaseIndex = 0; G.typed = '';
+    }
   } else {
     G.target = null; G.typed = ''; G.phaseIndex = 0; G.candidates = [];
   }
@@ -3561,7 +3690,7 @@ function tutRender() {
   renderTarget();
   if (step.kind === 'message' || step.kind === 'finish') {
     $('candidates').innerHTML =
-      `<div class="hint">チュートリアル ${TUT.stepIndex + 1} / ${TUT_STEPS.length}</div>`;
+        `<div class="hint">チュートリアル（${TUT_VARIANTS[TUT.variant].label}） ${TUT.stepIndex + 1} / ${TUT.steps.length}</div>`;
     $('target-jp').textContent = 'チュートリアル';
     $('target-hint').textContent = '';
     $('typed').textContent = '';
@@ -3569,9 +3698,11 @@ function tutRender() {
   }
   $('timer').textContent = '--:--';
   $('timer').style.color = '#f1c40f';
-  $('mode-label').textContent = 'チュートリアル';
-  $('header-title').textContent = '世界タイピング戦争 チュートリアル';
-  const phaseInstruction = step.phaseInstructions
+  $('mode-label').textContent = `チュートリアル（${TUT_VARIANTS[TUT.variant].label}）`;
+  $('header-title').textContent = `世界タイピング戦争 チュートリアル（${TUT_VARIANTS[TUT.variant].label}）`;
+  const phaseInstruction = step.kind === 'defense'
+    ? step.phaseInstructions[G.target && G.target.defense ? 1 : 0]
+    : step.phaseInstructions
     ? step.phaseInstructions[Math.min(G.phaseIndex, step.phaseInstructions.length - 1)]
     : step.instruction;
   $('tutorial-instruction').textContent = phaseInstruction;
@@ -3718,7 +3849,20 @@ document.addEventListener('keydown', e => {
     tutNext();
     return;
   }
-  if (step.kind === 'type') {
+  if (step.kind === 'defense' && !(G.target && G.target.defense)) {
+    if (e.key !== '0') return;
+    e.preventDefault();
+    const c = byId[me().startCountry];
+    G.target = { countryId: c.id, expectedOwner: G.myId, defense: true, expedition: false,
+      phases: [{ kind: 'defense', label: '防衛', jp: c.name, keys: c.keys }] };
+    G.candidates = []; G.phaseIndex = 0; G.typed = '';
+    sfx.key();
+    logMsg(`母国${c.name}の防衛に入った！ 国名を打って守り切れ`);
+    tutRender();
+    narrate(step.phaseInstructions[1] + '。', { priority: true });
+    return;
+  }
+  if (step.kind === 'type' || step.kind === 'defense') {
     const phase = currentPhase();
     if (!phase) return;
     if (e.key === 'Backspace') {
@@ -3752,6 +3896,14 @@ document.addEventListener('keydown', e => {
       return;
     }
     const countryId = G.target.countryId;
+    if (step.kind === 'defense') {
+      const enemy = G.players.find(p => p.id === 1);
+      if (enemy) enemy.targetId = null;
+      sfx.capture();
+      logMsg('母国防衛成功！');
+      tutNext();
+      return;
+    }
     G.owner[countryId] = G.myId;
     me().captures = (me().captures || 0) + 1;
     sfx.capture();
@@ -3759,7 +3911,9 @@ document.addEventListener('keydown', e => {
     tutNext();
   }
 });
-$('btn-tutorial').addEventListener('click', startTutorial);
+$('btn-tutorial-beginner-edition').addEventListener('click', () => startTutorial('beginner'));
+$('btn-tutorial-intermediate-edition').addEventListener('click', () => startTutorial('intermediate'));
+$('btn-tutorial-legacy-edition').addEventListener('click', () => startTutorial('legacy'));
 $('btn-tutorial-skip').addEventListener('click', () => exitTutorial());
 $('btn-tutorial-next').addEventListener('click', tutNext);
 $('btn-tutorial-beginner').addEventListener('click', () => exitTutorial('beginner'));
@@ -4699,8 +4853,8 @@ function renderLobby() {
   $('btn-copy-invite').classList.toggle('hidden', scheduled);
   $('lobby-scheduled-countdown').classList.toggle('hidden', !scheduled);
   $('lobby-footnote').textContent = scheduled
-    ? '開始時刻になると自動で始まります。開始国は地図から変更できます'
-    : '自分の名前・開始国は、自分のカードと地図から変更できます';
+    ? 'GP＝地政学ポイント。開始時刻になると自動で始まります。開始国は地図から変更できます'
+    : 'GP＝地政学ポイント。自分の名前・開始国は、自分のカードと地図から変更できます';
   updateScheduledCountdowns();
   // 下段左＝ランドパワー、中央＝シーパワー。陣営変更でカードは反対側へ移る
   for (const faction of ['land', 'sea']) {
