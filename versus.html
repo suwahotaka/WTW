@@ -8,7 +8,7 @@
 :root{--sea:#3498db;--land:#e74c3c;--bg:#2c3e50;--mapbg:#1a252f;--text:#ecf0f1;--hl:#f1c40f}
 *{box-sizing:border-box}
 body{font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;background:var(--bg);color:var(--text);margin:0;display:flex;flex-direction:column;align-items:center;height:100dvh;overflow:hidden;user-select:none}
-#game-container{position:relative;width:100%;max-width:1000px;height:100dvh;display:flex;flex-direction:column}
+#game-container{position:relative;width:100%;max-width:none;height:100dvh;display:flex;flex-direction:column}
 header{padding:5px 16px;flex:none;display:flex;justify-content:space-between;align-items:center;background:rgba(0,0,0,.3)}
 .stats{font-size:1.1rem;font-weight:bold}
 #timer{color:var(--hl);font-size:1.4rem}
@@ -19,7 +19,7 @@ header{padding:5px 16px;flex:none;display:flex;justify-content:space-between;ali
 #app-version{position:absolute;top:12px;left:14px;z-index:2;color:#bdc3c7;font-size:.82rem;font-weight:bold;letter-spacing:.03em;pointer-events:none}
 html:fullscreen #game-container{width:100vw;max-width:none;height:100dvh}
 html:-webkit-full-screen #game-container{width:100vw;max-width:none;height:100dvh}
-.faction-bar{position:relative;flex:1 1 100%;height:30px;border-radius:5px;overflow:hidden;background:rgba(255,255,255,.12);font-weight:bold}
+.faction-bar{position:relative;flex:1 1 100%;height:24px;border-radius:5px;overflow:hidden;background:rgba(255,255,255,.12);font-weight:bold}
 .faction-bar-sea,.faction-bar-land{position:absolute;top:0;bottom:0;transition:width .3s}
 .faction-bar-sea{left:0;background:#2450d8}.faction-bar-land{right:0;background:#e02626}
 .faction-bar-label{position:absolute;top:0;bottom:0;display:flex;align-items:center;gap:18px;padding:0 14px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.55);white-space:nowrap;z-index:1}
@@ -49,7 +49,7 @@ svg{width:100%;height:100%;display:block}
 .attack-arrow-head.mine{filter:drop-shadow(0 0 5px rgba(255,255,255,.95)) drop-shadow(0 0 9px currentColor)}
 .attack-target-ring{fill:none;stroke-width:2.5;filter:drop-shadow(0 0 5px rgba(255,255,255,.95))}
 @keyframes blink{from{stroke-opacity:1}to{stroke-opacity:.15}}
-#players{display:flex;gap:8px;flex-wrap:wrap;padding:6px 12px;background:rgba(0,0,0,.2);flex:none}
+#players{display:flex;gap:6px;flex-wrap:wrap;padding:4px 10px;background:rgba(0,0,0,.2);flex:none}
 .player-card{background:rgba(255,255,255,.06);border-radius:8px;padding:4px 10px;font-size:.92rem;min-width:170px;flex:1}
 .player-card.dead{opacity:.45}
 #players.many{gap:5px;padding:4px 8px}
@@ -72,9 +72,13 @@ svg{width:100%;height:100%;display:block}
 .gp-stack>span:last-child{border-right:none}
 .player-gp{margin-left:auto;color:#fff;font-weight:bold;white-space:nowrap}
 .player-dgp{color:#bdc3c7;font-size:.85em;font-weight:normal;margin-left:6px}
-#control{padding:8px 12px;text-align:center;background:#34495e;flex:none}
-#candidates{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:6px;min-height:46px}
-.candidate-card{display:flex;align-items:center;gap:14px;min-width:min(300px,92vw);background:rgba(0,0,0,.3);border:2px solid var(--hl);border-radius:10px;padding:8px 14px;font-size:1.1rem}
+/* 指示文・入力欄は地図下部（南の海）に半透明で重ね、地図の高さを圧迫しない */
+#control{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:40;width:min(580px,44vw);padding:6px 14px 8px;text-align:center;background:rgba(10,18,26,.55);border:1px solid rgba(255,255,255,.22);border-radius:12px;pointer-events:none}
+/* 攻める国カード3枚は大きくして地図右下（太平洋下部の空き海域）に縦に並べる */
+#candidates{position:absolute;right:14px;bottom:14px;z-index:40;display:flex;flex-direction:column;gap:12px;width:min(390px,28vw);pointer-events:none}
+.candidate-card{display:flex;align-items:center;gap:16px;width:100%;background:rgba(10,18,26,.78);border:2px solid var(--hl);border-radius:12px;padding:14px 18px;font-size:1.38rem;line-height:1.25}
+#candidates .digit{border-radius:8px;padding:3px 13px;margin-right:2px;font-size:1.25rem}
+#candidates .hint{font-size:1.05rem;background:rgba(10,18,26,.65);border-radius:10px;padding:10px 14px}
 .candidate-name{font-weight:bold}
 .candidate-gp{margin-left:auto;color:var(--hl);font-weight:bold;white-space:nowrap}
 .digit{display:inline-block;background:var(--hl);color:#2c3e50;font-weight:bold;border-radius:6px;padding:1px 9px;margin-right:4px}
@@ -89,16 +93,18 @@ svg{width:100%;height:100%;display:block}
 #cpu-progress-label{font-size:.85rem;color:#f5b7b1}
 #cpu-progress-track{height:10px;background:rgba(255,255,255,.15);border-radius:5px;overflow:hidden}
 #cpu-progress-bar{height:100%;width:0;transition:width .15s}
-#mini-keyboard{width:min(560px,98%);margin:7px auto 0;padding:5px 6px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.22);border-radius:10px}
+/* 小さいキーボードは地図の海の上に半透明で重ね、地図を横幅いっぱい使う */
+#mini-keyboard{position:absolute;left:12px;bottom:12px;z-index:40;width:min(360px,36vw);margin:0;padding:4px 5px;background:rgba(10,18,26,.55);border:1px solid rgba(255,255,255,.25);border-radius:10px;pointer-events:none}
 .kb-row{display:flex;justify-content:center;gap:3px;margin:3px 0}
-.kb-key{flex:1 1 0;min-width:0;height:21px;line-height:21px;border-radius:5px;background:rgba(255,255,255,.13);color:#d6dbdf;font-family:'Courier New',monospace;font-size:.78rem;font-weight:bold;text-transform:uppercase}
+.kb-key{flex:1 1 0;min-width:0;height:16px;line-height:16px;border-radius:5px;background:rgba(255,255,255,.13);color:#d6dbdf;font-family:'Courier New',monospace;font-size:.66rem;font-weight:bold;text-transform:uppercase}
 .kb-key.wide{flex:2.4 1 0}
 .kb-key.next{background:var(--hl);color:#2c3e50;box-shadow:0 0 0 2px #fff,0 0 10px rgba(241,196,15,.95)}
-@media (max-height:700px){#mini-keyboard{margin-top:4px;padding:3px 5px}.kb-row{gap:2px;margin:2px 0}.kb-key{height:16px;line-height:16px;font-size:.66rem}}
-@media (max-width:760px){#mini-keyboard{width:99%}.kb-key{height:18px;line-height:18px;font-size:.68rem}}
-#log{padding:4px 14px;font-size:.8rem;line-height:1.35;color:#bdc3c7;background:rgba(0,0,0,.15);flex:none;max-height:52px;overflow:hidden}
+@media (max-height:700px){#mini-keyboard{padding:3px 4px;left:8px;bottom:8px}.kb-row{gap:2px;margin:2px 0}.kb-key{height:13px;line-height:13px;font-size:.58rem}}
+@media (max-width:760px){#mini-keyboard{width:min(300px,62vw);left:8px;bottom:8px}.kb-key{height:14px;line-height:14px;font-size:.6rem}}
+#log{position:absolute;left:12px;top:10px;z-index:35;max-width:min(340px,30vw);padding:4px 10px;font-size:.8rem;line-height:1.35;color:#d6dbdf;background:rgba(10,18,26,.45);border-radius:8px;max-height:52px;overflow:hidden;pointer-events:none;text-shadow:0 1px 2px rgba(0,0,0,.8)}
 @media (max-width:760px){header{padding:5px 8px}.stats{font-size:.82rem}#timer{font-size:1.05rem}.small-btn{padding:3px 6px;font-size:.72rem}}
-@media (max-height:700px){#target-jp{font-size:1.35rem}#typed{font-size:1.2rem}#candidates{min-height:40px}.candidate-card{padding:5px 10px;font-size:1rem}#log{display:none}}
+@media (max-height:700px){#target-jp{font-size:1.35rem}#typed{font-size:1.2rem}#candidates{gap:8px}.candidate-card{padding:9px 13px;font-size:1.14rem}#candidates .digit{padding:2px 10px;font-size:1.05rem}#log{display:none}}
+@media (max-width:760px){#candidates{right:8px;bottom:8px;width:min(300px,48vw);gap:7px}.candidate-card{gap:9px;padding:8px 10px;font-size:1.02rem}#candidates .digit{padding:2px 9px;font-size:.98rem}#control{width:min(480px,72vw);bottom:8px}}
 #spectate{background:#7d3c98;text-align:center;padding:6px;font-weight:bold}
 .overlay{position:absolute;inset:0;background:rgba(44,62,80,.97);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow-y:auto;padding:24px 16px;z-index:100}
 .hidden{display:none!important}
@@ -308,6 +314,8 @@ h1{font-size:2.4rem;margin:6px 0 2px}
 #tutorial-instruction{max-width:100%;text-align:center;font-size:clamp(1.45rem,3.8vw,2.45rem);font-weight:bold;line-height:1.25;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.95),0 0 26px rgba(0,0,0,.85)}
 #tutorial-advisor{margin-top:6px;max-width:100%;text-align:center;font-size:clamp(.9rem,1.8vw,1.12rem);line-height:1.45;color:#f9e79f;background:rgba(0,0,0,.58);border-radius:10px;padding:5px 14px}
 #tutorial-overlay button{pointer-events:auto}
+#map-area:has(#tutorial-overlay:not(.hidden)) #control{bottom:118px}
+#map-area:has(#tutorial-overlay:not(.hidden)) #candidates{bottom:118px}
 #btn-tutorial-next{flex:0 0 auto;margin:0 2px 0 auto;min-width:168px;min-height:72px}
 #tutorial-finish-btns{pointer-events:auto;flex:0 1 430px;margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 #tutorial-finish-btns .big-btn{margin-top:0;padding:10px 18px;font-size:1rem}
@@ -340,6 +348,19 @@ h1{font-size:2.4rem;margin:6px 0 2px}
   <div id="warning" class="hidden"></div>
   <div id="spectate" class="hidden">全滅しました。結果が出るまで観戦中です</div>
   <div id="map-area"><svg id="world-map" viewBox="45.5 -2 1000 437" preserveAspectRatio="xMidYMid meet"></svg>
+    <div id="mini-keyboard" aria-label="次に打つキーを示す小さいキーボード"></div>
+    <div id="candidates"></div>
+    <div id="control">
+      <div><span id="phase-badge" class="hidden"></span></div>
+      <div id="target-jp">世界タイピング戦争</div>
+      <div id="target-hint"></div>
+      <div id="typed"></div>
+      <div id="cpu-progress-wrap" class="hidden">
+        <div id="cpu-progress-label"></div>
+        <div id="cpu-progress-track"><div id="cpu-progress-bar"></div></div>
+      </div>
+    </div>
+    <div id="log"></div>
     <div id="tutorial-overlay" class="hidden">
       <button id="btn-tutorial-skip" class="small-btn" type="button">スキップ</button>
       <div id="tutorial-bottom">
@@ -358,19 +379,6 @@ h1{font-size:2.4rem;margin:6px 0 2px}
     </div>
   </div>
   <div id="players"></div>
-  <div id="control">
-    <div id="candidates"></div>
-    <div><span id="phase-badge" class="hidden"></span></div>
-    <div id="target-jp">世界タイピング戦争</div>
-    <div id="target-hint"></div>
-    <div id="typed"></div>
-    <div id="mini-keyboard" aria-label="次に打つキーを示す小さいキーボード"></div>
-    <div id="cpu-progress-wrap" class="hidden">
-      <div id="cpu-progress-label"></div>
-      <div id="cpu-progress-track"><div id="cpu-progress-bar"></div></div>
-    </div>
-  </div>
-  <div id="log"></div>
 
   <div id="setup-screen" class="overlay">
     <div id="app-version" aria-label="バージョン"></div>
@@ -1572,7 +1580,7 @@ function romajiIsComplete(typed, keys) {
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'v2026.12.25.9';
+const APP_VERSION = 'v2026.12.25.10';
 // 世界地図の表示範囲は全画面共通。左端 x=45.5 は南米北端（コロンビア北岸）、
 // 右端 x=1045.5 は +1000 ずらしたパナマの東端に合わせる。
 const MAP_X_MIN = 45.5;
