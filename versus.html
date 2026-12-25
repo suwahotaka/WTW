@@ -62,6 +62,7 @@ svg{width:100%;height:100%;display:block}
 .gp-stack>span{display:block;height:100%;min-width:1px;border-right:1px solid rgba(44,62,80,.75)}
 .gp-stack>span:last-child{border-right:none}
 .player-gp{margin-left:auto;color:#fff;font-weight:bold;white-space:nowrap}
+.player-dgp{color:#bdc3c7;font-size:.85em;font-weight:normal;margin-left:6px}
 #control{padding:8px 12px;text-align:center;background:#34495e;flex:none}
 #candidates{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:6px;min-height:46px}
 .candidate-card{display:flex;align-items:center;gap:14px;min-width:min(300px,92vw);background:rgba(0,0,0,.3);border:2px solid var(--hl);border-radius:10px;padding:8px 14px;font-size:1.1rem}
@@ -1206,6 +1207,14 @@ function playerGp(state, player) {
 function factionGp(state, faction) {
   return factionPlayers(state, faction).reduce((sum, p) => sum + playerGp(state, p), 0);
 }
+// 個人成績ΔGP: 現在の個人GP合計 − 開始国のGP。国を取れば増え、取られれば減る。
+function playerDeltaGp(state, player) {
+  return playerGp(state, player) - (player.startCountry ? countryValue(player.startCountry) : 0);
+}
+function factionDeltaGp(state, faction) {
+  return factionPlayers(state, faction).reduce((sum, p) => sum + playerDeltaGp(state, p), 0);
+}
+function deltaGpText(v) { return 'ΔGP' + (v > 0 ? '+' : '') + v; }
 function starsText(count) { return '★'.repeat(Math.max(0, count)); }
 function shadeHex(hex, factor) {
   const m = /^#([0-9a-f]{6})$/i.exec(hex || '');
@@ -1389,28 +1398,16 @@ function winnerFactionAtTimeUp(state) {
   if (sea === land) return null;
   return sea > land ? 'sea' : 'land';
 }
-// ---- プレイヤー採点（v1.0）----
-// 領地1カ国=100点、リムランド要衝1カ国=+300点（15分も同じ16カ国）、
-// 制圧1回=+50点（オフラインのみ。オンラインは全員共通に計算できる領地・要衝のみ）。
-// 正確さは点数に含めず、自分の分だけ別表示する（公平のため）。
-const SCORE_RULES = { territory: 100, keypoint: 300, capture: 50 };
+// ---- 個人成績ΔGP（v2026.12.25.6、旧点数を廃止してGPに一本化）----
+// ΔGP = 現在の個人GP合計 − 開始国のGP。国を取れば増え、取られれば減る
+// （マイナスもあり得る）。要衝の価値もGPに含まれるため別途加点はしない。
+// 所有国と開始国から全員分を同じ条件で計算できるため、オンラインでも共通。
+// 正確さはΔGPに含めず、自分の分だけ別表示する（公平のため）。
 function playerKeypointCount(state, player) {
   return keySetFor(player, state.durationMin).filter(id => state.owner[id] === player.id).length;
 }
-function scoreForPlayer(state, player, opts) {
-  opts = opts || {};
-  let score = territoryOf(state, player.id).length * SCORE_RULES.territory
-    + playerKeypointCount(state, player) * SCORE_RULES.keypoint;
-  if (opts.includeCaptures) score += (player.captures || 0) * SCORE_RULES.capture;
-  return score;
-}
-function scoreForFaction(state, faction, opts) {
-  return factionPlayers(state, faction).reduce((sum, p) => sum + scoreForPlayer(state, p, opts), 0);
-}
-function scoreRuleText(online) {
-  return online
-    ? '採点: 1カ国=100点、要衝1カ国=+300点（オンラインは全員共通に計算できる項目のみ。正確さは自分の分だけ別表示）'
-    : '採点: 1カ国=100点、要衝1カ国=+300点、制圧1回=+50点（正確さは自分の分だけ別表示）';
+function scoreRuleText() {
+  return '個人成績はΔGP（現在のGP合計−開始国のGP）。国を取れば増え、取られれば減ります（正確さは自分の分だけ別表示）';
 }
 // 制圧を確定させる。イベント配列を返す
 function capture(state, player, countryId) {
@@ -1551,7 +1548,7 @@ function romajiIsComplete(typed, keys) {
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'v2026.12.25.5';
+const APP_VERSION = 'v2026.12.25.6';
 // 世界地図の表示範囲は全画面共通。左端 x=45.5 は南米北端（コロンビア北岸）、
 // 右端 x=1045.5 は +1000 ずらしたパナマの東端に合わせる。
 const MAP_X_MIN = 45.5;
@@ -2135,7 +2132,8 @@ buildTitleMap();
 // ---- ゲーム開始 ----
 function startGame() {
   const players = [{
-    id: 0, name: 'あなた', faction: setup.faction, color: factionColor(setup.faction, 0),
+    id: 0, name: 'あなた', faction: setup.faction, startCountry: setup.startId,
+    color: factionColor(setup.faction, 0),
     pattern: 0, isCpu: false, alive: true, targetId: null, progress: 0, captures: 0,
   }];
   const usedStarts = new Set([setup.startId]);
@@ -2155,7 +2153,7 @@ function startGame() {
     const startId = pool[Math.floor(Math.random() * pool.length)];
     usedStarts.add(startId);
     const cpu = {
-      id: i + 1, name: byId[startId].name, faction, color, pattern,
+      id: i + 1, name: byId[startId].name, faction, startCountry: startId, color, pattern,
       isCpu: true, alive: true, targetId: null, progress: 0, progressTotal: 1, captures: 0,
       speed: CPU_SPEEDS[setup.cpuStrength],
     };
@@ -2363,21 +2361,17 @@ function showWarning(msg) {
   showWarning.t = setTimeout(() => w.classList.add('hidden'), 3000);
 }
 function resultRowsHtml() {
-  const includeCaptures = !G.online;
   const factionRows = ['sea', 'land'].map(f => {
     const members = factionPlayers(G, f);
     if (!members.length) return '';
-    const score = scoreForFaction(G, f, { includeCaptures });
     const stars = starsText(factionHoldingCount(G, f, G.durationMin));
-    return `<div class="result-row"><b>${factionLabel(f)}</b> GP${factionGp(G, f)}${stars ? ' ' + stars : ''} ／ <b>${score}点</b></div>`;
+    return `<div class="result-row"><b>${factionLabel(f)}</b> GP${factionGp(G, f)}${stars ? ' ' + stars : ''} ／ <b>${deltaGpText(factionDeltaGp(G, f))}</b></div>`;
   }).join('');
   const playerRows = [...G.players]
-    .sort((a, b) => scoreForPlayer(G, b, { includeCaptures }) - scoreForPlayer(G, a, { includeCaptures }))
+    .sort((a, b) => playerDeltaGp(G, b) - playerDeltaGp(G, a) || playerGp(G, b) - playerGp(G, a))
     .map(p => {
       const stars = starsText(holdingCount(G, p, G.durationMin));
-      const caps = includeCaptures ? ` ／ 制圧 ${p.captures || 0}回` : '';
-      const score = scoreForPlayer(G, p, { includeCaptures });
-      return `<div class="result-row"><span class="dot${patternClassFor(p)}" style="background-color:${p.color}"></span>${escHtml(p.name)}${p.isCpu ? '<span class="cpu-mark">CPU</span>' : ''} GP${playerGp(G, p)}${stars ? ' ' + stars : ''}${caps} ／ <b>${score}点</b>${p.alive ? '' : '（脱落）'}</div>`;
+      return `<div class="result-row"><span class="dot${patternClassFor(p)}" style="background-color:${p.color}"></span>${escHtml(p.name)}${p.isCpu ? '<span class="cpu-mark">CPU</span>' : ''} GP${playerGp(G, p)}${stars ? ' ' + stars : ''} ／ <b>${deltaGpText(playerDeltaGp(G, p))}</b>${p.alive ? '' : '（脱落）'}</div>`;
     }).join('');
   return factionRows + playerRows;
 }
@@ -2389,7 +2383,7 @@ function showFactionResult(winnerFaction, reasonText) {
     ` ／ あなたの正確さ ${G.keystrokes ? Math.round((1 - G.errors / G.keystrokes) * 100) : 100}%（${G.keystrokes}打中ミス${G.errors}）`;
   $('result-table').classList.toggle('many', G.players.length > 6);
   $('result-table').innerHTML = resultRowsHtml();
-  $('result-score-note').textContent = scoreRuleText(G.online);
+  $('result-score-note').textContent = scoreRuleText();
   G.resultTitle = title;
   G.resultReason = reasonText;
   G.winnerFaction = winnerFaction;
@@ -2634,32 +2628,30 @@ function saveResultImage() {
     ctx.drawImage(img, 40, 240, mapW, mapH);
     let y = 240 + mapH + 52;
     ctx.textAlign = 'left';
-    const includeCaptures = !G.online;
     ctx.font = 'bold 30px sans-serif';
     ['sea', 'land'].forEach(f => {
       if (!factionPlayers(G, f).length) return;
       const stars = starsText(factionHoldingCount(G, f, G.durationMin));
       ctx.fillStyle = f === 'sea' ? '#85c1e9' : '#f1948a';
-      ctx.fillText(`${factionLabel(f)} GP${factionGp(G, f)}${stars ? ' ' + stars : ''} ／ ${scoreForFaction(G, f, { includeCaptures })}点`, 180, y, 1140);
+      ctx.fillText(`${factionLabel(f)} GP${factionGp(G, f)}${stars ? ' ' + stars : ''} ／ ${deltaGpText(factionDeltaGp(G, f))}`, 180, y, 1140);
       y += 44;
     });
     ctx.font = '30px sans-serif';
     [...G.players]
-      .sort((a, b) => scoreForPlayer(G, b, { includeCaptures }) - scoreForPlayer(G, a, { includeCaptures }))
+      .sort((a, b) => playerDeltaGp(G, b) - playerDeltaGp(G, a) || playerGp(G, b) - playerGp(G, a))
       .forEach(p => {
         const stars = starsText(holdingCount(G, p, G.durationMin));
-        const caps = includeCaptures ? ` ／ 制圧 ${p.captures || 0}回` : '';
         ctx.fillStyle = p.color;
         ctx.beginPath();
         ctx.arc(150, y - 10, 13, 0, Math.PI * 2);
         ctx.fill();
         ctx.fillStyle = '#ecf0f1';
-        ctx.fillText(`${p.name}${p.isCpu ? '（CPU）' : ''} GP${playerGp(G, p)}${stars ? ' ' + stars : ''}${caps} ／ ${scoreForPlayer(G, p, { includeCaptures })}点${p.alive ? '' : '（脱落）'}`, 180, y, 1140);
+        ctx.fillText(`${p.name}${p.isCpu ? '（CPU）' : ''} GP${playerGp(G, p)}${stars ? ' ' + stars : ''} ／ ${deltaGpText(playerDeltaGp(G, p))}${p.alive ? '' : '（脱落）'}`, 180, y, 1140);
         y += 44;
       });
     ctx.font = '23px sans-serif';
     ctx.fillStyle = '#bdc3c7';
-    ctx.fillText(scoreRuleText(G.online), 180, y + 4, 1140);
+    ctx.fillText(scoreRuleText(), 180, y + 4, 1140);
     y += 38;
     {
       ctx.font = '24px sans-serif';
@@ -2915,7 +2907,7 @@ function renderPlayers() {
       `<div class="player-name-row"><span class="dot${patternClassFor(p)}" style="background-color:${p.color}"></span>` +
       `<b>${escHtml(p.name)}</b>${p.isCpu ? '<span class="cpu-mark">CPU</span>' : ''}${p.alive ? '' : '<span>（脱落）</span>'}</div>` +
       `<div class="player-gp-row"><div class="gp-stack" style="width:${stackWidth}%">${stack}</div>` +
-      `<span class="player-gp">GP${gp}</span></div></div>`;
+      `<span class="player-gp">GP${gp}<span class="player-dgp">${deltaGpText(playerDeltaGp(G, p))}</span></span></div></div>`;
   }).join('');
 }
 function renderAll() {
@@ -2994,9 +2986,9 @@ function startTutorial() {
   G = {
     mode: 'geopolitics', durationMin: 3, tutorial: true, online: false, myId: 0,
     players: [
-      { id: 0, name: 'あなた', faction: 'sea', color: factionColor('sea', 0), pattern: 0, isCpu: false, alive: true, targetId: null, progress: 0, captures: 0 },
-      { id: 1, name: 'ランドパワー', faction: 'land', color: factionColor('land', 0), pattern: 0, isCpu: true, alive: true, targetId: null, progress: 0, progressTotal: 1, captures: 0 },
-      { id: 2, name: 'アメリカ（仲間）', faction: 'sea', color: factionColor('sea', 1), pattern: 1, isCpu: true, alive: true, targetId: null, progress: 0, progressTotal: 1, captures: 0 },
+      { id: 0, name: 'あなた', faction: 'sea', startCountry: 'Japan', color: factionColor('sea', 0), pattern: 0, isCpu: false, alive: true, targetId: null, progress: 0, captures: 0 },
+      { id: 1, name: 'ランドパワー', faction: 'land', startCountry: 'Russia', color: factionColor('land', 0), pattern: 0, isCpu: true, alive: true, targetId: null, progress: 0, progressTotal: 1, captures: 0 },
+      { id: 2, name: 'アメリカ（仲間）', faction: 'sea', startCountry: 'USA', color: factionColor('sea', 1), pattern: 1, isCpu: true, alive: true, targetId: null, progress: 0, progressTotal: 1, captures: 0 },
     ],
     owner, timeLeft: 180, playing: true, finished: false,
     candidates: [], target: null, typed: '', phaseIndex: 0,
