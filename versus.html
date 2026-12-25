@@ -56,7 +56,36 @@ svg{width:100%;height:100%;display:block}
 #players.many .player-card{min-width:0;flex:1 1 17%;padding:3px 7px;font-size:.78rem;line-height:1.25}
 #players.many .gp-stack{height:10px}
 #players.many .player-gp-row{margin-top:2px}
-#result-table.many .result-row{font-size:.9rem;margin:2px 0}
+#result-title{color:var(--hl)}
+#result-reason{color:#bdc3c7;text-align:center;margin:4px 0 6px}
+#result-table{width:min(1120px,96vw)}
+.result-faction-bar{width:100%;height:42px;border-radius:8px;font-size:1.18rem;margin:10px 0 18px;flex:none}
+.result-faction-bar .faction-bar-label{gap:14px;padding:0 18px}
+.result-heading{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin:0 4px 6px}
+.result-heading-main{font-size:1.25rem;font-weight:bold}
+.result-heading-note{color:#95a5a6;font-size:.88rem;white-space:nowrap}
+.result-player-row{display:grid;grid-template-columns:minmax(190px,320px) 115px 1fr 140px;align-items:center;gap:18px;padding:10px 14px;margin:4px 0;border:2px solid transparent;border-radius:10px;font-size:1.12rem}
+.result-player-row.mine{border-color:var(--hl);background:rgba(241,196,15,.13)}
+.result-player-row.mine .result-gp,.result-player-row.mine .result-delta{color:var(--hl)}
+.result-player-row.dead{opacity:.5}
+.result-player-name{font-weight:bold;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.result-dead-label{color:#ff6b5e;font-size:.78rem;font-weight:bold;margin-left:26px;line-height:1.2}
+.result-gp{font-weight:bold;white-space:nowrap}
+.result-bar-track{height:26px;background:rgba(255,255,255,.13);border-radius:6px;overflow:hidden}
+.result-bar-fill{height:100%;border-radius:6px;min-width:0}
+.result-delta{font-weight:bold;white-space:nowrap}
+.result-delta.negative{color:#ff6b5e}
+#result-table.many .result-player-row{padding:5px 12px;margin:2px 0;font-size:.98rem}
+#result-table.many .result-bar-track{height:18px}
+#result-table.many .result-faction-bar{height:36px;font-size:1.05rem;margin-bottom:12px}
+@media (max-width:760px){
+  .result-player-row{grid-template-columns:minmax(118px,1fr) 78px 1.25fr 96px;gap:8px;padding:7px 8px;font-size:.92rem}
+  .result-bar-track{height:20px}
+  .result-faction-bar{height:36px;font-size:.92rem}
+  .result-faction-bar .faction-bar-label{gap:6px;padding:0 9px}
+  .result-heading-main{font-size:1.05rem}
+  .result-heading-note{display:none}
+}
 #seg-cpu button{padding:5px 8px!important}
 .dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
 .dot.pat-1{background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.65) 0 1.5px,transparent 1.5px 4px)}
@@ -119,7 +148,6 @@ h1{font-size:2.4rem;margin:6px 0 2px}
 .big-btn{margin-top:16px;padding:13px 42px;font-size:1.15rem;font-weight:bold;background:#27ae60;color:#fff;border:none;border-radius:10px;cursor:pointer}
 .big-btn.sub{background:#5d6d7e}
 .note{color:#95a5a6;font-size:.82rem;max-width:640px;text-align:center;line-height:1.6}
-.result-row{font-size:1.05rem;margin:6px 0}
 /* タイトル画面（案A＋地図選択）: 大きなタイトル＋入口3択＋開始国は地図で選ぶ。スクロールなし1画面 */
 #setup-screen{overflow:hidden;justify-content:flex-start;padding:8px 12px 10px;gap:6px}
 #setup-screen h1{font-size:clamp(1.7rem,5.2vw,3rem);margin:0;line-height:1.15;text-align:center}
@@ -346,7 +374,7 @@ h1{font-size:2.4rem;margin:6px 0 2px}
     </div>
   </header>
   <div id="warning" class="hidden"></div>
-  <div id="spectate" class="hidden">全滅しました。結果が出るまで観戦中です</div>
+  <div id="spectate" class="hidden">滅亡しました。結果が出るまで観戦中です</div>
   <div id="map-area"><svg id="world-map" viewBox="45.5 -2 1000 437" preserveAspectRatio="xMidYMid meet"></svg>
     <div id="mini-keyboard" aria-label="次に打つキーを示す小さいキーボード"></div>
     <div id="candidates"></div>
@@ -1580,7 +1608,7 @@ function romajiIsComplete(typed, keys) {
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'v2026.12.25.10';
+const APP_VERSION = 'v2026.12.25.11';
 // 世界地図の表示範囲は全画面共通。左端 x=45.5 は南米北端（コロンビア北岸）、
 // 右端 x=1045.5 は +1000 ずらしたパナマの東端に合わせる。
 const MAP_X_MIN = 45.5;
@@ -1891,6 +1919,27 @@ function ttsSpeakFallback(text) {
 }
 // ---- 勢力表示・戦況アナウンスの共通ヘルパー ----
 const factionLabel = f => f === 'sea' ? 'シーパワー' : 'ランドパワー';
+// 表示名: 人間プレイヤーは「名前（開始国名）」と併記する（「あなた」だけでは国名が分からないため）。
+// CPUは既に開始国名が名前なのでそのまま。オンラインの人間も同じ形に揃える。
+function startCountryName(player) {
+  return player && byId[player.startCountry] ? byId[player.startCountry].name : (player ? player.name : '');
+}
+function displayName(player) {
+  if (!player) return '';
+  const country = startCountryName(player);
+  if (player.isCpu || !country || player.name === country ||
+      player.name.includes(`（${country}）`)) return player.name;
+  return `${player.name}（${country}）`;
+}
+// 脱落文言は国名で表示・読み上げする（例:「日本が滅亡しました。」）
+function eliminatedText(player) {
+  return `${startCountryName(player)}が滅亡しました。`;
+}
+function showSpectate() {
+  const el = $('spectate');
+  el.textContent = `${eliminatedText(me())}結果が出るまで観戦中です`;
+  el.classList.remove('hidden');
+}
 function factionSummaryLine(state) {
   return `GP${factionGp(state, 'sea')} ${starsText(factionHoldingCount(state, 'sea', state.durationMin))}` +
     ` 対 GP${factionGp(state, 'land')} ${starsText(factionHoldingCount(state, 'land', state.durationMin))}`;
@@ -2324,10 +2373,10 @@ function handleEvents(events) {
   for (const ev of events) {
     if (ev.type === 'eliminated') {
       const p = playerById(G, ev.playerId);
-      logMsg(`${p.name} は全滅して脱落`);
+      logMsg(eliminatedText(p));
       if (ev.playerId === G.myId) {
-        narrate('全滅しました。観戦に移ります。', { priority: true });
-        $('spectate').classList.remove('hidden');
+        narrate(`${eliminatedText(p)}観戦に移ります。`, { priority: true });
+        showSpectate();
         G.candidates = [];
         G.target = null;
         renderCandidates(); renderTarget();
@@ -2395,25 +2444,43 @@ function showWarning(msg) {
   showWarning.t = setTimeout(() => w.classList.add('hidden'), 3000);
 }
 function resultRowsHtml() {
-  const factionRows = ['sea', 'land'].map(f => {
-    const members = factionPlayers(G, f);
-    if (!members.length) return '';
-    const stars = starsText(factionHoldingCount(G, f, G.durationMin));
-    return `<div class="result-row"><b>${factionLabel(f)}</b> GP${factionGp(G, f)}${stars ? ' ' + stars : ''} ／ <b>${deltaGpText(factionDeltaGp(G, f))}</b></div>`;
+  // 陣営表示は対戦中と同じ陣営バー（GP比率＋★）。プレイヤーごとはΔGP順の横棒グラフで、
+  // 並びは「国名 → GP絶対値（数値のみ）→ ΔGP棒グラフ → ΔGP数値」（採用案 v3）。
+  const seaGp = factionGp(G, 'sea');
+  const landGp = factionGp(G, 'land');
+  const totalGp = seaGp + landGp;
+  const seaPct = totalGp ? seaGp / totalGp * 100 : 50;
+  const seaStars = factionHoldingCount(G, 'sea', G.durationMin);
+  const landStars = factionHoldingCount(G, 'land', G.durationMin);
+  const starClass = n => 'faction-stars' + (n > 8 ? ' many' : '');
+  const factionBar = `<div class="faction-bar result-faction-bar" aria-label="シーパワー GP${seaGp} ${starsText(seaStars)} 対 ランドパワー GP${landGp} ${starsText(landStars)}">` +
+    `<div class="faction-bar-sea" style="width:${seaPct}%"></div>` +
+    `<div class="faction-bar-land" style="width:${100 - seaPct}%"></div>` +
+    `<div class="faction-bar-label sea"><span>シーパワー</span><span>GP${seaGp}</span><span class="${starClass(seaStars)}">${starsText(seaStars)}</span></div>` +
+    `<div class="faction-bar-label land"><span class="${starClass(landStars)}">${starsText(landStars)}</span><span>GP${landGp}</span><span>ランドパワー</span></div>` +
+    `</div>`;
+  const sorted = [...G.players]
+    .sort((a, b) => playerDeltaGp(G, b) - playerDeltaGp(G, a) || playerGp(G, b) - playerGp(G, a));
+  const maxDelta = Math.max(1, ...sorted.map(p => playerDeltaGp(G, p)));
+  const heading = `<div class="result-heading"><span class="result-heading-main">プレイヤー成績（ΔGP順）</span>` +
+    `<span class="result-heading-note">棒の長さ＝ΔGP ／ GPは数値のみ</span></div>`;
+  const playerRows = sorted.map(p => {
+    const delta = playerDeltaGp(G, p);
+    const pct = delta > 0 ? Math.max(0.8, delta / maxDelta * 100) : 0;
+    const mine = p.id === G.myId;
+    return `<div class="result-player-row${mine ? ' mine' : ''}${p.alive ? '' : ' dead'}">` +
+      `<div><div class="result-player-name"><span class="dot${patternClassFor(p)}" style="background-color:${p.color}"></span>${escHtml(displayName(p))}${p.isCpu ? '<span class="cpu-mark">CPU</span>' : ''}</div>` +
+      `${p.alive ? '' : '<div class="result-dead-label">脱落</div>'}</div>` +
+      `<div class="result-gp">GP${playerGp(G, p)}</div>` +
+      `<div class="result-bar-track"><div class="result-bar-fill" style="width:${pct}%;background-color:${p.color}"></div></div>` +
+      `<div class="result-delta${delta < 0 ? ' negative' : ''}">${deltaGpText(delta)}</div></div>`;
   }).join('');
-  const playerRows = [...G.players]
-    .sort((a, b) => playerDeltaGp(G, b) - playerDeltaGp(G, a) || playerGp(G, b) - playerGp(G, a))
-    .map(p => {
-      const stars = starsText(holdingCount(G, p, G.durationMin));
-      return `<div class="result-row"><span class="dot${patternClassFor(p)}" style="background-color:${p.color}"></span>${escHtml(p.name)}${p.isCpu ? '<span class="cpu-mark">CPU</span>' : ''} GP${playerGp(G, p)}${stars ? ' ' + stars : ''} ／ <b>${deltaGpText(playerDeltaGp(G, p))}</b>${p.alive ? '' : '（脱落）'}</div>`;
-    }).join('');
-  return factionRows + playerRows;
+  return factionBar + heading + playerRows;
 }
 function showFactionResult(winnerFaction, reasonText) {
   const title = !winnerFaction ? '引き分け' : factionLabel(winnerFaction) + 'の勝利';
   $('result-title').textContent = title;
   $('result-reason').textContent = reasonText +
-    ` ／ ${factionSummaryLine(G)}` +
     ` ／ あなたの正確さ ${G.keystrokes ? Math.round((1 - G.errors / G.keystrokes) * 100) : 100}%（${G.keystrokes}打中ミス${G.errors}）`;
   $('result-table').classList.toggle('many', G.players.length > 6);
   $('result-table').innerHTML = resultRowsHtml();
@@ -2630,7 +2697,7 @@ function drawResultQr(ctx, W, H) {
 }
 function saveResultImage() {
   if (!G || !G.finished) return;
-  const W = 1600, H = 1360 + Math.max(0, G.players.length - 4) * 40; // 10人分でもQRと重ならない高さ
+  const W = 1600, H = 1420 + Math.max(0, G.players.length - 4) * 56; // 10人分でもQRと重ならない高さ
   const canvas = document.createElement('canvas');
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext('2d');
@@ -2660,37 +2727,91 @@ function saveResultImage() {
     // 地図（1000x437）を横幅いっぱいに描く
     const mapW = W - 80, mapH = mapW * 437 / 1000;
     ctx.drawImage(img, 40, 240, mapW, mapH);
-    let y = 240 + mapH + 52;
+    // 陣営バー（GP比率＋★）＋プレイヤーごとのΔGP横棒グラフ。結果画面と同じ考え方で、
+    // 並びは「国名 → GP絶対値（数値のみ）→ ΔGP棒グラフ → ΔGP数値」。右下QRと重ならない幅に収める。
+    const contentX = 90, contentW = 1230;
+    let y = 240 + mapH + 28;
+    {
+      const seaGp = factionGp(G, 'sea'), landGp = factionGp(G, 'land');
+      const seaW = (seaGp + landGp) ? contentW * seaGp / (seaGp + landGp) : contentW / 2;
+      const seaStars = starsText(factionHoldingCount(G, 'sea', G.durationMin));
+      const landStars = starsText(factionHoldingCount(G, 'land', G.durationMin));
+      ctx.fillStyle = '#2450d8';
+      ctx.fillRect(contentX, y, seaW, 48);
+      ctx.fillStyle = '#e02626';
+      ctx.fillRect(contentX + seaW, y, contentW - seaW, 48);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 30px sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(`シーパワー GP${seaGp}${seaStars ? ' ' + seaStars : ''}`, contentX + 18, y + 34, contentW - 36);
+      ctx.textAlign = 'right';
+      ctx.fillText(`${landStars ? landStars + ' ' : ''}GP${landGp} ランドパワー`, contentX + contentW - 18, y + 34, contentW - 36);
+      y += 48 + 44;
+    }
     ctx.textAlign = 'left';
     ctx.font = 'bold 30px sans-serif';
-    ['sea', 'land'].forEach(f => {
-      if (!factionPlayers(G, f).length) return;
-      const stars = starsText(factionHoldingCount(G, f, G.durationMin));
-      ctx.fillStyle = f === 'sea' ? '#85c1e9' : '#f1948a';
-      ctx.fillText(`${factionLabel(f)} GP${factionGp(G, f)}${stars ? ' ' + stars : ''} ／ ${deltaGpText(factionDeltaGp(G, f))}`, 180, y, 1140);
-      y += 44;
+    ctx.fillStyle = '#ecf0f1';
+    ctx.fillText('プレイヤー成績（ΔGP順）', contentX, y);
+    ctx.font = '23px sans-serif';
+    ctx.fillStyle = '#95a5a6';
+    ctx.textAlign = 'right';
+    ctx.fillText('棒の長さ＝ΔGP ／ GPは数値のみ', contentX + contentW, y);
+    ctx.textAlign = 'left';
+    y += 22;
+    const sortedPlayers = [...G.players]
+      .sort((a, b) => playerDeltaGp(G, b) - playerDeltaGp(G, a) || playerGp(G, b) - playerGp(G, a));
+    const maxDelta = Math.max(1, ...sortedPlayers.map(pl => playerDeltaGp(G, pl)));
+    sortedPlayers.forEach(pl => {
+      const delta = playerDeltaGp(G, pl);
+      const mine = pl.id === G.myId;
+      const rowH = 52;
+      ctx.save();
+      if (!pl.alive) ctx.globalAlpha = 0.5;
+      if (mine) {
+        ctx.fillStyle = 'rgba(241,196,15,.13)';
+        ctx.fillRect(contentX, y, contentW, rowH);
+        ctx.strokeStyle = '#f1c40f';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(contentX + 1.5, y + 1.5, contentW - 3, rowH - 3);
+      }
+      const baseY = y + 36;
+      ctx.fillStyle = pl.color;
+      ctx.beginPath();
+      ctx.arc(contentX + 28, baseY - 10, 13, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ecf0f1';
+      ctx.font = 'bold 30px sans-serif';
+      ctx.fillText(`${displayName(pl)}${pl.isCpu ? '（CPU）' : ''}`, contentX + 56, baseY, 300);
+      if (!pl.alive) {
+        ctx.font = 'bold 20px sans-serif';
+        ctx.fillStyle = '#ff6b5e';
+        ctx.fillText('脱落', contentX + 56, baseY + 22);
+      }
+      ctx.font = 'bold 30px sans-serif';
+      ctx.fillStyle = mine ? '#f1c40f' : '#ecf0f1';
+      ctx.fillText(`GP${playerGp(G, pl)}`, contentX + 380, baseY, 140);
+      const barX = contentX + 540, barW = 470;
+      ctx.fillStyle = 'rgba(255,255,255,.13)';
+      ctx.fillRect(barX, y + 12, barW, 28);
+      if (delta > 0) {
+        ctx.fillStyle = pl.color;
+        ctx.fillRect(barX, y + 12, Math.max(6, barW * delta / maxDelta), 28);
+      }
+      ctx.font = 'bold 30px sans-serif';
+      ctx.fillStyle = delta < 0 ? '#ff6b5e' : (mine ? '#f1c40f' : '#ecf0f1');
+      ctx.fillText(deltaGpText(delta), barX + barW + 24, baseY, 180);
+      ctx.restore();
+      y += rowH + 4;
     });
-    ctx.font = '30px sans-serif';
-    [...G.players]
-      .sort((a, b) => playerDeltaGp(G, b) - playerDeltaGp(G, a) || playerGp(G, b) - playerGp(G, a))
-      .forEach(p => {
-        const stars = starsText(holdingCount(G, p, G.durationMin));
-        ctx.fillStyle = p.color;
-        ctx.beginPath();
-        ctx.arc(150, y - 10, 13, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#ecf0f1';
-        ctx.fillText(`${p.name}${p.isCpu ? '（CPU）' : ''} GP${playerGp(G, p)}${stars ? ' ' + stars : ''} ／ ${deltaGpText(playerDeltaGp(G, p))}${p.alive ? '' : '（脱落）'}`, 180, y, 1140);
-        y += 44;
-      });
+    y += 14;
     ctx.font = '23px sans-serif';
     ctx.fillStyle = '#bdc3c7';
-    ctx.fillText(scoreRuleText(), 180, y + 4, 1140);
+    ctx.fillText(scoreRuleText(), 90, y + 4, 1230);
     y += 38;
     {
       ctx.font = '24px sans-serif';
       ctx.fillStyle = '#ffffff';
-      ctx.fillText('★＝要衝　⚓＝チョークポイント', 180, y + 6, 1140);
+      ctx.fillText('★＝要衝　⚓＝チョークポイント', 90, y + 6, 1230);
     }
     drawResultQr(ctx, W, H);
     canvas.toBlob(blob => {
@@ -2980,7 +3101,7 @@ function renderCandidates() {
   renderMiniKeyboard();
   const box = $('candidates');
   box.innerHTML = '';
-  if (!me().alive) { box.innerHTML = '<div class="hint">脱落しました。観戦中…</div>'; return; }
+  if (!me().alive) { box.innerHTML = `<div class="hint">${escHtml(eliminatedText(me()))}観戦中…</div>`; return; }
   if (G.target) {
     const c = byId[G.target.countryId];
     box.innerHTML = '<div class="hint">攻撃中（変更不可）</div>';
@@ -3063,7 +3184,7 @@ function renderPlayers() {
     const stackWidth = gp ? Math.max(8, gp / maxPlayerGp * 72) : 0;
     return `<div class="player-card${p.alive ? '' : ' dead'}">` +
       `<div class="player-name-row"><span class="dot${patternClassFor(p)}" style="background-color:${p.color}"></span>` +
-      `<b>${escHtml(p.name)}</b>${p.isCpu ? '<span class="cpu-mark">CPU</span>' : ''}${p.alive ? '' : '<span>（脱落）</span>'}</div>` +
+      `<b>${escHtml(displayName(p))}</b>${p.isCpu ? '<span class="cpu-mark">CPU</span>' : ''}${p.alive ? '' : '<span>（脱落）</span>'}</div>` +
       `<div class="player-gp-row"><div class="gp-stack" style="width:${stackWidth}%">${stack}</div>` +
       `<span class="player-gp">GP${gp}<span class="player-dgp">${deltaGpText(playerDeltaGp(G, p))}</span></span></div></div>`;
   }).join('');
@@ -3746,7 +3867,7 @@ function syncOnlineState(state, event) {
       G.announced60 = false; G.announced30 = false; G.advantageSign = undefined;
       G.players.forEach(pl => { pl.captures = 0; });
       $('warning').classList.add('hidden');
-      $('spectate').classList.toggle('hidden', me().alive);
+      if (me().alive) $('spectate').classList.add('hidden'); else showSpectate();
       bgmSetScene('play');
       initMap();
       newCandidates();
@@ -3800,10 +3921,10 @@ function handleOnlineEvent(event) {
     }
     if (event.eliminatedId) {
       const p = playerById(G, event.eliminatedId);
-      if (p) logMsg(`${p.name} は全滅して脱落`);
+      if (p) logMsg(eliminatedText(p));
       if (event.eliminatedId === G.myId) {
-        narrate('全滅しました。観戦に移ります。', { priority: true });
-        $('spectate').classList.remove('hidden');
+        narrate(`${eliminatedText(p)}観戦に移ります。`, { priority: true });
+        showSpectate();
         G.candidates = []; G.target = null;
         renderCandidates(); renderTarget();
       }
