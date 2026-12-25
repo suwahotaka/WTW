@@ -19,15 +19,19 @@ header{padding:5px 16px;flex:none;display:flex;justify-content:space-between;ali
 #app-version{position:absolute;top:12px;left:14px;z-index:2;color:#bdc3c7;font-size:.82rem;font-weight:bold;letter-spacing:.03em;pointer-events:none}
 html:fullscreen #game-container{width:100vw;max-width:none;height:100dvh}
 html:-webkit-full-screen #game-container{width:100vw;max-width:none;height:100dvh}
-.faction-summary{flex:1 1 100%;display:flex;gap:14px;flex-wrap:wrap;font-weight:bold;font-size:.92rem}
-.faction-summary .sea{color:#85c1e9}.faction-summary .land{color:#f1948a}
+.faction-bar{position:relative;flex:1 1 100%;height:30px;border-radius:5px;overflow:hidden;background:rgba(255,255,255,.12);font-weight:bold}
+.faction-bar-sea,.faction-bar-land{position:absolute;top:0;bottom:0;transition:width .3s}
+.faction-bar-sea{left:0;background:#2450d8}.faction-bar-land{right:0;background:#e02626}
+.faction-bar-label{position:absolute;top:0;bottom:0;display:flex;align-items:center;gap:18px;padding:0 14px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.55);white-space:nowrap;z-index:1}
+.faction-bar-label.sea{left:0}.faction-bar-label.land{right:0}
+.faction-stars{letter-spacing:1px;font-size:1.05rem;line-height:1}
+.faction-stars.many{font-size:.78rem;letter-spacing:-2px}
 #warning{background:#c0392b;color:#fff;text-align:center;padding:6px;font-weight:bold}
 #map-area{background:var(--mapbg);border-top:2px solid #34495e;border-bottom:2px solid #34495e;flex:1 1 auto;min-height:0;display:flex}
 svg{width:100%;height:100%;display:block}
 .country{stroke:#2c3e50;stroke-width:.5;transition:fill .3s}
 .key-star-label{font-size:13px;font-weight:bold;fill:#ffffff;stroke:#1a252f;stroke-width:.7;text-anchor:middle;pointer-events:none}
 .choke-label{font-size:10px;fill:#f1c40f;stroke:#1a252f;stroke-width:.6;text-anchor:middle;pointer-events:none}
-#map-legend{background:var(--mapbg);color:#ffffff;text-align:center;font-size:.82rem;padding:3px 8px;flex:none}
 .country.candidate{stroke:var(--hl);stroke-width:1.6}
 .country.my-target{stroke:#fff;stroke-width:3;filter:brightness(1.35) drop-shadow(0 0 5px rgba(255,255,255,.9))}
 #my-target-label,#candidate-map-labels{pointer-events:none}
@@ -41,8 +45,8 @@ svg{width:100%;height:100%;display:block}
 .player-card.dead{opacity:.45}
 #players.many{gap:5px;padding:4px 8px}
 #players.many .player-card{min-width:0;flex:1 1 17%;padding:3px 7px;font-size:.78rem;line-height:1.25}
-#players.many .gauge-label{font-size:.68rem}
-#players.many .gauge{height:5px}
+#players.many .gp-stack{height:10px}
+#players.many .player-gp-row{margin-top:2px}
 #result-table.many .result-row{font-size:.9rem;margin:2px 0}
 #seg-cpu button{padding:5px 8px!important}
 .dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
@@ -51,13 +55,18 @@ svg{width:100%;height:100%;display:block}
 .dot.pat-3{background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.65) 0 1.5px,transparent 1.5px 4px),repeating-linear-gradient(90deg,rgba(255,255,255,.65) 0 1.5px,transparent 1.5px 4px)}
 .dot.pat-4{background-image:repeating-linear-gradient(0deg,rgba(0,0,0,.5) 0 1.5px,transparent 1.5px 4px)}
 .cpu-mark{font-size:.68rem;background:rgba(255,255,255,.18);border-radius:5px;padding:0 5px;margin-left:4px;vertical-align:1px}
-.gauge{height:8px;background:rgba(255,255,255,.15);border-radius:4px;margin-top:4px;overflow:hidden}
-.gauge>div{height:100%;transition:width .3s}
-.gauge-label{font-size:.8rem;color:#bdc3c7;margin-top:2px}
+.player-name-row{display:flex;align-items:center;min-width:0}
+.player-name-row b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.player-gp-row{display:flex;align-items:center;gap:10px;margin-top:5px;min-height:15px}
+.gp-stack{display:flex;height:14px;min-width:0;overflow:hidden;border-radius:2px;transition:width .3s}
+.gp-stack>span{display:block;height:100%;min-width:1px;border-right:1px solid rgba(44,62,80,.75)}
+.gp-stack>span:last-child{border-right:none}
+.player-gp{margin-left:auto;color:#fff;font-weight:bold;white-space:nowrap}
 #control{padding:8px 12px;text-align:center;background:#34495e;flex:none}
 #candidates{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:6px;min-height:46px}
-.candidate-card{background:rgba(0,0,0,.3);border:2px solid var(--hl);border-radius:10px;padding:8px 14px;font-size:1.1rem}
-.candidate-card small{display:block;color:#bdc3c7;font-size:.8rem;margin-top:2px}
+.candidate-card{display:flex;align-items:center;gap:14px;min-width:min(300px,92vw);background:rgba(0,0,0,.3);border:2px solid var(--hl);border-radius:10px;padding:8px 14px;font-size:1.1rem}
+.candidate-name{font-weight:bold}
+.candidate-gp{margin-left:auto;color:var(--hl);font-weight:bold;white-space:nowrap}
 .digit{display:inline-block;background:var(--hl);color:#2c3e50;font-weight:bold;border-radius:6px;padding:1px 9px;margin-right:4px}
 .hint{color:#bdc3c7;align-self:center}
 #phase-badge{display:inline-block;background:#e67e22;color:#fff;padding:2px 10px;border-radius:4px;font-size:.9rem;margin-bottom:4px}
@@ -330,7 +339,6 @@ h1{font-size:2.4rem;margin:6px 0 2px}
       </div>
     </div>
   </div>
-  <div id="map-legend" class="hidden">★＝リムランド要衝16カ国　⚓＝チョークポイント要衝</div>
   <div id="players"></div>
   <div id="control">
     <div id="candidates"></div>
@@ -379,13 +387,13 @@ h1{font-size:2.4rem;margin:6px 0 2px}
       <svg id="title-map" viewBox="45.5 -2 1000 437" preserveAspectRatio="xMidYMid meet" role="group" aria-label="開始国を選ぶ世界地図"></svg>
       <div class="faction-sign land">
         <div class="sign-name">ランドパワー</div>
-        <div class="sign-sub">（大陸勢力）</div>
+        <div class="sign-sub">（ランドパワー）</div>
         <div class="sign-strong">内陸の国が得意</div>
         <div class="sign-countries">ロシア・中国・ドイツ<br>カザフスタン・ウクライナ</div>
       </div>
       <div class="faction-sign sea">
         <div class="sign-name">シーパワー</div>
-        <div class="sign-sub">（海洋勢力）</div>
+        <div class="sign-sub">（シーパワー）</div>
         <div class="sign-strong">沿岸の国が得意</div>
         <div class="sign-countries">日本・アメリカ・イギリス<br>インド・オーストラリア</div>
       </div>
@@ -502,95 +510,95 @@ h1{font-size:2.4rem;margin:6px 0 2px}
 // --- 国データ177カ国（パナマ追加、ロシア／シベリア分割、さらに樺太・カムチャッカをシベリアから独立。シベリア・樺太・カムチャッカは首都名なし扱い）。地図pathは Natural Earth (world-atlas countries-50m) の国境ポリゴンをオーサグラフ式の切り出し（Imago投影 k=0.68 で近似、ユーラシア中央・南米と南極を左パネルに配置）で投影し、案3（Douglas-Peucker許容誤差6px、viewBox 1000×433基準。潰れる小さい輪は元の形を保持し、面積が半分未満に縮む輪は許容誤差を段階的に下げた）で強く簡略化したローポリ風のもの。GDPカルトグラムは不採用。小さすぎる国は実位置にマーカーを併記 ---
 const COUNTRY_DATA = [
     // --- 北米・南米 ---
-    { id: 'USA', name: 'アメリカ', keys: ['amerika', 'usa'], capitalName: 'ワシントン', capitalKeys: ['washinton', 'wasinton'], type: 'coast', x: 925, y: 142, neighbors: ['Canada', 'Mexico'], seaNeighbors: ['Japan', 'UK', 'Siberia', 'Kamchatka', 'Brazil', 'Colombia', 'Cuba'], path: 'M800.9 109.9L799.6 111.0L796.3 107.3ZM807.6 123.8L804.6 122.3L806.5 121.9ZM828.5 136.2L826.8 133.8L829.2 132.2ZM867.2 136.8L853.5 123.6L833.5 119.8L829.7 127.5L830.7 118.9L814.8 142.9L821.9 127.7L807.6 121.5L811.5 105.9L800.6 100.5L811.2 99.3L801.7 87.7L812.7 79.8L832.7 88.0L844.3 122.1ZM815.3 143.6L812.5 144.3L812.8 142.6ZM862.0 135.6L861.9 136.6L861.9 135.5ZM863.0 133.2L862.8 133.9L862.0 133.2L862.0 132.1L862.8 132.8ZM865.6 134.7L865.7 135.7L865.0 135.2L864.9 136.1L864.4 135.3L864.4 133.3L865.5 134.4ZM859.8 130.8L860.9 131.7L860.1 131.4L860.8 132.4L860.2 132.7L859.2 130.8ZM835.0 124.9L835.2 122.9L835.1 124.8ZM785.8 152.3L784.2 151.1L785.7 152.2ZM857.0 130.3L858.8 133.9L856.4 130.8L856.2 131.8L856.0 130.0L856.7 130.1ZM857.9 131.0L856.1 127.3L858.2 129.0L857.0 127.8ZM856.8 129.5L855.4 130.3L853.7 128.8L854.6 127.6ZM860.5 133.1L863.8 135.3L863.1 135.5L864.5 136.0L865.1 137.6L861.1 134.9L861.5 134.3L860.7 134.4L860.5 133.2ZM859.1 131.6L859.9 134.2L858.6 131.8L859.1 131.5ZM830.1 131.2L828.2 131.5L829.3 130.3ZM807.7 147.8L806.1 149.5L807.1 147.2L807.9 147.6ZM809.8 146.0L810.4 145.9L810.3 146.8L808.0 147.9L809.6 146.8L808.9 146.0L809.7 145.6ZM796.4 151.3L795.3 151.2L797.2 150.0L797.0 151.2ZM773.1 144.3L774.3 145.1L773.4 145.3L772.9 144.3ZM857.2 255.9L855.4 252.1L858.7 254.1ZM853.4 250.2L854.7 250.6L853.8 251.1L853.2 250.0ZM849.8 248.8L850.2 249.4L849.1 249.3L848.5 248.5L849.7 248.8ZM845.6 247.7L844.6 247.1L845.5 246.8L845.7 247.6ZM886.1 152.7L940.2 115.1L963.0 119.8L968.1 87.2L979.5 98.7L988.0 136.5L1002.1 144.3L978.4 150.1L968.5 164.3L972.2 176.0L924.0 189.2L899.2 175.6ZM978.1 104.1L978.0 105.8L977.1 107.3L976.8 106.7L978.1 103.8ZM987.8 118.7L986.6 117.8L987.7 118.6ZM998.7 141.8L997.5 141.4Z' },
-    { id: 'Canada', name: 'カナダ', keys: ['kanada'], capitalName: 'オタワ', capitalKeys: ['otawa', 'ottawa'], type: 'coast', x: 902, y: 96, neighbors: ['USA'], seaNeighbors: ['UK', 'Siberia', 'Greenland'], path: 'M866.6 142.7L864.6 139.9L865.9 141.3L866.5 139.3ZM870.1 145.3L866.6 142.9L867.8 142.3ZM888.0 152.0L876.7 148.0L881.9 147.5ZM832.7 88.0L876.9 88.1L872.9 80.0L888.8 79.9L876.8 65.0L895.6 72.2L893.3 62.9L907.3 98.3L943.0 99.2L917.1 73.3L961.3 61.4L967.1 71.1L963.0 119.8L940.2 115.1L887.7 149.8L844.3 122.1ZM851.0 51.5L848.3 52.4L849.2 50.4ZM851.3 52.4L850.9 55.4L848.9 53.7ZM844.1 62.4L847.4 55.8L848.3 60.3L846.9 58.5ZM859.5 61.9L854.9 65.7L849.2 60.8L856.7 60.7L854.3 56.3ZM853.4 73.5L863.2 67.1L876.9 76.9L866.3 84.8ZM850.9 79.8L847.1 67.3L854.7 69.3ZM876.1 47.2L869.4 50.5L862.3 33.4L854.7 36.9L858.5 28.4ZM862.1 49.2L863.7 48.6L864.2 49.4L862.5 50.2L862.0 49.3ZM871.2 57.1L868.0 57.6L867.8 55.1ZM875.1 68.9L868.0 66.8L870.0 65.2L867.6 62.2L874.0 64.4ZM900.5 73.7L911.2 75.0L904.9 80.3ZM866.8 58.0L861.7 58.3L860.6 55.4L863.3 56.2L861.2 54.8L863.6 53.7ZM859.4 50.1L854.6 50.4L854.5 48.7L852.1 47.9L854.9 47.2ZM865.4 45.7L858.0 44.5L854.3 38.5L864.7 41.6ZM863.6 52.7L881.0 50.6L872.7 56.2ZM861.9 48.5L861.0 49.6L857.9 47.2ZM877.3 64.5L872.5 58.4L875.8 57.8ZM884.1 73.9L879.7 76.1L879.0 73.0ZM979.5 77.8L978.4 79.0L975.7 75.9L978.1 78.1L977.9 76.4L979.3 76.0ZM965.5 101.2L964.7 80.6L979.9 78.8L980.0 88.5L977.4 82.5L965.6 88.8ZM967.3 62.8L983.2 64.2L975.2 73.1ZM928.7 62.8L911.8 70.2L908.1 59.7L885.7 65.3L878.1 56.7L886.2 62.6L882.1 53.6L917.7 50.9L913.9 58.5ZM968.8 75.2L967.2 76.9L964.0 77.9L966.1 76.0L968.8 75.1ZM975.8 79.0L976.6 80.4L972.9 82.5L972.2 81.3L974.0 81.8ZM912.1 80.3L910.4 78.4L911.6 77.0ZM915.4 75.7L917.4 77.6L915.7 77.1L915.4 75.8ZM904.6 63.7L902.5 62.8L902.2 60.7L905.3 61.9ZM883.0 52.8L888.8 51.8L886.8 54.2ZM939.1 95.9L936.8 97.0L937.5 95.5ZM932.6 88.4L931.9 88.9L931.0 86.7ZM867.2 48.5L865.4 48.1L867.2 48.4ZM857.0 54.1L854.7 52.6L857.0 54.0ZM854.8 43.7L855.3 44.5L854.1 44.2L853.8 43.4L854.7 43.5ZM865.4 67.5L862.5 65.8L864.4 65.1ZM861.2 57.8L859.4 56.8L860.2 56.1ZM858.6 55.6L859.7 55.8L858.9 56.5L858.6 55.5ZM848.5 63.0L847.5 63.1L847.7 61.9L848.4 61.0L848.5 62.8ZM848.7 54.4L847.4 53.9L847.7 53.3L848.7 54.3ZM870.7 141.4L869.1 140.3L870.8 141.2ZM867.2 136.8L867.4 135.8L867.3 136.8ZM873.0 141.4L873.8 143.5L872.1 141.7L871.8 140.6L872.7 140.9ZM874.2 143.0L873.6 141.8L874.2 142.9ZM973.6 77.7L973.2 76.4L973.5 77.6ZM965.7 98.6L965.3 99.3L965.2 98.1L965.7 98.5ZM923.3 66.2L921.7 66.5L923.3 66.1ZM931.2 62.2L929.9 62.4L930.4 61.7L931.1 62.1ZM905.6 60.0L904.7 60.7L904.1 60.0L905.7 59.8ZM914.1 72.0L915.1 72.8L913.7 72.7ZM869.3 61.5L868.4 62.0L868.5 61.4L869.2 60.6L869.4 61.4ZM903.0 59.9L901.7 59.6L902.9 59.9ZM915.4 71.0L914.3 71.3L915.2 70.8ZM895.3 60.5L895.6 61.5L894.5 61.6L895.1 60.6ZM896.6 59.6L896.6 60.7L896.4 59.7ZM898.1 62.3L897.1 60.8L898.1 62.1ZM899.0 60.0L898.0 59.7L899.0 59.9ZM894.8 70.4L893.2 69.1L894.8 70.3ZM902.2 73.7L900.6 73.1L902.2 73.6ZM869.3 50.5L868.0 50.2L869.2 50.5ZM850.6 57.8L849.5 57.9L850.6 57.6ZM861.8 60.5L861.0 60.4L860.7 59.5L862.0 60.2Z' },
-    { id: 'Greenland', name: 'グリーンランド', keys: ['guri-nrando'], capitalName: 'ヌーク', capitalKeys: ['nu-ku'], type: 'coast', x: 904, y: 27, neighbors: [], seaNeighbors: ['Canada', 'Iceland', 'Norway'], path: 'M948.9 39.6L879.0 40.5L864.5 14.4L876.5 12.0L873.0 6.8L916.4 11.0L912.2 15.8L918.2 11.7ZM913.6 39.6L911.7 41.1L909.6 40.2L913.1 38.6ZM913.7 37.9L912.5 37.9L912.9 37.3L913.6 37.8ZM900.9 37.3L901.4 38.0L900.6 38.3L900.8 37.3ZM869.4 20.7L866.9 21.1L868.7 20.5ZM914.9 14.5L916.6 15.2L916.4 16.8L914.8 16.4ZM895.4 9.1L894.0 9.2ZM897.8 8.6L899.4 8.3L899.2 9.2L898.0 8.8Z' },
-    { id: 'Mexico', name: 'メキシコ', keys: ['mekishiko', 'mekisiko'], capitalName: 'メキシコシティ', capitalKeys: ['mekishikoshiti', 'mekisikositi'], type: 'coast', x: 967, y: 189, neighbors: ['USA'], seaNeighbors: ['Colombia', 'Cuba', 'Venezuela', 'Panama'], path: 'M924.0 189.2L957.3 174.6L988.9 189.0L999.5 165.8L1004.9 174.0L1004.3 190.6L974.8 204.9L933.6 187.7L947.2 203.2ZM937.0 193.4L935.5 192.9L936.8 193.2Z' },
-    { id: 'Cuba', name: 'キューバ', keys: ['kyu-ba'], capitalName: 'ハバナ', capitalKeys: ['habana'], type: 'coast', x: 13, y: 149, neighbors: [], seaNeighbors: ['USA', 'Mexico', 'Venezuela', 'Panama'], path: 'M2.7 161.0L9.2 149.0L24.3 141.4ZM7.5 156.9L6.3 158.2L5.9 157.1Z' },
-    { id: 'Panama', name: 'パナマ', keys: ['panama'], capitalName: 'パナマシティ', capitalKeys: ['panamashiti'], type: 'coast', x: 39, y: 175, neighbors: ['Colombia'], seaNeighbors: ['Cuba', 'Mexico', 'Venezuela', 'Ecuador'], path: 'M45.5 169.2L40.4 178.9L32.0 179.3Z' },
-    { id: 'Colombia', name: 'コロンビア', keys: ['koronbia'], capitalName: 'ボゴタ', capitalKeys: ['bogota'], type: 'coast', x: 61, y: 166, neighbors: ['Venezuela', 'Brazil', 'Peru', 'Ecuador', 'Panama'], seaNeighbors: ['Mexico', 'USA'], path: 'M83.6 172.2L55.0 184.3L43.8 168.5L46.1 148.8L50.0 158.1L67.3 148.7L78.8 155.3L72.0 161.9Z' },
-    { id: 'Venezuela', name: 'ベネズエラ', keys: ['benezuera'], capitalName: 'カラカス', capitalKeys: ['karakasu'], type: 'coast', x: 68, y: 144, neighbors: ['Colombia', 'Brazil', 'Guyana'], seaNeighbors: ['Mexico', 'Cuba', 'USA'], path: 'M63.1 131.7L63.6 132.3L62.5 133.4L63.0 131.8ZM50.0 158.1L49.6 145.1L77.3 125.9L82.7 152.6L67.3 148.7Z' },
+    { id: 'USA', name: 'アメリカ', keys: ['amerika', 'usa'], capitalName: 'ワシントン', capitalKeys: ['washinton', 'wasinton'], type: 'coast', x: 925, y: 142, neighbors: ['Canada', 'Mexico'], seaNeighbors: ['Cuba', 'Siberia', 'Kamchatka'], path: 'M800.9 109.9L799.6 111.0L796.3 107.3ZM807.6 123.8L804.6 122.3L806.5 121.9ZM828.5 136.2L826.8 133.8L829.2 132.2ZM867.2 136.8L853.5 123.6L833.5 119.8L829.7 127.5L830.7 118.9L814.8 142.9L821.9 127.7L807.6 121.5L811.5 105.9L800.6 100.5L811.2 99.3L801.7 87.7L812.7 79.8L832.7 88.0L844.3 122.1ZM815.3 143.6L812.5 144.3L812.8 142.6ZM862.0 135.6L861.9 136.6L861.9 135.5ZM863.0 133.2L862.8 133.9L862.0 133.2L862.0 132.1L862.8 132.8ZM865.6 134.7L865.7 135.7L865.0 135.2L864.9 136.1L864.4 135.3L864.4 133.3L865.5 134.4ZM859.8 130.8L860.9 131.7L860.1 131.4L860.8 132.4L860.2 132.7L859.2 130.8ZM835.0 124.9L835.2 122.9L835.1 124.8ZM785.8 152.3L784.2 151.1L785.7 152.2ZM857.0 130.3L858.8 133.9L856.4 130.8L856.2 131.8L856.0 130.0L856.7 130.1ZM857.9 131.0L856.1 127.3L858.2 129.0L857.0 127.8ZM856.8 129.5L855.4 130.3L853.7 128.8L854.6 127.6ZM860.5 133.1L863.8 135.3L863.1 135.5L864.5 136.0L865.1 137.6L861.1 134.9L861.5 134.3L860.7 134.4L860.5 133.2ZM859.1 131.6L859.9 134.2L858.6 131.8L859.1 131.5ZM830.1 131.2L828.2 131.5L829.3 130.3ZM807.7 147.8L806.1 149.5L807.1 147.2L807.9 147.6ZM809.8 146.0L810.4 145.9L810.3 146.8L808.0 147.9L809.6 146.8L808.9 146.0L809.7 145.6ZM796.4 151.3L795.3 151.2L797.2 150.0L797.0 151.2ZM773.1 144.3L774.3 145.1L773.4 145.3L772.9 144.3ZM857.2 255.9L855.4 252.1L858.7 254.1ZM853.4 250.2L854.7 250.6L853.8 251.1L853.2 250.0ZM849.8 248.8L850.2 249.4L849.1 249.3L848.5 248.5L849.7 248.8ZM845.6 247.7L844.6 247.1L845.5 246.8L845.7 247.6ZM886.1 152.7L940.2 115.1L963.0 119.8L968.1 87.2L979.5 98.7L988.0 136.5L1002.1 144.3L978.4 150.1L968.5 164.3L972.2 176.0L924.0 189.2L899.2 175.6ZM978.1 104.1L978.0 105.8L977.1 107.3L976.8 106.7L978.1 103.8ZM987.8 118.7L986.6 117.8L987.7 118.6ZM998.7 141.8L997.5 141.4Z' },
+    { id: 'Canada', name: 'カナダ', keys: ['kanada'], capitalName: 'オタワ', capitalKeys: ['otawa', 'ottawa'], type: 'coast', x: 902, y: 96, neighbors: ['USA'], seaNeighbors: ['Greenland'], path: 'M866.6 142.7L864.6 139.9L865.9 141.3L866.5 139.3ZM870.1 145.3L866.6 142.9L867.8 142.3ZM888.0 152.0L876.7 148.0L881.9 147.5ZM832.7 88.0L876.9 88.1L872.9 80.0L888.8 79.9L876.8 65.0L895.6 72.2L893.3 62.9L907.3 98.3L943.0 99.2L917.1 73.3L961.3 61.4L967.1 71.1L963.0 119.8L940.2 115.1L887.7 149.8L844.3 122.1ZM851.0 51.5L848.3 52.4L849.2 50.4ZM851.3 52.4L850.9 55.4L848.9 53.7ZM844.1 62.4L847.4 55.8L848.3 60.3L846.9 58.5ZM859.5 61.9L854.9 65.7L849.2 60.8L856.7 60.7L854.3 56.3ZM853.4 73.5L863.2 67.1L876.9 76.9L866.3 84.8ZM850.9 79.8L847.1 67.3L854.7 69.3ZM876.1 47.2L869.4 50.5L862.3 33.4L854.7 36.9L858.5 28.4ZM862.1 49.2L863.7 48.6L864.2 49.4L862.5 50.2L862.0 49.3ZM871.2 57.1L868.0 57.6L867.8 55.1ZM875.1 68.9L868.0 66.8L870.0 65.2L867.6 62.2L874.0 64.4ZM900.5 73.7L911.2 75.0L904.9 80.3ZM866.8 58.0L861.7 58.3L860.6 55.4L863.3 56.2L861.2 54.8L863.6 53.7ZM859.4 50.1L854.6 50.4L854.5 48.7L852.1 47.9L854.9 47.2ZM865.4 45.7L858.0 44.5L854.3 38.5L864.7 41.6ZM863.6 52.7L881.0 50.6L872.7 56.2ZM861.9 48.5L861.0 49.6L857.9 47.2ZM877.3 64.5L872.5 58.4L875.8 57.8ZM884.1 73.9L879.7 76.1L879.0 73.0ZM979.5 77.8L978.4 79.0L975.7 75.9L978.1 78.1L977.9 76.4L979.3 76.0ZM965.5 101.2L964.7 80.6L979.9 78.8L980.0 88.5L977.4 82.5L965.6 88.8ZM967.3 62.8L983.2 64.2L975.2 73.1ZM928.7 62.8L911.8 70.2L908.1 59.7L885.7 65.3L878.1 56.7L886.2 62.6L882.1 53.6L917.7 50.9L913.9 58.5ZM968.8 75.2L967.2 76.9L964.0 77.9L966.1 76.0L968.8 75.1ZM975.8 79.0L976.6 80.4L972.9 82.5L972.2 81.3L974.0 81.8ZM912.1 80.3L910.4 78.4L911.6 77.0ZM915.4 75.7L917.4 77.6L915.7 77.1L915.4 75.8ZM904.6 63.7L902.5 62.8L902.2 60.7L905.3 61.9ZM883.0 52.8L888.8 51.8L886.8 54.2ZM939.1 95.9L936.8 97.0L937.5 95.5ZM932.6 88.4L931.9 88.9L931.0 86.7ZM867.2 48.5L865.4 48.1L867.2 48.4ZM857.0 54.1L854.7 52.6L857.0 54.0ZM854.8 43.7L855.3 44.5L854.1 44.2L853.8 43.4L854.7 43.5ZM865.4 67.5L862.5 65.8L864.4 65.1ZM861.2 57.8L859.4 56.8L860.2 56.1ZM858.6 55.6L859.7 55.8L858.9 56.5L858.6 55.5ZM848.5 63.0L847.5 63.1L847.7 61.9L848.4 61.0L848.5 62.8ZM848.7 54.4L847.4 53.9L847.7 53.3L848.7 54.3ZM870.7 141.4L869.1 140.3L870.8 141.2ZM867.2 136.8L867.4 135.8L867.3 136.8ZM873.0 141.4L873.8 143.5L872.1 141.7L871.8 140.6L872.7 140.9ZM874.2 143.0L873.6 141.8L874.2 142.9ZM973.6 77.7L973.2 76.4L973.5 77.6ZM965.7 98.6L965.3 99.3L965.2 98.1L965.7 98.5ZM923.3 66.2L921.7 66.5L923.3 66.1ZM931.2 62.2L929.9 62.4L930.4 61.7L931.1 62.1ZM905.6 60.0L904.7 60.7L904.1 60.0L905.7 59.8ZM914.1 72.0L915.1 72.8L913.7 72.7ZM869.3 61.5L868.4 62.0L868.5 61.4L869.2 60.6L869.4 61.4ZM903.0 59.9L901.7 59.6L902.9 59.9ZM915.4 71.0L914.3 71.3L915.2 70.8ZM895.3 60.5L895.6 61.5L894.5 61.6L895.1 60.6ZM896.6 59.6L896.6 60.7L896.4 59.7ZM898.1 62.3L897.1 60.8L898.1 62.1ZM899.0 60.0L898.0 59.7L899.0 59.9ZM894.8 70.4L893.2 69.1L894.8 70.3ZM902.2 73.7L900.6 73.1L902.2 73.6ZM869.3 50.5L868.0 50.2L869.2 50.5ZM850.6 57.8L849.5 57.9L850.6 57.6ZM861.8 60.5L861.0 60.4L860.7 59.5L862.0 60.2Z' },
+    { id: 'Greenland', name: 'グリーンランド', keys: ['guri-nrando'], capitalName: 'ヌーク', capitalKeys: ['nu-ku'], type: 'coast', x: 904, y: 27, neighbors: [], seaNeighbors: ['Canada', 'Iceland'], path: 'M948.9 39.6L879.0 40.5L864.5 14.4L876.5 12.0L873.0 6.8L916.4 11.0L912.2 15.8L918.2 11.7ZM913.6 39.6L911.7 41.1L909.6 40.2L913.1 38.6ZM913.7 37.9L912.5 37.9L912.9 37.3L913.6 37.8ZM900.9 37.3L901.4 38.0L900.6 38.3L900.8 37.3ZM869.4 20.7L866.9 21.1L868.7 20.5ZM914.9 14.5L916.6 15.2L916.4 16.8L914.8 16.4ZM895.4 9.1L894.0 9.2ZM897.8 8.6L899.4 8.3L899.2 9.2L898.0 8.8Z' },
+    { id: 'Mexico', name: 'メキシコ', keys: ['mekishiko', 'mekisiko'], capitalName: 'メキシコシティ', capitalKeys: ['mekishikoshiti', 'mekisikositi'], type: 'coast', x: 967, y: 189, neighbors: ['USA'], seaNeighbors: ['Cuba'], path: 'M924.0 189.2L957.3 174.6L988.9 189.0L999.5 165.8L1004.9 174.0L1004.3 190.6L974.8 204.9L933.6 187.7L947.2 203.2ZM937.0 193.4L935.5 192.9L936.8 193.2Z' },
+    { id: 'Cuba', name: 'キューバ', keys: ['kyu-ba'], capitalName: 'ハバナ', capitalKeys: ['habana'], type: 'coast', x: 13, y: 149, neighbors: [], seaNeighbors: ['USA', 'Mexico', 'Colombia'], path: 'M2.7 161.0L9.2 149.0L24.3 141.4ZM7.5 156.9L6.3 158.2L5.9 157.1Z' },
+    { id: 'Panama', name: 'パナマ', keys: ['panama'], capitalName: 'パナマシティ', capitalKeys: ['panamashiti'], type: 'coast', x: 39, y: 175, neighbors: ['Colombia'], seaNeighbors: ['Ecuador'], path: 'M45.5 169.2L40.4 178.9L32.0 179.3Z' },
+    { id: 'Colombia', name: 'コロンビア', keys: ['koronbia'], capitalName: 'ボゴタ', capitalKeys: ['bogota'], type: 'coast', x: 61, y: 166, neighbors: ['Venezuela', 'Brazil', 'Peru', 'Ecuador', 'Panama'], seaNeighbors: ['Cuba'], path: 'M83.6 172.2L55.0 184.3L43.8 168.5L46.1 148.8L50.0 158.1L67.3 148.7L78.8 155.3L72.0 161.9Z' },
+    { id: 'Venezuela', name: 'ベネズエラ', keys: ['benezuera'], capitalName: 'カラカス', capitalKeys: ['karakasu'], type: 'coast', x: 68, y: 144, neighbors: ['Colombia', 'Brazil', 'Guyana'], seaNeighbors: [], path: 'M63.1 131.7L63.6 132.3L62.5 133.4L63.0 131.8ZM50.0 158.1L49.6 145.1L77.3 125.9L82.7 152.6L67.3 148.7Z' },
     { id: 'Guyana', name: 'ガイアナ', keys: ['gaiana'], capitalName: 'ジョージタウン', capitalKeys: ['jo-jitaun'], type: 'coast', x: 87, y: 129, neighbors: ['Venezuela', 'Brazil', 'Suriname'], seaNeighbors: [], path: 'M76.3 125.9L98.4 126.9L91.7 135.8Z' },
     { id: 'Suriname', name: 'スリナム', keys: ['surinamu'], capitalName: 'パラマリボ', capitalKeys: ['paramaribo'], type: 'coast', x: 95, y: 122, neighbors: ['Guyana', 'Brazil'], seaNeighbors: [], path: 'M91.7 127.8L94.4 114.1L101.4 121.2Z' },
-    { id: 'Ecuador', name: 'エクアドル', keys: ['ekuadoru'], capitalName: 'キト', capitalKeys: ['kito'], type: 'coast', x: 61, y: 189, neighbors: ['Colombia', 'Peru'], seaNeighbors: [], path: 'M65.3 178.3L64.1 198.1L54.7 188.3ZM36.5 219.6L34.8 217.2L37.5 217.5Z' },
+    { id: 'Ecuador', name: 'エクアドル', keys: ['ekuadoru'], capitalName: 'キト', capitalKeys: ['kito'], type: 'coast', x: 61, y: 189, neighbors: ['Colombia', 'Peru'], seaNeighbors: ['Panama'], path: 'M65.3 178.3L64.1 198.1L54.7 188.3ZM36.5 219.6L34.8 217.2L37.5 217.5Z' },
     { id: 'Peru', name: 'ペルー', keys: ['peru-'], capitalName: 'リマ', capitalKeys: ['rima'], type: 'coast', x: 84, y: 191, neighbors: ['Ecuador', 'Colombia', 'Brazil', 'Bolivia', 'Chile'], seaNeighbors: [], path: 'M64.7 179.1L80.3 169.9L82.2 187.7L101.8 183.3L109.9 196.2L66.1 202.5Z' },
-    { id: 'Brazil', name: 'ブラジル', keys: ['burajiru'], capitalName: 'ブラジリア', capitalKeys: ['burajiria'], type: 'coast', x: 131, y: 141, neighbors: ['Colombia', 'Venezuela', 'Guyana', 'Suriname', 'Peru', 'Bolivia', 'Paraguay', 'Argentina', 'Uruguay'], seaNeighbors: ['Nigeria', 'Angola', 'USA'], path: 'M170.2 77.2L179.7 136.2L165.6 162.2L167.7 191.6L154.1 191.9L156.0 174.9L140.3 175.6L129.8 164.9L103.2 170.2L95.2 185.4L82.2 187.7L83.7 172.3L72.0 161.9L82.7 152.6L76.6 145.0L82.6 132.8L95.0 134.5L103.4 109.2L114.3 109.7L114.3 122.2L125.9 104.0ZM121.1 107.8L119.8 116.3L115.9 114.3ZM116.7 110.8L117.1 111.5L116.1 112.8L116.3 111.1ZM115.6 114.1L115.0 115.3L115.6 114.0ZM118.3 110.6L117.3 111.5L118.3 110.3ZM115.5 113.0L115.2 113.7L114.5 112.3L115.4 112.5ZM115.9 119.6L114.9 117.0L115.7 116.4L116.1 118.9Z' },
+    { id: 'Brazil', name: 'ブラジル', keys: ['burajiru'], capitalName: 'ブラジリア', capitalKeys: ['burajiria'], type: 'coast', x: 131, y: 141, neighbors: ['Colombia', 'Venezuela', 'Guyana', 'Suriname', 'Peru', 'Bolivia', 'Paraguay', 'Argentina', 'Uruguay'], seaNeighbors: [], path: 'M170.2 77.2L179.7 136.2L165.6 162.2L167.7 191.6L154.1 191.9L156.0 174.9L140.3 175.6L129.8 164.9L103.2 170.2L95.2 185.4L82.2 187.7L83.7 172.3L72.0 161.9L82.7 152.6L76.6 145.0L82.6 132.8L95.0 134.5L103.4 109.2L114.3 109.7L114.3 122.2L125.9 104.0ZM121.1 107.8L119.8 116.3L115.9 114.3ZM116.7 110.8L117.1 111.5L116.1 112.8L116.3 111.1ZM115.6 114.1L115.0 115.3L115.6 114.0ZM118.3 110.6L117.3 111.5L118.3 110.3ZM115.5 113.0L115.2 113.7L114.5 112.3L115.4 112.5ZM115.9 119.6L114.9 117.0L115.7 116.4L116.1 118.9Z' },
     { id: 'Bolivia', name: 'ボリビア', keys: ['boribia'], capitalName: 'スクレ', capitalKeys: ['sukure'], type: 'land', x: 117, y: 181, neighbors: ['Brazil', 'Paraguay', 'Argentina', 'Chile', 'Peru'], seaNeighbors: [], path: 'M136.9 172.0L122.5 199.4L97.2 182.7L103.2 170.2L120.8 165.4Z' },
     { id: 'Paraguay', name: 'パラグアイ', keys: ['paraguai'], capitalName: 'アスンシオン', capitalKeys: ['asunshion'], type: 'land', x: 141, y: 179, neighbors: ['Bolivia', 'Brazil', 'Argentina'], seaNeighbors: [], path: 'M128.4 179.6L145.3 171.2L154.2 177.9L147.6 187.9Z' },
     { id: 'Chile', name: 'チリ', keys: ['chiri', 'tiri'], capitalName: 'サンティアゴ', capitalKeys: ['santiago'], type: 'coast', x: 140, y: 230, neighbors: ['Peru', 'Bolivia', 'Argentina'], seaNeighbors: ['Antarctica'], path: 'M109.4 194.0L124.0 198.0L132.2 220.3L173.5 261.5L153.9 256.4ZM174.2 263.6L174.2 255.6L178.3 259.7ZM180.7 258.2L179.0 259.5L180.6 258.1ZM149.9 247.5L148.8 248.4L146.6 245.5L148.2 244.9ZM160.1 261.0L159.6 257.9L161.9 259.9L160.6 259.2ZM158.3 259.4L156.8 258.4L158.1 258.3L158.3 259.2ZM168.0 264.4L170.3 263.2L167.9 264.3ZM159.1 257.6L158.7 258.2L157.4 257.9L157.3 256.8L158.7 257.4ZM172.3 262.7L172.2 264.1L169.9 264.6ZM164.9 262.9L166.4 263.8L164.9 263.1ZM180.3 260.1L177.0 261.4L178.8 259.6ZM173.6 261.9L174.6 262.1L173.5 263.2L172.6 262.8L173.3 262.0ZM153.6 251.0L151.3 251.2L151.1 249.2ZM153.7 248.5L153.2 249.2L152.5 248.3L153.5 247.7L153.7 248.3ZM158.9 258.9L159.0 260.3L158.8 258.8ZM164.5 262.0L164.4 263.6L163.8 262.9L164.4 261.9ZM153.7 252.4L153.3 253.1L152.6 251.7L153.7 252.2ZM175.7 262.8L176.4 262.1L176.9 262.7L175.6 263.0Z' },
-    { id: 'Argentina', name: 'アルゼンチン', keys: ['aruzenchin'], capitalName: 'ブエノスアイレス', capitalKeys: ['buenosuairesu'], type: 'coast', x: 148, y: 215, neighbors: ['Chile', 'Bolivia', 'Paraguay', 'Brazil', 'Uruguay'], seaNeighbors: ['UK', 'Antarctica'], path: 'M168.9 259.2L124.2 204.7L130.3 186.6L146.3 181.6L147.6 187.9L154.7 174.1L154.1 191.9L166.0 204.7L158.1 227.7L173.9 254.6ZM174.2 255.6L182.0 254.9L178.3 259.7Z' },
+    { id: 'Argentina', name: 'アルゼンチン', keys: ['aruzenchin'], capitalName: 'ブエノスアイレス', capitalKeys: ['buenosuairesu'], type: 'coast', x: 148, y: 215, neighbors: ['Chile', 'Bolivia', 'Paraguay', 'Brazil', 'Uruguay'], seaNeighbors: [], path: 'M168.9 259.2L124.2 204.7L130.3 186.6L146.3 181.6L147.6 187.9L154.7 174.1L154.1 191.9L166.0 204.7L158.1 227.7L173.9 254.6ZM174.2 255.6L182.0 254.9L178.3 259.7Z' },
     { id: 'Uruguay', name: 'ウルグアイ', keys: ['uruguai'], capitalName: 'モンテビデオ', capitalKeys: ['montebideo'], type: 'coast', x: 161, y: 194, neighbors: ['Brazil', 'Argentina'], seaNeighbors: [], path: 'M158.3 201.5L154.1 191.9L166.8 188.8Z' },
 
     // --- 欧州 ---
-    { id: 'Iceland', name: 'アイスランド', keys: ['aisurando'], capitalName: 'レイキャビク', capitalKeys: ['reikyabiku'], type: 'coast', x: 936, y: 8, neighbors: [], seaNeighbors: ['UK', 'Norway', 'Greenland'], path: 'M930.8 3.8L941.6 7.7L934.4 14.2Z' },
-    { id: 'UK', name: 'イギリス', keys: ['igirisu', 'uk'], capitalName: 'ロンドン', capitalKeys: ['rondon'], type: 'coast', x: 516, y: 16, neighbors: ['Ireland'], seaNeighbors: ['France', 'Belgium', 'Netherlands', 'Norway', 'Denmark', 'Iceland', 'USA', 'Canada'], path: 'M531.0 13.0L509.7 24.4L502.7 14.3ZM521.0 10.5L519.9 10.5L520.9 10.4ZM528.9 9.2L526.6 8.5L527.8 8.1L529.1 9.1ZM526.1 9.7L524.7 10.2L525.7 8.9L526.4 9.6ZM514.8 9.3L515.6 8.4L518.7 10.9L516.7 12.2L515.0 11.5Z' },
-    { id: 'Ireland', name: 'アイルランド', keys: ['airurando', 'ireland'], capitalName: 'ダブリン', capitalKeys: ['daburin'], type: 'coast', x: 511, y: 9, neighbors: ['UK'], seaNeighbors: ['Iceland'], path: 'M505.9 6.6L518.8 9.1L509.2 12.1Z' },
-    { id: 'Norway', name: 'ノルウェー', keys: ['noruwe-'], capitalName: 'オスロ', capitalKeys: ['osuro'], type: 'coast', x: 565, y: 24, neighbors: ['Sweden', 'Finland', 'Russia'], seaNeighbors: ['UK', 'Denmark'], path: 'M534.3 25.7L546.4 20.2L590.4 32.4ZM586.1 26.2L584.5 25.5L586.1 26.2ZM585.3 26.8L584.3 26.6L585.5 26.7ZM571.5 22.2L570.3 22.0L571.5 22.2ZM574.6 22.5L573.5 23.0L573.2 22.2L574.7 22.4ZM580.8 24.2L578.9 24.6L578.6 24.0L581.2 24.1ZM578.2 23.5L577.2 24.5L576.0 23.7L578.1 23.5ZM573.7 23.5L571.8 22.6L576.2 22.7L573.9 23.4ZM913.7 0.1L571.6 0.0L572.1 0.6L571.3 0.0L913.6 0.0ZM610.6 11.7L609.4 14.8L606.6 14.6L607.6 14.1L606.4 13.4ZM613.7 11.7L613.4 8.2L616.2 7.6L618.3 11.1ZM601.5 12.7L605.1 8.7L608.6 9.3L605.5 8.2L610.2 4.8L609.5 8.6L613.3 7.0L610.9 11.4Z' },
-    { id: 'Sweden', name: 'スウェーデン', keys: ['suwe-den'], capitalName: 'ストックホルム', capitalKeys: ['sutokkuhorumu'], type: 'coast', x: 554, y: 32, neighbors: ['Norway', 'Finland'], seaNeighbors: ['Denmark', 'Germany', 'Poland', 'Estonia', 'Latvia', 'Lithuania'], path: 'M542.7 41.3L539.2 41.4L541.1 40.6L542.8 41.1ZM536.0 40.2L537.7 39.9ZM530.4 36.6L578.0 26.5L571.0 35.0Z' },
+    { id: 'Iceland', name: 'アイスランド', keys: ['aisurando'], capitalName: 'レイキャビク', capitalKeys: ['reikyabiku'], type: 'coast', x: 936, y: 8, neighbors: [], seaNeighbors: ['Greenland', 'UK'], path: 'M930.8 3.8L941.6 7.7L934.4 14.2Z' },
+    { id: 'UK', name: 'イギリス', keys: ['igirisu', 'uk'], capitalName: 'ロンドン', capitalKeys: ['rondon'], type: 'coast', x: 516, y: 16, neighbors: ['Ireland'], seaNeighbors: ['Iceland', 'Norway', 'France', 'Belgium', 'Netherlands'], path: 'M531.0 13.0L509.7 24.4L502.7 14.3ZM521.0 10.5L519.9 10.5L520.9 10.4ZM528.9 9.2L526.6 8.5L527.8 8.1L529.1 9.1ZM526.1 9.7L524.7 10.2L525.7 8.9L526.4 9.6ZM514.8 9.3L515.6 8.4L518.7 10.9L516.7 12.2L515.0 11.5Z' },
+    { id: 'Ireland', name: 'アイルランド', keys: ['airurando', 'ireland'], capitalName: 'ダブリン', capitalKeys: ['daburin'], type: 'coast', x: 511, y: 9, neighbors: ['UK'], seaNeighbors: [], path: 'M505.9 6.6L518.8 9.1L509.2 12.1Z' },
+    { id: 'Norway', name: 'ノルウェー', keys: ['noruwe-'], capitalName: 'オスロ', capitalKeys: ['osuro'], type: 'coast', x: 565, y: 24, neighbors: ['Sweden', 'Finland', 'Russia'], seaNeighbors: ['UK', 'Denmark', 'Netherlands'], path: 'M534.3 25.7L546.4 20.2L590.4 32.4ZM586.1 26.2L584.5 25.5L586.1 26.2ZM585.3 26.8L584.3 26.6L585.5 26.7ZM571.5 22.2L570.3 22.0L571.5 22.2ZM574.6 22.5L573.5 23.0L573.2 22.2L574.7 22.4ZM580.8 24.2L578.9 24.6L578.6 24.0L581.2 24.1ZM578.2 23.5L577.2 24.5L576.0 23.7L578.1 23.5ZM573.7 23.5L571.8 22.6L576.2 22.7L573.9 23.4ZM913.7 0.1L571.6 0.0L572.1 0.6L571.3 0.0L913.6 0.0ZM610.6 11.7L609.4 14.8L606.6 14.6L607.6 14.1L606.4 13.4ZM613.7 11.7L613.4 8.2L616.2 7.6L618.3 11.1ZM601.5 12.7L605.1 8.7L608.6 9.3L605.5 8.2L610.2 4.8L609.5 8.6L613.3 7.0L610.9 11.4Z' },
+    { id: 'Sweden', name: 'スウェーデン', keys: ['suwe-den'], capitalName: 'ストックホルム', capitalKeys: ['sutokkuhorumu'], type: 'coast', x: 554, y: 32, neighbors: ['Norway', 'Finland'], seaNeighbors: ['Denmark', 'Germany', 'Poland', 'Estonia', 'Latvia', 'Lithuania', 'Russia'], path: 'M542.7 41.3L539.2 41.4L541.1 40.6L542.8 41.1ZM536.0 40.2L537.7 39.9ZM530.4 36.6L578.0 26.5L571.0 35.0Z' },
     { id: 'Finland', name: 'フィンランド', keys: ['finrando'], capitalName: 'ヘルシンキ', capitalKeys: ['herushinki'], type: 'coast', x: 568, y: 39, neighbors: ['Sweden', 'Norway', 'Russia'], seaNeighbors: ['Estonia'], path: 'M552.1 43.1L578.4 26.9L587.0 30.8L569.0 46.8Z' },
-    { id: 'Denmark', name: 'デンマーク', keys: ['denma-ku'], capitalName: 'コペンハーゲン', capitalKeys: ['kopenha-gen'], type: 'coast', x: 530, y: 32, neighbors: ['Germany'], seaNeighbors: ['Norway', 'Sweden', 'UK'], path: 'M527.7 35.9L529.9 33.7L532.0 34.9ZM525.7 31.5L530.6 29.2L532.6 30.2L531.0 29.5L532.0 29.1L535.8 31.1L532.0 32.9L526.2 33.0ZM529.3 33.4L527.4 33.7L528.4 32.5ZM527.7 35.1L527.3 35.9L527.0 34.8L527.8 34.9Z' },
+    { id: 'Denmark', name: 'デンマーク', keys: ['denma-ku'], capitalName: 'コペンハーゲン', capitalKeys: ['kopenha-gen'], type: 'coast', x: 530, y: 32, neighbors: ['Germany'], seaNeighbors: ['Norway', 'Sweden', 'Netherlands', 'Poland'], path: 'M527.7 35.9L529.9 33.7L532.0 34.9ZM525.7 31.5L530.6 29.2L532.6 30.2L531.0 29.5L532.0 29.1L535.8 31.1L532.0 32.9L526.2 33.0ZM529.3 33.4L527.4 33.7L528.4 32.5ZM527.7 35.1L527.3 35.9L527.0 34.8L527.8 34.9Z' },
     { id: 'Portugal', name: 'ポルトガル', keys: ['porutogaru'], capitalName: 'リスボン', capitalKeys: ['risubon'], type: 'coast', x: 469, y: 14, neighbors: ['Spain'], seaNeighbors: ['Morocco'], path: 'M41.0 1.4L41.3 0.3L41.2 1.5ZM477.3 16.7L461.7 17.4L460.5 14.3L475.9 12.6ZM24.3 19.0L24.3 18.1L24.0 19.3Z' },
-    { id: 'Spain', name: 'スペイン', keys: ['supein'], capitalName: 'マドリード', capitalKeys: ['madori-do'], type: 'coast', x: 473, y: 23, neighbors: ['Portugal', 'France', 'Andorra', 'UK'], seaNeighbors: ['Morocco', 'Algeria', 'Italy'], path: 'M476.8 36.7L475.3 36.3L475.7 34.7ZM484.4 34.3L459.0 21.6L479.4 11.5ZM427.0 0.6L428.1 0.0L429.0 1.8ZM431.1 7.2L432.3 7.6L431.3 7.5ZM428.3 6.3L427.9 5.6L430.4 6.7L428.7 6.9ZM427.8 3.5L426.4 2.9L427.9 3.5ZM56.4 2.1L55.1 2.4L56.1 2.0Z' },
+    { id: 'Spain', name: 'スペイン', keys: ['supein'], capitalName: 'マドリード', capitalKeys: ['madori-do'], type: 'coast', x: 473, y: 23, neighbors: ['Portugal', 'France', 'Andorra', 'UK'], seaNeighbors: ['Italy', 'Algeria', 'Morocco'], path: 'M476.8 36.7L475.3 36.3L475.7 34.7ZM484.4 34.3L459.0 21.6L479.4 11.5ZM427.0 0.6L428.1 0.0L429.0 1.8ZM431.1 7.2L432.3 7.6L431.3 7.5ZM428.3 6.3L427.9 5.6L430.4 6.7L428.7 6.9ZM427.8 3.5L426.4 2.9L427.9 3.5ZM56.4 2.1L55.1 2.4L56.1 2.0Z' },
     { id: 'Andorra', name: 'アンドラ', keys: ['andora'], capitalName: 'アンドララベリャ', capitalKeys: ['andoraraberya'], type: 'land', x: 484, y: 31, neighbors: ['Spain', 'France'], seaNeighbors: [], path: 'M483.9 31.3L483.9 30.8L483.9 31.3ZM484.9 33.4L481.5 32.0L482.9 28.6L486.3 30.1Z' },
-    { id: 'France', name: 'フランス', keys: ['furansu'], capitalName: 'パリ', capitalKeys: ['pari'], type: 'coast', x: 496, y: 30, neighbors: ['Spain', 'Andorra', 'Belgium', 'Luxembourg', 'Germany', 'Switzerland', 'Italy', 'Monaco'], seaNeighbors: ['UK'], path: 'M486.5 45.5L488.4 43.6L491.0 44.6ZM510.1 26.1L507.5 36.5L493.0 40.4L483.2 27.1L498.4 16.6Z' },
+    { id: 'France', name: 'フランス', keys: ['furansu'], capitalName: 'パリ', capitalKeys: ['pari'], type: 'coast', x: 496, y: 30, neighbors: ['Spain', 'Andorra', 'Belgium', 'Luxembourg', 'Germany', 'Switzerland', 'Italy', 'Monaco'], seaNeighbors: ['UK', 'Netherlands'], path: 'M486.5 45.5L488.4 43.6L491.0 44.6ZM510.1 26.1L507.5 36.5L493.0 40.4L483.2 27.1L498.4 16.6Z' },
     { id: 'Monaco', name: 'モナコ', keys: ['monako'], capitalName: 'モナコ', capitalKeys: ['monako'], type: 'coast', x: 492, y: 40, neighbors: ['France'], seaNeighbors: ['Italy'], path: 'M491.8 40.3L491.9 40.2ZM489.4 41.2L490.8 37.8L494.2 39.2L492.8 42.6Z' },
     { id: 'Belgium', name: 'ベルギー', keys: ['berugi-'], capitalName: 'ブリュッセル', capitalKeys: ['buryusseru'], type: 'coast', x: 510, y: 30, neighbors: ['France', 'Luxembourg', 'Germany', 'Netherlands'], seaNeighbors: ['UK'], path: 'M507.5 32.4L510.1 26.1L512.4 31.0Z' },
-    { id: 'Netherlands', name: 'オランダ', keys: ['oranda'], capitalName: 'アムステルダム', capitalKeys: ['amusuterudamu'], type: 'coast', x: 515, y: 29, neighbors: ['Belgium', 'Germany'], seaNeighbors: ['UK'], path: 'M512.0 27.2L519.8 31.1L511.3 31.6Z' },
+    { id: 'Netherlands', name: 'オランダ', keys: ['oranda'], capitalName: 'アムステルダム', capitalKeys: ['amusuterudamu'], type: 'coast', x: 515, y: 29, neighbors: ['Belgium', 'Germany'], seaNeighbors: ['UK', 'Norway', 'Denmark', 'France'], path: 'M512.0 27.2L519.8 31.1L511.3 31.6Z' },
     { id: 'Luxembourg', name: 'ルクセンブルク', keys: ['rukusenburuku'], capitalName: 'ルクセンブルク', capitalKeys: ['rukusenburuku'], type: 'land', x: 508, y: 33, neighbors: ['Belgium', 'France', 'Germany'], seaNeighbors: [], path: 'M509.5 32.4L508.5 33.3L507.4 32.5ZM510.8 33.6L507.4 35.0L506.0 31.6L509.4 30.2Z' },
     { id: 'Germany', name: 'ドイツ', keys: ['doitsu'], capitalName: 'ベルリン', capitalKeys: ['berurin'], type: 'coast', x: 515, y: 38, neighbors: ['Netherlands', 'Belgium', 'Luxembourg', 'France', 'Switzerland', 'Austria', 'Czechia', 'Poland', 'Denmark'], seaNeighbors: ['Sweden'], path: 'M503.1 36.9L520.9 30.7L527.3 39.1L507.2 45.6ZM528.0 38.8L527.3 38.5L528.4 37.9L528.0 38.7Z' },
     { id: 'Switzerland', name: 'スイス', keys: ['suisu'], capitalName: 'ベルン', capitalKeys: ['berun'], type: 'land', x: 501, y: 39, neighbors: ['France', 'Germany', 'Austria', 'Liechtenstein', 'Italy'], seaNeighbors: [], path: 'M503.4 42.2L499.0 40.8L497.6 35.7L504.4 38.3Z' },
     { id: 'Liechtenstein', name: 'リヒテンシュタイン', keys: ['rihitenshutain'], capitalName: 'ファドゥーツ', capitalKeys: ['fadu-tsu'], type: 'land', x: 503, y: 40, neighbors: ['Switzerland', 'Austria'], seaNeighbors: [], path: 'M503.1 40.6L503.2 40.6ZM500.9 41.5L502.3 38.1L505.7 39.5L504.3 42.9Z' },
     { id: 'Austria', name: 'オーストリア', keys: ['o-sutoria'], capitalName: 'ウィーン', capitalKeys: ['wi-n'], type: 'land', x: 509, y: 47, neighbors: ['Germany', 'Czechia', 'Slovakia', 'Hungary', 'Slovenia', 'Italy', 'Switzerland', 'Liechtenstein'], seaNeighbors: [], path: 'M514.1 50.3L505.6 49.2L503.6 40.4Z' },
-    { id: 'Italy', name: 'イタリア', keys: ['itaria'], capitalName: 'ローマ', capitalKeys: ['ro-ma'], type: 'coast', x: 493, y: 49, neighbors: ['France', 'Switzerland', 'Austria', 'Slovenia', 'SanMarino', 'Vatican'], seaNeighbors: ['Croatia', 'Montenegro', 'Albania', 'Greece', 'Malta', 'Libya', 'Tunisia'], path: 'M483.6 60.6L491.9 40.3L500.4 39.4L505.1 47.7L492.4 63.2ZM479.1 55.6L484.2 60.3L479.3 61.2ZM479.0 46.9L484.2 44.3L486.2 45.7L480.5 48.3Z' },
+    { id: 'Italy', name: 'イタリア', keys: ['itaria'], capitalName: 'ローマ', capitalKeys: ['ro-ma'], type: 'coast', x: 493, y: 49, neighbors: ['France', 'Switzerland', 'Austria', 'Slovenia', 'SanMarino', 'Vatican'], seaNeighbors: ['Spain', 'Monaco', 'Malta', 'Croatia', 'Bosnia', 'Montenegro', 'Albania', 'Greece', 'Libya', 'Tunisia', 'Algeria'], path: 'M483.6 60.6L491.9 40.3L500.4 39.4L505.1 47.7L492.4 63.2ZM479.1 55.6L484.2 60.3L479.3 61.2ZM479.0 46.9L484.2 44.3L486.2 45.7L480.5 48.3Z' },
     { id: 'SanMarino', name: 'サンマリノ', keys: ['sanmarino'], capitalName: 'サンマリノ', capitalKeys: ['sanmarino'], type: 'land', x: 497, y: 49, neighbors: ['Italy'], seaNeighbors: [], path: 'M496.6 48.6L496.8 48.6ZM499.1 49.5L495.7 50.9L494.3 47.5L497.7 46.1Z' },
     { id: 'Vatican', name: 'バチカン', keys: ['bachikan'], capitalName: 'バチカン', capitalKeys: ['bachikan'], type: 'land', x: 491, y: 51, neighbors: ['Italy'], seaNeighbors: [], path: 'M491.0 50.7L491.0 50.7ZM492.0 53.0L488.6 51.6L490.0 48.2L493.4 49.6Z' },
-    { id: 'Malta', name: 'マルタ', keys: ['maruta'], capitalName: 'バレッタ', capitalKeys: ['baretta'], type: 'coast', x: 476, y: 61, neighbors: [], seaNeighbors: ['Italy', 'Libya', 'Tunisia'], path: 'M476.4 61.1L476.4 61.0ZM476.6 60.4L476.6 60.5ZM478.8 61.7L475.4 63.1L474.0 59.7L477.4 58.3Z' },
-    { id: 'Poland', name: 'ポーランド', keys: ['po-rando'], capitalName: 'ワルシャワ', capitalKeys: ['warushawa'], type: 'coast', x: 526, y: 49, neighbors: ['Germany', 'Czechia', 'Slovakia', 'Ukraine', 'Belarus', 'Lithuania', 'Russia'], seaNeighbors: ['Sweden', 'Denmark'], path: 'M518.6 44.5L527.1 40.0L536.2 51.7L521.2 58.3Z' },
+    { id: 'Malta', name: 'マルタ', keys: ['maruta'], capitalName: 'バレッタ', capitalKeys: ['baretta'], type: 'coast', x: 476, y: 61, neighbors: [], seaNeighbors: ['Italy', 'Libya'], path: 'M476.4 61.1L476.4 61.0ZM476.6 60.4L476.6 60.5ZM478.8 61.7L475.4 63.1L474.0 59.7L477.4 58.3Z' },
+    { id: 'Poland', name: 'ポーランド', keys: ['po-rando'], capitalName: 'ワルシャワ', capitalKeys: ['warushawa'], type: 'coast', x: 526, y: 49, neighbors: ['Germany', 'Czechia', 'Slovakia', 'Ukraine', 'Belarus', 'Lithuania', 'Russia'], seaNeighbors: ['Sweden', 'Denmark', 'Latvia'], path: 'M518.6 44.5L527.1 40.0L536.2 51.7L521.2 58.3Z' },
     { id: 'Czechia', name: 'チェコ', keys: ['cheko'], capitalName: 'プラハ', capitalKeys: ['puraha'], type: 'land', x: 516, y: 47, neighbors: ['Germany', 'Poland', 'Slovakia', 'Austria'], seaNeighbors: [], path: 'M514.5 41.2L518.6 51.9L511.4 46.2Z' },
     { id: 'Slovakia', name: 'スロバキア', keys: ['surobakia'], capitalName: 'ブラチスラバ', capitalKeys: ['burachisuraba'], type: 'land', x: 517, y: 54, neighbors: ['Czechia', 'Poland', 'Ukraine', 'Hungary', 'Austria'], seaNeighbors: [], path: 'M521.1 57.9L513.5 54.0L513.5 50.3L518.2 51.6Z' },
     { id: 'Hungary', name: 'ハンガリー', keys: ['hangari-'], capitalName: 'ブダペスト', capitalKeys: ['budapesuto'], type: 'land', x: 512, y: 56, neighbors: ['Slovakia', 'Ukraine', 'Romania', 'Serbia', 'Croatia', 'Slovenia', 'Austria'], seaNeighbors: [], path: 'M518.3 59.9L507.5 56.0L508.4 51.1L512.6 51.3Z' },
     { id: 'Slovenia', name: 'スロベニア', keys: ['surobenia'], capitalName: 'リュブリャナ', capitalKeys: ['ryuburyana'], type: 'coast', x: 505, y: 50, neighbors: ['Italy', 'Austria', 'Hungary', 'Croatia'], seaNeighbors: [], path: 'M502.2 48.6L508.4 51.1L503.7 51.5Z' },
-    { id: 'Croatia', name: 'クロアチア', keys: ['kuroachia'], capitalName: 'ザグレブ', capitalKeys: ['zagurebu'], type: 'coast', x: 504, y: 54, neighbors: ['Slovenia', 'Hungary', 'Serbia', 'Bosnia', 'Montenegro'], seaNeighbors: ['Italy'], path: 'M499.1 58.2L502.0 48.6L507.7 51.8L507.1 58.3L503.4 52.6ZM500.4 52.6L501.0 51.4L500.5 52.6Z' },
-    { id: 'Bosnia', name: 'ボスニア・ヘルツェゴビナ', keys: ['bosunia'], capitalName: 'サラエボ', capitalKeys: ['saraebo'], type: 'coast', x: 503, y: 57, neighbors: ['Croatia', 'Serbia', 'Montenegro'], seaNeighbors: [], path: 'M498.9 60.1L503.4 52.6L506.2 58.6Z' },
+    { id: 'Croatia', name: 'クロアチア', keys: ['kuroachia'], capitalName: 'ザグレブ', capitalKeys: ['zagurebu'], type: 'coast', x: 504, y: 54, neighbors: ['Slovenia', 'Hungary', 'Serbia', 'Bosnia', 'Montenegro'], seaNeighbors: ['Italy', 'Albania'], path: 'M499.1 58.2L502.0 48.6L507.7 51.8L507.1 58.3L503.4 52.6ZM500.4 52.6L501.0 51.4L500.5 52.6Z' },
+    { id: 'Bosnia', name: 'ボスニア・ヘルツェゴビナ', keys: ['bosunia'], capitalName: 'サラエボ', capitalKeys: ['saraebo'], type: 'coast', x: 503, y: 57, neighbors: ['Croatia', 'Serbia', 'Montenegro'], seaNeighbors: ['Italy', 'Albania'], path: 'M498.9 60.1L503.4 52.6L506.2 58.6Z' },
     { id: 'Serbia', name: 'セルビア', keys: ['serubia'], capitalName: 'ベオグラード', capitalKeys: ['beogura-do'], type: 'land', x: 506, y: 62, neighbors: ['Hungary', 'Romania', 'Bulgaria', 'NorthMacedonia', 'Kosovo', 'Montenegro', 'Bosnia', 'Croatia'], seaNeighbors: [], path: 'M509.0 56.8L509.2 64.1L502.8 66.9L502.3 60.1Z' },
     { id: 'Kosovo', name: 'コソボ', keys: ['kosobo'], capitalName: 'プリシュティナ', capitalKeys: ['purishutina'], type: 'land', x: 502, y: 64, neighbors: ['Serbia', 'NorthMacedonia', 'Albania', 'Montenegro'], seaNeighbors: [], path: 'M503.4 63.0L502.9 65.4L499.5 64.7ZM499.2 65.1L500.6 61.7L504.0 63.1L502.6 66.5Z' },
     { id: 'Montenegro', name: 'モンテネグロ', keys: ['montenegro'], capitalName: 'ポドゴリツァ', capitalKeys: ['podogoritsa'], type: 'coast', x: 500, y: 61, neighbors: ['Bosnia', 'Serbia', 'Kosovo', 'Albania'], seaNeighbors: ['Italy'], path: 'M502.4 60.1L501.8 62.8L498.0 62.4ZM502.8 62.1L499.4 63.5L498.0 60.1L501.4 58.7Z' },
-    { id: 'Albania', name: 'アルバニア', keys: ['arubania'], capitalName: 'ティラナ', capitalKeys: ['tirana'], type: 'coast', x: 497, y: 65, neighbors: ['Montenegro', 'Kosovo', 'NorthMacedonia', 'Greece'], seaNeighbors: ['Italy'], path: 'M493.1 66.6L494.1 64.2L500.5 62.0L500.2 64.0L496.6 66.9Z' },
+    { id: 'Albania', name: 'アルバニア', keys: ['arubania'], capitalName: 'ティラナ', capitalKeys: ['tirana'], type: 'coast', x: 497, y: 65, neighbors: ['Montenegro', 'Kosovo', 'NorthMacedonia', 'Greece'], seaNeighbors: ['Italy', 'Croatia', 'Bosnia'], path: 'M493.1 66.6L494.1 64.2L500.5 62.0L500.2 64.0L496.6 66.9Z' },
     { id: 'NorthMacedonia', name: '北マケドニア', keys: ['kitamakedonia'], capitalName: 'スコピエ', capitalKeys: ['sukopie'], type: 'land', x: 500, y: 67, neighbors: ['Kosovo', 'Serbia', 'Bulgaria', 'Greece', 'Albania'], seaNeighbors: [], path: 'M497.1 66.0L502.7 66.7L500.1 69.0Z' },
-    { id: 'Greece', name: 'ギリシャ', keys: ['girisha'], capitalName: 'アテネ', capitalKeys: ['atene'], type: 'coast', x: 495, y: 72, neighbors: ['Albania', 'NorthMacedonia', 'Bulgaria', 'Turkey'], seaNeighbors: ['Italy', 'Egypt', 'Cyprus'], path: 'M490.3 69.1L489.6 69.7L489.4 68.9L490.5 68.9ZM494.0 76.5L494.2 72.4L495.3 74.9ZM499.1 78.4L498.8 77.1L500.0 77.6ZM493.3 85.3L494.1 84.7L495.1 85.2L493.8 85.3ZM489.7 83.5L486.7 81.3L485.9 78.6ZM487.7 73.1L493.0 66.3L505.8 73.9Z' },
-    { id: 'Romania', name: 'ルーマニア', keys: ['ru-mania'], capitalName: 'ブカレスト', capitalKeys: ['bukaresuto'], type: 'coast', x: 515, y: 66, neighbors: ['Hungary', 'Ukraine', 'Moldova', 'Bulgaria', 'Serbia'], seaNeighbors: ['Turkey'], path: 'M519.2 74.1L507.3 65.7L510.5 58.4L523.6 65.4Z' },
-    { id: 'Bulgaria', name: 'ブルガリア', keys: ['burugaria'], capitalName: 'ソフィア', capitalKeys: ['sofia'], type: 'coast', x: 507, y: 71, neighbors: ['Romania', 'Serbia', 'NorthMacedonia', 'Greece', 'Turkey'], seaNeighbors: ['Ukraine', 'Russia'], path: 'M500.8 69.3L508.1 64.8L513.9 74.7Z' },
+    { id: 'Greece', name: 'ギリシャ', keys: ['girisha'], capitalName: 'アテネ', capitalKeys: ['atene'], type: 'coast', x: 495, y: 72, neighbors: ['Albania', 'NorthMacedonia', 'Bulgaria', 'Turkey'], seaNeighbors: ['Italy', 'Egypt', 'Libya'], path: 'M490.3 69.1L489.6 69.7L489.4 68.9L490.5 68.9ZM494.0 76.5L494.2 72.4L495.3 74.9ZM499.1 78.4L498.8 77.1L500.0 77.6ZM493.3 85.3L494.1 84.7L495.1 85.2L493.8 85.3ZM489.7 83.5L486.7 81.3L485.9 78.6ZM487.7 73.1L493.0 66.3L505.8 73.9Z' },
+    { id: 'Romania', name: 'ルーマニア', keys: ['ru-mania'], capitalName: 'ブカレスト', capitalKeys: ['bukaresuto'], type: 'coast', x: 515, y: 66, neighbors: ['Hungary', 'Ukraine', 'Moldova', 'Bulgaria', 'Serbia'], seaNeighbors: ['Russia', 'Turkey'], path: 'M519.2 74.1L507.3 65.7L510.5 58.4L523.6 65.4Z' },
+    { id: 'Bulgaria', name: 'ブルガリア', keys: ['burugaria'], capitalName: 'ソフィア', capitalKeys: ['sofia'], type: 'coast', x: 507, y: 71, neighbors: ['Romania', 'Serbia', 'NorthMacedonia', 'Greece', 'Turkey'], seaNeighbors: ['Ukraine'], path: 'M500.8 69.3L508.1 64.8L513.9 74.7Z' },
     { id: 'Moldova', name: 'モルドバ', keys: ['morudoba'], capitalName: 'キシナウ', capitalKeys: ['kishinau'], type: 'land', x: 523, y: 69, neighbors: ['Romania', 'Ukraine'], seaNeighbors: [], path: 'M525.0 65.9L522.8 72.9L517.9 71.5Z' },
-    { id: 'Ukraine', name: 'ウクライナ', keys: ['ukuraina'], capitalName: 'キーウ', capitalKeys: ['ki-u', 'kiiu'], type: 'coast', x: 531, y: 70, neighbors: ['Poland', 'Slovakia', 'Hungary', 'Romania', 'Moldova', 'Russia', 'Belarus'], seaNeighbors: ['Turkey', 'Bulgaria'], path: 'M518.8 58.2L532.4 58.3L543.6 81.1L519.2 74.1L525.5 69.0Z' },
+    { id: 'Ukraine', name: 'ウクライナ', keys: ['ukuraina'], capitalName: 'キーウ', capitalKeys: ['ki-u', 'kiiu'], type: 'coast', x: 531, y: 70, neighbors: ['Poland', 'Slovakia', 'Hungary', 'Romania', 'Moldova', 'Russia', 'Belarus'], seaNeighbors: ['Bulgaria'], path: 'M518.8 58.2L532.4 58.3L543.6 81.1L519.2 74.1L525.5 69.0Z' },
     { id: 'Belarus', name: 'ベラルーシ', keys: ['beraru-shi'], capitalName: 'ミンスク', capitalKeys: ['minsuku'], type: 'land', x: 539, y: 59, neighbors: ['Poland', 'Lithuania', 'Latvia', 'Russia', 'Ukraine'], seaNeighbors: [], path: 'M528.9 55.9L547.9 58.9L535.9 65.6Z' },
-    { id: 'Estonia', name: 'エストニア', keys: ['esutonia'], capitalName: 'タリン', capitalKeys: ['tarin'], type: 'coast', x: 551, y: 48, neighbors: ['Latvia', 'Russia'], seaNeighbors: ['Finland', 'Sweden'], path: 'M547.6 47.5L550.7 44.5L555.8 49.1L549.6 51.5ZM548.4 45.5L545.6 44.7L547.2 43.7ZM549.1 44.4L548.3 44.2L548.6 43.3L549.6 43.7L549.2 44.5Z' },
-    { id: 'Latvia', name: 'ラトビア', keys: ['ratobia'], capitalName: 'リガ', capitalKeys: ['riga'], type: 'coast', x: 545, y: 50, neighbors: ['Estonia', 'Russia', 'Belarus', 'Lithuania'], seaNeighbors: ['Sweden'], path: 'M539.3 46.2L549.7 51.7L543.6 53.6Z' },
+    { id: 'Estonia', name: 'エストニア', keys: ['esutonia'], capitalName: 'タリン', capitalKeys: ['tarin'], type: 'coast', x: 551, y: 48, neighbors: ['Latvia', 'Russia'], seaNeighbors: ['Sweden', 'Finland'], path: 'M547.6 47.5L550.7 44.5L555.8 49.1L549.6 51.5ZM548.4 45.5L545.6 44.7L547.2 43.7ZM549.1 44.4L548.3 44.2L548.6 43.3L549.6 43.7L549.2 44.5Z' },
+    { id: 'Latvia', name: 'ラトビア', keys: ['ratobia'], capitalName: 'リガ', capitalKeys: ['riga'], type: 'coast', x: 545, y: 50, neighbors: ['Estonia', 'Russia', 'Belarus', 'Lithuania'], seaNeighbors: ['Sweden', 'Poland'], path: 'M539.3 46.2L549.7 51.7L543.6 53.6Z' },
     { id: 'Lithuania', name: 'リトアニア', keys: ['ritoania'], capitalName: 'ヴィリニュス', capitalKeys: ['virinyusu'], type: 'coast', x: 540, y: 51, neighbors: ['Latvia', 'Belarus', 'Poland', 'Russia'], seaNeighbors: ['Sweden'], path: 'M537.2 47.5L541.3 47.0L543.6 53.6L535.6 52.4Z' },
-    { id: 'Cyprus', name: 'キプロス', keys: ['kipurosu'], capitalName: 'ニコシア', capitalKeys: ['nikoshia'], type: 'coast', x: 499, y: 96, neighbors: [], seaNeighbors: ['Turkey', 'Syria', 'Lebanon', 'Israel', 'Egypt', 'Greece'], path: 'M499.9 97.7L497.3 96.5L497.3 94.7ZM498.3 95.1L502.2 97.5L500.0 97.5ZM496.4 97.2L497.8 93.8L501.2 95.2L499.8 98.6Z' },
+    { id: 'Cyprus', name: 'キプロス', keys: ['kipurosu'], capitalName: 'ニコシア', capitalKeys: ['nikoshia'], type: 'coast', x: 499, y: 96, neighbors: [], seaNeighbors: ['Turkey', 'Syria', 'Lebanon', 'Israel', 'Egypt'], path: 'M499.9 97.7L497.3 96.5L497.3 94.7ZM498.3 95.1L502.2 97.5L500.0 97.5ZM496.4 97.2L497.8 93.8L501.2 95.2L499.8 98.6Z' },
 
     // --- ロシア・ユーラシア ---
-    { id: 'Russia', name: 'ロシア', keys: ['roshia', 'rosia'], capitalName: 'モスクワ', capitalKeys: ['mosukuwa', 'moscow'], type: 'coast', x: 570, y: 70, neighbors: ['Norway', 'Finland', 'Estonia', 'Latvia', 'Belarus', 'Ukraine', 'Georgia', 'Azerbaijan', 'Kazakhstan', 'Siberia'], seaNeighbors: ['Turkey'], path: 'M535.0 108.6L528.0 84.6L543.6 81.1L539.6 65.8L549.6 51.5L587.5 33.3L591.7 45.1L581.6 39.3L577.5 50.5L596.6 44.6L595.0 51.2L612.3 53.5L573.2 102.5L555.7 88.8ZM631.5 15.8L631.8 16.7L631.5 16.1L629.8 16.6L629.4 15.8L631.5 15.7ZM633.5 16.2L633.8 17.2L630.3 18.1L629.7 17.1L633.4 16.2ZM619.2 38.9L628.0 33.8L621.9 40.0ZM612.4 45.3L621.0 40.3L616.6 47.8ZM613.1 43.7L612.3 44.8L612.3 43.6L613.1 43.5ZM602.2 47.7L604.3 46.2L605.1 47.6ZM637.0 18.9L638.2 19.7L636.9 20.3ZM639.3 19.7L638.6 19.3L639.5 18.4L640.2 18.5ZM636.8 19.4L636.1 20.2L635.3 19.9L636.7 19.3ZM639.4 15.8L638.7 17.0L637.4 16.6L639.4 15.7ZM638.0 18.1L635.6 17.4L636.7 16.6ZM537.9 49.5L536.1 50.7L533.3 46.6L537.0 47.1L535.8 47.6L537.2 47.5ZM528.5 84.0L522.3 81.6L523.2 78.0L526.3 78.4Z' },
-    { id: 'Siberia', name: 'シベリア', keys: ['shiberia'], noCapital: true, type: 'coast', x: 684, y: 91, neighbors: ['Russia', 'Kazakhstan', 'Mongolia', 'China', 'NorthKorea', 'Karafuto', 'Kamchatka'], seaNeighbors: ['Japan', 'USA', 'Canada'], path: 'M573.2 102.5L612.3 53.5L623.7 60.4L634.3 45.9L621.1 66.3L635.7 67.6L639.8 48.0L645.3 60.1L647.7 46.7L677.5 29.6L690.0 35.4L677.3 51.5L708.8 42.7L711.7 56.9L736.0 44.7L753.7 59.1L755.4 73.0L777.6 75.2L798.0 98.0L794.9 104.3L783.7 94.0L775.2 97.9L782.6 109.8L757.2 113.3L741.8 114.4L719.8 111.9L703.5 129.3L713.5 136.1L707.8 154.3L684.5 174.4L697.2 154.2L689.6 155.6L681.9 132.9L667.2 146.3L654.1 145.3L638.2 130.0L632.0 137.0L614.5 132.7L597.8 99.2ZM624.3 38.5L628.0 33.8L640.2 33.2ZM669.0 18.8L664.0 21.6L666.3 17.4ZM672.4 25.4L665.5 24.3L669.4 21.1ZM678.3 26.1L672.2 29.4L673.7 23.5ZM723.2 27.1L726.1 19.0L737.8 20.8ZM746.0 28.5L742.0 28.0L739.8 20.6ZM786.1 73.3L781.6 72.6L781.6 71.2L783.2 70.0L785.5 70.9ZM756.5 71.5L756.3 68.3L757.1 68.0L756.6 71.3ZM748.0 12.4L746.7 11.0L749.0 12.0L748.2 12.4ZM722.5 51.2L721.2 51.4L722.5 51.0ZM681.2 26.9L679.7 27.3L681.0 26.8ZM668.8 36.9L668.0 37.5L667.5 36.9L668.5 36.8ZM668.8 33.8L667.7 33.9L669.0 33.6ZM622.0 67.0L621.8 65.9L622.1 66.9ZM641.8 19.3L641.4 18.8L643.4 17.9L643.6 18.9L642.7 19.3ZM641.1 18.7L639.7 19.9L639.3 19.7L640.2 18.5L641.2 18.6ZM643.3 16.4L642.4 16.0L643.5 16.3ZM665.1 23.7L663.6 23.0L663.9 22.4L666.0 22.7L665.3 23.6ZM663.5 18.3L662.3 18.6L663.4 18.2ZM728.2 35.0L727.8 33.2L729.2 32.4ZM726.8 39.1L730.6 34.6L732.5 36.9L732.4 39.3ZM721.5 26.8L720.8 27.2L720.9 24.0L721.7 26.5ZM721.6 36.6L720.5 34.8L721.7 36.1ZM768.1 72.7L766.3 70.3L768.5 71.3ZM689.3 42.6L688.3 44.2L686.9 43.6L687.6 42.2ZM634.9 45.6L636.0 44.5L637.1 45.5ZM642.2 50.6L641.4 50.3L642.7 49.4L643.4 50.0L642.4 50.6ZM645.1 49.5L644.4 48.7L645.3 48.1L645.3 49.4ZM617.1 52.1L616.1 50.9L617.5 49.3Z' },
-    { id: 'Karafuto', name: '樺太', keys: ['karafuto'], noCapital: true, type: 'coast', x: 713, y: 148, neighbors: ['Siberia'], seaNeighbors: ['Japan', 'Kamchatka'], path: 'M710.1 163.7L716.7 131.8L717.0 154.2ZM708.6 128.6L707.9 130.3L707.1 129.7L708.0 128.2L708.5 128.5ZM723.1 166.8L719.1 169.8L721.7 166.5L722.5 166.9L723.5 166.1L723.5 166.8ZM717.7 169.4L718.3 169.8L715.9 172.2L717.5 169.3Z' },
-    { id: 'Kamchatka', name: 'カムチャッカ', keys: ['kamuchakka', 'kamuchatuka'], noCapital: true, type: 'coast', x: 750, y: 124, neighbors: ['Siberia'], seaNeighbors: ['Karafuto', 'Japan', 'USA'], path: 'M741.8 114.4L747.0 103.6L760.5 103.4L757.2 113.3L741.9 147.8L742.4 125.1ZM756.7 119.3L757.0 117.6L758.5 117.0L758.5 118.4L757.3 118.8ZM761.7 135.4L760.1 133.3L761.0 133.4L761.6 135.1ZM740.0 150.1L738.9 151.0L738.6 150.0L740.3 148.4L740.3 149.6Z' },
+    { id: 'Russia', name: 'ロシア', keys: ['roshia', 'rosia'], capitalName: 'モスクワ', capitalKeys: ['mosukuwa', 'moscow'], type: 'coast', x: 570, y: 70, neighbors: ['Norway', 'Finland', 'Estonia', 'Latvia', 'Belarus', 'Ukraine', 'Georgia', 'Azerbaijan', 'Kazakhstan', 'Siberia'], seaNeighbors: ['Sweden', 'Romania', 'Turkey'], path: 'M535.0 108.6L528.0 84.6L543.6 81.1L539.6 65.8L549.6 51.5L587.5 33.3L591.7 45.1L581.6 39.3L577.5 50.5L596.6 44.6L595.0 51.2L612.3 53.5L573.2 102.5L555.7 88.8ZM631.5 15.8L631.8 16.7L631.5 16.1L629.8 16.6L629.4 15.8L631.5 15.7ZM633.5 16.2L633.8 17.2L630.3 18.1L629.7 17.1L633.4 16.2ZM619.2 38.9L628.0 33.8L621.9 40.0ZM612.4 45.3L621.0 40.3L616.6 47.8ZM613.1 43.7L612.3 44.8L612.3 43.6L613.1 43.5ZM602.2 47.7L604.3 46.2L605.1 47.6ZM637.0 18.9L638.2 19.7L636.9 20.3ZM639.3 19.7L638.6 19.3L639.5 18.4L640.2 18.5ZM636.8 19.4L636.1 20.2L635.3 19.9L636.7 19.3ZM639.4 15.8L638.7 17.0L637.4 16.6L639.4 15.7ZM638.0 18.1L635.6 17.4L636.7 16.6ZM537.9 49.5L536.1 50.7L533.3 46.6L537.0 47.1L535.8 47.6L537.2 47.5ZM528.5 84.0L522.3 81.6L523.2 78.0L526.3 78.4Z' },
+    { id: 'Siberia', name: 'シベリア', keys: ['shiberia'], noCapital: true, type: 'coast', x: 684, y: 91, neighbors: ['Russia', 'Kazakhstan', 'Mongolia', 'China', 'NorthKorea', 'Karafuto', 'Kamchatka'], seaNeighbors: ['USA', 'SouthKorea', 'Japan'], path: 'M573.2 102.5L612.3 53.5L623.7 60.4L634.3 45.9L621.1 66.3L635.7 67.6L639.8 48.0L645.3 60.1L647.7 46.7L677.5 29.6L690.0 35.4L677.3 51.5L708.8 42.7L711.7 56.9L736.0 44.7L753.7 59.1L755.4 73.0L777.6 75.2L798.0 98.0L794.9 104.3L783.7 94.0L775.2 97.9L782.6 109.8L757.2 113.3L741.8 114.4L719.8 111.9L703.5 129.3L713.5 136.1L707.8 154.3L684.5 174.4L697.2 154.2L689.6 155.6L681.9 132.9L667.2 146.3L654.1 145.3L638.2 130.0L632.0 137.0L614.5 132.7L597.8 99.2ZM624.3 38.5L628.0 33.8L640.2 33.2ZM669.0 18.8L664.0 21.6L666.3 17.4ZM672.4 25.4L665.5 24.3L669.4 21.1ZM678.3 26.1L672.2 29.4L673.7 23.5ZM723.2 27.1L726.1 19.0L737.8 20.8ZM746.0 28.5L742.0 28.0L739.8 20.6ZM786.1 73.3L781.6 72.6L781.6 71.2L783.2 70.0L785.5 70.9ZM756.5 71.5L756.3 68.3L757.1 68.0L756.6 71.3ZM748.0 12.4L746.7 11.0L749.0 12.0L748.2 12.4ZM722.5 51.2L721.2 51.4L722.5 51.0ZM681.2 26.9L679.7 27.3L681.0 26.8ZM668.8 36.9L668.0 37.5L667.5 36.9L668.5 36.8ZM668.8 33.8L667.7 33.9L669.0 33.6ZM622.0 67.0L621.8 65.9L622.1 66.9ZM641.8 19.3L641.4 18.8L643.4 17.9L643.6 18.9L642.7 19.3ZM641.1 18.7L639.7 19.9L639.3 19.7L640.2 18.5L641.2 18.6ZM643.3 16.4L642.4 16.0L643.5 16.3ZM665.1 23.7L663.6 23.0L663.9 22.4L666.0 22.7L665.3 23.6ZM663.5 18.3L662.3 18.6L663.4 18.2ZM728.2 35.0L727.8 33.2L729.2 32.4ZM726.8 39.1L730.6 34.6L732.5 36.9L732.4 39.3ZM721.5 26.8L720.8 27.2L720.9 24.0L721.7 26.5ZM721.6 36.6L720.5 34.8L721.7 36.1ZM768.1 72.7L766.3 70.3L768.5 71.3ZM689.3 42.6L688.3 44.2L686.9 43.6L687.6 42.2ZM634.9 45.6L636.0 44.5L637.1 45.5ZM642.2 50.6L641.4 50.3L642.7 49.4L643.4 50.0L642.4 50.6ZM645.1 49.5L644.4 48.7L645.3 48.1L645.3 49.4ZM617.1 52.1L616.1 50.9L617.5 49.3Z' },
+    { id: 'Karafuto', name: '樺太', keys: ['karafuto'], noCapital: true, type: 'coast', x: 713, y: 148, neighbors: ['Siberia'], seaNeighbors: ['Japan'], path: 'M710.1 163.7L716.7 131.8L717.0 154.2ZM708.6 128.6L707.9 130.3L707.1 129.7L708.0 128.2L708.5 128.5ZM723.1 166.8L719.1 169.8L721.7 166.5L722.5 166.9L723.5 166.1L723.5 166.8ZM717.7 169.4L718.3 169.8L715.9 172.2L717.5 169.3Z' },
+    { id: 'Kamchatka', name: 'カムチャッカ', keys: ['kamuchakka', 'kamuchatuka'], noCapital: true, type: 'coast', x: 750, y: 124, neighbors: ['Siberia'], seaNeighbors: ['USA'], path: 'M741.8 114.4L747.0 103.6L760.5 103.4L757.2 113.3L741.9 147.8L742.4 125.1ZM756.7 119.3L757.0 117.6L758.5 117.0L758.5 118.4L757.3 118.8ZM761.7 135.4L760.1 133.3L761.0 133.4L761.6 135.1ZM740.0 150.1L738.9 151.0L738.6 150.0L740.3 148.4L740.3 149.6Z' },
 
     // --- アジア・オセアニア ---
-    { id: 'Turkey', name: 'トルコ', keys: ['toruko'], capitalName: 'アンカラ', capitalKeys: ['ankara'], type: 'coast', x: 511, y: 93, neighbors: ['Greece', 'Bulgaria', 'Georgia', 'Armenia', 'Iran', 'Iraq', 'Syria'], seaNeighbors: ['Cyprus', 'Egypt', 'Ukraine', 'Russia'], path: 'M521.2 112.0L496.4 88.2L499.9 77.1L528.2 100.3ZM508.1 79.3L501.5 76.4L506.0 74.1Z' },
+    { id: 'Turkey', name: 'トルコ', keys: ['toruko'], capitalName: 'アンカラ', capitalKeys: ['ankara'], type: 'coast', x: 511, y: 93, neighbors: ['Greece', 'Bulgaria', 'Georgia', 'Armenia', 'Iran', 'Iraq', 'Syria'], seaNeighbors: ['Romania', 'Cyprus', 'Russia', 'Lebanon', 'Egypt'], path: 'M521.2 112.0L496.4 88.2L499.9 77.1L528.2 100.3ZM508.1 79.3L501.5 76.4L506.0 74.1Z' },
     { id: 'Georgia', name: 'ジョージア', keys: ['jo-jia'], capitalName: 'トビリシ', capitalKeys: ['tobirishi'], type: 'coast', x: 531, y: 100, neighbors: ['Russia', 'Turkey', 'Armenia', 'Azerbaijan'], seaNeighbors: [], path: 'M528.5 92.6L534.7 102.8L532.8 106.9L526.2 98.4Z' },
     { id: 'Armenia', name: 'アルメニア', keys: ['arumenia'], capitalName: 'エレバン', capitalKeys: ['ereban'], type: 'land', x: 529, y: 106, neighbors: ['Turkey', 'Georgia', 'Azerbaijan', 'Iran'], seaNeighbors: [], path: 'M528.2 102.2L530.9 104.2L527.2 110.7Z' },
     { id: 'Azerbaijan', name: 'アゼルバイジャン', keys: ['azerubaijan'], capitalName: 'バクー', capitalKeys: ['baku-'], type: 'coast', x: 533, y: 110, neighbors: ['Russia', 'Georgia', 'Armenia', 'Iran'], seaNeighbors: ['Kazakhstan', 'Turkmenistan'], path: 'M526.9 107.2L528.2 108.9L527.2 110.7ZM530.9 104.2L536.9 114.4L530.5 116.0Z' },
     { id: 'Syria', name: 'シリア', keys: ['shiria'], capitalName: 'ダマスカス', capitalKeys: ['damasukasu'], type: 'coast', x: 507, y: 105, neighbors: ['Turkey', 'Iraq', 'Jordan', 'Israel', 'Lebanon'], seaNeighbors: ['Cyprus'], path: 'M517.3 108.2L497.3 104.6L508.0 99.2Z' },
-    { id: 'Lebanon', name: 'レバノン', keys: ['rebanon'], capitalName: 'ベイルート', capitalKeys: ['beiru-to'], type: 'coast', x: 500, y: 103, neighbors: ['Syria', 'Israel'], seaNeighbors: ['Cyprus'], path: 'M502.6 102.6L500.7 103.8L497.0 102.8Z' },
+    { id: 'Lebanon', name: 'レバノン', keys: ['rebanon'], capitalName: 'ベイルート', capitalKeys: ['beiru-to'], type: 'coast', x: 500, y: 103, neighbors: ['Syria', 'Israel'], seaNeighbors: ['Cyprus', 'Turkey'], path: 'M502.6 102.6L500.7 103.8L497.0 102.8Z' },
     { id: 'Israel', name: 'イスラエル', keys: ['isuraeru'], capitalName: 'エルサレム', capitalKeys: ['erusaremu'], type: 'coast', x: 493, y: 105, neighbors: ['Lebanon', 'Syria', 'Jordan', 'Egypt'], seaNeighbors: ['Cyprus'], path: 'M499.0 103.6L488.4 108.6L491.4 104.4Z' },
     { id: 'Jordan', name: 'ヨルダン', keys: ['yorudan'], capitalName: 'アンマン', capitalKeys: ['anman'], type: 'land', x: 495, y: 109, neighbors: ['Syria', 'Iraq', 'SaudiArabia', 'Israel'], seaNeighbors: [], path: 'M488.2 108.9L497.2 104.5L503.4 108.9Z' },
     { id: 'Iraq', name: 'イラク', keys: ['iraku'], capitalName: 'バグダッド', capitalKeys: ['bagudaddo'], type: 'coast', x: 511, y: 118, neighbors: ['Turkey', 'Iran', 'Kuwait', 'SaudiArabia', 'Jordan', 'Syria'], seaNeighbors: [], path: 'M518.6 108.3L511.9 132.9L501.1 111.7Z' },
-    { id: 'Iran', name: 'イラン', keys: ['iran'], capitalName: 'テヘラン', capitalKeys: ['teheran'], type: 'coast', x: 528, y: 137, neighbors: ['Armenia', 'Azerbaijan', 'Turkmenistan', 'Afghanistan', 'Pakistan', 'Iraq', 'Turkey'], seaNeighbors: ['Kuwait', 'SaudiArabia', 'Bahrain', 'Qatar', 'UAE', 'Oman'], path: 'M526.1 165.1L511.9 132.5L525.1 106.5L547.5 138.4Z' },
-    { id: 'SaudiArabia', name: 'サウジアラビア', keys: ['saujiarabia'], capitalName: 'リヤド', capitalKeys: ['riyado'], type: 'coast', x: 493, y: 137, neighbors: ['Jordan', 'Iraq', 'Kuwait', 'Qatar', 'UAE', 'Oman', 'Yemen'], seaNeighbors: ['Egypt', 'Sudan', 'Eritrea', 'Iran', 'Bahrain'], path: 'M482.5 119.6L482.6 118.4L482.7 119.7ZM488.2 108.9L501.1 111.7L508.8 135.6L504.1 164.9L473.4 148.5Z' },
-    { id: 'Yemen', name: 'イエメン', keys: ['iemen'], capitalName: 'サナア', capitalKeys: ['sanaa'], type: 'coast', x: 481, y: 159, neighbors: ['SaudiArabia', 'Oman'], seaNeighbors: ['Djibouti', 'Eritrea', 'Somalia'], path: 'M467.0 157.0L476.7 147.5L496.3 161.2L490.0 168.5ZM487.0 177.9L488.4 179.6L486.1 178.2L485.9 177.3L486.9 177.5Z' },
+    { id: 'Iran', name: 'イラン', keys: ['iran'], capitalName: 'テヘラン', capitalKeys: ['teheran'], type: 'coast', x: 528, y: 137, neighbors: ['Armenia', 'Azerbaijan', 'Turkmenistan', 'Afghanistan', 'Pakistan', 'Iraq', 'Turkey'], seaNeighbors: ['SaudiArabia', 'Oman', 'UAE', 'Qatar', 'Bahrain', 'Kuwait'], path: 'M526.1 165.1L511.9 132.5L525.1 106.5L547.5 138.4Z' },
+    { id: 'SaudiArabia', name: 'サウジアラビア', keys: ['saujiarabia'], capitalName: 'リヤド', capitalKeys: ['riyado'], type: 'coast', x: 493, y: 137, neighbors: ['Jordan', 'Iraq', 'Kuwait', 'Qatar', 'UAE', 'Oman', 'Yemen'], seaNeighbors: ['Iran', 'Bahrain', 'Egypt', 'Sudan', 'Eritrea'], path: 'M482.5 119.6L482.6 118.4L482.7 119.7ZM488.2 108.9L501.1 111.7L508.8 135.6L504.1 164.9L473.4 148.5Z' },
+    { id: 'Yemen', name: 'イエメン', keys: ['iemen'], capitalName: 'サナア', capitalKeys: ['sanaa'], type: 'coast', x: 481, y: 159, neighbors: ['SaudiArabia', 'Oman'], seaNeighbors: ['Eritrea', 'Djibouti', 'Somalia'], path: 'M467.0 157.0L476.7 147.5L496.3 161.2L490.0 168.5ZM487.0 177.9L488.4 179.6L486.1 178.2L485.9 177.3L486.9 177.5Z' },
     { id: 'Oman', name: 'オマーン', keys: ['oma-n'], capitalName: 'マスカット', capitalKeys: ['masukatto'], type: 'coast', x: 507, y: 166, neighbors: ['UAE', 'SaudiArabia', 'Yemen'], seaNeighbors: ['Iran', 'Pakistan'], path: 'M511.7 171.3L512.9 170.6L511.9 171.3ZM493.7 168.1L516.6 156.9L517.6 168.8ZM517.7 155.3L518.0 154.1L519.2 154.0L517.8 155.2Z' },
     { id: 'UAE', name: 'アラブ首長国連邦', keys: ['uae'], capitalName: 'アブダビ', capitalKeys: ['abudabi'], type: 'coast', x: 511, y: 156, neighbors: ['SaudiArabia', 'Oman'], seaNeighbors: ['Iran', 'Qatar'], path: 'M516.6 156.9L509.5 159.7L506.4 149.8Z' },
     { id: 'Qatar', name: 'カタール', keys: ['kata-ru'], capitalName: 'ドーハ', capitalKeys: ['do-ha'], type: 'coast', x: 507, y: 147, neighbors: ['SaudiArabia'], seaNeighbors: ['Iran', 'UAE', 'Bahrain'], path: 'M506.2 148.6L506.8 146.1L509.3 145.4ZM509.9 148.0L506.5 149.4L505.0 146.0L508.4 144.6Z' },
-    { id: 'Bahrain', name: 'バーレーン', keys: ['ba-re-n'], capitalName: 'マナーマ', capitalKeys: ['mana-ma'], type: 'coast', x: 508, y: 144, neighbors: [], seaNeighbors: ['SaudiArabia', 'Qatar'], path: 'M507.5 144.8L507.8 144.6ZM510.1 145.4L506.7 146.8L505.3 143.4L508.7 142.0Z' },
+    { id: 'Bahrain', name: 'バーレーン', keys: ['ba-re-n'], capitalName: 'マナーマ', capitalKeys: ['mana-ma'], type: 'coast', x: 508, y: 144, neighbors: [], seaNeighbors: ['Iran', 'SaudiArabia', 'Qatar'], path: 'M507.5 144.8L507.8 144.6ZM510.1 145.4L506.7 146.8L505.3 143.4L508.7 142.0Z' },
     { id: 'Kuwait', name: 'クウェート', keys: ['kuwe-to'], capitalName: 'クウェート', capitalKeys: ['kuwe-to'], type: 'coast', x: 509, y: 132, neighbors: ['Iraq', 'SaudiArabia'], seaNeighbors: ['Iran'], path: 'M510.7 133.1L511.3 132.2L511.0 133.0ZM508.8 135.6L506.7 130.9L509.6 130.3Z' },
     { id: 'Kazakhstan', name: 'カザフスタン', keys: ['kazafusutan'], capitalName: 'アスタナ', capitalKeys: ['asutana'], type: 'land', x: 581, y: 117, neighbors: ['Russia', 'Siberia', 'China', 'Kyrgyzstan', 'Uzbekistan', 'Turkmenistan'], seaNeighbors: ['Azerbaijan'], path: 'M549.8 92.0L563.4 89.9L575.9 103.9L583.4 95.8L597.8 99.2L614.4 132.6L590.5 146.7L567.7 138.0L561.3 113.7L548.3 120.2L543.5 114.3L555.4 104.1Z' },
     { id: 'Uzbekistan', name: 'ウズベキスタン', keys: ['uzubekisutan'], capitalName: 'タシュケント', capitalKeys: ['tashukento'], type: 'land', x: 561, y: 129, neighbors: ['Kazakhstan', 'Kyrgyzstan', 'Tajikistan', 'Afghanistan', 'Turkmenistan'], seaNeighbors: [], path: 'M576.0 143.0L558.2 143.8L555.6 120.3L548.3 120.2L556.0 111.8Z' },
@@ -599,94 +607,94 @@ const COUNTRY_DATA = [
     { id: 'Tajikistan', name: 'タジキスタン', keys: ['tajikisutan'], capitalName: 'ドゥシャンベ', capitalKeys: ['dushanbe'], type: 'land', x: 568, y: 146, neighbors: ['Kyrgyzstan', 'China', 'Afghanistan', 'Uzbekistan'], seaNeighbors: [], path: 'M563.8 139.7L571.8 139.2L573.2 154.3L560.1 146.8Z' },
     { id: 'Afghanistan', name: 'アフガニスタン', keys: ['afuganisutan'], capitalName: 'カブール', capitalKeys: ['kabu-ru'], type: 'land', x: 551, y: 152, neighbors: ['Turkmenistan', 'Uzbekistan', 'Tajikistan', 'China', 'Pakistan', 'Iran'], seaNeighbors: [], path: 'M572.5 154.4L543.6 161.5L534.0 153.4L545.8 140.7Z' },
     { id: 'Pakistan', name: 'パキスタン', keys: ['pakisutan'], capitalName: 'イスラマバード', capitalKeys: ['isuramaba-do'], type: 'coast', x: 549, y: 166, neighbors: ['Iran', 'Afghanistan', 'China', 'India'], seaNeighbors: ['Oman'], path: 'M526.6 165.2L534.0 153.4L543.8 161.5L572.5 155.4L543.1 181.7Z' },
-    { id: 'India', name: 'インド', keys: ['indo'], capitalName: 'ニューデリー', capitalKeys: ['nyu-deri-'], type: 'coast', x: 557, y: 198, neighbors: ['Pakistan', 'China', 'Nepal', 'Bhutan', 'Bangladesh', 'Myanmar'], seaNeighbors: ['SriLanka', 'Maldives', 'Indonesia', 'Thailand'], path: 'M527.9 234.6L542.8 189.6L536.0 190.2L536.4 179.0L574.7 162.3L570.8 189.1L600.6 202.5L583.2 215.3L580.5 197.9L574.6 212.2L546.9 217.7ZM562.7 261.9L562.6 260.7L563.2 260.5L563.0 261.5ZM567.3 245.9L570.4 240.5L571.1 240.1L570.7 241.0L567.6 245.6Z' },
+    { id: 'India', name: 'インド', keys: ['indo'], capitalName: 'ニューデリー', capitalKeys: ['nyu-deri-'], type: 'coast', x: 557, y: 198, neighbors: ['Pakistan', 'China', 'Nepal', 'Bhutan', 'Bangladesh', 'Myanmar'], seaNeighbors: ['SriLanka', 'Maldives', 'Thailand', 'Indonesia'], path: 'M527.9 234.6L542.8 189.6L536.0 190.2L536.4 179.0L574.7 162.3L570.8 189.1L600.6 202.5L583.2 215.3L580.5 197.9L574.6 212.2L546.9 217.7ZM562.7 261.9L562.6 260.7L563.2 260.5L563.0 261.5ZM567.3 245.9L570.4 240.5L571.1 240.1L570.7 241.0L567.6 245.6Z' },
     { id: 'Nepal', name: 'ネパール', keys: ['nepa-ru'], capitalName: 'カトマンズ', capitalKeys: ['katomanzu'], type: 'land', x: 574, y: 189, neighbors: ['China', 'India'], seaNeighbors: [], path: 'M579.5 198.0L570.8 189.1L567.8 182.4L570.4 180.3L573.3 180.3L577.7 191.6L581.9 194.1Z' },
     { id: 'Bhutan', name: 'ブータン', keys: ['bu-tan'], capitalName: 'ティンプー', capitalKeys: ['tinpu-'], type: 'land', x: 586, y: 198, neighbors: ['China', 'India'], seaNeighbors: [], path: 'M588.2 200.8L582.1 196.6L586.1 194.8Z' },
     { id: 'Bangladesh', name: 'バングラデシュ', keys: ['banguradeshu'], capitalName: 'ダッカ', capitalKeys: ['dakka'], type: 'coast', x: 580, y: 207, neighbors: ['India', 'Myanmar'], seaNeighbors: [], path: 'M580.5 197.9L586.5 206.7L580.2 218.1ZM578.9 212.8L578.3 212.6L579.4 210.4L579.1 212.7Z' },
     { id: 'SriLanka', name: 'スリランカ', keys: ['suriranka'], capitalName: 'スリジャヤワルダナプラコッテ', capitalKeys: ['surijayawarudanapurakotte', 'koronbo'], type: 'coast', x: 534, y: 241, neighbors: [], seaNeighbors: ['India', 'Maldives'], path: 'M536.3 233.8L536.0 244.1L531.2 246.0Z' },
-    { id: 'Maldives', name: 'モルディブ', keys: ['morudibu'], capitalName: 'マレ', capitalKeys: ['mare'], type: 'coast', x: 511, y: 239, neighbors: [], seaNeighbors: ['SriLanka', 'India'], path: 'M510.1 240.3L510.2 240.3ZM512.1 238.0L512.2 237.9ZM508.8 240.0L510.2 236.6L513.6 238.0L512.2 241.4Z' },
+    { id: 'Maldives', name: 'モルディブ', keys: ['morudibu'], capitalName: 'マレ', capitalKeys: ['mare'], type: 'coast', x: 511, y: 239, neighbors: [], seaNeighbors: ['India', 'SriLanka'], path: 'M510.1 240.3L510.2 240.3ZM512.1 238.0L512.2 237.9ZM508.8 240.0L510.2 236.6L513.6 238.0L512.2 241.4Z' },
     { id: 'Mongolia', name: 'モンゴル', keys: ['mongoru'], capitalName: 'ウランバートル', capitalKeys: ['uranba-toru'], type: 'land', x: 638, y: 149, neighbors: ['Siberia', 'China'], seaNeighbors: [], path: 'M667.8 156.6L633.7 167.4L619.6 158.6L615.2 132.8L632.0 137.0L638.2 130.0L650.6 143.9L665.4 144.5Z' },
-    { id: 'China', name: '中国', keys: ['chuugoku', 'tyuugoku'], capitalName: '北京', capitalKeys: ['pekin', 'beijing'], type: 'coast', x: 624, y: 182, neighbors: ['Siberia', 'Mongolia', 'Kazakhstan', 'Kyrgyzstan', 'Tajikistan', 'Afghanistan', 'Pakistan', 'India', 'Nepal', 'Bhutan', 'Myanmar', 'Laos', 'Vietnam', 'NorthKorea'], seaNeighbors: ['Japan', 'SouthKorea', 'Philippines', 'Taiwan'], path: 'M656.4 206.9L655.2 205.8L656.4 206.7ZM697.2 154.2L684.3 173.6L655.5 181.3L663.7 188.5L645.7 224.3L619.4 234.3L611.6 222.0L598.0 223.4L600.0 197.3L582.6 196.4L569.3 174.5L573.9 147.7L614.0 132.3L619.6 158.6L633.7 167.4L667.7 156.8L661.4 150.4L677.0 133.4L684.9 135.1L689.6 155.6ZM613.6 238.5L616.6 234.8L620.3 235.5L617.9 239.0Z' },
-    { id: 'NorthKorea', name: '北朝鮮', keys: ['kitachousen'], capitalName: '平壌', capitalKeys: ['pyonyan'], type: 'coast', x: 675, y: 181, neighbors: ['China', 'Siberia', 'SouthKorea'], seaNeighbors: ['Japan'], path: 'M669.5 188.3L669.8 180.3L683.5 171.9L676.6 186.2Z' },
-    { id: 'SouthKorea', name: '韓国', keys: ['kankoku'], capitalName: 'ソウル', capitalKeys: ['souru'], type: 'coast', x: 674, y: 193, neighbors: ['NorthKorea'], seaNeighbors: ['Japan', 'China'], path: 'M676.6 186.2L675.2 197.7L669.0 199.6ZM667.6 203.0L668.8 202.1L668.2 203.0Z' },
-    { id: 'Japan', name: '日本', keys: ['nihon', 'nippon'], capitalName: '東京', capitalKeys: ['tokyo'], type: 'coast', x: 695, y: 192, neighbors: [], seaNeighbors: ['Siberia', 'Karafuto', 'Kamchatka', 'China', 'SouthKorea', 'USA', 'Philippines', 'Taiwan'], path: 'M697.2 190.9L697.8 189.3L697.5 190.7ZM703.2 179.1L709.6 165.1L715.9 169.8ZM675.5 211.1L674.9 203.5L677.8 202.0L679.8 205.6ZM681.1 206.1L680.2 204.2L685.8 201.5L686.6 203.2L684.9 205.0L683.9 204.0ZM678.2 201.9L705.3 179.1L699.9 200.0ZM666.6 223.8L664.7 225.3L665.7 223.6L666.7 223.6ZM670.5 219.5L669.9 219.2L671.3 218.7L670.5 219.3Z' },
+    { id: 'China', name: '中国', keys: ['chuugoku', 'tyuugoku'], capitalName: '北京', capitalKeys: ['pekin', 'beijing'], type: 'coast', x: 624, y: 182, neighbors: ['Siberia', 'Mongolia', 'Kazakhstan', 'Kyrgyzstan', 'Tajikistan', 'Afghanistan', 'Pakistan', 'India', 'Nepal', 'Bhutan', 'Myanmar', 'Laos', 'Vietnam', 'NorthKorea'], seaNeighbors: ['SouthKorea', 'Japan', 'Taiwan', 'Philippines'], path: 'M656.4 206.9L655.2 205.8L656.4 206.7ZM697.2 154.2L684.3 173.6L655.5 181.3L663.7 188.5L645.7 224.3L619.4 234.3L611.6 222.0L598.0 223.4L600.0 197.3L582.6 196.4L569.3 174.5L573.9 147.7L614.0 132.3L619.6 158.6L633.7 167.4L667.7 156.8L661.4 150.4L677.0 133.4L684.9 135.1L689.6 155.6ZM613.6 238.5L616.6 234.8L620.3 235.5L617.9 239.0Z' },
+    { id: 'NorthKorea', name: '北朝鮮', keys: ['kitachousen'], capitalName: '平壌', capitalKeys: ['pyonyan'], type: 'coast', x: 675, y: 181, neighbors: ['China', 'Siberia', 'SouthKorea'], seaNeighbors: [], path: 'M669.5 188.3L669.8 180.3L683.5 171.9L676.6 186.2Z' },
+    { id: 'SouthKorea', name: '韓国', keys: ['kankoku'], capitalName: 'ソウル', capitalKeys: ['souru'], type: 'coast', x: 674, y: 193, neighbors: ['NorthKorea'], seaNeighbors: ['Siberia', 'China', 'Japan'], path: 'M676.6 186.2L675.2 197.7L669.0 199.6ZM667.6 203.0L668.8 202.1L668.2 203.0Z' },
+    { id: 'Japan', name: '日本', keys: ['nihon', 'nippon'], capitalName: '東京', capitalKeys: ['tokyo'], type: 'coast', x: 695, y: 192, neighbors: [], seaNeighbors: ['Siberia', 'Karafuto', 'China', 'SouthKorea', 'Taiwan', 'Philippines'], path: 'M697.2 190.9L697.8 189.3L697.5 190.7ZM703.2 179.1L709.6 165.1L715.9 169.8ZM675.5 211.1L674.9 203.5L677.8 202.0L679.8 205.6ZM681.1 206.1L680.2 204.2L685.8 201.5L686.6 203.2L684.9 205.0L683.9 204.0ZM678.2 201.9L705.3 179.1L699.9 200.0ZM666.6 223.8L664.7 225.3L665.7 223.6L666.7 223.6ZM670.5 219.5L669.9 219.2L671.3 218.7L670.5 219.3Z' },
     { id: 'Taiwan', name: '台湾', keys: ['taiwan'], capitalName: '台北', capitalKeys: ['taipei'], type: 'coast', x: 647, y: 230, neighbors: [], seaNeighbors: ['China', 'Japan', 'Philippines'], path: 'M645.2 234.9L644.7 231.1L650.1 225.5Z' },
-    { id: 'Vietnam', name: 'ベトナム', keys: ['betonamu'], capitalName: 'ハノイ', capitalKeys: ['hanoi'], type: 'coast', x: 606, y: 243, neighbors: ['China', 'Laos', 'Cambodia'], seaNeighbors: ['Philippines', 'Malaysia', 'Indonesia'], path: 'M592.3 260.2L591.7 261.3L592.3 260.0ZM591.6 266.4L607.2 247.7L603.5 222.4L611.6 222.0L608.3 257.0Z' },
+    { id: 'Vietnam', name: 'ベトナム', keys: ['betonamu'], capitalName: 'ハノイ', capitalKeys: ['hanoi'], type: 'coast', x: 606, y: 243, neighbors: ['China', 'Laos', 'Cambodia'], seaNeighbors: ['Thailand', 'Malaysia', 'Indonesia'], path: 'M592.3 260.2L591.7 261.3L592.3 260.0ZM591.6 266.4L607.2 247.7L603.5 222.4L611.6 222.0L608.3 257.0Z' },
     { id: 'Laos', name: 'ラオス', keys: ['raosu'], capitalName: 'ビエンチャン', capitalKeys: ['bienchan'], type: 'land', x: 602, y: 235, neighbors: ['China', 'Vietnam', 'Cambodia', 'Thailand', 'Myanmar'], seaNeighbors: [], path: 'M601.8 250.7L602.4 235.8L594.6 235.5L603.5 222.3L607.6 245.1Z' },
     { id: 'Cambodia', name: 'カンボジア', keys: ['kanbojia'], capitalName: 'プノンペン', capitalKeys: ['punonpen'], type: 'coast', x: 597, y: 254, neighbors: ['Laos', 'Vietnam', 'Thailand'], seaNeighbors: [], path: 'M591.4 259.3L592.4 249.0L606.2 249.3Z' },
-    { id: 'Thailand', name: 'タイ', keys: ['tai'], capitalName: 'バンコク', capitalKeys: ['bankoku'], type: 'coast', x: 591, y: 243, neighbors: ['Myanmar', 'Laos', 'Cambodia', 'Malaysia'], seaNeighbors: ['India', 'Indonesia'], path: 'M578.4 273.0L575.6 261.0L596.3 226.5L602.9 245.0L591.4 255.1L586.8 247.6Z' },
+    { id: 'Thailand', name: 'タイ', keys: ['tai'], capitalName: 'バンコク', capitalKeys: ['bankoku'], type: 'coast', x: 591, y: 243, neighbors: ['Myanmar', 'Laos', 'Cambodia', 'Malaysia'], seaNeighbors: ['India', 'Vietnam', 'Indonesia'], path: 'M578.4 273.0L575.6 261.0L596.3 226.5L602.9 245.0L591.4 255.1L586.8 247.6Z' },
     { id: 'Myanmar', name: 'ミャンマー', keys: ['myanma-'], capitalName: 'ネピドー', capitalKeys: ['nepido-'], type: 'coast', x: 590, y: 221, neighbors: ['China', 'Laos', 'Thailand', 'India', 'Bangladesh'], seaNeighbors: [], path: 'M578.6 256.6L586.0 235.8L577.4 234.0L580.7 216.5L601.9 201.2L600.5 223.5L588.0 229.6Z' },
-    { id: 'Malaysia', name: 'マレーシア', keys: ['mare-shia'], capitalName: 'クアラルンプール', capitalKeys: ['kuararunpu-ru'], type: 'coast', x: 598, y: 285, neighbors: ['Thailand', 'Brunei', 'Indonesia'], seaNeighbors: ['Singapore', 'Philippines', 'Vietnam'], path: 'M577.8 268.9L583.0 277.6L580.5 289.6L574.8 282.4ZM595.0 292.6L620.4 278.5L625.3 284.6L608.1 295.5Z' },
+    { id: 'Malaysia', name: 'マレーシア', keys: ['mare-shia'], capitalName: 'クアラルンプール', capitalKeys: ['kuararunpu-ru'], type: 'coast', x: 598, y: 285, neighbors: ['Thailand', 'Brunei', 'Indonesia'], seaNeighbors: ['Vietnam', 'Philippines'], path: 'M577.8 268.9L583.0 277.6L580.5 289.6L574.8 282.4ZM595.0 292.6L620.4 278.5L625.3 284.6L608.1 295.5Z' },
     { id: 'Singapore', name: 'シンガポール', keys: ['shingapo-ru'], capitalName: 'シンガポール', capitalKeys: ['shingapo-ru'], type: 'coast', x: 579, y: 290, neighbors: ['Malaysia'], seaNeighbors: ['Indonesia'], path: 'M579.4 289.8L578.8 289.3L579.5 289.7ZM580.0 292.0L576.6 290.6L578.0 287.2L581.4 288.6Z' },
     { id: 'Brunei', name: 'ブルネイ', keys: ['burunei'], capitalName: 'バンダルスリブガワン', capitalKeys: ['bandarusuribugawan'], type: 'coast', x: 612, y: 286, neighbors: ['Malaysia'], seaNeighbors: [], path: 'M613.7 284.5L613.4 286.3L613.4 284.4ZM611.4 287.1L610.5 285.0L613.6 284.2ZM609.8 286.5L611.2 283.1L614.6 284.5L613.2 287.9Z' },
-    { id: 'Philippines', name: 'フィリピン', keys: ['firipin'], capitalName: 'マニラ', capitalKeys: ['manira'], type: 'coast', x: 641, y: 266, neighbors: [], seaNeighbors: ['Taiwan', 'China', 'Vietnam', 'Malaysia', 'Indonesia', 'Palau'], path: 'M644.9 264.1L636.9 255.7L645.7 245.8ZM623.4 274.2L632.0 266.1L631.7 268.8ZM641.6 266.9L637.5 269.8L638.6 265.7ZM640.7 268.8L642.0 269.4L639.5 274.4L638.1 271.9ZM645.2 272.1L644.6 267.5L646.2 268.6ZM648.0 269.2L645.5 264.2L647.9 264.7ZM637.1 264.0L636.2 260.1L638.9 261.6ZM634.2 280.2L646.1 273.1L642.2 285.8ZM640.3 273.4L643.7 268.0L642.8 270.7L640.7 273.0ZM631.2 283.1L631.7 283.6L630.4 283.6L630.9 283.0ZM641.8 272.6L643.5 271.5L643.8 272.7ZM627.9 285.3L626.6 285.8L627.9 285.2ZM634.1 282.3L633.6 281.5L634.8 281.7L634.4 282.1ZM646.8 272.7L646.5 272.0L647.2 271.1L646.9 272.6ZM640.3 260.4L640.2 261.4L640.2 260.3ZM644.1 266.6L643.1 265.0L642.0 265.7L642.8 263.8ZM646.6 261.0L645.8 261.0L646.5 259.7L646.8 260.9ZM642.0 256.0L641.3 257.0L641.8 255.9Z' },
-    { id: 'Indonesia', name: 'インドネシア', keys: ['indoneshia', 'indonesia'], capitalName: 'ジャカルタ', capitalKeys: ['jakaruta'], type: 'coast', x: 612, y: 309, neighbors: ['Malaysia', 'PapuaNewGuinea', 'TimorLeste'], seaNeighbors: ['Singapore', 'Philippines', 'Australia', 'India'], path: 'M562.0 286.7L562.7 283.1L563.3 285.7ZM562.0 296.5L561.4 295.6L562.1 293.2L562.8 293.4L562.4 296.5ZM600.7 330.8L603.8 329.7L602.2 331.5ZM600.6 329.6L598.3 331.0L597.0 328.3ZM580.4 307.1L577.6 302.4L579.2 301.0L580.7 301.4L581.5 305.4ZM624.7 321.1L627.0 317.1L626.6 320.1ZM625.0 319.8L623.9 320.0L624.6 318.1L625.8 317.9L625.0 319.4ZM594.1 284.9L593.7 283.5L594.6 283.1L594.5 284.4ZM584.1 308.4L582.8 308.1L583.9 305.9L585.3 307.2ZM666.5 306.7L669.2 308.1L667.8 308.3L666.5 306.9ZM666.3 309.5L670.4 310.3L666.3 309.6ZM653.4 304.2L654.7 304.7L654.5 305.4L653.0 304.4L653.4 305.5L651.6 304.7L653.1 304.3ZM648.0 297.5L647.6 296.7L648.5 295.9L649.0 296.2L648.3 297.4ZM644.4 309.0L642.2 308.8L643.2 307.9L644.4 308.8ZM637.6 311.2L637.3 310.0L637.7 310.9ZM634.9 308.6L635.8 309.2L633.1 309.5L633.2 308.5L634.1 308.4ZM650.4 328.9L649.7 328.4L651.4 326.3L651.8 327.1L650.4 328.8ZM636.2 327.8L632.8 328.8L633.6 327.8L636.0 327.8ZM628.9 329.3L630.5 329.9L628.2 330.3L628.6 329.3ZM653.1 308.2L652.4 307.1L653.5 307.0L653.3 307.9ZM574.1 316.1L563.9 267.5L576.9 292.4ZM613.5 331.6L613.7 330.1L621.3 330.9L623.4 329.1L623.0 330.8ZM615.5 335.6L614.0 336.5L610.2 333.5L613.3 333.1ZM603.4 331.8L604.0 330.2L608.4 330.5L607.3 329.0L610.8 329.6L610.9 331.1ZM615.7 320.9L623.7 299.0L638.4 298.6L622.8 301.3L631.2 305.4ZM596.7 330.7L570.8 320.0L588.3 321.3ZM619.5 287.8L606.5 312.9L590.7 308.6L595.4 291.2L608.1 295.5ZM645.8 306.6L644.5 299.8L647.0 297.0ZM650.9 316.1L642.4 314.7L648.0 312.7ZM640.2 315.0L638.1 315.4L636.9 313.5L639.4 313.2ZM624.4 336.5L624.9 334.5L629.4 331.9L629.5 333.8ZM661.5 323.9L660.1 322.9L661.5 321.1ZM659.9 325.5L659.9 323.3L661.1 324.1ZM670.3 329.9L671.9 327.5L674.6 327.6L673.1 329.6ZM680.3 332.2L654.2 306.9L682.4 313.0ZM674.1 330.0L673.1 329.7L674.2 329.8ZM574.6 285.4L573.6 286.4L574.5 285.2ZM574.9 289.8L574.9 288.4L575.0 289.5ZM575.7 288.2L574.6 287.5L575.7 288.0ZM576.1 291.1L574.8 290.1L575.4 289.4L576.2 290.7ZM576.6 290.8L575.7 289.8L576.6 290.2ZM580.9 290.7L580.3 292.0L579.7 291.1L580.6 290.7ZM579.4 295.6L579.5 296.2L578.5 295.4L579.0 294.8L579.3 295.3ZM591.5 302.2L590.7 302.4L591.1 301.4L591.6 302.1ZM596.2 324.6L593.9 324.8L593.0 323.9L596.9 323.8L596.4 324.4ZM643.7 304.7L644.2 306.3L643.0 306.2L642.8 305.1L643.6 304.6ZM643.4 315.3L642.3 315.3L643.4 315.1ZM650.9 309.3L651.0 310.2L650.0 310.4L649.0 309.8L650.8 309.3ZM563.1 302.7L563.0 301.2L563.2 302.6ZM562.9 299.2L562.4 298.2L562.8 297.8L562.9 298.9ZM562.2 291.4L562.7 289.4L562.6 291.0ZM561.8 279.4L560.7 277.0L561.9 279.2ZM630.2 306.6L630.9 307.6L629.7 308.0L629.9 307.0L628.9 307.9L629.0 306.9L630.1 306.6ZM617.6 323.0L618.0 321.9ZM607.2 314.0L606.3 314.4L607.2 312.1L607.2 313.8ZM627.8 329.9L626.6 330.3L627.9 329.6ZM626.7 329.8L624.3 330.6L626.6 329.6ZM624.7 330.0L623.8 329.9L624.8 329.7ZM653.2 306.6L651.6 307.0L652.9 306.5Z' },
+    { id: 'Philippines', name: 'フィリピン', keys: ['firipin'], capitalName: 'マニラ', capitalKeys: ['manira'], type: 'coast', x: 641, y: 266, neighbors: [], seaNeighbors: ['China', 'Japan', 'Taiwan', 'Malaysia', 'Indonesia', 'Palau'], path: 'M644.9 264.1L636.9 255.7L645.7 245.8ZM623.4 274.2L632.0 266.1L631.7 268.8ZM641.6 266.9L637.5 269.8L638.6 265.7ZM640.7 268.8L642.0 269.4L639.5 274.4L638.1 271.9ZM645.2 272.1L644.6 267.5L646.2 268.6ZM648.0 269.2L645.5 264.2L647.9 264.7ZM637.1 264.0L636.2 260.1L638.9 261.6ZM634.2 280.2L646.1 273.1L642.2 285.8ZM640.3 273.4L643.7 268.0L642.8 270.7L640.7 273.0ZM631.2 283.1L631.7 283.6L630.4 283.6L630.9 283.0ZM641.8 272.6L643.5 271.5L643.8 272.7ZM627.9 285.3L626.6 285.8L627.9 285.2ZM634.1 282.3L633.6 281.5L634.8 281.7L634.4 282.1ZM646.8 272.7L646.5 272.0L647.2 271.1L646.9 272.6ZM640.3 260.4L640.2 261.4L640.2 260.3ZM644.1 266.6L643.1 265.0L642.0 265.7L642.8 263.8ZM646.6 261.0L645.8 261.0L646.5 259.7L646.8 260.9ZM642.0 256.0L641.3 257.0L641.8 255.9Z' },
+    { id: 'Indonesia', name: 'インドネシア', keys: ['indoneshia', 'indonesia'], capitalName: 'ジャカルタ', capitalKeys: ['jakaruta'], type: 'coast', x: 612, y: 309, neighbors: ['Malaysia', 'PapuaNewGuinea', 'TimorLeste'], seaNeighbors: ['India', 'Vietnam', 'Thailand', 'Singapore', 'Philippines', 'Australia', 'Palau'], path: 'M562.0 286.7L562.7 283.1L563.3 285.7ZM562.0 296.5L561.4 295.6L562.1 293.2L562.8 293.4L562.4 296.5ZM600.7 330.8L603.8 329.7L602.2 331.5ZM600.6 329.6L598.3 331.0L597.0 328.3ZM580.4 307.1L577.6 302.4L579.2 301.0L580.7 301.4L581.5 305.4ZM624.7 321.1L627.0 317.1L626.6 320.1ZM625.0 319.8L623.9 320.0L624.6 318.1L625.8 317.9L625.0 319.4ZM594.1 284.9L593.7 283.5L594.6 283.1L594.5 284.4ZM584.1 308.4L582.8 308.1L583.9 305.9L585.3 307.2ZM666.5 306.7L669.2 308.1L667.8 308.3L666.5 306.9ZM666.3 309.5L670.4 310.3L666.3 309.6ZM653.4 304.2L654.7 304.7L654.5 305.4L653.0 304.4L653.4 305.5L651.6 304.7L653.1 304.3ZM648.0 297.5L647.6 296.7L648.5 295.9L649.0 296.2L648.3 297.4ZM644.4 309.0L642.2 308.8L643.2 307.9L644.4 308.8ZM637.6 311.2L637.3 310.0L637.7 310.9ZM634.9 308.6L635.8 309.2L633.1 309.5L633.2 308.5L634.1 308.4ZM650.4 328.9L649.7 328.4L651.4 326.3L651.8 327.1L650.4 328.8ZM636.2 327.8L632.8 328.8L633.6 327.8L636.0 327.8ZM628.9 329.3L630.5 329.9L628.2 330.3L628.6 329.3ZM653.1 308.2L652.4 307.1L653.5 307.0L653.3 307.9ZM574.1 316.1L563.9 267.5L576.9 292.4ZM613.5 331.6L613.7 330.1L621.3 330.9L623.4 329.1L623.0 330.8ZM615.5 335.6L614.0 336.5L610.2 333.5L613.3 333.1ZM603.4 331.8L604.0 330.2L608.4 330.5L607.3 329.0L610.8 329.6L610.9 331.1ZM615.7 320.9L623.7 299.0L638.4 298.6L622.8 301.3L631.2 305.4ZM596.7 330.7L570.8 320.0L588.3 321.3ZM619.5 287.8L606.5 312.9L590.7 308.6L595.4 291.2L608.1 295.5ZM645.8 306.6L644.5 299.8L647.0 297.0ZM650.9 316.1L642.4 314.7L648.0 312.7ZM640.2 315.0L638.1 315.4L636.9 313.5L639.4 313.2ZM624.4 336.5L624.9 334.5L629.4 331.9L629.5 333.8ZM661.5 323.9L660.1 322.9L661.5 321.1ZM659.9 325.5L659.9 323.3L661.1 324.1ZM670.3 329.9L671.9 327.5L674.6 327.6L673.1 329.6ZM680.3 332.2L654.2 306.9L682.4 313.0ZM674.1 330.0L673.1 329.7L674.2 329.8ZM574.6 285.4L573.6 286.4L574.5 285.2ZM574.9 289.8L574.9 288.4L575.0 289.5ZM575.7 288.2L574.6 287.5L575.7 288.0ZM576.1 291.1L574.8 290.1L575.4 289.4L576.2 290.7ZM576.6 290.8L575.7 289.8L576.6 290.2ZM580.9 290.7L580.3 292.0L579.7 291.1L580.6 290.7ZM579.4 295.6L579.5 296.2L578.5 295.4L579.0 294.8L579.3 295.3ZM591.5 302.2L590.7 302.4L591.1 301.4L591.6 302.1ZM596.2 324.6L593.9 324.8L593.0 323.9L596.9 323.8L596.4 324.4ZM643.7 304.7L644.2 306.3L643.0 306.2L642.8 305.1L643.6 304.6ZM643.4 315.3L642.3 315.3L643.4 315.1ZM650.9 309.3L651.0 310.2L650.0 310.4L649.0 309.8L650.8 309.3ZM563.1 302.7L563.0 301.2L563.2 302.6ZM562.9 299.2L562.4 298.2L562.8 297.8L562.9 298.9ZM562.2 291.4L562.7 289.4L562.6 291.0ZM561.8 279.4L560.7 277.0L561.9 279.2ZM630.2 306.6L630.9 307.6L629.7 308.0L629.9 307.0L628.9 307.9L629.0 306.9L630.1 306.6ZM617.6 323.0L618.0 321.9ZM607.2 314.0L606.3 314.4L607.2 312.1L607.2 313.8ZM627.8 329.9L626.6 330.3L627.9 329.6ZM626.7 329.8L624.3 330.6L626.6 329.6ZM624.7 330.0L623.8 329.9L624.8 329.7ZM653.2 306.6L651.6 307.0L652.9 306.5Z' },
     { id: 'TimorLeste', name: '東ティモール', keys: ['higashitimo-ru'], capitalName: 'ディリ', capitalKeys: ['diri'], type: 'coast', x: 632, y: 332, neighbors: ['Indonesia'], seaNeighbors: ['Australia'], path: 'M629.5 333.8L630.4 331.0L637.3 330.2ZM626.3 333.3L627.7 332.8L626.4 333.4Z' },
-    { id: 'Australia', name: 'オーストラリア', keys: ['o-sutoraria'], capitalName: 'キャンベラ', capitalKeys: ['kyanbera'], type: 'coast', x: 658, y: 381, neighbors: [], seaNeighbors: ['Indonesia', 'TimorLeste', 'PapuaNewGuinea', 'NewZealand', 'SolomonIslands'], path: 'M582.5 396.2L585.0 379.5L630.7 348.2L642.3 351.3L651.2 338.6L665.6 340.7L661.3 349.7L675.6 357.1L684.8 337.0L716.3 385.2L698.3 412.5L670.2 405.8L671.4 398.4L667.4 405.6L650.4 398.8L600.1 420.1ZM714.9 377.2L715.1 374.8L715.7 375.2L714.9 377.0ZM674.0 353.9L672.9 354.5L673.3 353.7L674.2 353.8ZM666.2 346.2L666.1 347.7L664.3 347.5ZM646.1 340.3L644.7 340.7L645.7 339.3L646.0 340.0ZM649.7 339.5L647.7 341.0L646.0 338.9ZM672.5 406.8L674.1 406.9L672.3 407.7L669.6 407.7L672.5 406.7ZM703.8 422.3L694.8 416.9L703.8 416.6ZM692.3 415.7L692.1 414.3L692.5 415.5ZM702.7 413.7L703.5 414.2L703.1 414.9L702.5 413.6Z' },
+    { id: 'Australia', name: 'オーストラリア', keys: ['o-sutoraria'], capitalName: 'キャンベラ', capitalKeys: ['kyanbera'], type: 'coast', x: 658, y: 381, neighbors: [], seaNeighbors: ['Indonesia', 'TimorLeste', 'NewZealand', 'PapuaNewGuinea'], path: 'M582.5 396.2L585.0 379.5L630.7 348.2L642.3 351.3L651.2 338.6L665.6 340.7L661.3 349.7L675.6 357.1L684.8 337.0L716.3 385.2L698.3 412.5L670.2 405.8L671.4 398.4L667.4 405.6L650.4 398.8L600.1 420.1ZM714.9 377.2L715.1 374.8L715.7 375.2L714.9 377.0ZM674.0 353.9L672.9 354.5L673.3 353.7L674.2 353.8ZM666.2 346.2L666.1 347.7L664.3 347.5ZM646.1 340.3L644.7 340.7L645.7 339.3L646.0 340.0ZM649.7 339.5L647.7 341.0L646.0 338.9ZM672.5 406.8L674.1 406.9L672.3 407.7L669.6 407.7L672.5 406.7ZM703.8 422.3L694.8 416.9L703.8 416.6ZM692.3 415.7L692.1 414.3L692.5 415.5ZM702.7 413.7L703.5 414.2L703.1 414.9L702.5 413.6Z' },
     { id: 'NewZealand', name: 'ニュージーランド', keys: ['nyu-ji-rando'], capitalName: 'ウェリントン', capitalKeys: ['uerinton'], type: 'coast', x: 763, y: 420, neighbors: [], seaNeighbors: ['Australia', 'Fiji'], path: 'M746.1 429.0L766.5 419.2L755.5 429.8ZM749.3 431.6L747.9 432.4L749.0 431.1ZM768.4 420.8L766.0 402.2L779.2 412.6ZM786.7 430.2L785.4 430.9L785.0 430.0L785.8 429.9Z' },
-    { id: 'PapuaNewGuinea', name: 'パプアニューギニア', keys: ['papuanyu-ginia'], capitalName: 'ポートモレスビー', capitalKeys: ['po-tomoresubi-'], type: 'coast', x: 694, y: 325, neighbors: ['Indonesia'], seaNeighbors: ['Australia', 'SolomonIslands'], path: 'M717.5 320.6L711.8 314.0L717.8 318.8ZM703.7 322.9L716.0 319.3L709.8 324.5ZM682.4 313.0L710.0 335.7L680.3 332.2ZM710.7 335.1L711.4 335.0L710.3 335.3L709.9 334.2L710.6 335.0ZM701.0 311.7L702.1 311.9L701.3 312.4L699.4 312.4L700.3 311.6ZM710.6 314.2L709.3 313.6L710.7 314.2ZM709.2 333.2L710.1 334.2L708.9 334.0L709.1 333.2ZM715.6 332.3L716.5 333.0L715.4 332.3ZM725.9 326.4L724.3 326.6L722.5 322.8ZM722.3 322.7L722.2 321.6L722.4 322.6Z' },
-    { id: 'SolomonIslands', name: 'ソロモン諸島', keys: ['soromonshoto'], capitalName: 'ホニアラ', capitalKeys: ['honiara'], type: 'coast', x: 736, y: 333, neighbors: [], seaNeighbors: ['PapuaNewGuinea', 'Australia'], path: 'M754.8 339.1L753.8 339.1L754.8 339.1ZM738.4 341.0L736.8 340.3L738.3 340.9ZM731.0 331.9L729.3 331.1L730.1 330.1ZM739.0 336.0L736.5 335.4L736.3 334.0ZM737.0 332.1L733.0 329.1L736.9 331.9ZM739.6 331.6L741.1 335.2L739.5 333.4L739.4 331.6ZM742.0 337.4L743.8 338.7L741.4 337.8L740.8 336.8L741.9 337.4Z' },
-    { id: 'Fiji', name: 'フィジー', keys: ['fiji-'], capitalName: 'スバ', capitalKeys: ['suba'], type: 'coast', x: 790, y: 361, neighbors: [], seaNeighbors: ['NewZealand'], path: 'M790.5 359.0L795.4 357.9L793.9 359.1L795.0 359.5ZM790.6 362.6L786.5 362.0L789.6 360.4ZM789.8 364.9L788.3 365.1L789.6 364.8Z' },
-    { id: 'Palau', name: 'パラオ', keys: ['parao'], capitalName: 'マルキョク', capitalKeys: ['marukyoku'], type: 'coast', x: 668, y: 283, neighbors: [], seaNeighbors: ['Philippines', 'Indonesia'], path: 'M669.4 285.2L666.0 283.8L667.4 280.4L670.8 281.8Z' },
-    { id: 'Micronesia', name: 'ミクロネシア', keys: ['mikuroneshia'], capitalName: 'パリキール', capitalKeys: ['pariki-ru'], type: 'coast', x: 721, y: 285, neighbors: [], seaNeighbors: ['Palau', 'MarshallIslands'], path: 'M718.8 286.5L720.2 283.1L723.6 284.5L722.2 287.9Z' },
+    { id: 'PapuaNewGuinea', name: 'パプアニューギニア', keys: ['papuanyu-ginia'], capitalName: 'ポートモレスビー', capitalKeys: ['po-tomoresubi-'], type: 'coast', x: 694, y: 325, neighbors: ['Indonesia'], seaNeighbors: ['Australia', 'SolomonIslands', 'Micronesia'], path: 'M717.5 320.6L711.8 314.0L717.8 318.8ZM703.7 322.9L716.0 319.3L709.8 324.5ZM682.4 313.0L710.0 335.7L680.3 332.2ZM710.7 335.1L711.4 335.0L710.3 335.3L709.9 334.2L710.6 335.0ZM701.0 311.7L702.1 311.9L701.3 312.4L699.4 312.4L700.3 311.6ZM710.6 314.2L709.3 313.6L710.7 314.2ZM709.2 333.2L710.1 334.2L708.9 334.0L709.1 333.2ZM715.6 332.3L716.5 333.0L715.4 332.3ZM725.9 326.4L724.3 326.6L722.5 322.8ZM722.3 322.7L722.2 321.6L722.4 322.6Z' },
+    { id: 'SolomonIslands', name: 'ソロモン諸島', keys: ['soromonshoto'], capitalName: 'ホニアラ', capitalKeys: ['honiara'], type: 'coast', x: 736, y: 333, neighbors: [], seaNeighbors: ['PapuaNewGuinea', 'Fiji'], path: 'M754.8 339.1L753.8 339.1L754.8 339.1ZM738.4 341.0L736.8 340.3L738.3 340.9ZM731.0 331.9L729.3 331.1L730.1 330.1ZM739.0 336.0L736.5 335.4L736.3 334.0ZM737.0 332.1L733.0 329.1L736.9 331.9ZM739.6 331.6L741.1 335.2L739.5 333.4L739.4 331.6ZM742.0 337.4L743.8 338.7L741.4 337.8L740.8 336.8L741.9 337.4Z' },
+    { id: 'Fiji', name: 'フィジー', keys: ['fiji-'], capitalName: 'スバ', capitalKeys: ['suba'], type: 'coast', x: 790, y: 361, neighbors: [], seaNeighbors: ['NewZealand', 'SolomonIslands'], path: 'M790.5 359.0L795.4 357.9L793.9 359.1L795.0 359.5ZM790.6 362.6L786.5 362.0L789.6 360.4ZM789.8 364.9L788.3 365.1L789.6 364.8Z' },
+    { id: 'Palau', name: 'パラオ', keys: ['parao'], capitalName: 'マルキョク', capitalKeys: ['marukyoku'], type: 'coast', x: 668, y: 283, neighbors: [], seaNeighbors: ['Philippines', 'Indonesia', 'Micronesia'], path: 'M669.4 285.2L666.0 283.8L667.4 280.4L670.8 281.8Z' },
+    { id: 'Micronesia', name: 'ミクロネシア', keys: ['mikuroneshia'], capitalName: 'パリキール', capitalKeys: ['pariki-ru'], type: 'coast', x: 721, y: 285, neighbors: [], seaNeighbors: ['PapuaNewGuinea', 'Palau', 'MarshallIslands'], path: 'M718.8 286.5L720.2 283.1L723.6 284.5L722.2 287.9Z' },
     { id: 'MarshallIslands', name: 'マーシャル諸島', keys: ['ma-sharushoto'], capitalName: 'マジュロ', capitalKeys: ['majuro'], type: 'coast', x: 769, y: 290, neighbors: [], seaNeighbors: ['Micronesia'], path: 'M770.4 292.2L767.0 290.8L768.4 287.4L771.8 288.8Z' },
 
     // --- アフリカ (前回提供済みデータ) ---
-    { id: 'Egypt', name: 'エジプト', keys: ['ejiputo'], capitalName: 'カイロ', capitalKeys: ['kairo'], type: 'coast', x: 473, y: 104, neighbors: ['Libya', 'Sudan'], seaNeighbors: ['Turkey', 'SaudiArabia', 'Israel', 'Greece'], path: 'M491.6 104.1L475.1 125.8L454.5 100.7L478.9 86.7Z' },
-    { id: 'Libya', name: 'リビア', keys: ['ribia'], capitalName: 'トリポリ', capitalKeys: ['toripori'], type: 'coast', x: 457, y: 79, neighbors: ['Egypt', 'Sudan', 'Chad', 'Niger', 'Algeria', 'Tunisia'], seaNeighbors: ['Italy', 'Greece', 'Malta'], path: 'M449.7 103.8L438.6 65.0L465.3 58.1L466.9 76.8L478.9 86.7Z' },
+    { id: 'Egypt', name: 'エジプト', keys: ['ejiputo'], capitalName: 'カイロ', capitalKeys: ['kairo'], type: 'coast', x: 473, y: 104, neighbors: ['Libya', 'Sudan'], seaNeighbors: ['Greece', 'Cyprus', 'Turkey', 'SaudiArabia'], path: 'M491.6 104.1L475.1 125.8L454.5 100.7L478.9 86.7Z' },
+    { id: 'Libya', name: 'リビア', keys: ['ribia'], capitalName: 'トリポリ', capitalKeys: ['toripori'], type: 'coast', x: 457, y: 79, neighbors: ['Egypt', 'Sudan', 'Chad', 'Niger', 'Algeria', 'Tunisia'], seaNeighbors: ['Italy', 'Malta', 'Greece'], path: 'M449.7 103.8L438.6 65.0L465.3 58.1L466.9 76.8L478.9 86.7Z' },
     { id: 'Tunisia', name: 'チュニジア', keys: ['chunijia', 'tyunijia'], capitalName: 'チュニス', capitalKeys: ['chunisu', 'tyunisu'], type: 'coast', x: 466, y: 53, neighbors: ['Algeria', 'Libya'], seaNeighbors: ['Italy'], path: 'M454.4 57.1L462.9 49.5L475.4 50.4L463.1 58.9Z' },
-    { id: 'Algeria', name: 'アルジェリア', keys: ['arujeria'], capitalName: 'アルジェ', capitalKeys: ['aruje'], type: 'coast', x: 440, y: 44, neighbors: ['Tunisia', 'Libya', 'Niger', 'Mali', 'Mauritania', 'Morocco'], seaNeighbors: ['Spain', 'France'], path: 'M473.1 48.7L438.0 69.7L417.0 59.6L412.0 54.1L427.9 19.2L449.4 32.9L458.3 28.9Z' },
-    { id: 'Morocco', name: 'モロッコ', keys: ['morokko'], capitalName: 'ラバト', capitalKeys: ['rabato'], type: 'coast', x: 436, y: 18, neighbors: ['Algeria', 'Mauritania'], seaNeighbors: ['Spain', 'Portugal'], path: 'M457.5 30.0L449.4 32.9L402.6 1.0L458.1 21.1Z' },
+    { id: 'Algeria', name: 'アルジェリア', keys: ['arujeria'], capitalName: 'アルジェ', capitalKeys: ['aruje'], type: 'coast', x: 440, y: 44, neighbors: ['Tunisia', 'Libya', 'Niger', 'Mali', 'Mauritania', 'Morocco'], seaNeighbors: ['Spain', 'Italy'], path: 'M473.1 48.7L438.0 69.7L417.0 59.6L412.0 54.1L427.9 19.2L449.4 32.9L458.3 28.9Z' },
+    { id: 'Morocco', name: 'モロッコ', keys: ['morokko'], capitalName: 'ラバト', capitalKeys: ['rabato'], type: 'coast', x: 436, y: 18, neighbors: ['Algeria', 'Mauritania'], seaNeighbors: ['Portugal', 'Spain', 'CapeVerde'], path: 'M457.5 30.0L449.4 32.9L402.6 1.0L458.1 21.1Z' },
     { id: 'Sudan', name: 'スーダン', keys: ['su-dan'], capitalName: 'ハルツーム', capitalKeys: ['harutsu-mu'], type: 'coast', x: 449, y: 122, neighbors: ['Egypt', 'Libya', 'Chad', 'CentralAfricanRepublic', 'SouthSudan', 'Ethiopia', 'Eritrea'], seaNeighbors: ['SaudiArabia'], path: 'M420.7 118.3L426.5 108.2L454.5 100.7L475.0 125.8L469.4 136.8L442.5 142.4L445.8 134.5Z' },
     { id: 'Mauritania', name: 'モーリタニア', keys: ['mo-ritania'], capitalName: 'ヌアクショット', capitalKeys: ['nuakushotto'], type: 'coast', x: 401, y: 18, neighbors: ['Morocco', 'Algeria', 'Mali', 'Senegal'], seaNeighbors: ['CapeVerde'], path: 'M380.7 3.5L402.3 1.2L403.8 11.2L427.9 19.2L422.8 29.4L388.2 33.9Z' },
     { id: 'Mali', name: 'マリ', keys: ['mari'], capitalName: 'バマコ', capitalKeys: ['bamako'], type: 'land', x: 397, y: 38, neighbors: ['Algeria', 'Niger', 'BurkinaFaso', 'IvoryCoast', 'Guinea', 'Senegal', 'Mauritania'], seaNeighbors: [], path: 'M364.7 30.8L378.9 15.7L388.2 33.9L422.8 29.4L405.4 58.5Z' },
     { id: 'Niger', name: 'ニジェール', keys: ['nije-ru'], capitalName: 'ニアメ', capitalKeys: ['niame'], type: 'land', x: 416, y: 71, neighbors: ['Algeria', 'Libya', 'Chad', 'Nigeria', 'Benin', 'BurkinaFaso', 'Mali'], seaNeighbors: [], path: 'M388.8 53.9L413.6 56.0L441.0 77.1L413.2 86.3Z' },
     { id: 'Chad', name: 'チャド', keys: ['chado'], capitalName: 'ンジャメナ', capitalKeys: ['njamena'], type: 'land', x: 427, y: 96, neighbors: ['Libya', 'Sudan', 'CentralAfricanRepublic', 'Cameroon', 'Nigeria', 'Niger'], seaNeighbors: [], path: 'M400.8 100.7L414.7 84.9L443.8 78.8L446.7 102.4L437.6 108.5L423.9 113.7Z' },
     { id: 'Senegal', name: 'セネガル', keys: ['senegaru'], capitalName: 'ダカール', capitalKeys: ['daka-ru'], type: 'coast', x: 376, y: 10, neighbors: ['Mauritania', 'Mali', 'Guinea', 'GuineaBissau', 'Gambia'], seaNeighbors: ['CapeVerde'], path: 'M383.6 4.1L369.8 19.4L366.0 3.8L372.0 11.9L371.3 3.9Z' },
-    { id: 'Gambia', name: 'ガンビア', keys: ['ganbia'], capitalName: 'バンジュール', capitalKeys: ['banju-ru'], type: 'coast', x: 371, y: 7, neighbors: ['Senegal'], seaNeighbors: [], path: 'M372.0 11.9L369.1 3.5L373.0 8.1Z' },
-    { id: 'CapeVerde', name: 'カーボベルデ', keys: ['ka-boberude'], capitalName: 'プライア', capitalKeys: ['puraia'], type: 'coast', x: 104, y: 17, neighbors: [], seaNeighbors: ['Mauritania', 'Senegal'], path: 'M107.9 15.8L108.0 16.6L106.5 16.7L107.3 16.1ZM103.0 14.3L103.5 13.6L104.0 14.2L103.3 14.3Z' },
-    { id: 'GuineaBissau', name: 'ギニアビサウ', keys: ['giniabisau'], capitalName: 'ビサウ', capitalKeys: ['bisau'], type: 'coast', x: 366, y: 9, neighbors: ['Senegal', 'Guinea'], seaNeighbors: [], path: 'M366.0 3.8L369.0 12.4L360.8 9.2Z' },
+    { id: 'Gambia', name: 'ガンビア', keys: ['ganbia'], capitalName: 'バンジュール', capitalKeys: ['banju-ru'], type: 'coast', x: 371, y: 7, neighbors: ['Senegal'], seaNeighbors: ['GuineaBissau'], path: 'M372.0 11.9L369.1 3.5L373.0 8.1Z' },
+    { id: 'CapeVerde', name: 'カーボベルデ', keys: ['ka-boberude'], capitalName: 'プライア', capitalKeys: ['puraia'], type: 'coast', x: 104, y: 17, neighbors: [], seaNeighbors: ['Morocco', 'Mauritania', 'Senegal', 'GuineaBissau'], path: 'M107.9 15.8L108.0 16.6L106.5 16.7L107.3 16.1ZM103.0 14.3L103.5 13.6L104.0 14.2L103.3 14.3Z' },
+    { id: 'GuineaBissau', name: 'ギニアビサウ', keys: ['giniabisau'], capitalName: 'ビサウ', capitalKeys: ['bisau'], type: 'coast', x: 366, y: 9, neighbors: ['Senegal', 'Guinea'], seaNeighbors: ['Gambia', 'CapeVerde'], path: 'M366.0 3.8L369.0 12.4L360.8 9.2Z' },
     { id: 'Guinea', name: 'ギニア', keys: ['ginia'], capitalName: 'コナクリ', capitalKeys: ['konakuri'], type: 'coast', x: 362, y: 22, neighbors: ['GuineaBissau', 'Senegal', 'Mali', 'IvoryCoast', 'SierraLeone', 'Liberia'], seaNeighbors: [], path: 'M360.3 9.2L372.1 26.3L358.1 33.2L351.1 29.7Z' },
     { id: 'SierraLeone', name: 'シエラレオネ', keys: ['shierareone'], capitalName: 'フリータウン', capitalKeys: ['furi-taun'], type: 'coast', x: 353, y: 20, neighbors: ['Guinea', 'Liberia'], seaNeighbors: [], path: 'M346.4 22.3L353.8 15.4L360.0 21.1ZM347.5 18.7L347.6 17.3L348.0 18.7Z' },
     { id: 'Liberia', name: 'リベリア', keys: ['riberia'], capitalName: 'モンロビア', capitalKeys: ['monrobia'], type: 'coast', x: 348, y: 30, neighbors: ['SierraLeone', 'Guinea', 'IvoryCoast'], seaNeighbors: [], path: 'M342.2 37.7L346.4 22.3L355.1 25.5Z' },
     { id: 'IvoryCoast', name: 'コートジボワール', keys: ['ko-tojibowa-ru'], capitalName: 'ヤムスクロ', capitalKeys: ['yamusukuro'], type: 'coast', x: 359, y: 40, neighbors: ['Liberia', 'Guinea', 'Mali', 'BurkinaFaso', 'Ghana'], seaNeighbors: [], path: 'M342.2 37.7L364.7 30.8L371.0 45.2L354.9 52.0Z' },
     { id: 'BurkinaFaso', name: 'ブルキナファソ', keys: ['burukinafaso'], capitalName: 'ワガドゥグー', capitalKeys: ['wagadugu-'], type: 'land', x: 382, y: 47, neighbors: ['Mali', 'Niger', 'Benin', 'Togo', 'Ghana', 'IvoryCoast'], seaNeighbors: [], path: 'M369.2 37.9L393.3 47.6L389.2 57.7Z' },
-    { id: 'Ghana', name: 'ガーナ', keys: ['ga-na'], capitalName: 'アクラ', capitalKeys: ['akura'], type: 'coast', x: 368, y: 53, neighbors: ['IvoryCoast', 'BurkinaFaso', 'Togo'], seaNeighbors: [], path: 'M354.1 51.1L375.6 45.2L380.4 52.2L366.5 63.0Z' },
-    { id: 'Togo', name: 'トーゴ', keys: ['to-go'], capitalName: 'ロメ', capitalKeys: ['rome'], type: 'coast', x: 374, y: 59, neighbors: ['Ghana', 'BurkinaFaso', 'Benin'], seaNeighbors: [], path: 'M366.5 63.0L380.6 52.9L381.9 55.8L376.8 60.2Z' },
-    { id: 'Benin', name: 'ベナン', keys: ['benan'], capitalName: 'ポルトノボ', capitalKeys: ['porutonobo'], type: 'coast', x: 380, y: 62, neighbors: ['Togo', 'BurkinaFaso', 'Niger', 'Nigeria'], seaNeighbors: [], path: 'M367.9 64.1L380.7 55.8L389.7 59.5L386.0 64.5Z' },
-    { id: 'Nigeria', name: 'ナイジェリア', keys: ['naijeria'], capitalName: 'アブジャ', capitalKeys: ['abuja'], type: 'coast', x: 391, y: 78, neighbors: ['Benin', 'Niger', 'Chad', 'Cameroon'], seaNeighbors: ['SaoTomeAndPrincipe'], path: 'M370.7 67.1L395.5 61.9L413.2 86.3L377.7 86.2Z' },
+    { id: 'Ghana', name: 'ガーナ', keys: ['ga-na'], capitalName: 'アクラ', capitalKeys: ['akura'], type: 'coast', x: 368, y: 53, neighbors: ['IvoryCoast', 'BurkinaFaso', 'Togo'], seaNeighbors: ['Benin', 'Nigeria'], path: 'M354.1 51.1L375.6 45.2L380.4 52.2L366.5 63.0Z' },
+    { id: 'Togo', name: 'トーゴ', keys: ['to-go'], capitalName: 'ロメ', capitalKeys: ['rome'], type: 'coast', x: 374, y: 59, neighbors: ['Ghana', 'BurkinaFaso', 'Benin'], seaNeighbors: ['Nigeria'], path: 'M366.5 63.0L380.6 52.9L381.9 55.8L376.8 60.2Z' },
+    { id: 'Benin', name: 'ベナン', keys: ['benan'], capitalName: 'ポルトノボ', capitalKeys: ['porutonobo'], type: 'coast', x: 380, y: 62, neighbors: ['Togo', 'BurkinaFaso', 'Niger', 'Nigeria'], seaNeighbors: ['Ghana'], path: 'M367.9 64.1L380.7 55.8L389.7 59.5L386.0 64.5Z' },
+    { id: 'Nigeria', name: 'ナイジェリア', keys: ['naijeria'], capitalName: 'アブジャ', capitalKeys: ['abuja'], type: 'coast', x: 391, y: 78, neighbors: ['Benin', 'Niger', 'Chad', 'Cameroon'], seaNeighbors: ['Ghana', 'Togo', 'EquatorialGuinea', 'SaoTomeAndPrincipe'], path: 'M370.7 67.1L395.5 61.9L413.2 86.3L377.7 86.2Z' },
     { id: 'Cameroon', name: 'カメルーン', keys: ['kameru-n'], capitalName: 'ヤウンデ', capitalKeys: ['yaunde'], type: 'coast', x: 390, y: 96, neighbors: ['Nigeria', 'Chad', 'CentralAfricanRepublic', 'Congo', 'Gabon', 'EquatorialGuinea'], seaNeighbors: [], path: 'M375.3 94.2L382.9 85.9L412.4 88.3L388.4 112.3Z' },
     { id: 'CentralAfricanRepublic', name: '中央アフリカ', keys: ['chuoafurika'], capitalName: 'バンギ', capitalKeys: ['bangi'], type: 'land', x: 409, y: 115, neighbors: ['Chad', 'Sudan', 'SouthSudan', 'DRC', 'Congo', 'Cameroon'], seaNeighbors: [], path: 'M420.0 134.6L389.8 111.5L394.8 100.4L423.4 112.7Z' },
-    { id: 'EquatorialGuinea', name: '赤道ギニア', keys: ['sekidoginia'], capitalName: 'マラボ', capitalKeys: ['marabo'], type: 'coast', x: 375, y: 97, neighbors: ['Cameroon', 'Gabon'], seaNeighbors: ['SaoTomeAndPrincipe'], path: 'M376.5 88.7L376.7 89.5L375.1 89.5L374.7 88.6L376.3 88.6ZM378.5 98.7L375.7 100.8L371.5 95.1L375.3 94.2Z' },
+    { id: 'EquatorialGuinea', name: '赤道ギニア', keys: ['sekidoginia'], capitalName: 'マラボ', capitalKeys: ['marabo'], type: 'coast', x: 375, y: 97, neighbors: ['Cameroon', 'Gabon'], seaNeighbors: ['Nigeria', 'SaoTomeAndPrincipe'], path: 'M376.5 88.7L376.7 89.5L375.1 89.5L374.7 88.6L376.3 88.6ZM378.5 98.7L375.7 100.8L371.5 95.1L375.3 94.2Z' },
     { id: 'SaoTomeAndPrincipe', name: 'サントメ・プリンシペ', keys: ['santomepurinshipe'], capitalName: 'サントメ', capitalKeys: ['santome'], type: 'coast', x: 363, y: 89, neighbors: [], seaNeighbors: ['Nigeria', 'EquatorialGuinea', 'Gabon'], path: 'M367.8 88.8L368.1 88.8ZM362.3 89.2L362.3 88.4L362.9 89.3Z' },
-    { id: 'Gabon', name: 'ガボン', keys: ['gabon'], capitalName: 'リーブルヴィル', capitalKeys: ['ri-buruviru'], type: 'coast', x: 373, y: 105, neighbors: ['EquatorialGuinea', 'Cameroon', 'Congo'], seaNeighbors: [], path: 'M382.7 109.3L364.4 109.6L365.7 96.4L378.8 98.5Z' },
+    { id: 'Gabon', name: 'ガボン', keys: ['gabon'], capitalName: 'リーブルヴィル', capitalKeys: ['ri-buruviru'], type: 'coast', x: 373, y: 105, neighbors: ['EquatorialGuinea', 'Cameroon', 'Congo'], seaNeighbors: ['SaoTomeAndPrincipe', 'Angola'], path: 'M382.7 109.3L364.4 109.6L365.7 96.4L378.8 98.5Z' },
     { id: 'Congo', name: 'コンゴ共和国', keys: ['kongokyowakoku'], capitalName: 'ブラザヴィル', capitalKeys: ['burazaviru'], type: 'coast', x: 381, y: 115, neighbors: ['Gabon', 'Cameroon', 'CentralAfricanRepublic', 'DRC', 'Angola'], seaNeighbors: [], path: 'M364.4 109.6L376.6 114.4L383.0 104.0L397.9 115.0L375.9 122.2Z' },
     { id: 'DRC', name: 'コンゴ民主共和国', keys: ['kongominshukyowakoku'], capitalName: 'キンシャサ', capitalKeys: ['kinshasa'], type: 'coast', x: 396, y: 140, neighbors: ['Congo', 'CentralAfricanRepublic', 'SouthSudan', 'Uganda', 'Rwanda', 'Burundi', 'Tanzania', 'Zambia', 'Angola'], seaNeighbors: [], path: 'M363.4 116.2L376.5 122.2L402.0 114.4L423.7 145.8L389.9 174.6L377.5 152.6L383.3 143.7Z' },
     { id: 'Eritrea', name: 'エリトリア', keys: ['eritoria'], capitalName: 'アスマラ', capitalKeys: ['asumara'], type: 'coast', x: 464, y: 142, neighbors: ['Sudan', 'Ethiopia', 'Djibouti'], seaNeighbors: ['SaudiArabia', 'Yemen'], path: 'M464.4 135.2L466.3 156.2L457.4 139.3ZM467.1 144.3L467.5 145.0L466.6 144.1L467.2 143.5L467.3 144.1Z' },
     { id: 'Djibouti', name: 'ジブチ', keys: ['jibuchi'], capitalName: 'ジブチ', capitalKeys: ['jibuchi'], type: 'coast', x: 463, y: 157, neighbors: ['Eritrea', 'Ethiopia', 'Somalia'], seaNeighbors: ['Yemen'], path: 'M460.3 156.7L466.3 156.2L462.5 159.0Z' },
     { id: 'Ethiopia', name: 'エチオピア', keys: ['echiopia'], capitalName: 'アディスアベバ', capitalKeys: ['adisuabeba'], type: 'land', x: 451, y: 156, neighbors: ['Eritrea', 'Djibouti', 'Somalia', 'Kenya', 'SouthSudan', 'Sudan'], seaNeighbors: [], path: 'M437.1 142.8L461.2 141.1L466.4 175.5L440.9 165.6Z' },
-    { id: 'Somalia', name: 'ソマリア', keys: ['somaria'], capitalName: 'モガディシュ', capitalKeys: ['mogadishu'], type: 'coast', x: 458, y: 175, neighbors: ['Djibouti', 'Ethiopia', 'Kenya'], seaNeighbors: ['Yemen', 'India'], path: 'M435.0 179.7L442.5 170.1L480.4 174.6ZM471.1 174.7L464.4 173.4L461.2 159.2L474.7 171.0Z' },
+    { id: 'Somalia', name: 'ソマリア', keys: ['somaria'], capitalName: 'モガディシュ', capitalKeys: ['mogadishu'], type: 'coast', x: 458, y: 175, neighbors: ['Djibouti', 'Ethiopia', 'Kenya'], seaNeighbors: ['Yemen'], path: 'M435.0 179.7L442.5 170.1L480.4 174.6ZM471.1 174.7L464.4 173.4L461.2 159.2L474.7 171.0Z' },
     { id: 'SouthSudan', name: '南スーダン', keys: ['minamisu-dan'], capitalName: 'ジュバ', capitalKeys: ['juba'], type: 'land', x: 430, y: 137, neighbors: ['Sudan', 'Ethiopia', 'Kenya', 'Uganda', 'DRC', 'CentralAfricanRepublic'], seaNeighbors: [], path: 'M420.6 121.2L446.7 135.5L436.6 152.3L423.7 145.6Z' },
     { id: 'Uganda', name: 'ウガンダ', keys: ['uganda'], capitalName: 'カンパラ', capitalKeys: ['kanpara'], type: 'land', x: 422, y: 153, neighbors: ['SouthSudan', 'Kenya', 'Tanzania', 'Rwanda', 'DRC'], seaNeighbors: [], path: 'M411.4 151.5L431.5 151.6L421.1 161.0Z' },
-    { id: 'Kenya', name: 'ケニア', keys: ['kenia'], capitalName: 'ナイロビ', capitalKeys: ['nairobi'], type: 'coast', x: 432, y: 167, neighbors: ['Ethiopia', 'Somalia', 'Tanzania', 'Uganda', 'SouthSudan'], seaNeighbors: ['Seychelles'], path: 'M436.6 152.3L446.6 170.0L424.8 180.0L421.1 161.0Z' },
+    { id: 'Kenya', name: 'ケニア', keys: ['kenia'], capitalName: 'ナイロビ', capitalKeys: ['nairobi'], type: 'coast', x: 432, y: 167, neighbors: ['Ethiopia', 'Somalia', 'Tanzania', 'Uganda', 'SouthSudan'], seaNeighbors: [], path: 'M436.6 152.3L446.6 170.0L424.8 180.0L421.1 161.0Z' },
     { id: 'Rwanda', name: 'ルワンダ', keys: ['ruwanda'], capitalName: 'キガリ', capitalKeys: ['kigari'], type: 'land', x: 411, y: 153, neighbors: ['Uganda', 'Tanzania', 'Burundi', 'DRC'], seaNeighbors: [], path: 'M413.7 154.7L407.6 152.3L411.3 151.4Z' },
     { id: 'Burundi', name: 'ブルンジ', keys: ['burunji'], capitalName: 'ギテガ', capitalKeys: ['gitega'], type: 'land', x: 408, y: 156, neighbors: ['Rwanda', 'Tanzania', 'DRC'], seaNeighbors: [], path: 'M405.3 156.7L407.8 152.5L411.6 155.7Z' },
     { id: 'Tanzania', name: 'タンザニア', keys: ['tanzania'], capitalName: 'ドドマ', capitalKeys: ['dodoma'], type: 'coast', x: 413, y: 173, neighbors: ['Kenya', 'Mozambique', 'Malawi', 'Zambia', 'DRC', 'Burundi', 'Rwanda', 'Uganda'], seaNeighbors: ['Seychelles', 'Comoros'], path: 'M422.6 183.4L422.1 183.9L422.0 183.0L423.1 182.1L422.6 183.3ZM425.7 181.9L424.5 182.6L425.5 181.8ZM414.0 153.1L424.8 173.4L416.6 193.4L401.1 168.1Z' },
-    { id: 'Seychelles', name: 'セーシェル', keys: ['se-sheru'], capitalName: 'ヴィクトリア', capitalKeys: ['vikutoria'], type: 'coast', x: 457, y: 218, neighbors: [], seaNeighbors: ['Kenya', 'Tanzania', 'Madagascar'], path: 'M457.1 218.3L457.2 217.8ZM458.0 220.4L454.6 219.0L456.0 215.6L459.4 217.0Z' },
-    { id: 'Angola', name: 'アンゴラ', keys: ['angora'], capitalName: 'ルアンダ', capitalKeys: ['ruanda'], type: 'coast', x: 365, y: 143, neighbors: ['DRC', 'Zambia', 'Namibia'], seaNeighbors: ['Congo', 'Brazil'], path: 'M367.8 116.2L363.4 116.2L364.4 114.1ZM369.2 168.3L342.7 140.6L363.0 117.1L383.3 143.7Z' },
+    { id: 'Seychelles', name: 'セーシェル', keys: ['se-sheru'], capitalName: 'ヴィクトリア', capitalKeys: ['vikutoria'], type: 'coast', x: 457, y: 218, neighbors: [], seaNeighbors: ['Tanzania', 'Madagascar', 'Comoros', 'Mauritius'], path: 'M457.1 218.3L457.2 217.8ZM458.0 220.4L454.6 219.0L456.0 215.6L459.4 217.0Z' },
+    { id: 'Angola', name: 'アンゴラ', keys: ['angora'], capitalName: 'ルアンダ', capitalKeys: ['ruanda'], type: 'coast', x: 365, y: 143, neighbors: ['DRC', 'Zambia', 'Namibia'], seaNeighbors: ['Gabon'], path: 'M367.8 116.2L363.4 116.2L364.4 114.1ZM369.2 168.3L342.7 140.6L363.0 117.1L383.3 143.7Z' },
     { id: 'Zambia', name: 'ザンビア', keys: ['zanbia'], capitalName: 'ルサカ', capitalKeys: ['rusaka'], type: 'land', x: 386, y: 170, neighbors: ['DRC', 'Tanzania', 'Malawi', 'Mozambique', 'Zimbabwe', 'Botswana', 'Namibia', 'Angola'], seaNeighbors: [], path: 'M368.9 161.6L381.9 156.0L389.9 174.6L396.8 163.1L403.0 178.1L375.9 176.8Z' },
     { id: 'Malawi', name: 'マラウイ', keys: ['maraui'], capitalName: 'リロングウェ', capitalKeys: ['rironguwe'], type: 'land', x: 400, y: 184, neighbors: ['Tanzania', 'Mozambique', 'Zambia'], seaNeighbors: [], path: 'M403.6 174.2L405.7 179.1L394.3 193.6L395.6 181.5Z' },
     { id: 'Mozambique', name: 'モザンビーク', keys: ['mozanbi-ku'], capitalName: 'マプト', capitalKeys: ['maputo'], type: 'coast', x: 395, y: 195, neighbors: ['Tanzania', 'Malawi', 'Zambia', 'Zimbabwe', 'SouthAfrica', 'Eswatini'], seaNeighbors: ['Madagascar', 'Comoros'], path: 'M372.0 205.6L390.8 188.0L388.2 178.6L394.6 194.0L403.1 182.3L416.6 193.4L409.6 202.1L388.9 197.4L383.5 207.0Z' },
     { id: 'Namibia', name: 'ナミビア', keys: ['namibia'], capitalName: 'ウィントフック', capitalKeys: ['wintofukku'], type: 'coast', x: 349, y: 164, neighbors: ['Angola', 'Zambia', 'Botswana', 'SouthAfrica'], seaNeighbors: [], path: 'M373.1 172.9L362.8 164.3L343.2 183.9L342.7 140.6Z' },
     { id: 'Botswana', name: 'ボツワナ', keys: ['botsuwana'], capitalName: 'ハボローネ', capitalKeys: ['haboro-ne'], type: 'land', x: 363, y: 179, neighbors: ['Namibia', 'Zambia', 'Zimbabwe', 'SouthAfrica'], seaNeighbors: [], path: 'M374.4 190.7L349.5 182.4L362.8 164.3Z' },
     { id: 'Zimbabwe', name: 'ジンバブエ', keys: ['jinbabue'], capitalName: 'ハラレ', capitalKeys: ['harare'], type: 'land', x: 381, y: 186, neighbors: ['Zambia', 'Mozambique', 'SouthAfrica', 'Botswana'], seaNeighbors: [], path: 'M373.1 172.9L386.1 178.8L385.2 194.3L374.4 190.7Z' },
-    { id: 'SouthAfrica', name: '南アフリカ', keys: ['minamiafurika'], capitalName: 'プレトリア', capitalKeys: ['puretoria'], type: 'coast', x: 355, y: 196, neighbors: ['Namibia', 'Botswana', 'Zimbabwe', 'Mozambique', 'Eswatini', 'Lesotho'], seaNeighbors: ['Madagascar', 'Australia'], path: 'M373.4 207.2L351.9 208.9L336.8 198.9L337.9 177.9L374.4 190.7ZM362.9 204.8L362.2 201.7L357.9 201.0L357.7 204.2Z' },
+    { id: 'SouthAfrica', name: '南アフリカ', keys: ['minamiafurika'], capitalName: 'プレトリア', capitalKeys: ['puretoria'], type: 'coast', x: 355, y: 196, neighbors: ['Namibia', 'Botswana', 'Zimbabwe', 'Mozambique', 'Eswatini', 'Lesotho'], seaNeighbors: [], path: 'M373.4 207.2L351.9 208.9L336.8 198.9L337.9 177.9L374.4 190.7ZM362.9 204.8L362.2 201.7L357.9 201.0L357.7 204.2Z' },
     { id: 'Lesotho', name: 'レソト', keys: ['resoto'], capitalName: 'マセル', capitalKeys: ['maseru'], type: 'land', x: 360, y: 203, neighbors: ['SouthAfrica'], seaNeighbors: [], path: 'M357.9 201.0L362.6 201.9L363.0 204.7L357.7 204.2Z' },
     { id: 'Eswatini', name: 'エスワティニ', keys: ['esuwatini'], capitalName: 'ムババーネ', capitalKeys: ['mubaba-ne'], type: 'land', x: 371, y: 204, neighbors: ['Mozambique', 'SouthAfrica'], seaNeighbors: [], path: 'M370.9 206.1L369.9 202.4L372.3 201.9ZM368.9 204.7L370.3 201.3L373.7 202.7L372.3 206.1Z' },
-    { id: 'Madagascar', name: 'マダガスカル', keys: ['madagasukaru'], capitalName: 'アンタナナリボ', capitalKeys: ['antananaribo'], type: 'coast', x: 412, y: 224, neighbors: [], seaNeighbors: ['Mozambique', 'Comoros', 'Seychelles', 'Mauritius', 'Australia'], path: 'M398.4 232.3L410.3 214.5L430.6 217.1L426.8 226.3Z' },
-    { id: 'Comoros', name: 'コモロ', keys: ['komoro'], capitalName: 'モロニ', capitalKeys: ['moroni'], type: 'coast', x: 420, y: 203, neighbors: [], seaNeighbors: ['Mozambique', 'Madagascar', 'Tanzania'], path: 'M421.4 205.7L421.0 206.3L420.8 205.3L421.4 205.6ZM419.7 204.5L419.6 204.2ZM419.8 203.0L420.4 201.6L419.9 203.0ZM417.9 204.5L419.3 201.1L422.7 202.5L421.3 205.9Z' },
-    { id: 'Mauritius', name: 'モーリシャス', keys: ['mo-rishasu'], capitalName: 'ポートルイス', capitalKeys: ['po-toruisu'], type: 'coast', x: 431, y: 253, neighbors: [], seaNeighbors: ['Madagascar'], path: 'M430.3 254.1L429.8 253.1L431.1 253.0L430.5 254.1ZM433.0 254.5L429.6 255.9L428.2 252.5L431.5 251.1Z' },
-    { id: 'Antarctica', name: '南極', keys: ['nankyoku'], capitalName: '南極', capitalKeys: ['nankyoku'], type: 'coast', x: 267, y: 327, neighbors: [], seaNeighbors: ['Chile', 'Argentina', 'SouthAfrica', 'Australia', 'NewZealand'], path: 'M214.7 249.1L215.6 249.3L214.6 249.2ZM205.5 264.5L205.4 280.0L222.2 291.0L222.1 310.4L240.0 310.4L249.6 295.5L242.7 289.4L259.8 270.3L318.3 301.5L319.6 322.4L302.1 320.8L321.7 339.7L318.1 360.7L284.8 382.4L243.4 372.9L252.5 344.6L242.9 334.0L227.3 350.6L204.9 328.8L215.2 292.5L203.4 281.2ZM237.0 303.3L235.8 293.6L240.4 299.2ZM231.6 305.9L232.7 302.6L234.9 305.3ZM212.3 294.9L211.4 292.5L209.9 293.1L210.3 295.2L208.4 295.5L210.2 290.4L204.4 288.7L204.8 286.7L210.7 288.9L213.7 292.5ZM201.6 312.5L202.9 313.2L200.2 318.4ZM206.8 333.4L205.2 335.4L205.0 333.4ZM207.1 335.6L206.2 338.4L204.7 338.4ZM233.1 345.4L233.9 348.7L232.6 348.5ZM248.6 358.1L247.2 357.4L249.0 356.7ZM244.1 295.1L242.7 295.5L243.1 294.7L244.0 295.1ZM229.1 306.1L227.5 305.6L227.3 302.2ZM206.1 266.8L207.0 266.7L206.3 267.8L205.6 267.3L206.0 266.6ZM207.1 263.0L207.7 263.1L206.3 264.1L207.0 262.9ZM202.5 262.2L202.4 263.5L201.9 263.6L202.3 262.6ZM201.9 272.3L202.0 273.5L201.3 273.7L201.6 272.2ZM202.5 271.4L202.2 271.9L201.7 270.9L202.3 270.6L202.5 271.3ZM203.8 282.3L203.7 283.5L202.9 283.2L202.1 280.6L203.7 282.2ZM206.9 292.5L206.5 295.4L206.0 294.9L206.6 292.6ZM204.0 292.1L205.1 292.7L204.3 293.3L203.9 292.2ZM212.3 297.0L213.4 297.9L211.5 298.2L211.1 297.3L212.1 296.7ZM206.0 309.6L204.2 309.5L204.4 308.8L205.9 309.4ZM248.5 355.9L249.5 356.1L248.5 356.0ZM319.7 359.3L320.7 359.1L319.9 359.8ZM231.3 305.3L229.6 304.8L230.4 304.3L231.3 305.2ZM212.6 282.1L211.2 281.4L212.6 282.0ZM200.9 266.0L201.7 265.4L200.6 266.6L200.6 265.9ZM237.0 342.1L237.9 343.4L237.0 342.2ZM310.8 325.0L311.9 324.7L310.9 325.0ZM266.8 271.3L266.3 272.3L265.9 270.8L266.6 271.0ZM250.6 280.1L249.4 279.1L250.5 278.1Z' }
+    { id: 'Madagascar', name: 'マダガスカル', keys: ['madagasukaru'], capitalName: 'アンタナナリボ', capitalKeys: ['antananaribo'], type: 'coast', x: 412, y: 224, neighbors: [], seaNeighbors: ['Seychelles', 'Mozambique', 'Comoros', 'Mauritius'], path: 'M398.4 232.3L410.3 214.5L430.6 217.1L426.8 226.3Z' },
+    { id: 'Comoros', name: 'コモロ', keys: ['komoro'], capitalName: 'モロニ', capitalKeys: ['moroni'], type: 'coast', x: 420, y: 203, neighbors: [], seaNeighbors: ['Tanzania', 'Seychelles', 'Mozambique', 'Madagascar'], path: 'M421.4 205.7L421.0 206.3L420.8 205.3L421.4 205.6ZM419.7 204.5L419.6 204.2ZM419.8 203.0L420.4 201.6L419.9 203.0ZM417.9 204.5L419.3 201.1L422.7 202.5L421.3 205.9Z' },
+    { id: 'Mauritius', name: 'モーリシャス', keys: ['mo-rishasu'], capitalName: 'ポートルイス', capitalKeys: ['po-toruisu'], type: 'coast', x: 431, y: 253, neighbors: [], seaNeighbors: ['Seychelles', 'Madagascar'], path: 'M430.3 254.1L429.8 253.1L431.1 253.0L430.5 254.1ZM433.0 254.5L429.6 255.9L428.2 252.5L431.5 251.1Z' },
+    { id: 'Antarctica', name: '南極', keys: ['nankyoku'], capitalName: '南極', capitalKeys: ['nankyoku'], type: 'coast', x: 267, y: 327, neighbors: [], seaNeighbors: ['Chile'], path: 'M214.7 249.1L215.6 249.3L214.6 249.2ZM205.5 264.5L205.4 280.0L222.2 291.0L222.1 310.4L240.0 310.4L249.6 295.5L242.7 289.4L259.8 270.3L318.3 301.5L319.6 322.4L302.1 320.8L321.7 339.7L318.1 360.7L284.8 382.4L243.4 372.9L252.5 344.6L242.9 334.0L227.3 350.6L204.9 328.8L215.2 292.5L203.4 281.2ZM237.0 303.3L235.8 293.6L240.4 299.2ZM231.6 305.9L232.7 302.6L234.9 305.3ZM212.3 294.9L211.4 292.5L209.9 293.1L210.3 295.2L208.4 295.5L210.2 290.4L204.4 288.7L204.8 286.7L210.7 288.9L213.7 292.5ZM201.6 312.5L202.9 313.2L200.2 318.4ZM206.8 333.4L205.2 335.4L205.0 333.4ZM207.1 335.6L206.2 338.4L204.7 338.4ZM233.1 345.4L233.9 348.7L232.6 348.5ZM248.6 358.1L247.2 357.4L249.0 356.7ZM244.1 295.1L242.7 295.5L243.1 294.7L244.0 295.1ZM229.1 306.1L227.5 305.6L227.3 302.2ZM206.1 266.8L207.0 266.7L206.3 267.8L205.6 267.3L206.0 266.6ZM207.1 263.0L207.7 263.1L206.3 264.1L207.0 262.9ZM202.5 262.2L202.4 263.5L201.9 263.6L202.3 262.6ZM201.9 272.3L202.0 273.5L201.3 273.7L201.6 272.2ZM202.5 271.4L202.2 271.9L201.7 270.9L202.3 270.6L202.5 271.3ZM203.8 282.3L203.7 283.5L202.9 283.2L202.1 280.6L203.7 282.2ZM206.9 292.5L206.5 295.4L206.0 294.9L206.6 292.6ZM204.0 292.1L205.1 292.7L204.3 293.3L203.9 292.2ZM212.3 297.0L213.4 297.9L211.5 298.2L211.1 297.3L212.1 296.7ZM206.0 309.6L204.2 309.5L204.4 308.8L205.9 309.4ZM248.5 355.9L249.5 356.1L248.5 356.0ZM319.7 359.3L320.7 359.1L319.9 359.8ZM231.3 305.3L229.6 304.8L230.4 304.3L231.3 305.2ZM212.6 282.1L211.2 281.4L212.6 282.0ZM200.9 266.0L201.7 265.4L200.6 266.6L200.6 265.9ZM237.0 342.1L237.9 343.4L237.0 342.2ZM310.8 325.0L311.9 324.7L310.9 325.0ZM266.8 271.3L266.3 272.3L265.9 270.8L266.6 271.0ZM250.6 280.1L249.4 279.1L250.5 278.1Z' }
 ];
 </script>
 <script>
@@ -743,6 +751,340 @@ const STAPLE_OF = {
   Mozambique:'cassava', Namibia:'millet', Botswana:'sorghum', Zimbabwe:'corn', SouthAfrica:'corn',
   Lesotho:'corn', Eswatini:'corn', Madagascar:'rice', Comoros:'cassava', Mauritius:'rice',
   Antarctica:'potato',
+};
+// 海路距離データ（WTW-sea-distances.csv 由来。北極海航路なし、陸路隣接ペアは0）
+// SEA_DIST_IDS の順で上三角行列を、1組=36進数3桁（km）で詰めたもの。'zzz'=海路なし（カスピ海から外洋など）。
+const SEA_DIST_IDS = ["USA", "Canada", "Greenland", "Mexico", "Cuba", "Panama", "Colombia", "Venezuela", "Guyana", "Suriname", "Ecuador", "Peru", "Brazil", "Chile", "Argentina", "Uruguay", "Iceland", "UK", "Ireland", "Norway", "Sweden", "Finland", "Denmark", "Portugal", "Spain", "France", "Monaco", "Belgium", "Netherlands", "Germany", "Italy", "Malta", "Poland", "Slovenia", "Croatia", "Bosnia", "Montenegro", "Albania", "Greece", "Romania", "Bulgaria", "Ukraine", "Estonia", "Latvia", "Lithuania", "Cyprus", "Russia", "Siberia", "Karafuto", "Kamchatka", "Turkey", "Georgia", "Azerbaijan", "Syria", "Lebanon", "Israel", "Iraq", "Iran", "SaudiArabia", "Yemen", "Oman", "UAE", "Qatar", "Bahrain", "Kuwait", "Kazakhstan", "Turkmenistan", "Pakistan", "India", "Bangladesh", "SriLanka", "Maldives", "China", "NorthKorea", "SouthKorea", "Japan", "Taiwan", "Vietnam", "Cambodia", "Thailand", "Myanmar", "Malaysia", "Singapore", "Brunei", "Philippines", "Indonesia", "TimorLeste", "Australia", "NewZealand", "PapuaNewGuinea", "SolomonIslands", "Fiji", "Palau", "Micronesia", "MarshallIslands", "Egypt", "Libya", "Tunisia", "Algeria", "Morocco", "Sudan", "Mauritania", "Senegal", "Gambia", "CapeVerde", "GuineaBissau", "Guinea", "SierraLeone", "Liberia", "IvoryCoast", "Ghana", "Togo", "Benin", "Nigeria", "Cameroon", "EquatorialGuinea", "SaoTomeAndPrincipe", "Gabon", "Congo", "DRC", "Eritrea", "Djibouti", "Somalia", "Kenya", "Tanzania", "Seychelles", "Angola", "Mozambique", "Namibia", "SouthAfrica", "Madagascar", "Comoros", "Mauritius", "Antarctica"];
+const SEA_DIST_PACKED =
+  '00029t00002h1fh15a1ih2cv2ns3fw4fp32h61284x7tl37s3fr3jj49s4ov5jd4kc2fe3n13u95ex4br4dm4nn5ae5oo5106qr6cv6cv6av66f65n7l87g5' +
+  '7pz5gg5c25b470i5a30051pw0kh6sk845zzz78v79i79oe5jd01du4d2scybdcddsgduye3wzzzzzzcof9pnayxakdb0i3vf2t72yl1u348q5k96jk6mj6vl' +
+  '5qzaj163j4iw4e75ys4yn5hv3k13nx3jp4d72it1ig6no5t65974h744vems48u4jt4p23yf4rz4zj5735fv5vi6a26pi6r06tg7927747797f27r37x9e1j' +
+  'dztd9idagcqxc7l7vwb2h89e96wbukcn1bl381r08h1lp21u37m2rz2dj30439b4zb5z43ir7kh8827wp1uf2472a82wz3cc46t37s1km2os2ol4hj35p37l' +
+  '3ba4cz4r93og5tc5fh5fh5dh5905886nu6iq6sk43w3zi3yk6343xk2v74l83dm5v576qzzz6bg6c46c9gv3fvxfiuehgex3g1lgi0gkigtgzzzzzzfuycw6' +
+  'e5gdqwe716qr5ok5tx4pf7428fl9ew9hw9qy8pwdpk8yw7e87vs95b8lx8u278372d6xc7gz66w58k5q94vr4bs3js386fs83em3q33vq37k3ys46f4dz4ms' +
+  '52f5h05wg5xx60e6fz6e16e66m06y0746f6zf5acyhcr8c7pcf772uaj97gc8k6bbdc3tcgf9qd4l93y551n4l14394m04psfpzeei4sjaiy9138pq06m146' +
+  '1f31471uq2p71q61uv2aw1zo4a21zg1uu1tz45j4jt26u5lw58058056051k50s6gd6ba6l42mb2hw2gz5vn2fyn5snrbo8d5np6zazzz64064n64thhdgi7' +
+  'g54f3qfjdgnuh4ah6rhfqzzzzzzgj3fqehp8g09f63lgompwmaxllvlikld2loghdyhc7hghhypkv1jwngxgibygiigivjosjfji8qjsekl1kmg5it4ob44c' +
+  '3cc329geh3ra46s4fe3ws4jq4s34zn58m5o962u6i96jr6m771t6zv70077t7ju7q0ft9frjdkqddictzd1h7oob5i82696gbxmcq3d2oajf04a0xf0n91kv' +
+  '2ow2zs12b1wa3eo3mz6q48815j85r75uy6l770b7us6vr4jc5g965o7hm6n66p26z37d27rc7cg8tf8fk8fk8dk89388b9nx9it9sn7rw7ni7mk9377lj4t0' +
+  '6fn5bf8v8a6tzzz9bj9c79cci2zh3sgqpfpbg4yh9ghpvhsdi1bzzzzzzh4pe85fhff2vfiz8kg7i87nm6iz8xra9ab8lbbkbkma87f1jaqs9648x7aha8xl' +
+  '77y7wu7946jb8v76vt60a8qc7vu7bv6jp5meh035m65sd5w252f5yc65d6cx6lk7177fs7v87wp7z68er8ct8cz8ks8ws92ygeugd5e6cdz4dfkdn291mbr4' +
+  '9f4a1mcj8dbodoa7420vl0kv0rv1p7204e7ccvv2et90c7ih7744vn52e5595x26bw76d67c3pp4ir5fe6mt5x35yy6906i96wj6o07ym7kr7kr7ir7ea7di' +
+  '8t48o08xu73h6z26y588e6x4me0n5vmpq80f9c0zzz8gq8he8hjh21g2vfpseoef41g8igoygrfh0ezzzzzzg3sfb2h9wfkxeqskyrm7zlt0l3yl0mkv5l6j' +
+  'gymgwvh15hjdkd4jeqgi4hv0fsyf08im5hwwgq3jahjh8j3u7vj7116h25ou4jzfz64jr4q74tx40a4w75385ar5jf5z26dm6t26uk6x07cm7ao7at7im7un' +
+  '80tfdxfc7d5ecy6cencm57zhaq78cz90pbiacarcnd90s0000q31ur25o0i60wj2kk2ns5vo7el5yi62462p6yd7ck8717804j359r6bn7fb6tt6vp75q7ar' +
+  '7p17oo8r48d98d98b986s8609lm9gi9qd8447zq7ys90w7xs8j6a5n91l8sxa4jzzz99899w9a1h9igacfx9evvfbigfzgwfgywh7vzzzzzzgb8fijhhdfse' +
+  'ey8cacb85bdia8vcnndz6eyhf1hfajdh8hque11cqmbwuddaaup8l8ar29rz8rjc1m9q58ww8o17tj79k6ha5a7g6m59h55r56y4jw5955f85ms5ve6b16pm' +
+  '75276j7907ol7mn7mt7um86n8ctflefjodcvd5ncm4ctm8bgaxo8md985bprci8cut6b700015w1gt0000ii1vp29r5ho6pp5fr5j15j06fc6tj7o06oz3xk' +
+  '4my5rg6te69u6bp6lq6ov73475n8577rc7rc7pc7kv7k38zp8um94g7l47gp7fs8ez7er8sqaf89b68719imzzz8nc8nz8o5gkmflgf8de6zemmfr4g7jga1' +
+  'gizzzzzzzfmdetngsif3ie9dcjxbhqbn3aigcx8e8rf58f68fh9dlqh1ze5kczsbyndbpaqh8efarh9qa8pccaz9uh93h82577n6nn5vc4mvfhr4lr4i04j6' +
+  '3w84kd4qd4xw56j5m660q6g66ho6k46zq6xs6xx75q7hr7nxewieutco0cgrbx8c4q7mka8s7xh8jab0wbtcc5y5x60000b2cnnbc60t77gn5yr5nf4x14xm' +
+  '4wo5ui68n7346443973x554j64l5n55p15z26026ec6ks7gf72j72j70j6w36vb8aw85t8fn7086vu6uw7q66tvkualm5l617i88ttzzz7yj7z67zcficej5' +
+  'e62d4pdkceotf59f7qfgpzzzzzzek2drdfq7e18d72jf2ko9k9bjk9jgxjbgjmufexfd6fhffzoitfhv0eyfgbae99dgjh2ggd7f6ehqrhxihk47dc6iu5yv' +
+  '56j3vtefg3ta3pa3pz33z3pn3t73x24554ks4zd5et5ga5ir5yc5we5wk64d6ge6mkdu8dsiblpbehauyb2g6l796h6v67gz9ylar2b3n7h3000cc5b0o0hl' +
+  '7555na5bx5es5ag55a67f6lg7fx6c03fn3u25bo6545uw5ws66t60l6ev6xk7gy7327327126wm6vu8bf86c8g67d178m77p7qp76okitlaokuk7ir8uczzz' +
+  '7z27zp7zvf6ue7odulct7d8uedbetrew8f57zzzzzze8ldfvfepdpqcvlj3kkcsjxtj8rj5gizyjbcf3ff1of5yfo6ihxhjjemyfztdxrd51gqzg1peuwhfa' +
+  'hm1h8n7dv6jd5ze56y3rae3z3o93k13kr2yw3kc3nu3r13v649w4oh53x55e57v5ng5li5ln5th65h6bndiqdh0ba7b2zajgaqy6ab8v06jp75i9n3afkas6' +
+  '75lc1capv0006uc5cg5145h755r52067o6h57bm66x3gv3ly5655xv5pt5rp61q5tb67l6ta79o6vt6vt6tt6pc6ok8467z288x78q74c73e7jg72dk7zkzu' +
+  'kjq7bh8n3zzz7rs7sg7slew1dwudjrciecy1e2ieiyelfeuezzzzzzdxrd52f3wdexckrisrk1yjn0ixyiumip5j0jesmeqvev4fddi74h8pec4fozdmycu8' +
+  'gg5fqwek3h4ghb7gxt76l6c35s44zo3iodt53fa3ax3bo2pv3b63en3hs3lv3z84dt4t94uq4x75cs5au5b05it5uu60xd7wd67azeas6a8nag55zn8k668v' +
+  '6uo9caa4rahc6us00073r1t150y6xtg3cffyffygisgp5hjngexdmddcxfczfn6fxufzpg9qfimfwwh1agyzgl4gl4gj3gengdvhtghodhy7hgqhcchbeh8q' +
+  'had8429q78mhh0sicdzzzhh3hhqhhwht8gu1ggyffkfv7gzphg4himhrkzzzzzzguyfxfh6pg15f7ebuoashaxu9ssc7zdjiec2ed2eo3cskgqtdcec6uaz1' +
+  'cbb9s27hz9qw8pz7pebi191b8acgvwg1efhfeovcvngqccffc45c6zc2bc0ybylbtvbqtbr7c0kcarcbzcdcceubxxc3ic0vbz8bxfg53g3edwldpdd5tddb' +
+  'b31bhdaiya97c32d1xczx5gg5sa0003ph5mcerve4ge4hf7bfdog86f3gcavc1ge1ieboemdeo8ey9e75elffptfnif9mf9mf7mf36f2eghzgcwgmqg59g0v' +
+  'fzxfx9fyw95farw9nufpbh0wzzzg5mg69g6fghqfikf5he43ejqfo8g4ng75gg3zzzzzzfjhenagdhepodvxcwlbuebzrav4d9welffh1fi1fqpdxjg7tehd' +
+  'dbqbuod089yr7n9ago9eo8cecmxa6a9fbfkfepxe5ydddbk6fevb3yasoaviaquaphan4aieafcafqap3azab0ib1vb3damfas1apeanralyetmerxcl4cdv' +
+  'bucc1u9rka5w97g8xqarlbqgbog44z1ur0b70005fg4ov4pb5rk5xy6sf5nq2v22ln4lr4vz56m58i5ij4rg55q6a267t5ty5ty5rx5nh5mp72a6x77716pj' +
+  '6l56k76hk6j6faeg29fm569m7l7zzz6px6qk6qqbpcaq5ad29bo9rbavtbc9beqbnozzzzzzar29ycbx7a889e2fhlgieg2xe6ifjgfdzfpdblxbk5bofc6o' +
+  'evydxkb5fcef9gc7wnbikatb9midtbcdmc0864q5a84q93xo24kamg1oj1f51g61b61f21ib1kt1on1xs2cd2rt2ta2vr3bc31f31l39f3l63r4a179zi7sp' +
+  '7lh71x79f3c95dh3b73pm65l6y17an2bm0001oeawca8ya8xbbvbi9ccqb818fp86aa64agoaqxastb2uac4aqebudbshbembembcmb85b7dcmzchvcrqc9u' +
+  'c5fc4ic29c3haplcbtb80buad5wzzzcalcb9cbeculbvebibagyawlc12chicjzcsyzzzzzzbwbb0scr9b3da9kdmjde5djibondefdlne3ac1cc4zc3vcm3' +
+  'd3mc1ha1lb5l78t5l396h8em77abo19xe9i9bpeauwaax9id7p8brp7946xw70p6vu6uq6sf6nq6m96nt6y779j7as7cc7ek6xm73770v6z96xgb6gb4r8xy' +
+  '8qq8778ep63j6iq5ju5ab74s83b82g0l90009eg8r38r29u0a0dauv9q56xw6oh8o88yx9929ax9ky8ud98naciaaq9wv9wv9uv9qe9pmb58b05b9zaryank' +
+  'ammakialld7ldzgdjcacjbo5zzzasvatiatncqkbrebebacxaskbx1cdhcfycoxzzzzzzbsaax3cnuazua60dvfefle04c3pdoqdrte9gbyrc2fc1acjjd9s' +
+  'c7na7rbaw7e55u39fz8qi7jpbu7aat9xfa7o9d58t680m67ibno5rf5g85j15e35d35as56356l5bx5oi61x63a65a6fa5y763766266y663b2gb0q8tx8mp' +
+  '8368ao5k26ep5b356570x7za7z90mb9348fq8fp9in9p1aji9et6mj6d58cw8nk8xp8zl99m8j18xba159ze9li9li9ji9f29eaatvaosaymagmac7abaa95' +
+  'aa9f4gfwbfg7a17bcszzzahiai5aibctrbulbhiag4avrc08cgocj5cs4zzzzzzbvib2sd1mbcnaiififgcgfwze0kfkafetfq7cnfcohcpyd86ewsdydbw7' +
+  'cgn9ae7qobcmanc9gkdqic7obua9wb91t8hu7p95w5bqw5g254v57o52r51q4zf4uq4v850u5dk5r55sj5uk65b5o75t55wd5xm5wvb5nb3x8x48pw86d8dv' +
+  '5bo6hx5475227a082h8f227p0ia0s80st1dh27y18x1wt1rn1go3t61gf1c31ck3on42x1pl5504r54r54p44ko4jw5zh5ue64825120n1zp5er1yon0gnlz' +
+  'oar56t6iezzz5n45nr5nxhc1gcvfzseyefe1giigyyh1fhaezzzzzzgdsfl2hjwfuxf0slbcmkkm5llgjld8l7qlj5h8mh6vhb5htdkppjrbgs4i6ngd6gw8' +
+  'jjgjswim3jn2kfpkzt51x47f3ng2vg2ldg953ln4154a33zd4ee4mr4ub53a5ix5xi6cy6ef6gw6wh6uj6up72i7ei7kofnxfm7dfed86concw57jcb077wu' +
+  '914bsackrcxdaws00007h0lh1fy0ex0pn0hx00x2m902702p09u2hq2w00xl3y33k73k73i73dr3cz4sk4nh4xb1d118n17p47u16om2kmo3ncv3zw5bhzzz' +
+  '4g74gu4h0ge5fezf1we0ieg5fkng12g3kgcizzzzzzffwen6gm1ex1e2wkdhlmol7qkiokfck9vkl9gaqg8zgd9gvijruitffu9h8rffag8tillj5hhypip6' +
+  'jhtkcf3v030i2gj1oj1egfba2nq3393c73543gj3ow3wf45f4l24zm5f25gk5j05yl5wo5wt64m6gn6mteq1eocchjcaabqrby96lga2b6yy838aufbmvbzh' +
+  'a5l0ui18i22z13z0sq0mz09z2p70p70r31142ko2yx1kn4113n53n53l53gp3fw4vi4qf5092031vp1ur4as1tqm49mpsnek42u5efzzz4j54js4jygfufgo' +
+  'f3le27ehufmbg2rg58ge7zzzzzzfhleovgnpeyqe4lkf5lodl9fkkdkh1kbjkmygcfgaogeygx6jtiiv4fvxhagfgzg8uin9j5ihypiqvjjikcf3xy33g2jh' +
+  '1rh1hdfcz2pg34y3dw3673i73qk3y44734mq51b5gr5i85kp60a5yc5yi66b6ic6oierqeq0cj7cbzbsgbzy6n5a4070n84xaw3bokc16a6s0000y80351ra' +
+  '1iq0ll3nx0kp0cg07r3jd3xn0fv4zq4lv4lv4jv4fe4em5u85p45yy0vb0qx0pz59i000n4onq8of051j6d4zzz5hu5ii5inhgagh3g40f2mfi9gmrh36h5o' +
+  'hemzzzzzzgi0fpaho5fz6f50lflmosm9ulkslhglbzlndhcvhb3hfdhxmktyjvjgwdiavghehbojnpk8cj1jjrakjxlf94wn4253i62q62g3gde3pr4594eb' +
+  '47i4in4r04yj57j5n661q6h66io6l470p6ys6yx76q7ir7oxfs5fqgdjndcfcsvd0d7nkb4f81295cbwjcozd1lb7t0000051xo1p40r23ua0q40hq0213pr' +
+  '44002k5644s84s84q84ls4kz60l5vi65c03k02z04v5fv05hnb2nwlold57x6jizzz5o85ov5p1hmngnhgaef90fongt4h9khc1hl0zzzzzzgoefvohuig5j' +
+  'fbdllymv6mg7lr5lnulicltrhj8hhhhlri3zl0bk1xh2qih9gnshi1ju2kepj7wjxokqblln53148j3ok2wk2mggjr3w44bn4ko4dv4p04xd54x5dw5tj684' +
+  '6nk6p16ri77375575a7d47p47vafyjfwtdq0discz9d6r7tybat87g9bqc2wcvdd7zbe70i12s52jl1lj4or1kl1c70lk4k84yi0fl60l5mq5mq5kp5g95fh' +
+  '6v26pz6zt01805q0br6ac000o5jor2pfu62e7dzzzz6ip6jc6jiih4hhyh4vg3hgj4hnli41i6iifhzzzzzzhivgq5iozh00g5vmggnpnnapmlnmibmctmo8' +
+  'idpibyig8iygluskwehx8jbqhi9icjkojl97k2eks5lksmg45xi5304j13r13gyhe94ql5645f658d5jh5ru5ze68d6o072l7i17ji7lz81k7zm7zs87l8jm' +
+  '8psgt0graekhed9dtqe188ofc5a91xa67cxddpue2gc8o1ng1ew0gi3k20fk05m0003fj3ts02n4vw4i04i04g04bk4ar5qd5la5v40f50ar09i55n07sn0u' +
+  'nmdob54xp69azzz5e05en5ethcfgd9g06eysfefgiwgzch1thaszzzzzzge5flghkafvbf15lbqmkym5zlgxldml84ljjh90h79hbjhtrkq3jrpgsii71gdk' +
+  'h7tjjuk4hixojngkg3lbf4st3yb3eb2mc2c8g9j3lw41f4ag43n4es4n54up53o5jb5xw6dc6et6ha6wv6ux6v272w7ew7l2fobfmldfsd8kcp1cwj7jqb0l' +
+  '7x891ibsocl5cxrb3z0000l61c316c1871i917k1lt29s2nx2a12a128123l22s3ie3db3n52p82ku2jw2xo2ivk6tksclh42pq41bzzz36136o36ueiedj8' +
+  'd65c4rckedove5be7segrzzzzzzdk4crfeq9d1ac74ihpjqxjbyimwijkie3ipheezed8ehhezqhw2gxodyhfczdjjef8gpthbwg53gtfhm2iiu2ku1qc16d' +
+  '0ed04hdfi0rz17i1gf1aa1kr1t420o29n2pa33v3ja3ks3n842u40w41148u4kv4r1cuacskalraej9v0a2i4pp86j53767g8yn9r4a3p8a00000a70xs0zn' +
+  '19p0800rr2181tu1fz1fz1dz19i18q2oc2j82t22go2ca2bc23m2abjxzkjil8a1vn378zzz2by2cm2cre9kdaecxbbvxcbkdg1dwhdyye7xzzzzzzdbacil' +
+  'ehfcsgbyai8vji3j34ie2iari59igoe65e4ee8oeqwhn8goudpnf46dape5tggzh2hfvogklhd8i9f1qr0wb0d200l000d6o0jk0z317l10v1bx1ka1ru20t' +
+  '2gg2v13ah3by3ef3u03s23s74004c14i7clgcjqacxa5p9m69to4gv7xq4ud5yn8pt9ia9uw80m00000001j0b90000k61371m918e18e16e11x1152gr2bn' +
+  '2lh1in1e91db1w11calyimk2n8u1o22znzzz24d251256ga4faxexudwgec3fglfx1fzig8gzzzzzzfbuej4ghzet0dyuk9fliml3okemkbak5tkh7g6pg4x' +
+  'g97grgjnsipefq7h4pfb8g5vihjj2jhvqil5jdrk9h1j60qx0co0da0quf782j92ys38531l3ch3ku3sd41d4h04vk5b05ci5ey5uk5sm5sr60k6cl6irelz' +
+  'ekacdhc69bmpbu76he9y96uw7z6aqdbiubvfa1q32y34u3ev0070w646f1y91ke1ke1ie1dx1d52sr2nn2xi4lv4hh4gj2812ymm72mslnhd2023bozzz2gd' +
+  '2h12h6ginfjhf6ee50eknfp5g5kg82gh0zzzzzzfkeerogqjf1je7ekhzlr6lc8kn6kjukedkprgf8gdhghrh00jwcixxfyrhd9fjsgg1iq3jcpi5witojmb' +
+  'kjn1v710q0ji0j50z6ffs2rt37c3gp3av3l13te40x49x4pk5445jk5l25ni63361661b6946l56rbeujesucm1cesbv9c2r6pya6t73g87qayxbrdc3zaaa' +
+  '0000ab2yf3cp1294es40x40x3yw3ug3to5995465e01hp1db1cd4oj1bcmjqn59nu14gl5s6zzz4ww4xj4xpgvbfw5fj2ehoexbg1sgi8gkpgtozzzzzzfx2' +
+  'f4ch36fe7ek2kunm3ulowkzukwikr0l2fgrwgq5gufhcnk90jalgbfhpxfwggqqj2qjneiglj6cjyzkub4bp3h72x82581v5fsg34s3kb3td3mk3xo4614dl' +
+  '4mk5275gs5w85xp6066fr6dt6dz6ls6xt73zf77f5hcyocrgc7xcff72majh7g48kebbkc41cgnamv00030a3ek0tu4gn42s42s40s3wb3vj5b55625fw19b' +
+  '14x13z4qf12ymlmn75nvx4ig5u2zzz4ys4zf4zkgx7fy1fkyejkez7g3ogk4gmlgvkzzzzzzfyxf68h52fg3elxkwim5qlqrl1pkydkswl4agtsgs1gwbhej' +
+  'kavjchgdahrsfycgslj4mjp9iigj88k0vkw64dl3j22z32741x0fub36o3m63v83of3zk47x4fh4og5435io5y35zl6216hn6fp6fu6nn6zo75uf93f7dd0k' +
+  'ctcc9tchb74ialc7i08m9bdgc5xciiaor3ac3ol0004qp4ct4ct4at46d45k5l65g35px0io0ea0d350g0b0mvnnh6o5y4si643zzz58t59g59mh78g82fuz' +
+  'etlf98gdpgu5gwmh5lzzzzzzg8yfg9hf3fq4evyl6jmfrm0slbql8fl2xlech3th22h6chokkkwjmignbi1ug8dh2mjenjzaishji9kawl684nm3t43942h5' +
+  '271g4c3gp3w84593yg49l4hy4pi4yh5e45sp68569m6c36ro6pq6pv6xp79p7fvfj4fhedald3dcjucrc7ejave7s18wbbnhcfycskays02a41v00000c03k' +
+  '02y02102v1ps1kp1uj4hc4cx4c01531vnm2jmo2ncu0x428pzzz1df1e21e8ge4feyf1ve0heg4fklg11g3igchzzzzzzffuen5glzex0e2ukdflmnl7okim' +
+  'kfbk9tkl7gapg8ygd8gvgjrsitefu7h8pff9gbiiljj86i1dip5jhskf30th06d01y04u0tmfb82na32s3c536b3gh3ou3we45d4l04zl5f05gi5iy5yk5wm' +
+  '5wr64k6gl6mreq0eoachhca9bqqby86lfa296yx837audbmubzfa5q4g51100n50n50l50go0fw1tx1ou1yo4vl4r74q91971zsmgsn2cnr41192cuzzz1hk' +
+  '1i71idgseft7fg4eeqeuefyvgfbghsgqqzzzzzzfu4f1fh09fbaeh4krpm0wllykwwktkko3kzhgozgn7grhh9qk62j7og8hhmzftjgpsiztjmgifnj3fjw2' +
+  'ktd0wb08e06r0f517vfpi31j3h23qf3kl3ur4344an4jn4za5du5ta5us5x86cu6aw6b16iu6uv711f49f2kcvrcojc50cch6zoagj7d68hgb8nc14cdpak0' +
+  '5i854d54d52d4xw4x46cq67m6hg09u04j0335s0000nn6o8qoxi5k16vmzzz60c610615hysgzlgmifl4g0rh59hloho6hx4zzzzzzh0ig7si6nghofnily3' +
+  'n7amscm3alzyluhm5vhvdhtlhxvig4lcgke1hevitdgzwhu6k67kqujk1k9sl2flxr5f54kn40o38o2ylgvw4894nr4wt4q051559i5h15q165o6k86zo716' +
+  '73m7j77ha7hf7p881987fgang8ye25duxdbddiv862bmx8jk9nucf1d7hdk3bqb0000el0g90j10mt2c42712gv5xo5ta5sc1re2hzniwo4fot71jf2v1zzz' +
+  '1zr20e20khuhgvagi7fgufwhh0yhhehjvhsuzzzzzzgw7g3ii2cgddfj7ltsn30mo1lyzlvnlq6m1khr2hpbhtkibtl85k9rhakip2gvmhrvk1wkojjhqk5i' +
+  'ky5lvg1g318o18v1h829ygrl43n4j54si4mo4wu5575cq5lq61d6fx6vd6wv6zb7ex7cz7d47kx7wy834g6cg4ndxudqmd73del81rbim8f99jjcaqd37dfs' +
+  'bm300000002s08c1y81t522z5jt5ff5eh1di243n50nqkofc15k2h5zzz1lv1mi1mohgmghfg4cf2yfilgn3h3ih60heyzzzzzzgicfpmhohfzif5clfxmp4' +
+  'ma6ll4lhslcblnphd7hbfhfphxykuajvvgwpib7ghqhdzjo1kanj3vjrmkk9lhl1270ut0uz13d1w3gdq3pr45a4en48t4iz4rc4yv57v5ni6226hi6j06lg' +
+  '7116z46z97727j37p9fshfqsdjzdcrct7d0p7nwb4r81e95obwvcpbd1xb8800002s08c1y81t522z5jt5ff5eh1di243n50nqkofc15k2h5zzz1lv1mi1mo' +
+  'hgmghfg4cf2yfilgn3h3ih60heyzzzzzzgicfpmhohfzif5clfxmp4ma6ll4lhslcblnphd7hbfhfphxykuajvvgwpib7ghqhdzjo1kanj3vjrmkk9lhl127' +
+  '0ut0uz13d1w3gdq3pr45a4en48t4iz4rc4yv57v5ni6226hi6j06lg7116z46z97727j37p9fshfqsdjzdcrct7d0p7nwb4r81e95obwvcpbd1xb8800005w' +
+  '1vr1qo20i5ht5df5ch1b221mn30nojodb1332eozzz1je1k11k7helgffg2cf0yfglgl3h1ih40hcyzzzzzzggcfnmhmhfxhf3cldxmn4m86lj4lfslabllp' +
+  'hb6h9fhdphvyksajtvgupi97gfqhbzjm1k8nj1ujpmki9lfl0zq0sc0sz11d1u3gbq3nr43a4cn46s4gz4pc4wv55v5li6026fi6h06jg6z16x46x97527h3' +
+  '7n9fqhfosdhzdaqcr7cyp7lwb2r7ze93obuvcnbczxb680001oh1je1t85dc58y58013s1ucmyknk3o8v0vt27ezzz1c41cr1cxha5gayfxvewifc5ggmgx2' +
+  'gzjh8izzzzzzgbvfj6hi0ft1eyvl9gmiom3plenlbbl5ulh8h6qh4zh98hrhkntjpfgq8i4qgbah7jjhkk47ixejl6kdtlb40sg0l20oj0ww1pmg793jb3yt' +
+  '48642c4ci4kv4se51e5h15vl6b16cj6ez6ul6sn6ss70l7cm7isfm1fkbddid6acmrcu97hfaya7ux8z7bqecivcvgb1r0ho0cl0mf5ck5865780a70njmxr' +
+  'njbo8300010lzzz0ht0js0k1h9dga6fx3evpfbcgfugwagyrh7pzzzzzzgb3fiehh8fs9ey3l8omhvm2xldvlajl52lggh5yh46h8ghqpkn1jongpgi3ygah' +
+  'h6rjgsk3fiwmjkekd1lac08n0620nr0w41oug6h3ii3y147e41k4bq4k34rm50m5g95ut6a96br6e76tt6rv6s06zt7bu7i0fl8fjjdcqd5iclzctg7gnaxi' +
+  '7u58yfbpmci3cuob0z0000006s66ns6mu1do057oddoywpno05e0nwzzz1lv1nd1njioyhpshcpgbbgqyhvfibviecinbzzzzzzhqpgxziwth7ugdpmoanxh' +
+  'nijmthmq5mknmw2iljijsio2j6am2nl48i52jjkhq3imckwelj0kc7kzzlsmmpy1dg1d422g2bq34fhm34y45dn5n05h55rc5zo6786g86vu7af7pv7rc7tt' +
+  '89e87g87m8ff8rg8xmh0ugz5escel3e1ke928w9cd499rae1d57dxoeaacgl0516n36io6hr18l09oo8aottpil0000oazzz1gr1ia1ifijvhkph7mg68glv' +
+  'hqci6si99ii8zzzzzzhlmgswirqh2rg8lmj6nsendfmodml2mfkmqziggiepiizj17lxjkz5hzyjehhl0ih9kraldxk74kuwlnjmku18c1811xd26n2zchgz' +
+  '4t158j5hw5c25m85ul6256b46qr75c7ks7m97oq84b82d82i8ac8mc8sigvrgu1en8eg0dwhe3z8r6c8194oa8yd04dsle57cbh6wx6si6rl1if000oi4p3n' +
+  'psf0af0lfzzz1ql1s41s9itphujhhggg2gvpi06igmij3is2zzzzzzhvgh2qj1khclgigmt0o28nn9my7muwmpen0tiqaiojistjb1m7dl8zi9sjobhuuir3' +
+  'l14lnrkgyl4qlxdmuo1i61hv2772gh396hqt52v5id5rr5lw5w264f6bz6ky70l7f67um7w37yk8e58c78cd8k68w692ch5lh3vex2epue6bedt910chv9ei' +
+  'aisd9ye2fef1clb00005p67g000o2noo6pcy5zh7b3zzz6ft6gg6gmie8hf2h1zg0lgg8hkpi15i3miclzzzzzzhfygn9im3gx4g2ymdjnmrn7smiqmffm9x' +
+  'mlbiati92idcivklrwktihubj8uhfdi9mklnl6ajzhkp9lhwmd85um5034g43o53e1hbc4np5375c955g5gl5oy5wi65h6l46zp7f47gm7j27yo7wq7wv84o' +
+  '8gp8mvgq4goeehleaddqudyc8ljc2d8z1a3bcuhdmydzjc5s000632018ny8ojsp8k5v376pzzz6be6c26c7i9uhangxkfw6gbthgbhwrhz8i86zzzzzzhbk' +
+  'giuihpgsqfykm95nicn3emecmb0m5jmgxi6fi4ni8xir6lnikp3hpxj4fhayi58kh9l1wjv3kkvldhm8t5q74vp4bq3jq39nh6y4jb4yt57v5125c75kk5s3' +
+  '6136gq6va7aq7c87eo7ua7sc7sh80a8cb8ihglpgk0ed7e5zdmfdtx8h4bxz8um9ywcq3dijdv5c1d624000nxboiup7m5u675rzzz6ah6b46bai8wh9qgwn' +
+  'fv9gawhfdhvthyai79zzzzzzhamghxigrgrsfxmm87nhfn2gmdema3m4lmg0i5hi3qi80iq8lmkko6hozj3iha1i4akgbl0yju5kjxlckm7w5pa4us4as3it' +
+  '38ph604id4xw56x5045b95jm5r66056fs6ud79t7ba7dq7tc7re7rj7zc8bd8hjgksgj2ec9e51dlidt08g7bx18tp9xzcp5dhmdu7c0g1jjnsnoe6p2y02m' +
+  '1wlzzz03103704ti48h52grzfqlg68haqhr5htni2lzzzzzzh5zgd9ic4gn4fszm3kncrmxtm8rm5flzymbci0thz2i3cilllhxkjihkciyuh5di1mkbokya' +
+  'jrhkf9l7wm5808n0l51gb1r02jqh1d4de4sx52a4wf56m5ez5mi5vi6b56pp75576m7937oo7mr7mw7up86q8cwgg4gefe7me0ddgudoc8bjbse8p19tbcki' +
+  'dcydpkbvv003ohtp6l0580000001rp1t81tei7v0elgvmfu8g9vhechushx9i6800008kh9lggwifqgqrfwlm76ngen1fmcdm92m3kmezi4gi2pi6zip7llj' +
+  'kn5hnyj2hh90i39kfakzxjt4kiwlbjm6v1ja1iz28b2hl37oh4z4hc4wv55w4z35a85il5q55z46er6tc78s7a97cp7sb7qd7qi7yb8ac8gigjrgi1eb8e40' +
+  'dkhdrz8f6bw08so9wyco4dgldt6bzf003001nkpowazzzo10o1no1tcozbjgcdkbm7bhqbvtcbwcedcnczzzzzzb7v8939id93t9jy19b0000bh00j1nh2y7' +
+  '3y64154a73cp92h3lj20937o4fl4pe7a53v04he5mc3472zh30wdjxmlbm1cl8rjfad67iyqil6iorj1gif4i7bhxzhknhhfheqhf9hegh2tgx3gmygqsg9w' +
+  'g60g3eckzcj9bsyc6sbyqar1f43bxce03cj1b59bmca4j9mm0mwo68phtzzzomjon6oncdaic50cz3c7qc3achccxfczwd8vzzzzzzbte8uma3w9pca5h1vs' +
+  '0tl0yy0182933kn4jy4mx4vz3ye9o04792lv3t75145ax7m247l4te5y53mv3cc3cre5gn6ummvluak0tdrqjk9j6qjabjmzj0nisuijii66i2yi09i0si00' +
+  'hodhimh8hhcbgvfgrjgoyd6id4scehcscck9bckfpmcivelnd4kbqtc7vaq29ypov0q6lzzzpbbpbypc4dzactsdnvcwics2d64dm7doodxnzzzzzzci69je' +
+  'asoae4au92x61uz20c0vv3ah4m15lc5ob5xd4wcacs55b3kn4jn5ri5xe7js4ix4uu5u342z3n43adeu8nvmnbnmj2kplegik91jvijz3kbrjpfjhmj8aiuy' +
+  'irqip1ipkiosid5i7ehx9i13hk7hgbhdqdvadtkd39dh4d91c1cgeed7nfafdtccflcwnbeua1a000zzz00003w097hwagx4gk1finfyah2rhj7hlohunzzz' +
+  'zzzgy0g5bi45gf6fl0lvln4tmpum0slxhlrzm3dhsvhr4hveidml9ykbkhcdiqvgxfhtok3pkqcjjjk7bkzylx90cz0f819s1j12brgte45g4ky4ub4oh4yn' +
+  '5705ek5nj6366hr6x66yo7147gq7es7ex7mq7yr84xg86g6gdzndsfd8wdge83lbkf8h39lcccjd50dhlbnwzzz24r26a26fj7vi8phvmgu8h9vieciusix9' +
+  'j68zzzzzzi9mhgwjfqhqrgwmn76ogeo1gncen92n3knezj4gj2pj6zjp7mljln5inyk2hi90j59lfam1xkv4liwmbjn8u1wc1w12ld2un3nci505h15wj65x' +
+  '6026a86il6q56z47er7tc88s8a98cq8sb8qd8qj8yc9ad9gihjrhi1fb8f40ekherz9f6cw19soawydo4eglet7czhzzzzzzzzzzzz000zzzzzzzzzzzzzzz' +
+  'zzzzzz04t03rzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz' +
+  'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz00004giclhdfh0cfyygelhj2hzi' +
+  'i1ziayzzzzzzhebglmikggvhg1bmbwnl4n65mh3mdsm8amjpi96i7fibpitxlq9krvhsoj77hdqi9zkk0l6njzuknmlg9mdk0ar0u21q31zd2s2h9p4lr519' +
+  '5am54s5ey5nb5uv63u6jh6y27di7ez7hg7x17v37v88318f28l8gohgmrefye8qdp7dwp8jwc0r8xea1ocsudlbdxxc47000id8he2h0zfzlgf8hjpi05i2m' +
+  'iblzzzzzzhezgm9il3gw4g1zmcknlrn6tmhrmefm8xmkci9ti82icciuklqxksihtcj7uhediamkknl7ak0hko9lgwme805p0qa1nr2002sphad4me51x5ba' +
+  '55f5fm5ny5vi64i6k46yp7e57fm7i37xo7vq7vw83p8fq8lwgp4gnfegme9ddpudxc8kjc1e8y1a2bcthdlydykc4videhe8h15fzrgfehjvi0bi2sibrzzz' +
+  'zzzhf4gmfil9gwag24mcpnlxn6ymhwmelm93mkii9zi88iciiuqlr2ksohthj80hejiaskktl7gk0nkoflh2med0000nm1no2062svhai4mk5225bf55l5fr' +
+  '5o45vo64n6ka6yv7eb7fs7i87xu7vw7w183u8fv8m1gpagnkegre9jdq0dxi8kpc1j8y7a2hctndm4dypc5000003321x0oq0iy0cr0bi000zzzzzz17g1rb' +
+  '55j3bi2x4azwc93bu5b53b1raw9b7o51q4u754a5mjae99fu4po7pn78bbhu98ialrcc79bla48c6240mgwwgcxfkcdqv3mwdabcwsd0ddd1cqpciwc9kbw8' +
+  'bt0bqbbqubq2befb8oayjb2dalhahlaf031o3072dj3xc47x3ke9fo4oc8bp6ax4hj4n843u8t203112r01d01n03b03x00p0bu0000000jb4012601v39ud' +
+  'b3kaom9zk9w89qra253w73oo3yr4h098q8ac3k56k562safn8309g9b6p8638ypb0j31gfxqfdqel6crp2nqcb5bxlc16cdvbrjbjqbaeax2atuar5aroaqv' +
+  'af8a9i9zda369mb9if9ft22h2101ec2y638r2l78gi3p67ci5br3ic3o234n7tk0000db00000000h000zzzzzz0w11fw4u43032lpaogbxobiqatoaqcaku' +
+  'aw94qb4is4sv5b3a2t94f4e97e86wvb648x3aacc0s9069stbun007fknf0ne83cem03zby2bkibo3c0sbegb6naxbajzagrae2aeladsa259wf9ma9q3998' +
+  '95c92q03f0b30th2l32vo2hy83f3c36zf4yo3593az33c7pl00018f1ou1rc20azzzzzz13o1f842r28q1ox9x4b6barda2b9yz9tia4w3yy3rf41i4jr9bh' +
+  '8d23mw6mv62r9yy85r9izb9f88t91gb3a0noej9dzad6pbd80cqawoaj4ampazead2a599vx9il9fd9co9d79ce90r8v18kw8oq87u83y81c00t00j02n1jp' +
+  '1ua1df7212ap5y13xa23v29l1yt6np0000bn0e50n3zzzzzz0830my3ya2491le9snb1uamw9xu9ui9p1a0f3uh3my3x14fa97088l3if6ie612a6l81a9ej' +
+  'b4z84c8wzayt1ygeyweexdmcbsv1kqbcbaysb2cbf1aspakwabk9y89v09sb9su9s19gf9ao90j94d8nh8jl8gz0zh0y10fi1zc29x1qv7ho2qc6do4cx2ji' +
+  '2p82c872i00x06w0fzzzzzzz0e90y54cd2ic23ma6pbfxb0yabwa8la33aeh48j4114b44tc9l28mo3wi6wh6f4aoc8fc9slbj18if9b2bcw373g3dfjeequ' +
+  'cxc2tdcgsc39c6ucjibx6bpdbg2b2qaziawsaxbawjakwaf5a50a8u9ry9o39lh28526o1k033t3ee2qv8m53uu7i65hf3o03tp3ab7zj001093zzzzzz0ud' +
+  '1e84sg2yf2k1amtbw0bh2as0aooaj6aul4on4h44r759ga1592r4cl7ck6v8b4r8vfa8obz48yi9r5bsz3njgjtfzuf79dds39tcx8cjpcnaczycdmc5tbwh' +
+  'bj5bfxbd8bdrbczb1cavlalgapaa8ea4ia1x2ok2n420g3k93uu37b92l4b97ym5xu44g4a53qq8fz07uzzzzzz0wu1gp4ux30w2miapabyhbjjauhar5alo' +
+  'ax24r44jl4to5bxa3n9584f27f16xpb788xxab5c1l90z9tmbvg3q0gmag2bf9rdg93caczpcm6cprd2fcg3c8abyzblnbifbfpbg8bfgb3tay2anxarraav' +
+  'a70a4e2r22pl22x3mq3xb39s9524dr81360b46x4cm3t88igzzzzzz15t1po53w39v2vhay8c7gbshb3fb04aumb615034sk52n5kvacl9e74o17o076nbg7' +
+  '96vak4cak99ya2lc4f3yzgv9gbafipdp83l9d8ocv4cypdbecp2ch9c7xbulbrdboobp7boebcrb71awwb0qajuafyadc3002yj2bv3vp46a3iq9e14mp8a1' +
+  '69a4fv4ll4268rf000zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz' +
+  'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz' +
+  'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz' +
+  'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz0003of1ue1jl9isarzad19nz9kn9f59qk3km3d33n645f8x57yq38k68j5r7' +
+  'a427re94nav37uh8n4aoy32cfymfenem3csl2oncc2byic23cesbsgbknbbbaxzauras1askarsag5aafa09a439n89jc9gq23e21x1f92z339n2m48hf3q3' +
+  '7df5co3j93oz35k7s300000s02h6k07t77e96p76lv6gd6rs0c40000gk0zc5yc4zy03839j31b7r94sm65v7wb4vp5oc7q63dxf5xelydtdbzw307bjcb5t' +
+  'b9dbm2azqarxaila59a219zc9zv9z29ng9hp97k9be8ui8qm8o02ey2dh1pb30338w1v47op3dr6kq4ku2oc33x24s66m19d28f7t992h8nj7yh7v57pn812' +
+  '13t0001g321m77m6981bs4it4al90k61w7f595l64z6xm8zg60hh4rgksfs8dyq5mrdi6d4nd88dkwcykcqrchgc44c0wby6bypbxxbmabgjb6eba8atcaph' +
+  'amv51j4zt49p5925hu43o9nj5lt8jk6os4w55bt49b7dn0ic7eq8nx88z7jx7gl7b37mi1cz1581hn2056t35uo14244f3nr8585nc70l8r15qf6j28kw46g' +
+  'ffsevte38c9r3sqbt7bfobj9bvxb9lb1sasgaf4abwa97a9qa8y9xb9rk9hf9l994d90h8xw37i35s2fo3iz3rr2dl7yk3vt6ul4zc3673lu2jb67i7uu942' +
+  '8p38017wq7r882n24l1x22762pe7976at1sk4kt41881d63h7gq97666k6z79113mmelme1nd93bfl38waz2aliap3b1rafga7n9yb9kz9hr9f19fk9es935' +
+  '8xf8n98r38a886c83q2nn2ly1vq2pd2xw1jr74f31v60f45a2c82rw1pd5q200003x07g00800013h16g1fi0v37de0ze0df0zx2qh3516xd2zg44f5xd1x2' +
+  '2183xcbutkw7kc8jjohq6bh4h9mgw3gzohccgq0gi7g8wfvkfscfpmfq5fpdfdqf80exuf1oektegxeebavvau6a3uahpa9m91xdf0a88cb0aty9g69x88ff' +
+  '88r0000cr13t2ej3eh3hh3qj2t08ml31u1gl2re3zp4c27k33us4qk65b2r42ql450d41m5fllgksvizecqbiiui5ai8vilkhz8hrfhi3h4rh1jgyugzdgyk' +
+  'gmxgh7g72gawfu0fq4fnic53c3dbd2bqwbiuab5eo7bhgdk7c35apdb6g9on9hz01h0qz21p31o34n3dp2g787n2p113s2cg3kr3x374r3fk4b75q52c22bg' +
+  '3pucp2lqgl6hkdxikfcbdi3whqchtxi6lhk9hcgh35gptgmlgjvgkegjmg7zg29fs3fvxff2fb6f8kbq4bofay3bbyb3v9w6e99b2id59bo7aafarh99o930' +
+  '0301g72ai2dh2mj1mq7il1vo09x1ne2vp3865i32862oc3vy1k318j1eic01l1ekhfjovhvdbmbheuh1ah4vhhjgv7gnege3g0rfxjfutfvcfukfixfd7f31' +
+  'f6veq0em4ejib12azda91amwaet974dk7adgcg7az59lda2g8km7ta11o1za22a2bc1c97f91l602z1k22sd3586p82px3wp5sa1lc1rq3ugbwpky3ke3jlj' +
+  'hs2bizhbigxyh1jhe8grwgk3garfxffu7frhfs0fr8fflf9vezqf3jemoeiseg6axqaw1a5qajkabi93tdgvaa4ccvavt9i19z48ha8an0000520d208p79r' +
+  '0mh0pp0c52l031e6w93544mm6kh23r2s34z2br7kslk8mjg2hmkbdhh60gshgw2h8qgmegelg5afryfoqfm0fmjflrfa4f4deu8ey2eh6edbeapas9aqja08' +
+  'ae3a608ybdbda4mc7eaqc9ck9tm8bt85500008q0cq7l612l17d0kz2tu3ct7dx3mr5497242le39q5mrc2ml3zkk0jrghxzbowhhfh3vh7ghk5gxtgq0ggo' +
+  'g3cg04fxefxxfx5fliffsf5nf9gesleopem3b3nb1yabnaphahf99qdmsag1cisb1q9nya518n78gk0000000l010t19n04d2kg33e7a23ns55972i2me3aq' +
+  '5nr5wogthg9ifgxdng5iyd6wctdcwyd9mcnacfhc65bstbplbmwbnfbmnbb0b59av4ayyai2ae6abl4xp4w045v5595e13zu9c95hn88a6gp4rl57e3uu6gl' +
+  '0bn0x61en1je0cv32q3dl7py3yt5gb7e62xf3lr5ys5p5grqg7rff6dlp5bfd55crlcv6d7vcljcdqc4ebr2bnubl5blobkvb98b3iatdax7agbacfa9t4q6' +
+  '4oh3yc4xq56i3sb9ai5ah86i6cl4kt50h3w16k80020000110001ia1zj5ue23a3ks5in11w1q84395z8gw0gc0fjgdpz5lid9fcvvczgdc5cptci0c8obvc' +
+  'bs4bpebpybp5bdib7saxnb1gaklagpae350a4yk48g57t5gl42f9es5k58as6j84u459x3xd6j46rr5tc00j42x3up8kp5m06z98pp5p36hq8jk6hghe8gu9' +
+  'g1pe8763rdrnde4dhpdudd81d08cqxcdlcadc7nc86c7ebvrbq0bfvbjpb2tayyawc5ii5gt4qo5q15yu4kn9x062e8t171g5cc5s54fl71c09c0ej24u2je' +
+  '6e92n344l62g1lq2a24n3b96kakjqliy1h4javhgnzgagge1gqpg4dfwkfn9f9xf6pf3zf4if3qes3emdec7eg1dz5dvadsoaa8a8j9i79w29nz8gactc9ml' +
+  'bpda8b8uj9bl7ts7n402l16g1kz5c41ih2zw4xr0h40yq3anaasjc6is7hzmg659x2fplfc2ffmfsbf5zey6eouebie8ae5le64e5cdtpdnyddtdhnd0rcwv' +
+  'cu99bu9a48jt8xo8pl7hwbuy8o7aqz99w7w48d76ve6oq00003b3c70001e834n04c0u82jl5kmgczft0f0gd6y56wcqfccvcggct4c6sbyzbpobccb94b6e' +
+  'b6xb65auiaosaemaiga1l9xp9v34lo4jy3tu4rg4zw3ls8vs5347rs6144cy4st3fu4vg0ar4hr14s2jr4a714u1xh4428klhrhh7igeyelh86ve4xdrdduy' +
+  'e7ndlbddid46cqucnmckwclfcknc90c3abt5bwybg3bc7b9l7ln7jx6tt78972c5sbaaa72096a7oo6a96r759p5711c700712x1q219o1pv2n77zsfy1fe2' +
+  'elhcs07m2cbgbxxc1hce6brubk1bapaxdau5argarzar6afka9t9zoa3i9mm9iq9g470t6z468d6h368j53l8gt6067ct61o52k5v440g2cx2f71wy12m4yo' +
+  '3gw3d3bt8guagabfhqdojbfid8acx1czucv7ctucrhcmrcjpcigcfrcgacfhc3vby4bnzbrtbaxb71b4fau9ask9uk9um9k58nea548is91588281797j7gp' +
+  '1mu00b1wf0wy0br1eua3gj4bikchrsfya9pqfhqf47f7sfkgey4eqbeh0e3oe0gdxqdy9dxhdludg3d5yd9scswcp1cmf94i92s8ch8qc8i97akbn38gvaj4' +
+  '9227ol85u6nl4q30nj2bc0n518rbgpjqyj6zieegl7b2zg4zftpfwifrvfqifo5fgzf3nf0fexpey8exgelteg3e5xe9rdswdp0dmeahrag19pqa3l9vi8nt' +
+  'cn39u4bj3afb91u9j380u4n54981yx1pbd75ik5i06h7lfeectfey6emwepqel2ejpehcecme9ke9yejbem0el8e9le3vdtpdxjdgodcsda6c87c6hbeebhg' +
+  'b89a7tcavajab6vach9v4aut92i3zx0ag2nla6jj7xinyhvdg1w9stflcf7tfbefo2f1qetxekle79e41e1ce1ve13dpgdjpd9kddecwicsmcq197l95v8fk' +
+  '8tf8lc7dnbqp8jyamq95n7rv88y6r56kh0e5az6k0kjglio0gujalggdzg0gg40ggpfudfmkfd8ezwewoetzeuietpei3ecce27e61dp5dl9dina089yi987' +
+  '9m29dz86acjc9clbfd9ya8ki91l7js5tld10kxvkdwjlchs4cnahbwh0mh3ggysgxggv3gqcgnagnpglqgmaglhg9ug44ftzfxsfgxfd1fafc22c0cba1bnw' +
+  'bfta84eb4befd74bzlam5b3e9l564g0001151e626v00040k4g24pf4jl4tr52459o5in5ya6cv6sb6ts6w97bu79w7a27hv7tv8010cc0y71gk3863ir351' +
+  '7yp3z77mj5lr3sd3y23qf8cp0000jn1cdfu03623lk3ux3p33z947m4f64o553s5id5xs5za61q6hc6fe6fj6nc6zd75jf8sf72d09ct1c9ich0747al17hp' +
+  '8lybd5c5mci7aoi0000sefa12m331l3ay3543fa3nn3v64464jt4yd5dt5fb5hr5xd5vf5vk63d6fe6lkeosen3cgac92bpjbx16k7a126xp81zat6blnby8' +
+  'a4j000ehh1ti2912ie2ck2mq2v332m3bm3r945t4l94mr4p754s52v5305at5mu5t0dw8dujbnqbghawyb4g5rn98i65579fa0mat2b5o9bzcnz0040fi0ow' +
+  '0lb0t811l1951i41xr2cc2rs2t92vp3bb39d39i3hb3tc3zic2rc119u89n093h9az3y67f04bo5fy8748zl9c67ihc7gbtwbxhca5bntbg0b6patdaq5anf' +
+  'anyan6abja5t9vn9zh9im9eq9c40000kh12u2ug3512rb8ct3lh78t5823en3kd3cp7yz00008d0h60co0l10sl11k1h71vs2b82cp2f62ur2st2sz30s3ct' +
+  '3izbm7bkh9do96g8mx8uf3hm6yh3v44ze7qk8j18vn71x0000fc00007i0f10o113o1i81xo1z621m2h82fa2ff2n82z935fb8nb6y9058sx89e8gv3426kx' +
+  '3hk4lu7d185i8i36qd0iz02q0b30im0rm1791lt21922r2572kt2iv2j02qt32u390bc8baj93q8wi8cy8kg37n6oi3l54pf7gm8928lo6ta0l60s50zp18c' +
+  '1nz22j2hz2jh2lx31j2zl2zq37j3jk3pqboxbn79ge9968pn8x53od71741u5247ta8lr8yd6rc00007k0hy0xl1c61rm1t31vk2b529729d2h62t62zcb2l' +
+  'b0v8u28mu83b8at2y06ev3bi4fs76y7zf8c16n20000a50ps14d1jt1la1nr23c21e21k29d2ld2rjausat28m98f17vi8302q767233p47z6z57rm8486ju' +
+  '0000f10tl1911aj1cz1sl1qn1qs1yl2am2gsalgajr8cy85p7m67to2ff5xq2ud3yn6pu7ia7uw6ep0000d30sj0u00wh1cb1ae1aj1ic1ud20ja84a6f7zm' +
+  '7sd78u7gc1z65ke2gz3la6ci74y7hk6aw0000em0g40ik0z60x80xd1561h71nfa4wa377we7p575m7d41m25h62dl3hy69a71q7ec6b600001h03y0nu0o4' +
+  '0mg0tw16m1d9a27a0h7to7mg72x7af1bi5eg2al3f466k6z17bm6ea00002u0mi0ms0le0sk1601dpa2qa107u77mz73g7ay1bm5ez2b33fm6736zk7c56i5' +
+  '0000jg0jp0ic0pi1531csa1xa087tf7m772n7a51ap5e72a73es66b6yr7bd6ir00002r06t0an0sn10c9qa9ol7hs7ak6r16yi0y952k1xy32x5uo6n56zq' +
+  '6ck00005t03m0mw0ul9kk9iu7c174t6la6ss0sh4wu1s72x65ox6he6u067p0440000i80oh9af98p71w6uo6b56in0n34mp1id2n55es6796jv5up04l0h8' +
+  '0ok9e89cj75q6yi6ez6mh0mg4qi1m22qx5im6b36no5zl00006u8xd8vn6ou6hm5y365l04q49n14n29u51q5u766t5mz0248th8rs6kz6dq5u761p00045r' +
+  '10p25x4xv5qb62x5jf8qv8p66id6b55rl5z30004350y323b4v95np60b5gt0000hm2982jt2637rk3086nk4mt2te2z42rh7dq0fn27i2i324d7pu2yj6lv' +
+  '4l42rp2xe2pr7c10000ap0rt5j10r74f22e713k0u61e25kr0000p05bt0ix47u26z1080oe1iw5ei0gy4sa0003oa1nf0l20821be4uz4zs0gu3vs1v007b' +
+  '08608n4wf33u0001403vx4oe5104hi1zu0000a806o1ar3jj0002ry3kf3x03hf0vi1jl22t2yu09u0l23hh10n4nu3vh';
+const SEA_DIST_INDEX = {};
+SEA_DIST_IDS.forEach((id, i) => { SEA_DIST_INDEX[id] = i; });
+function seaDistanceKm(a, b) {
+  if (a === b) return 0;
+  let i = SEA_DIST_INDEX[a], j = SEA_DIST_INDEX[b];
+  if (i === undefined || j === undefined) return null;
+  if (i > j) { const t = i; i = j; j = t; }
+  const n = SEA_DIST_IDS.length;
+  const idx = i * n - i * (i + 1) / 2 + (j - i - 1);
+  const s = SEA_DIST_PACKED.substr(idx * 3, 3);
+  if (s === 'zzz') return null;
+  return parseInt(s, 36);
+}
+
+// 主要産業（暫定のたたき台。177カ国。海路800km超の遠征のときだけ入力する）
+const INDUSTRIES = {
+  agri: { name: '農業', keys: ["nougyou"] },
+  aircraft: { name: '航空機', keys: ["koukuuki"] },
+  aluminum: { name: 'アルミニウム', keys: ["aruminiumu"] },
+  auto: { name: '自動車', keys: ["jidousha"] },
+  banana: { name: 'バナナ', keys: ["banana"] },
+  bauxite: { name: 'ボーキサイト', keys: ["bo-kisaito"] },
+  cacao: { name: 'カカオ', keys: ["kakao"] },
+  cashew: { name: 'カシューナッツ', keys: ["kashu-nattsu"] },
+  casino: { name: 'カジノ', keys: ["kajino"] },
+  cloves: { name: 'クローブ', keys: ["kuro-bu"] },
+  coal: { name: '石炭', keys: ["sekitan"] },
+  coffee: { name: 'コーヒー', keys: ["ko-hi-"] },
+  copper: { name: '銅', keys: ["dou"] },
+  cotton: { name: '綿花', keys: ["menka"] },
+  crab: { name: 'カニ', keys: ["kani"] },
+  dairy: { name: '酪農', keys: ["rakunou"] },
+  diamond: { name: 'ダイヤモンド', keys: ["daiyamondo"] },
+  electronics: { name: '電子部品', keys: ["denshibuhin"] },
+  fashion: { name: 'ファッション', keys: ["fasshon"] },
+  finance: { name: '金融', keys: ["kinyu-u"] },
+  fishery: { name: '漁業', keys: ["gyogyou"] },
+  flowers: { name: '花卉', keys: ["kaki"] },
+  forestry: { name: '林業', keys: ["ringyou"] },
+  furniture: { name: '家具', keys: ["kagu"] },
+  gas: { name: '天然ガス', keys: ["tennengasu"] },
+  gold: { name: '金鉱', keys: ["kinkou"] },
+  gum: { name: 'アラビアガム', keys: ["arabiagamu"] },
+  herbs: { name: '薬草', keys: ["yakusou"] },
+  hydro: { name: '水力発電', keys: ["suiryokuhatsuden"] },
+  lithium: { name: 'リチウム', keys: ["richiumu"] },
+  livestock: { name: '畜産', keys: ["chikusan"] },
+  machinery: { name: '機械', keys: ["kikai"] },
+  mining: { name: '鉱業', keys: ["kougyou"] },
+  oil: { name: '石油', keys: ["sekiyu"] },
+  olive: { name: 'オリーブ', keys: ["ori-bu"] },
+  palm: { name: 'パーム油', keys: ["pa-muyu"] },
+  peanuts: { name: 'ピーナッツ', keys: ["pi-nattsu"] },
+  pharma: { name: '製薬', keys: ["seiyaku"] },
+  phosphate: { name: 'リン鉱石', keys: ["rinkouseki"] },
+  ports: { name: '港湾', keys: ["kouwan"] },
+  research: { name: '南極観測', keys: ["nankyokukansoku"] },
+  rubber: { name: 'ゴム', keys: ["gomu"] },
+  semi: { name: '半導体', keys: ["handoutai"] },
+  shipping: { name: '海運', keys: ["kaiun"] },
+  software: { name: 'ソフトウェア', keys: ["sofutowea"] },
+  soy: { name: '大豆', keys: ["daizu"] },
+  steel: { name: '鉄鋼', keys: ["tekkou"] },
+  sugar: { name: '砂糖', keys: ["satou"] },
+  tea: { name: '紅茶', keys: ["koucha"] },
+  textile: { name: '繊維', keys: ["sen-i"] },
+  timber: { name: '木材', keys: ["mokuzai"] },
+  tobacco: { name: 'タバコ', keys: ["tabako"] },
+  tourism: { name: '観光', keys: ["kankou"] },
+  uranium: { name: 'ウラン', keys: ["uran"] },
+  vanilla: { name: 'バニラ', keys: ["banira"] },
+  watch: { name: '時計', keys: ["tokei"] },
+  wheatind: { name: '小麦', keys: ["komugi"] },
+  wine: { name: 'ワイン', keys: ["wain"] },
+};
+const INDUSTRY_OF = {
+  USA:'software', Canada:'oil', Greenland:'fishery', Mexico:'auto', Cuba:'sugar', Panama:'shipping',
+  Colombia:'coffee', Venezuela:'oil', Guyana:'oil', Suriname:'gold', Ecuador:'banana', Peru:'copper',
+  Brazil:'soy', Bolivia:'lithium', Paraguay:'soy', Chile:'copper', Argentina:'soy', Uruguay:'livestock',
+  Iceland:'fishery', UK:'finance', Ireland:'pharma', Norway:'oil', Sweden:'machinery', Finland:'forestry',
+  Denmark:'pharma', Portugal:'wine', Spain:'tourism', Andorra:'tourism', France:'aircraft', Monaco:'casino',
+  Belgium:'diamond', Netherlands:'flowers', Luxembourg:'finance', Germany:'auto', Switzerland:'watch', Liechtenstein:'finance',
+  Austria:'machinery', Italy:'fashion', SanMarino:'tourism', Vatican:'tourism', Malta:'tourism', Poland:'auto',
+  Czechia:'auto', Slovakia:'auto', Hungary:'auto', Slovenia:'pharma', Croatia:'tourism', Bosnia:'steel',
+  Serbia:'copper', Kosovo:'mining', Montenegro:'tourism', Albania:'tourism', NorthMacedonia:'textile', Greece:'shipping',
+  Romania:'auto', Bulgaria:'agri', Moldova:'wine', Ukraine:'wheatind', Belarus:'machinery', Estonia:'software',
+  Latvia:'timber', Lithuania:'furniture', Cyprus:'tourism', Russia:'gas', Siberia:'gas', Karafuto:'fishery',
+  Kamchatka:'crab', Turkey:'textile', Georgia:'wine', Armenia:'copper', Azerbaijan:'oil', Syria:'olive',
+  Lebanon:'tourism', Israel:'semi', Jordan:'phosphate', Iraq:'oil', Iran:'oil', SaudiArabia:'oil',
+  Yemen:'coffee', Oman:'oil', UAE:'oil', Qatar:'gas', Bahrain:'aluminum', Kuwait:'oil',
+  Kazakhstan:'uranium', Uzbekistan:'cotton', Turkmenistan:'gas', Kyrgyzstan:'gold', Tajikistan:'aluminum', Afghanistan:'herbs',
+  Pakistan:'textile', India:'software', Nepal:'tourism', Bhutan:'hydro', Bangladesh:'textile', SriLanka:'tea',
+  Maldives:'tourism', Mongolia:'copper', China:'electronics', NorthKorea:'coal', SouthKorea:'semi', Japan:'auto',
+  Taiwan:'semi', Vietnam:'electronics', Laos:'hydro', Cambodia:'textile', Thailand:'auto', Myanmar:'gas',
+  Malaysia:'palm', Singapore:'finance', Brunei:'oil', Philippines:'electronics', Indonesia:'palm', TimorLeste:'coffee',
+  Australia:'mining', NewZealand:'dairy', PapuaNewGuinea:'gas', SolomonIslands:'timber', Fiji:'sugar', Palau:'tourism',
+  Micronesia:'fishery', MarshallIslands:'fishery', Egypt:'tourism', Libya:'oil', Tunisia:'olive', Algeria:'gas',
+  Morocco:'phosphate', Sudan:'gum', Mauritania:'mining', Mali:'gold', Niger:'uranium', Chad:'oil',
+  Senegal:'fishery', Gambia:'peanuts', CapeVerde:'tourism', GuineaBissau:'cashew', Guinea:'bauxite', SierraLeone:'diamond',
+  Liberia:'rubber', IvoryCoast:'cacao', BurkinaFaso:'gold', Ghana:'gold', Togo:'phosphate', Benin:'cotton',
+  Nigeria:'oil', Cameroon:'cacao', CentralAfricanRepublic:'diamond', EquatorialGuinea:'oil', SaoTomeAndPrincipe:'cacao', Gabon:'oil',
+  Congo:'oil', DRC:'copper', Eritrea:'mining', Djibouti:'ports', Ethiopia:'coffee', Somalia:'livestock',
+  SouthSudan:'oil', Uganda:'coffee', Kenya:'tea', Rwanda:'coffee', Burundi:'coffee', Tanzania:'gold',
+  Seychelles:'tourism', Angola:'oil', Zambia:'copper', Malawi:'tobacco', Mozambique:'aluminum', Namibia:'diamond',
+  Botswana:'diamond', Zimbabwe:'tobacco', SouthAfrica:'mining', Lesotho:'diamond', Eswatini:'sugar', Madagascar:'vanilla',
+  Comoros:'cloves', Mauritius:'tourism', Antarctica:'research',
 };
 const MAX_PLAYERS = 10;
 const MAX_PER_FACTION = 5;
@@ -817,7 +1159,7 @@ function needsCapital(country, faction) {
   return faction === 'sea' ? country.type === 'land' : country.type === 'coast';
 }
 // 制圧に必要な入力フェーズ列を返す
-function phasesFor(country, faction, ownerId, playerId) {
+function phasesFor(country, faction, ownerId, playerId, opts) {
   const phases = [{ kind: 'name', label: '国名', jp: country.name, keys: country.keys }];
   if (needsCapital(country, faction)) {
     phases.push({ kind: 'capital', label: '首都', jp: country.capitalName, keys: country.capitalKeys });
@@ -826,16 +1168,106 @@ function phasesFor(country, faction, ownerId, playerId) {
     const st = STAPLES[STAPLE_OF[country.id]];
     phases.push({ kind: 'staple', label: '主食', jp: st.name, keys: st.keys });
   }
+  // 海路800km超の長距離遠征のときだけ主要産業も入力する
+  if (opts && opts.expedition) {
+    const ind = INDUSTRIES[INDUSTRY_OF[country.id]];
+    phases.push({ kind: 'industry', label: '主要産業', jp: ind.name, keys: ind.keys });
+  }
   return phases;
 }
-function costFor(country, faction, ownerId, playerId) {
-  return phasesFor(country, faction, ownerId, playerId).reduce((s, p) => s + shortest(p.keys), 0);
+function costFor(country, faction, ownerId, playerId, opts) {
+  return phasesFor(country, faction, ownerId, playerId, opts).reduce((s, p) => s + shortest(p.keys), 0);
 }
-function costBreakdown(country, faction, ownerId, playerId) {
+function costBreakdown(country, faction, ownerId, playerId, opts) {
   const parts = ['国名'];
   if (needsCapital(country, faction)) parts.push('首都');
   if (ownerId !== null && ownerId !== undefined && ownerId !== playerId) parts.push('主食');
+  if (opts && opts.expedition) parts.push('主要産業');
   return parts.join('＋');
+}
+// 地政学スコア（GDP＋位置、等バランス採用 2026-12-25）
+// 地政学スコア = 0.5×GDPスコア + 0.5×位置スコア（位置=媒介中心性・隣接数・
+// チョークポイント・リムランド要衝）。検討資料 WTW-country-value-study.md /
+// WTW-country-value-equal-weight.md、データ WTW-country-values.csv。
+// COUNTRY_DATA の順に、整数化した地政学スコアを2桁ずつ詰めたもの。
+const COUNTRY_VALUE_PACKED = '715327404750553925163249603226474228388435535338633381166120435129635019526612002356434147374133452230373252524422483327303036665927278633304234324635458069624737332631513938302838547225153429182375244966455834264839495820606013544339231920200576472752464934424141401427214018214137402434514235291835354927214536394047231649274442214033313449131729232100';
+const COUNTRY_VALUE = {};
+const COUNTRY_VALUE_RANK = {};
+COUNTRY_DATA.forEach((c, i) => {
+  COUNTRY_VALUE[c.id] = parseInt(COUNTRY_VALUE_PACKED.slice(i * 2, i * 2 + 2), 10);
+});
+[...COUNTRY_DATA].sort((a, b) => COUNTRY_VALUE[b.id] - COUNTRY_VALUE[a.id])
+  .forEach((c, i) => { COUNTRY_VALUE_RANK[c.id] = i + 1; });
+function countryValue(id) { return COUNTRY_VALUE[id] ?? 0; }
+function countryValueRank(id) { return COUNTRY_VALUE_RANK[id] ?? COUNTRY_DATA.length; }
+function playerGp(state, player) {
+  return territoryOf(state, player.id).reduce((sum, id) => sum + countryValue(id), 0);
+}
+function factionGp(state, faction) {
+  return factionPlayers(state, faction).reduce((sum, p) => sum + playerGp(state, p), 0);
+}
+function starsText(count) { return '★'.repeat(Math.max(0, count)); }
+function shadeHex(hex, factor) {
+  const m = /^#([0-9a-f]{6})$/i.exec(hex || '');
+  if (!m) return hex;
+  const n = parseInt(m[1], 16);
+  const ch = v => Math.max(0, Math.min(255, Math.round(v * factor)));
+  const r = ch((n >> 16) & 255), g = ch((n >> 8) & 255), b = ch(n & 255);
+  return '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
+}
+// 候補の重み: 地政学スコアが高いほど出やすいが、スコアの低い国も除外しない。
+// スコア0で0.3、50で1.3、86で約3.3（最大/最小で約11倍）。
+function countryValueWeight(id) {
+  const v = countryValue(id);
+  return 0.3 + (v / 50) * (v / 50);
+}
+// 重み付き抽選（list の各要素から id を取り出す関数 getId、重み関数 getWeight）
+function weightedPick(list, rng, getId, getWeight) {
+  if (!list.length) return null;
+  let total = 0;
+  const weights = list.map(item => {
+    const w = getWeight ? getWeight(item) : countryValueWeight(getId(item));
+    total += w;
+    return w;
+  });
+  let r = rng() * total;
+  for (let i = 0; i < list.length; i++) {
+    r -= weights[i];
+    if (r < 0) return list[i];
+  }
+  return list[list.length - 1];
+}
+// 攻撃可否と海路距離の判定。
+// 距離は自分の領地の中で最も近い国からの海路距離（中継国を支配していればその国から）。
+// 海路800km超はシーパワーだけが遠征として攻められる（主要産業入力あり）。
+// ランドパワーは中継国を取って800km以内になれば攻められる。
+function attackInfo(state, player, countryId) {
+  const mine = territoryOf(state, player.id);
+  let viaLand = false, viaSea = false, seaKm = null, fromId = null;
+  mine.forEach(id => {
+    const c = byId[id];
+    if ((c.neighbors || []).includes(countryId)) viaLand = true;
+    if ((c.seaNeighbors || []).includes(countryId)) viaSea = true;
+    const km = seaDistanceKm(id, countryId);
+    if (km !== null && km > 0 && (seaKm === null || km < seaKm)) { seaKm = km; fromId = id; }
+  });
+  const adjacent = viaLand || viaSea;
+  const expedition = !adjacent && player.faction === 'sea' && seaKm !== null && seaKm > 800;
+  return { adjacent, viaLand, viaSea, seaKm, fromId, expedition,
+           attackable: adjacent || expedition };
+}
+// シーパワーの長距離遠征先一覧（隣接していない沿岸国で、最寄り自領地から海路800km超）
+function expeditionTargets(state, player) {
+  if (player.faction !== 'sea') return [];
+  const mine = new Set(territoryOf(state, player.id));
+  const result = [];
+  SEA_DIST_IDS.forEach(id => {
+    if (mine.has(id)) return;
+    if (isAllyOwner(state, player, state.owner[id])) return;
+    const info = attackInfo(state, player, id);
+    if (info.expedition) result.push({ id, seaKm: info.seaKm, fromId: info.fromId });
+  });
+  return result;
 }
 function territoryOf(state, playerId) {
   return Object.keys(state.owner).filter(id => state.owner[id] === playerId);
@@ -861,34 +1293,59 @@ function frontierOf(state, playerId) {
       const t = byId[nid];
       const dxRaw = Math.abs(t.x - c.x);
       const d = Math.hypot(Math.min(dxRaw, 1000 - dxRaw), t.y - c.y); // オーサグラフの左右継ぎ目を跨ぐ距離
-      if (!result.has(nid) || d < result.get(nid).dist) result.set(nid, { id: nid, dist: d });
+      const seaKm = (c.seaNeighbors || []).includes(nid) ? seaDistanceKm(id, nid) : null;
+      if (!result.has(nid)) {
+        result.set(nid, { id: nid, dist: d, seaKm, expedition: false });
+      } else {
+        const cur = result.get(nid);
+        if (d < cur.dist) cur.dist = d;
+        if (seaKm !== null && (cur.seaKm === null || seaKm < cur.seaKm)) cur.seaKm = seaKm;
+      }
     });
   });
   return [...result.values()];
 }
-// 候補3択: 近い国2つ＋ランダム1つ。数字0〜9を重複なしで割り当てる
+// 候補3択: 近い国2つ＋ランダム1つ。数字0〜9を重複なしで割り当てる。
+// 地政学スコア（GDP＋位置）が高い国ほど出やすい（スコアの低い国も除外しない）。
+// 近い2枠は、近い順6カ国の中から「近さ×地政学スコア」の重みで選ぶ。
+// シーパワーのランダム枠は25%の確率で長距離遠征先になる（候補が遠征先で埋まらないよう1枠だけ）。
 function generateCandidates(state, player, rng) {
   rng = rng || Math.random;
   const frontier = frontierOf(state, player.id);
-  if (frontier.length === 0) return [];
+  const expeditions = expeditionTargets(state, player);
+  if (frontier.length === 0 && expeditions.length === 0) return [];
   const sorted = [...frontier].sort((a, b) => a.dist - b.dist);
-  const picked = [];
-  sorted.slice(0, 2).forEach(f => picked.push(f.id));
-  const rest = sorted.slice(2).map(f => f.id);
+  const picked = []; // {id, seaKm, expedition}
+  const nearPool = sorted.slice(0, 6);
+  while (picked.length < Math.min(2, nearPool.length)) {
+    const rest = nearPool.filter(f => !picked.some(p => p.id === f.id));
+    const f = weightedPick(rest, rng, x => x.id,
+      x => countryValueWeight(x.id) / (1 + x.dist / 60));
+    picked.push({ id: f.id, seaKm: f.seaKm, expedition: false });
+  }
+  if (picked.length < 3 && expeditions.length > 0 && rng() < 0.25) {
+    // 遠征先は半分は要衝を優先して出す。その中でも地政学スコアの高い国が出やすい
+    const keyExp = expeditions.filter(e => KEY_RIMLAND.includes(e.id));
+    const pool = (keyExp.length > 0 && rng() < 0.5) ? keyExp : expeditions;
+    const e = weightedPick(pool, rng, x => x.id);
+    picked.push({ id: e.id, seaKm: e.seaKm, expedition: true });
+  }
+  const rest = sorted.filter(f => !picked.some(p => p.id === f.id));
   if (rest.length > 0 && picked.length < 3) {
-    picked.push(rest[Math.floor(rng() * rest.length)]);
+    const f = weightedPick(rest, rng, x => x.id);
+    picked.push({ id: f.id, seaKm: f.seaKm, expedition: false });
   }
   // 候補が3未満なら近い順で補う
   for (const f of sorted) {
     if (picked.length >= 3) break;
-    if (!picked.includes(f.id)) picked.push(f.id);
+    if (!picked.some(p => p.id === f.id)) picked.push({ id: f.id, seaKm: f.seaKm, expedition: false });
   }
   const digits = [];
   while (digits.length < picked.length) {
     const d = Math.floor(rng() * 10);
     if (!digits.includes(d)) digits.push(d);
   }
-  return picked.map((id, i) => ({ countryId: id, digit: digits[i] }));
+  return picked.map((p, i) => ({ countryId: p.id, digit: digits[i], seaKm: p.seaKm, expedition: p.expedition }));
 }
 function keySetFor(player, durationMin) {
   return KEY_RIMLAND; // 15分モード・両モード共通
@@ -952,8 +1409,8 @@ function scoreForFaction(state, faction, opts) {
 }
 function scoreRuleText(online) {
   return online
-    ? '採点: 領地1カ国=100点、要衝1カ国=+300点（オンラインは全員共通に計算できる項目のみ。正確さは自分の分だけ別表示）'
-    : '採点: 領地1カ国=100点、要衝1カ国=+300点、制圧1回=+50点（正確さは自分の分だけ別表示）';
+    ? '採点: 1カ国=100点、要衝1カ国=+300点（オンラインは全員共通に計算できる項目のみ。正確さは自分の分だけ別表示）'
+    : '採点: 1カ国=100点、要衝1カ国=+300点、制圧1回=+50点（正確さは自分の分だけ別表示）';
 }
 // 制圧を確定させる。イベント配列を返す
 function capture(state, player, countryId) {
@@ -971,25 +1428,37 @@ function capture(state, player, countryId) {
   if (wf) events.push({ type: 'instantWin', faction: wf });
   return events;
 }
-// 初心者モード用: 攻められる隣接国（仲間所有はfrontierOfで除外）からランダムに1国選ぶ
+// 初心者モード用: 攻められる隣接国（仲間所有はfrontierOfで除外）から、
+// 地政学スコアが高い国ほど出やすい重み付き抽選で1国選ぶ（スコアの低い国も除外しない）
 function chooseRandomTarget(state, player, rng) {
   rng = rng || Math.random;
   const frontier = frontierOf(state, player.id);
+  // 初心者モードでもシーパワーはたまに長距離遠征先が提示される（15%）
+  const expeditions = expeditionTargets(state, player);
+  if (expeditions.length > 0 && (frontier.length === 0 || rng() < 0.15)) {
+    return weightedPick(expeditions, rng, x => x.id).id;
+  }
   if (frontier.length === 0) return null;
-  return frontier[Math.floor(rng() * frontier.length)].id;
+  return weightedPick(frontier, rng, x => x.id).id;
 }
-// CPUの目標選択: 初心者モードはランダム、地政学モードは安い国と要衝を優先
+// CPUの目標選択: 初心者モードは地政学スコア重み付きランダム、地政学モードは安い国・要衝・スコアの高い国を優先
 function chooseCpuTarget(state, cpu, rng) {
   rng = rng || Math.random;
   if (state.mode === 'beginner') return chooseRandomTarget(state, cpu, rng);
   const frontier = frontierOf(state, cpu.id);
-  if (frontier.length === 0) return null;
+  const expeditions = expeditionTargets(state, cpu); // ランドパワーは空
+  if (frontier.length === 0 && expeditions.length === 0) return null;
   const keySet = new Set(KEY_RIMLAND);
-  const scored = frontier.map(f => {
+  const scored = [
+    ...frontier.map(f => ({ id: f.id, expedition: false })),
+    ...expeditions.map(e => ({ id: e.id, expedition: true })),
+  ].map(f => {
     const c = byId[f.id];
-    let score = costFor(c, cpu.faction, state.owner[f.id], cpu.id);
+    let score = costFor(c, cpu.faction, state.owner[f.id], cpu.id, { expedition: f.expedition });
     if (keySet.has(f.id)) score -= 8;
+    score -= countryValue(f.id) * 0.06; // 地政学スコアの高い国を狙いやすく（最大で約-5）
     if (state.owner[f.id] !== null && state.owner[f.id] !== undefined) score += 3; // 奪還は後回し気味
+    if (f.expedition) score += 6; // 遠征は後回し気味（要衝遠征は例外的に選ばれやすい）
     score += rng() * 4;
     return { id: f.id, score };
   }).sort((a, b) => a.score - b.score);
@@ -1002,12 +1471,13 @@ function tickCpu(state, cpu, dt, rng) {
   if (!cpu.targetId || state.owner[cpu.targetId] === cpu.id ||
       isAllyOwner(state, cpu, state.owner[cpu.targetId])) {
     cpu.targetId = chooseCpuTarget(state, cpu, rng);
+    cpu.targetExpedition = cpu.targetId ? attackInfo(state, cpu, cpu.targetId).expedition : false;
     cpu.progress = 0;
     if (cpu.targetId) events.push({ type: 'cpuTarget', playerId: cpu.id, countryId: cpu.targetId });
   }
   if (!cpu.targetId) return events;
   const target = byId[cpu.targetId];
-  const total = costFor(target, cpu.faction, state.owner[cpu.targetId], cpu.id);
+  const total = costFor(target, cpu.faction, state.owner[cpu.targetId], cpu.id, { expedition: !!cpu.targetExpedition });
   cpu.progress += cpu.speed * dt * (0.85 + (rng ? rng() : Math.random()) * 0.3);
   cpu.progressTotal = total;
   if (cpu.progress >= total) {
@@ -1026,13 +1496,14 @@ function tickCpuOnline(state, cpu, dt, rng) {
   if (!cpu.targetId || state.owner[cpu.targetId] === cpu.id ||
       isAllyOwner(state, cpu, state.owner[cpu.targetId])) {
     cpu.targetId = chooseCpuTarget(state, cpu, rng);
+    cpu.targetExpedition = cpu.targetId ? attackInfo(state, cpu, cpu.targetId).expedition : false;
     cpu.expectedOwner = cpu.targetId ? (state.owner[cpu.targetId] ?? null) : null;
     cpu.progress = 0;
     if (cpu.targetId) events.push({ type: 'cpuTarget', playerId: cpu.id, countryId: cpu.targetId });
   }
   if (!cpu.targetId || cpu.pendingAttack) return events;
   const target = byId[cpu.targetId];
-  const total = costFor(target, cpu.faction, cpu.expectedOwner, cpu.id);
+  const total = costFor(target, cpu.faction, cpu.expectedOwner, cpu.id, { expedition: !!cpu.targetExpedition });
   cpu.progress += cpu.speed * dt * (0.85 + (rng ? rng() : Math.random()) * 0.3);
   cpu.progressTotal = total;
   if (cpu.progress >= total) {
@@ -1080,7 +1551,7 @@ function romajiIsComplete(typed, keys) {
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'v2026.12.25.2';
+const APP_VERSION = 'v2026.12.25.5';
 // 世界地図の表示範囲は全画面共通。左端 x=45.5 は南米北端（コロンビア北岸）、
 // 右端 x=1045.5 は +1000 ずらしたパナマの東端に合わせる。
 const MAP_X_MIN = 45.5;
@@ -1392,8 +1863,8 @@ function ttsSpeakFallback(text) {
 // ---- 勢力表示・戦況アナウンスの共通ヘルパー ----
 const factionLabel = f => f === 'sea' ? 'シーパワー' : 'ランドパワー';
 function factionSummaryLine(state) {
-  return `リムランド要衝 シーパワー ${factionHoldingCount(state, 'sea', state.durationMin)}/${KEY_RIMLAND.length}` +
-    ` 対 ランドパワー ${factionHoldingCount(state, 'land', state.durationMin)}/${KEY_RIMLAND.length}`;
+  return `GP${factionGp(state, 'sea')} ${starsText(factionHoldingCount(state, 'sea', state.durationMin))}` +
+    ` 対 GP${factionGp(state, 'land')} ${starsText(factionHoldingCount(state, 'land', state.durationMin))}`;
 }
 function narrateAdvantage() {
   if (!G || !G.playing) return;
@@ -1741,11 +2212,15 @@ function newCandidates() {
 }
 function selectCandidate(cand) {
   const country = byId[cand.countryId];
+  const info = attackInfo(G, me(), cand.countryId);
   G.target = {
     countryId: cand.countryId,
     expectedOwner: G.owner[cand.countryId] ?? null,
-    phases: phasesFor(country, me().faction, G.owner[cand.countryId], G.myId),
+    expedition: info.expedition,
+    seaKm: info.seaKm,
+    phases: phasesFor(country, me().faction, G.owner[cand.countryId], G.myId, { expedition: info.expedition }),
   };
+  if (info.expedition) logMsg(`遠征！ ${country.name} まで海路約${info.seaKm.toLocaleString()}km。主要産業も入力してください`);
   G.phaseIndex = 0;
   G.typed = '';
   renderCandidates();
@@ -1893,17 +2368,16 @@ function resultRowsHtml() {
     const members = factionPlayers(G, f);
     if (!members.length) return '';
     const score = scoreForFaction(G, f, { includeCaptures });
-    const detail = `リムランド要衝 ${factionHoldingCount(G, f, G.durationMin)}/${KEY_RIMLAND.length}・領地 ${factionTerritoryCount(G, f)}`;
-    return `<div class="result-row"><b>${factionLabel(f)}</b> ${detail} ／ <b>${score}点</b></div>`;
+    const stars = starsText(factionHoldingCount(G, f, G.durationMin));
+    return `<div class="result-row"><b>${factionLabel(f)}</b> GP${factionGp(G, f)}${stars ? ' ' + stars : ''} ／ <b>${score}点</b></div>`;
   }).join('');
   const playerRows = [...G.players]
     .sort((a, b) => scoreForPlayer(G, b, { includeCaptures }) - scoreForPlayer(G, a, { includeCaptures }))
     .map(p => {
-      const terr = territoryOf(G, p.id).length;
-      const gauge = ` ／ リムランド要衝 ${holdingCount(G, p, G.durationMin)}/${KEY_RIMLAND.length}`;
+      const stars = starsText(holdingCount(G, p, G.durationMin));
       const caps = includeCaptures ? ` ／ 制圧 ${p.captures || 0}回` : '';
       const score = scoreForPlayer(G, p, { includeCaptures });
-      return `<div class="result-row"><span class="dot${patternClassFor(p)}" style="background-color:${p.color}"></span>${escHtml(p.name)}${p.isCpu ? '<span class="cpu-mark">CPU</span>' : ''}（${p.faction === 'sea' ? '海洋' : '大陸'}）領地 ${terr}${gauge}${caps} ／ <b>${score}点</b>${p.alive ? '' : '（脱落）'}</div>`;
+      return `<div class="result-row"><span class="dot${patternClassFor(p)}" style="background-color:${p.color}"></span>${escHtml(p.name)}${p.isCpu ? '<span class="cpu-mark">CPU</span>' : ''} GP${playerGp(G, p)}${stars ? ' ' + stars : ''}${caps} ／ <b>${score}点</b>${p.alive ? '' : '（脱落）'}</div>`;
     }).join('');
   return factionRows + playerRows;
 }
@@ -2164,24 +2638,23 @@ function saveResultImage() {
     ctx.font = 'bold 30px sans-serif';
     ['sea', 'land'].forEach(f => {
       if (!factionPlayers(G, f).length) return;
-      const detail = `リムランド要衝 ${factionHoldingCount(G, f, G.durationMin)}/${KEY_RIMLAND.length}・領地 ${factionTerritoryCount(G, f)}`;
+      const stars = starsText(factionHoldingCount(G, f, G.durationMin));
       ctx.fillStyle = f === 'sea' ? '#85c1e9' : '#f1948a';
-      ctx.fillText(`${factionLabel(f)} ${detail} ／ ${scoreForFaction(G, f, { includeCaptures })}点`, 180, y, 1140);
+      ctx.fillText(`${factionLabel(f)} GP${factionGp(G, f)}${stars ? ' ' + stars : ''} ／ ${scoreForFaction(G, f, { includeCaptures })}点`, 180, y, 1140);
       y += 44;
     });
     ctx.font = '30px sans-serif';
     [...G.players]
       .sort((a, b) => scoreForPlayer(G, b, { includeCaptures }) - scoreForPlayer(G, a, { includeCaptures }))
       .forEach(p => {
-        const terr = territoryOf(G, p.id).length;
-        const gauge = ` ／ リムランド要衝 ${holdingCount(G, p, G.durationMin)}/${KEY_RIMLAND.length}`;
+        const stars = starsText(holdingCount(G, p, G.durationMin));
         const caps = includeCaptures ? ` ／ 制圧 ${p.captures || 0}回` : '';
         ctx.fillStyle = p.color;
         ctx.beginPath();
         ctx.arc(150, y - 10, 13, 0, Math.PI * 2);
         ctx.fill();
         ctx.fillStyle = '#ecf0f1';
-        ctx.fillText(`${p.name}${p.isCpu ? '（CPU）' : ''}（${p.faction === 'sea' ? '海洋' : '大陸'}）領地 ${terr}${gauge}${caps} ／ ${scoreForPlayer(G, p, { includeCaptures })}点${p.alive ? '' : '（脱落）'}`, 180, y, 1140);
+        ctx.fillText(`${p.name}${p.isCpu ? '（CPU）' : ''} GP${playerGp(G, p)}${stars ? ' ' + stars : ''}${caps} ／ ${scoreForPlayer(G, p, { includeCaptures })}点${p.alive ? '' : '（脱落）'}`, 180, y, 1140);
         y += 44;
       });
     ctx.font = '23px sans-serif';
@@ -2191,7 +2664,7 @@ function saveResultImage() {
     {
       ctx.font = '24px sans-serif';
       ctx.fillStyle = '#ffffff';
-      ctx.fillText('★＝リムランド要衝16カ国　⚓＝チョークポイント要衝', 180, y + 6, 1140);
+      ctx.fillText('★＝要衝　⚓＝チョークポイント', 180, y + 6, 1140);
     }
     drawResultQr(ctx, W, H);
     canvas.toBlob(blob => {
@@ -2269,7 +2742,6 @@ function initMap() {
 }
 function renderMap() {
   if (!G) return;
-  $('map-legend').classList.remove('hidden');
   KEY_RIMLAND.forEach(id => {
     const star = document.getElementById('key-star-' + id);
     if (star) star.style.display = '';
@@ -2367,16 +2839,11 @@ function renderCandidates() {
   if (G.candidates.length === 0) { box.innerHTML = '<div class="hint">攻められる国がありません</div>'; return; }
   G.candidates.forEach(cand => {
     const c = byId[cand.countryId];
-    const ownerId = G.owner[cand.countryId];
-    const ownerLabel = (ownerId === null || ownerId === undefined) ? '中立' : (playerById(G, ownerId) || {}).name + 'の領地';
-    const cost = costFor(c, me().faction, ownerId, G.myId);
-    const breakdown = costBreakdown(c, me().faction, ownerId, G.myId);
     const div = document.createElement('div');
     div.className = 'candidate-card';
-    const keyNote = CHOKEPOINTS[c.id] ? `／⚓チョークポイント（${CHOKEPOINTS[c.id]}）`
-      : KEY_RIMLAND.includes(c.id) ? '／★リムランド要衝' : '';
-    div.innerHTML = `<span class="digit">${cand.digit}</span> <b>${c.name}</b>` +
-      `<small>${ownerLabel}／${breakdown}／約${cost}打${keyNote}</small>`;
+    div.innerHTML = `<span class="digit">${cand.digit}</span>` +
+      `<span class="candidate-name">${escHtml(c.name)}</span>` +
+      `<span class="candidate-gp">GP${countryValue(c.id)}</span>`;
     box.appendChild(div);
   });
 }
@@ -2402,7 +2869,8 @@ function renderTarget() {
   $('typed').textContent = G.typed.toUpperCase();
   const badge = $('phase-badge');
   badge.textContent = phase.label + 'を入力' +
-    `（${G.phaseIndex + 1}/${G.target.phases.length}）`;
+    `（${G.phaseIndex + 1}/${G.target.phases.length}）` +
+    (G.mode === 'beginner' ? `／${c.name} GP${countryValue(c.id)}` : '');
   badge.classList.remove('hidden');
   renderCpuProgress();
 }
@@ -2418,21 +2886,36 @@ function renderCpuProgress() {
   wrap.classList.remove('hidden');
 }
 function renderPlayers() {
-  const factionSummary = `<div class="faction-summary">` +
-    `<span>リムランド要衝</span>` +
-    `<span class="sea">シーパワー ${factionHoldingCount(G, 'sea', G.durationMin)}/${KEY_RIMLAND.length}</span>` +
-    `<span>対</span>` +
-    `<span class="land">ランドパワー ${factionHoldingCount(G, 'land', G.durationMin)}/${KEY_RIMLAND.length}</span>` +
+  const seaGp = factionGp(G, 'sea');
+  const landGp = factionGp(G, 'land');
+  const totalGp = seaGp + landGp;
+  const seaPct = totalGp ? seaGp / totalGp * 100 : 50;
+  const seaStars = factionHoldingCount(G, 'sea', G.durationMin);
+  const landStars = factionHoldingCount(G, 'land', G.durationMin);
+  const starClass = n => 'faction-stars' + (n > 8 ? ' many' : '');
+  const factionBar = `<div class="faction-bar" aria-label="GP${seaGp} ${starsText(seaStars)} 対 GP${landGp} ${starsText(landStars)}">` +
+    `<div class="faction-bar-sea" style="width:${seaPct}%"></div>` +
+    `<div class="faction-bar-land" style="width:${100 - seaPct}%"></div>` +
+    `<div class="faction-bar-label sea"><span>GP${seaGp}</span><span class="${starClass(seaStars)}">${starsText(seaStars)}</span></div>` +
+    `<div class="faction-bar-label land"><span class="${starClass(landStars)}">${starsText(landStars)}</span><span>GP${landGp}</span></div>` +
     `</div>`;
+  const maxPlayerGp = Math.max(1, ...G.players.map(p => playerGp(G, p)));
   $('players').classList.toggle('many', G.players.length > 4);
-  $('players').innerHTML = factionSummary + G.players.map(p => {
-    const terr = territoryOf(G, p.id).length;
-    const n = holdingCount(G, p, G.durationMin);
-    const gauge = `<div class="gauge-label">リムランド要衝 ${n}/${KEY_RIMLAND.length}</div>` +
-      `<div class="gauge"><div style="width:${Math.round(n / KEY_RIMLAND.length * 100)}%;background:${p.color}"></div></div>`;
-    return `<div class="player-card${p.alive ? '' : ' dead'}">
-      <span class="dot${patternClassFor(p)}" style="background-color:${p.color}"></span><b>${escHtml(p.name)}</b>${p.isCpu ? '<span class="cpu-mark">CPU</span>' : ''}
-      <small>${p.faction === 'sea' ? '海洋' : '大陸'}</small> 領地 ${terr}${p.alive ? '' : '（脱落）'}${gauge}</div>`;
+  $('players').innerHTML = factionBar + G.players.map(p => {
+    const owned = territoryOf(G, p.id)
+      .map(id => ({ id, gp: countryValue(id) }))
+      .sort((a, b) => b.gp - a.gp);
+    const gp = owned.reduce((sum, x) => sum + x.gp, 0);
+    const factors = [1, .78, 1.22, .62, 1.42];
+    const stack = owned.map((x, i) =>
+      `<span title="${escHtml(byId[x.id].name)} GP${x.gp}" style="flex:${Math.max(1, x.gp)} 1 0;background:${shadeHex(p.color, factors[i % factors.length])}"></span>`
+    ).join('');
+    const stackWidth = gp ? Math.max(8, gp / maxPlayerGp * 72) : 0;
+    return `<div class="player-card${p.alive ? '' : ' dead'}">` +
+      `<div class="player-name-row"><span class="dot${patternClassFor(p)}" style="background-color:${p.color}"></span>` +
+      `<b>${escHtml(p.name)}</b>${p.isCpu ? '<span class="cpu-mark">CPU</span>' : ''}${p.alive ? '' : '<span>（脱落）</span>'}</div>` +
+      `<div class="player-gp-row"><div class="gp-stack" style="width:${stackWidth}%">${stack}</div>` +
+      `<span class="player-gp">GP${gp}</span></div></div>`;
   }).join('');
 }
 function renderAll() {
@@ -2500,7 +2983,7 @@ const TUT_STEPS = [
   { kind: 'message', instruction: '勝つのは、あなた個人ではなく勢力です', gauge: true, regionGlow: 'rimland',
     advisor: () => { const sea = factionHoldingCount(G, 'sea', G.durationMin); const land = factionHoldingCount(G, 'land', G.durationMin); const pct = Math.round(sea / KEY_RIMLAND.length * 100); return `参謀「今回、シーパワーはリムランド要衝を${pct}％達成しました（${sea}対${land}）。時間切れで多い陣営が勝ち、16カ国すべて取れば即時勝利です」`; } },
   { kind: 'finish', instruction: '準備は整いました。世界へ出発しましょう',
-    advisor: '参謀「まずは初心者モードがおすすめです。慣れたら地政学モードとオンライン対戦へどうぞ」' },
+    advisor: '参謀「まずは初心者モードがおすすめです。シーパワーは海路800km超の遠征もできますが、主要産業の入力が増えます」' },
 ];
 function startTutorial() {
   const owner = {};
@@ -3478,7 +3961,7 @@ function renderLobby() {
   for (const faction of ['land', 'sea']) {
     const members = G.players.filter(p => p.faction === faction);
     $(`lobby-${faction}-count`).textContent =
-      `${faction === 'land' ? '大陸勢力' : '海洋勢力'} ${members.length}人`;
+      `${factionLabel(faction)} ${members.length}人`;
     $(`lobby-${faction}-players`).innerHTML =
       members.map(p => lobbyCardHtml(p, state, host)).join('');
     $(`lobby-${faction}-empty`).innerHTML = lobbyEmptyHtml(faction, host);
