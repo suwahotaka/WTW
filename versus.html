@@ -1729,7 +1729,7 @@ function romajiIsComplete(typed, keys) {
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'v2026.12.25.17';
+const APP_VERSION = 'v2026.12.25.18';
 // 世界地図の表示範囲は全画面共通。左端 x=45.5 は南米北端（コロンビア北岸）、
 // 右端 x=1045.5 は +1000 ずらしたパナマの東端に合わせる。
 const MAP_X_MIN = 45.5;
@@ -1960,6 +1960,10 @@ function ttsText(text) {
       (m, n, total) => `リムランド要衝を${Math.round(Number(n) / Number(total) * 100)}％達成しました`)
     .replace(/要衝\s*(\d+)\/(\d+)/g,
       (m, n, total) => `要衝を${Math.round(Number(n) / Number(total) * 100)}％達成しました`)
+    // 「GPシェア」は実況で聞き取りづらいため、読み上げでは「要衝シェア」と読む
+    // （画面表示の「要衝GPシェア」「GPシェア」はそのまま）
+    .replace(/要衝GPシェア/g, '要衝シェア')
+    .replace(/GPシェア/g, '要衝シェア')
     .replace(/★/g, '星')
     .replace(/⚓/g, '')
     .replace(/●/g, '')
