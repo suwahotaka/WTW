@@ -1751,7 +1751,7 @@ function romajiIsComplete(typed, keys) {
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'v2026.12.26.10';
+const APP_VERSION = 'v2026.12.26.11';
 // 世界地図の表示範囲は全画面共通。左端 x=45.5 は南米北端（コロンビア北岸）、
 // 右端 x=1045.5 は +1000 ずらしたパナマの東端に合わせる。
 const MAP_X_MIN = 45.5;
@@ -1986,6 +1986,9 @@ function ttsText(text) {
     .replace(/GPシェア/g, 'リムランドシェア')
     // 「世界島」は「せかいとう」と読む（画面表示はそのまま）
     .replace(/世界島/g, 'せかいとう')
+    // 「入り方」は「はいりかた」、「縁」は「ふち」と読む（画面表示はそのまま）
+    .replace(/入り方/g, 'はいりかた')
+    .replace(/縁/g, 'ふち')
     .replace(/★/g, '星')
     .replace(/⚓/g, '')
     .replace(/●/g, '')
@@ -3524,7 +3527,7 @@ const TUT_STEPS_INTERMEDIATE = [
     advisor: '参謀「母国の国名を先に打ち終えれば、その時点の攻撃をすべて退けられます」',
     onEnter: () => { const enemy = G.players.find(p => p.id === 1); if (enemy) enemy.targetId = null; } },
   { kind: 'selectType', instruction: '遠いインドネシアへ遠征しましょう', expedition: true,
-    advisor: '参謀「シーパワーだけ、海路800km超の沿岸国へ遠征できます。距離は最寄りの自領地から測るので、中継国を取ると近くなります。遠征のときだけ、主要産業も打つ必要があります」',
+    advisor: '参謀「シーパワーは、海路800km超の沿岸国へ遠征できます。距離は最寄りの自領地から測るので、中継国を取ると近くなります。」',
     highlight: 'Indonesia', targetId: 'Indonesia',
     candidates: [{ countryId: 'Indonesia', digit: 7 }, { countryId: 'NorthKorea', digit: 2 }, { countryId: 'Siberia', digit: 8 }],
     phaseInstructions: ['遠いインドネシアへ遠征しましょう', '国名を打ってください', '首都も打ってください', '主要産業も打ってください'] },
