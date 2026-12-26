@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>世界タイピング戦争 (WTW) 対戦版</title>
+<title>タイピング地政学 対戦版</title>
 <style>
 :root{--sea:#3498db;--land:#e74c3c;--bg:#2c3e50;--mapbg:#1a252f;--text:#ecf0f1;--hl:#f1c40f}
 *{box-sizing:border-box}
@@ -369,7 +369,7 @@ h1{font-size:2.4rem;margin:6px 0 2px}
 <body>
 <div id="game-container">
   <header>
-    <div class="stats" id="header-title">世界タイピング戦争 CPU対戦試作</div>
+    <div class="stats" id="header-title">タイピング地政学 CPU対戦試作</div>
     <div class="stats" id="mode-label"></div>
     <div class="gp-note">GP＝地政学ポイント</div>
     <div class="stats">残り <span id="timer">3:00</span></div>
@@ -388,7 +388,7 @@ h1{font-size:2.4rem;margin:6px 0 2px}
     <div id="candidates"></div>
     <div id="control">
       <div><span id="phase-badge" class="hidden"></span></div>
-      <div id="target-jp">世界タイピング戦争</div>
+      <div id="target-jp">タイピング地政学</div>
       <div id="target-hint"></div>
       <div id="typed"></div>
       <div id="cpu-progress-wrap" class="hidden">
@@ -427,7 +427,7 @@ h1{font-size:2.4rem;margin:6px 0 2px}
       <button id="btn-bgm-setup" class="small-btn" type="button">BGM: ON</button>
       <button id="btn-fullscreen-setup" class="small-btn" type="button" aria-pressed="false">全画面</button>
     </div>
-    <h1>世界タイピング戦争</h1>
+    <h1>タイピング地政学</h1>
     <div class="subtitle">国名を打って、世界を制圧しよう　<span class="gp-note">GP＝地政学ポイント</span></div>
     <div id="entrance-row">
       <div class="entrance tutorial" id="tutorial-entrance">
@@ -501,14 +501,14 @@ h1{font-size:2.4rem;margin:6px 0 2px}
       <div id="title-settings">
         <span class="label">モード</span>
         <div class="seg" id="seg-mode">
-          <button data-v="beginner" type="button" title="攻める国がランダムに提示され、要衝20カ国のGPシェアで勝敗が決まります">初心者</button>
-          <button data-v="geopolitics" class="sel" type="button" title="候補3択を数字キーで選択し、要衝20カ国のGPシェアで勝敗が決まります">地政学</button>
+          <button data-v="beginner" type="button" title="攻める国がランダムに提示され、リムランド20カ国のGPシェアで勝敗が決まります">初心者</button>
+          <button data-v="geopolitics" class="sel" type="button" title="候補3択を数字キーで選択し、リムランド20カ国のGPシェアで勝敗が決まります">地政学</button>
         </div>
         <span class="label">時間</span>
         <div class="seg" id="seg-time">
           <button data-v="1" type="button" title="試作用">1分</button>
           <button data-v="3" class="sel" type="button">3分</button>
-          <button data-v="15" type="button" title="長時間（勝利条件は要衝20カ国のGPシェア）">15分</button>
+          <button data-v="15" type="button" title="長時間（勝利条件はリムランド20カ国のGPシェア）">15分</button>
         </div>
         <span class="label">CPU数</span>
         <div class="seg" id="seg-cpu">
@@ -1169,13 +1169,13 @@ const START_COUNTRIES = {
   sea: ['Japan', 'USA', 'UK', 'India', 'Australia'],
   land: ['Russia', 'China', 'Germany', 'Kazakhstan', 'Ukraine'],
 };
-// 要衝セット（仕様書v2.5。両陣営とも要衝20カ国のGPシェアを競う。
+// リムランドセット（仕様書v2.5。両陣営ともリムランド20カ国のGPシェアを競う。
 // 旧16カ国＋インドネシア・樺太・カムチャッカ・イタリア。ブラジル・
-// 南アフリカ・ノルウェーは地理的空白を埋める理由だけでは要衝ではないため
-// 2026-12-25に除外。各国のGP自体は残る。樺太・カムチャッカは首都なし要衝。
-// イタリアは⚓なし（チョークポイント要衝ではない））
+// 南アフリカ・ノルウェーは地理的空白を埋める理由だけではリムランドではないため
+// 2026-12-25に除外。各国のGP自体は残る。樺太・カムチャッカは首都なしリムランド。
+// イタリアは⚓なし（チョークポイントリムランドではない））
 const KEY_RIMLAND = ['UK','Denmark','Spain','Italy','Turkey','Egypt','SaudiArabia','Yemen','Iran','India','Singapore','Vietnam','Philippines','Taiwan','SouthKorea','Japan','Panama','Indonesia','Karafuto','Kamchatka'];
-// チョークポイント要衝（主要海峡・運河ごとに代表国1つ）
+// チョークポイントリムランド（主要海峡・運河ごとに代表国1つ）
 const CHOKEPOINTS = {
   Singapore: 'マラッカ海峡', Egypt: 'スエズ運河', Panama: 'パナマ運河',
   Spain: 'ジブラルタル海峡', Turkey: 'ボスポラス海峡', Yemen: 'バブ・エル・マンデブ海峡',
@@ -1222,7 +1222,7 @@ function svgPatternDefs() {
   return '<defs>' + line('light', mk('rgba(255,255,255,0.55)')) +
     line('dark', mk('rgba(0,0,0,0.45)')) + '</defs>';
 }
-// 中立国の色。海と通常の中立陸は従来どおり、中立リムランド要衝だけ明度+20。
+// 中立国の色。海と通常の中立陸は従来どおり、中立リムランドだけ明度+20。
 const NEUTRAL_FILL = '#95a5a6';
 const NEUTRAL_KEY_FILL = '#ccd4d5';
 function neutralFill(country) {
@@ -1233,11 +1233,11 @@ const byId = {};
 COUNTRY_DATA.forEach(c => { byId[c.id] = c; });
 const shortest = keys => Math.min(...keys.map(k => k.length));
 function needsCapital(country, faction) {
-  // 首都なし扱いの地域（シベリア・樺太・カムチャッカ）は要衝でも両陣営とも国名のみ
-  // （要衝の首都必須ルールより優先。奪還時は主食が付く）。
+  // 首都なし扱いの地域（シベリア・樺太・カムチャッカ）はリムランドでも両陣営とも国名のみ
+  // （リムランドの首都必須ルールより優先。奪還時は主食が付く）。
   if (country.noCapital) return false;
-  // リムランド要衝は、シーパワーもランドパワーの妨害を受けるため首都入力が必要。
-  // 要衝以外の沿岸国は従来どおりシーパワー国名のみ。
+  // リムランドは、シーパワーもランドパワーの妨害を受けるため首都入力が必要。
+  // リムランド以外の沿岸国は従来どおりシーパワー国名のみ。
   if (KEY_RIMLAND.includes(country.id)) return true;
   return faction === 'sea' ? country.type === 'land' : country.type === 'coast';
 }
@@ -1272,9 +1272,9 @@ function costBreakdown(country, faction, ownerId, playerId, opts) {
 // GP = 0.5×GDPスコア（100点満点） + 0.5×位置スコア（100点満点）。
 // 位置スコアは陸の媒介中心性20点＋海上中心性20点＋隣接国の数20点＋
 // チョークポイント40点（各トップ国を満点に規格化。チョークは閉鎖時の
-// 増加距離×通行荷物金額の最大国イエメンを40点とし、×2は廃止）。要衝点は循環になるためなし。
+// 増加距離×通行荷物金額の最大国イエメンを40点とし、×2は廃止）。リムランド点は循環になるためなし。
 // 検討資料 WTW-gp-recalculation-v4-study.md / WTW-chokepoint-cargo-value-study.md、
-// データ WTW-country-values-v4.csv（整数GP。要衝20カ国合計1080）。
+// データ WTW-country-values-v4.csv（整数GP。リムランド20カ国合計1080）。
 // COUNTRY_DATA の順に、整数化したGPを2桁ずつ詰めたもの。
 const COUNTRY_VALUE_PACKED = '684721444641503824163145553126434128316235484936473676166220414929584519466412012650393741333629382226322848463922433127293031575027276529283630294231406358594337332631443633272631476225153436182373244557434929264340504920516013504033181813140575422746474230353333361421183418213731372230443627251431294125253831313441231643213835213529273149131728182201';
 const COUNTRY_VALUE = {};
@@ -1292,7 +1292,7 @@ function playerGp(state, player) {
 function factionGp(state, faction) {
   return factionPlayers(state, faction).reduce((sum, p) => sum + playerGp(state, p), 0);
 }
-// 要衝20カ国の合計GPと、陣営の要衝GPシェア（勝利条件。仕様書v2.5）
+// リムランド20カ国の合計GPと、陣営のリムランドGPシェア（勝利条件。仕様書v2.5）
 const KEY_TOTAL_GP = KEY_RIMLAND.reduce((sum, id) => sum + countryValue(id), 0);
 function factionKeyGp(state, faction) {
   const ids = new Set(factionPlayers(state, faction).map(p => p.id));
@@ -1431,7 +1431,7 @@ function generateCandidates(state, player, rng) {
     picked.push({ id: f.id, seaKm: f.seaKm, expedition: false });
   }
   if (picked.length < 3 && expeditions.length > 0 && rng() < 0.25) {
-    // 遠征先は半分は要衝を優先して出す。その中でも地政学スコアの高い国が出やすい
+    // 遠征先は半分はリムランドを優先して出す。その中でも地政学スコアの高い国が出やすい
     const keyExp = expeditions.filter(e => KEY_RIMLAND.includes(e.id));
     const pool = (keyExp.length > 0 && rng() < 0.5) ? keyExp : expeditions;
     const e = weightedPick(pool, rng, x => x.id);
@@ -1461,7 +1461,7 @@ function holdingCount(state, player, durationMin) {
   return keySetFor(player, durationMin).filter(id => state.owner[id] === player.id).length;
 }
 // ---- 勢力単位の勝敗判定（仕様書v2.5）----
-// 両陣営とも要衝20カ国のGPシェア（要衝合計GPに対する獲得GPの割合）を競う。
+// 両陣営ともリムランド20カ国のGPシェア（リムランド合計GPに対する獲得GPの割合）を競う。
 // 20すべて（シェア100%）で即時勝利、時間切れはシェアが多い陣営の勝利、
 // 同シェア（同GP）なら引き分け。
 function keySetForFaction(faction, durationMin) {
@@ -1478,11 +1478,11 @@ function factionHoldingCount(state, faction, durationMin) {
   const ids = new Set(factionPlayers(state, faction).map(p => p.id));
   return keySetForFaction(faction, durationMin).filter(id => ids.has(state.owner[id])).length;
 }
-// 勢力の判定指標: 地政学・初心者とも要衝20カ国の獲得GP（シェアと同順）
+// 勢力の判定指標: 地政学・初心者ともリムランド20カ国の獲得GP（シェアと同順）
 function factionMetric(state, faction) {
   return factionKeyGp(state, faction);
 }
-// 即時勝利した勢力があれば返す（両モード共通、勢力合計で要衝20カ国すべて）
+// 即時勝利した勢力があれば返す（両モード共通、勢力合計でリムランド20カ国すべて）
 function instantWinnerFaction(state) {
   for (const faction of ['sea', 'land']) {
     if (factionPlayers(state, faction).length &&
@@ -1499,14 +1499,14 @@ function winnerFactionAtTimeUp(state) {
 }
 // ---- 個人成績ΔGP（v2026.12.25.6、旧点数を廃止してGPに一本化）----
 // ΔGP = 現在の個人GP合計 − 開始国のGP。国を取れば増え、取られれば減る
-// （マイナスもあり得る）。要衝の価値もGPに含まれるため別途加点はしない。
+// （マイナスもあり得る）。リムランドの価値もGPに含まれるため別途加点はしない。
 // 所有国と開始国から全員分を同じ条件で計算できるため、オンラインでも共通。
 // 正確さはΔGPに含めず、自分の分だけ別表示する（公平のため）。
 function playerKeypointCount(state, player) {
   return keySetFor(player, state.durationMin).filter(id => state.owner[id] === player.id).length;
 }
 function scoreRuleText() {
-  return `GP＝地政学ポイント。勝敗は要衝20カ国のGPシェア（要衝合計GP${KEY_TOTAL_GP}に対する獲得GP）。個人成績はΔGP（現在のGP合計−開始国のGP）。国を取れば増え、取られれば減ります（正確さは自分の分だけ別表示）`;
+  return `GP＝地政学ポイント。勝敗はリムランド20カ国のGPシェア（リムランド合計GP${KEY_TOTAL_GP}に対する獲得GP）。個人成績はΔGP（現在のGP合計−開始国のGP）。国を取れば増え、取られれば減ります（正確さは自分の分だけ別表示）`;
 }
 // 制圧を確定させる。イベント配列を返す
 function capture(state, player, countryId) {
@@ -1603,7 +1603,7 @@ function chooseRandomTarget(state, player, rng) {
   if (frontier.length === 0) return null;
   return weightedPick(frontier, rng, x => x.id).id;
 }
-// CPUの目標選択: 初心者モードは地政学スコア重み付きランダム、地政学モードは安い国・要衝・スコアの高い国を優先
+// CPUの目標選択: 初心者モードは地政学スコア重み付きランダム、地政学モードは安い国・リムランド・スコアの高い国を優先
 function chooseCpuTarget(state, cpu, rng) {
   rng = rng || Math.random;
   if (state.mode === 'beginner') return chooseRandomTarget(state, cpu, rng);
@@ -1617,10 +1617,10 @@ function chooseCpuTarget(state, cpu, rng) {
   ].map(f => {
     const c = byId[f.id];
     let score = costFor(c, cpu.faction, state.owner[f.id], cpu.id, { expedition: f.expedition });
-    if (keySet.has(f.id)) score -= 4 + countryValue(f.id) * 0.08; // 要衝はGPが大きいほど優先
+    if (keySet.has(f.id)) score -= 4 + countryValue(f.id) * 0.08; // リムランドはGPが大きいほど優先
     score -= countryValue(f.id) * 0.06; // 地政学スコアの高い国を狙いやすく（最大で約-5）
     if (state.owner[f.id] !== null && state.owner[f.id] !== undefined) score += 3; // 奪還は後回し気味
-    if (f.expedition) score += 6; // 遠征は後回し気味（要衝遠征は例外的に選ばれやすい）
+    if (f.expedition) score += 6; // 遠征は後回し気味（リムランド遠征は例外的に選ばれやすい）
     score += rng() * 4;
     return { id: f.id, score };
   }).sort((a, b) => a.score - b.score);
@@ -1750,7 +1750,7 @@ function romajiIsComplete(typed, keys) {
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'v2026.12.25.23';
+const APP_VERSION = 'v2026.12.26.2';
 // 世界地図の表示範囲は全画面共通。左端 x=45.5 は南米北端（コロンビア北岸）、
 // 右端 x=1045.5 は +1000 ずらしたパナマの東端に合わせる。
 const MAP_X_MIN = 45.5;
@@ -1977,14 +1977,12 @@ function ttsEnsureLoad() {
 function ttsText(text) {
   return String(text)
     // 分数（4/16等）は読み間違えるため、達成率のパーセントで読む
-    .replace(/リムランド要衝\s*(\d+)\/(\d+)/g,
-      (m, n, total) => `リムランド要衝を${Math.round(Number(n) / Number(total) * 100)}％達成しました`)
-    .replace(/要衝\s*(\d+)\/(\d+)/g,
-      (m, n, total) => `要衝を${Math.round(Number(n) / Number(total) * 100)}％達成しました`)
-    // 「GPシェア」は実況で聞き取りづらいため、読み上げでは「要衝シェア」と読む
-    // （画面表示の「要衝GPシェア」「GPシェア」はそのまま）
-    .replace(/要衝GPシェア/g, '要衝シェア')
-    .replace(/GPシェア/g, '要衝シェア')
+    .replace(/リムランド\s*(\d+)\/(\d+)/g,
+      (m, n, total) => `リムランドを${Math.round(Number(n) / Number(total) * 100)}％達成しました`)
+    // 「GPシェア」は実況で聞き取りづらいため、読み上げでは「リムランドシェア」と読む
+    // （画面表示の「リムランドGPシェア」「GPシェア」はそのまま）
+    .replace(/リムランドGPシェア/g, 'リムランドシェア')
+    .replace(/GPシェア/g, 'リムランドシェア')
     .replace(/★/g, '星')
     .replace(/⚓/g, '')
     .replace(/●/g, '')
@@ -2087,8 +2085,8 @@ function showSpectate() {
   el.classList.remove('hidden');
 }
 function factionSummaryLine(state) {
-  return `要衝GP${factionKeyGp(state, 'sea')}（${keySharePctText(state, 'sea')}）${starsText(factionHoldingCount(state, 'sea', state.durationMin))}` +
-    ` 対 要衝GP${factionKeyGp(state, 'land')}（${keySharePctText(state, 'land')}）${starsText(factionHoldingCount(state, 'land', state.durationMin))}`;
+  return `リムランドGP${factionKeyGp(state, 'sea')}（${keySharePctText(state, 'sea')}）${starsText(factionHoldingCount(state, 'sea', state.durationMin))}` +
+    ` 対 リムランドGP${factionKeyGp(state, 'land')}（${keySharePctText(state, 'land')}）${starsText(factionHoldingCount(state, 'land', state.durationMin))}`;
 }
 function narrateAdvantage() {
   if (!G || !G.playing) return;
@@ -2098,7 +2096,7 @@ function narrateAdvantage() {
   if (sign !== 0 && sign !== G.advantageSign) {
     G.advantageSign = sign;
     narrate(`${factionLabel(sign > 0 ? 'sea' : 'land')}が優勢になりました。` +
-      `要衝GPシェアはシーパワー${keySharePctText(G, 'sea')}、ランドパワー${keySharePctText(G, 'land')}です。`,
+      `リムランドGPシェアはシーパワー${keySharePctText(G, 'sea')}、ランドパワー${keySharePctText(G, 'land')}です。`,
       { key: 'advantage', minIntervalMs: 15000 });
   } else if (sign !== 0) {
     G.advantageSign = sign;
@@ -2112,9 +2110,9 @@ function narrateCapture(capturer, countryId, prevOwner) {
   if (prevOwner === G.myId && capturer.id !== G.myId) {
     narrate(`${country.name}を奪われました。`, { priority: true, key: 'lost', minIntervalMs: 4000 });
   } else if (isKey && capturer.id === G.myId) {
-    narrate(`要衝、${country.name}を制圧しました。`, { key: 'key-mine', minIntervalMs: 3000 });
+    narrate(`リムランドの${country.name}を制圧しました。`, { key: 'key-mine', minIntervalMs: 3000 });
   } else if (isKey) {
-    narrate(`${factionLabel(capturer.faction)}が要衝、${country.name}を制圧しました。`,
+    narrate(`${factionLabel(capturer.faction)}がリムランドの${country.name}を制圧しました。`,
       { key: 'key-' + capturer.faction, minIntervalMs: 5000 });
   }
   narrateAdvantage();
@@ -2679,7 +2677,7 @@ function showWarning(msg) {
   showWarning.t = setTimeout(() => w.classList.add('hidden'), 3000);
 }
 function resultRowsHtml() {
-  // 陣営表示は対戦中と同じ陣営バー（要衝GPシェア＋★。残りは中立分）。
+  // 陣営表示は対戦中と同じ陣営バー（リムランドGPシェア＋★。残りは中立分）。
   // プレイヤーごとはΔGP順の横棒グラフで、並びは「国名 → GP絶対値（数値のみ）
   // → ΔGP棒グラフ → ΔGP数値」（採用案 v3）。
   const seaKeyGp = factionKeyGp(G, 'sea');
@@ -2689,11 +2687,11 @@ function resultRowsHtml() {
   const seaStars = factionHoldingCount(G, 'sea', G.durationMin);
   const landStars = factionHoldingCount(G, 'land', G.durationMin);
   const starClass = n => 'faction-stars' + (n > 8 ? ' many' : '');
-  const factionBar = `<div class="faction-bar result-faction-bar" aria-label="シーパワー 要衝GP${seaKeyGp}（${keySharePctText(G, 'sea')}）${starsText(seaStars)} 対 ランドパワー 要衝GP${landKeyGp}（${keySharePctText(G, 'land')}）${starsText(landStars)}">` +
+  const factionBar = `<div class="faction-bar result-faction-bar" aria-label="シーパワー リムランドGP${seaKeyGp}（${keySharePctText(G, 'sea')}）${starsText(seaStars)} 対 ランドパワー リムランドGP${landKeyGp}（${keySharePctText(G, 'land')}）${starsText(landStars)}">` +
     `<div class="faction-bar-sea" style="width:${seaPct}%"></div>` +
     `<div class="faction-bar-land" style="width:${landPct}%"></div>` +
-    `<div class="faction-bar-label sea"><span>シーパワー</span><span>要衝GP${seaKeyGp}（${keySharePctText(G, 'sea')}）</span><span class="${starClass(seaStars)}">${starsText(seaStars)}</span></div>` +
-    `<div class="faction-bar-label land"><span class="${starClass(landStars)}">${starsText(landStars)}</span><span>要衝GP${landKeyGp}（${keySharePctText(G, 'land')}）</span><span>ランドパワー</span></div>` +
+    `<div class="faction-bar-label sea"><span>シーパワー</span><span>リムランドGP${seaKeyGp}（${keySharePctText(G, 'sea')}）</span><span class="${starClass(seaStars)}">${starsText(seaStars)}</span></div>` +
+    `<div class="faction-bar-label land"><span class="${starClass(landStars)}">${starsText(landStars)}</span><span>リムランドGP${landKeyGp}（${keySharePctText(G, 'land')}）</span><span>ランドパワー</span></div>` +
     `</div>`;
   const sorted = [...G.players]
     .sort((a, b) => playerDeltaGp(G, b) - playerDeltaGp(G, a) || playerGp(G, b) - playerGp(G, a));
@@ -2743,9 +2741,9 @@ function finishGame(winnerFaction, reason) {
   if (winnerFaction && winnerFaction === myFaction) sfx.win();
   else if (winnerFaction) sfx.lose();
   const reasonText = reason === 'keypoints_complete'
-    ? '要衝20カ国を勢力で全制圧（GPシェア100%）'
+    ? 'リムランド20カ国を勢力で全制圧（GPシェア100%）'
     : reason === 'last_survivor' ? '相手勢力の全滅'
-    : '時間切れ判定（要衝GPシェア）';
+    : '時間切れ判定（リムランドGPシェア）';
   showFactionResult(winnerFaction, reasonText);
   narrate(!winnerFaction ? '引き分けです。' : `${factionLabel(winnerFaction)}の勝利です。`,
     { priority: true });
@@ -2784,8 +2782,8 @@ function buildResultSvg() {
     paths + anchors + `</svg>`;
 }
 // ---- 結果画像用QRコード（外部ライブラリなし・クライアント内生成） ----
-// 固定URL（36バイト）向けに、QRバージョン3・誤り訂正レベルM・バイトモードで生成する。
-const RESULT_QR_URL = 'https://worldtypingwar.blogspot.com/';
+// 固定URL（40バイト）向けに、QRバージョン3・誤り訂正レベルM・バイトモードで生成する。
+const RESULT_QR_URL = 'https://geopoliticaltyping.blogspot.com/';
 function makeQrModules(text) {
   const bytes = [...new TextEncoder().encode(text)];
   if (bytes.length > 42) return null; // バージョン3-Mのバイト容量
@@ -2954,7 +2952,7 @@ function saveResultImage() {
   ctx.fillStyle = '#ecf0f1';
   ctx.textAlign = 'center';
   ctx.font = 'bold 54px sans-serif';
-  ctx.fillText('世界タイピング戦争（WTW）対戦結果', W / 2, 72);
+  ctx.fillText('タイピング地政学 対戦結果', W / 2, 72);
   ctx.font = 'bold 44px sans-serif';
   ctx.fillStyle = '#f1c40f';
   ctx.fillText(G.resultTitle || '結果', W / 2, 132);
@@ -2971,7 +2969,7 @@ function saveResultImage() {
     // 地図（1000x437）を横幅いっぱいに描く
     const mapW = W - 80, mapH = mapW * 437 / 1000;
     ctx.drawImage(img, 40, 240, mapW, mapH);
-    // 陣営バー（要衝GPシェア＋★、残りは中立分）＋プレイヤーごとのΔGP横棒グラフ。結果画面と同じ考え方で、
+    // 陣営バー（リムランドGPシェア＋★、残りは中立分）＋プレイヤーごとのΔGP横棒グラフ。結果画面と同じ考え方で、
     // 並びは「国名 → GP絶対値（数値のみ）→ ΔGP棒グラフ → ΔGP数値」。右下QRと重ならない幅に収める。
     const contentX = 90, contentW = 1230;
     let y = 240 + mapH + 28;
@@ -2990,9 +2988,9 @@ function saveResultImage() {
       ctx.fillStyle = '#ffffff';
       ctx.font = 'bold 30px sans-serif';
       ctx.textAlign = 'left';
-      ctx.fillText(`シーパワー 要衝GP${seaKeyGp}（${keySharePctText(G, 'sea')}）${seaStars ? ' ' + seaStars : ''}`, contentX + 18, y + 34, contentW - 36);
+      ctx.fillText(`シーパワー リムランドGP${seaKeyGp}（${keySharePctText(G, 'sea')}）${seaStars ? ' ' + seaStars : ''}`, contentX + 18, y + 34, contentW - 36);
       ctx.textAlign = 'right';
-      ctx.fillText(`${landStars ? landStars + ' ' : ''}要衝GP${landKeyGp}（${keySharePctText(G, 'land')}） ランドパワー`, contentX + contentW - 18, y + 34, contentW - 36);
+      ctx.fillText(`${landStars ? landStars + ' ' : ''}リムランドGP${landKeyGp}（${keySharePctText(G, 'land')}） ランドパワー`, contentX + contentW - 18, y + 34, contentW - 36);
       y += 48 + 44;
     }
     ctx.textAlign = 'left';
@@ -3058,7 +3056,7 @@ function saveResultImage() {
     {
       ctx.font = '24px sans-serif';
       ctx.fillStyle = '#ffffff';
-      ctx.fillText('★＝要衝　⚓＝チョークポイント', 90, y + 6, 1230);
+      ctx.fillText('★＝リムランド　⚓＝チョークポイント', 90, y + 6, 1230);
     }
     drawResultQr(ctx, W, H);
     canvas.toBlob(blob => {
@@ -3115,7 +3113,7 @@ function initMap() {
       svg.appendChild(wrapPat);
     }
   });
-  // リムランド要衝の★とチョークポイントの⚓表示（両モードで表示）
+  // リムランドの★とチョークポイントの⚓表示（両モードで表示）
   COUNTRY_DATA.forEach(c => {
     if (KEY_RIMLAND.includes(c.id)) {
       const star = document.createElementNS('http://www.w3.org/2000/svg', 'text');
@@ -3412,8 +3410,8 @@ function renderCpuProgress() {
   wrap.classList.remove('hidden');
 }
 function renderPlayers() {
-  // 陣営バーは要衝GPシェア（青=シーパワーのシェア、赤=ランドパワーのシェア、
-  // 残り=中立の要衝GP）。★は保有要衝の数。
+  // 陣営バーはリムランドGPシェア（青=シーパワーのシェア、赤=ランドパワーのシェア、
+  // 残り=中立のリムランドGP）。★は保有リムランドの数。
   const seaKeyGp = factionKeyGp(G, 'sea');
   const landKeyGp = factionKeyGp(G, 'land');
   const seaPct = keyGpShare(G, 'sea') * 100;
@@ -3421,11 +3419,11 @@ function renderPlayers() {
   const seaStars = factionHoldingCount(G, 'sea', G.durationMin);
   const landStars = factionHoldingCount(G, 'land', G.durationMin);
   const starClass = n => 'faction-stars' + (n > 8 ? ' many' : '');
-  const factionBar = `<div class="faction-bar" aria-label="要衝GP${seaKeyGp}（${keySharePctText(G, 'sea')}）${starsText(seaStars)} 対 要衝GP${landKeyGp}（${keySharePctText(G, 'land')}）${starsText(landStars)}">` +
+  const factionBar = `<div class="faction-bar" aria-label="リムランドGP${seaKeyGp}（${keySharePctText(G, 'sea')}）${starsText(seaStars)} 対 リムランドGP${landKeyGp}（${keySharePctText(G, 'land')}）${starsText(landStars)}">` +
     `<div class="faction-bar-sea" style="width:${seaPct}%"></div>` +
     `<div class="faction-bar-land" style="width:${landPct}%"></div>` +
-    `<div class="faction-bar-label sea"><span>要衝GP${seaKeyGp}（${keySharePctText(G, 'sea')}）</span><span class="${starClass(seaStars)}">${starsText(seaStars)}</span></div>` +
-    `<div class="faction-bar-label land"><span class="${starClass(landStars)}">${starsText(landStars)}</span><span>要衝GP${landKeyGp}（${keySharePctText(G, 'land')}）</span></div>` +
+    `<div class="faction-bar-label sea"><span>リムランドGP${seaKeyGp}（${keySharePctText(G, 'sea')}）</span><span class="${starClass(seaStars)}">${starsText(seaStars)}</span></div>` +
+    `<div class="faction-bar-label land"><span class="${starClass(landStars)}">${starsText(landStars)}</span><span>リムランドGP${landKeyGp}（${keySharePctText(G, 'land')}）</span></div>` +
     `</div>`;
   const maxPlayerGp = Math.max(1, ...G.players.map(p => playerGp(G, p)));
   $('players').classList.toggle('many', G.players.length > 4);
@@ -3476,17 +3474,17 @@ const TUT_STEPS_LEGACY = [
     highlight: 'SouthKorea', targetId: 'SouthKorea',
     candidates: [{ countryId: 'SouthKorea', digit: 3 }, { countryId: 'Taiwan', digit: 5 }, { countryId: 'Siberia', digit: 8 }] },
   { kind: 'type', instruction: '国名を打ってください',
-    advisor: '参謀「表示されたローマ字をそのまま打ってください。韓国は要衝なので、首都も必要です」',
+    advisor: '参謀「表示されたローマ字をそのまま打ってください。韓国はリムランドなので、首都も必要です」',
     highlight: 'SouthKorea', targetId: 'SouthKorea',
     phaseInstructions: ['国名を打ってください', '首都も打ってください'] },
   { kind: 'message', instruction: '制圧しました！ 領地が広がりました', highlight: 'SouthKorea',
     advisor: '参謀「国を取るたびに、攻略できる範囲が広がります」' },
-  { kind: 'select', instruction: '★は要衝です。台湾を攻めましょう', regionGlow: 'rimland',
-    advisor: '参謀「青く光る沿岸地帯、大陸を囲むリムランドです。両陣営とも、白い★の要衝20カ国のGPシェアが多い方が勝ちます。すべて取れば即時勝利です」',
+  { kind: 'select', instruction: '★はリムランドです。台湾を攻めましょう', regionGlow: 'rimland',
+    advisor: '参謀「青く光る沿岸地帯、大陸を囲むリムランドです。両陣営とも、白い★のリムランド20カ国のGPシェアが多い方が勝ちます。すべて取れば即時勝利です」',
     highlight: 'Taiwan', targetId: 'Taiwan',
     candidates: [{ countryId: 'Taiwan', digit: 5 }, { countryId: 'NorthKorea', digit: 2 }, { countryId: 'Siberia', digit: 8 }] },
   { kind: 'type', instruction: '台湾の国名を打ってください',
-    advisor: '参謀「要衝を狙うとランドパワーの妨害が入るため、シーパワーも首都が必要です」',
+    advisor: '参謀「リムランドを狙うとランドパワーの妨害が入るため、シーパワーも首都が必要です」',
     highlight: 'Taiwan', targetId: 'Taiwan',
     phaseInstructions: ['台湾の国名を打ってください', '首都も打ってください'] },
   { kind: 'select', instruction: '内陸の国は、首都も打つ必要があります',
@@ -3509,7 +3507,7 @@ const TUT_STEPS_LEGACY = [
     highlight: 'Philippines', targetId: 'Philippines',
     phaseInstructions: ['フィリピンの国名を打ってください', '首都も打ってください', '主食も打ってください'] },
   { kind: 'message', instruction: '勝つのは、あなた個人ではなく勢力です', gauge: true, regionGlow: 'rimland',
-    advisor: () => { const sea = keySharePctText(G, 'sea'); const land = keySharePctText(G, 'land'); return `参謀「今回、要衝GPシェアはシーパワー${sea}、ランドパワー${land}です。時間切れでシェアが多い陣営が勝ち、要衝20カ国すべて取れば即時勝利です」`; } },
+    advisor: () => { const sea = keySharePctText(G, 'sea'); const land = keySharePctText(G, 'land'); return `参謀「今回、リムランドGPシェアはシーパワー${sea}、ランドパワー${land}です。時間切れでシェアが多い陣営が勝ち、リムランド20カ国すべて取れば即時勝利です」`; } },
   { kind: 'message', instruction: '母国が攻められたら、0キーで防衛できます', highlight: 'Japan',
     advisor: '参謀「0を打つと攻撃を中止して防衛モードに入ります。母国の国名を先に打ち終えれば、その時点の攻撃をすべて退けられます。防衛できるのは自分の母国だけです」' },
   { kind: 'finish', instruction: '準備は整いました。世界へ出発しましょう',
@@ -3529,17 +3527,17 @@ const TUT_STEPS_BEGINNER = [
   { kind: 'message', instruction: '今回、あなたの国は日本です。', highlight: 'Japan',
     advisor: '参謀「空色のアメリカは仲間です。同じ陣営の仲間の国は奪えません」' },
   { kind: 'type', instruction: '提示された韓国を打ってください',
-    advisor: '参謀「表示されたローマ字をそのまま打ってください。小さいキーボードで次に打つキーが光ります。韓国は★の要衝なので首都も必要です」',
+    advisor: '参謀「表示されたローマ字をそのまま打ってください。小さいキーボードで次に打つキーが光ります。韓国は★のリムランドなので首都も必要です」',
     highlight: 'SouthKorea', targetId: 'SouthKorea',
     phaseInstructions: ['提示された韓国を打ってください', '首都も打ってください'] },
   { kind: 'message', instruction: '制圧しました！ 領地が広がりました', highlight: 'SouthKorea',
     advisor: '参謀「国を取るたびに攻められる範囲が広がります」' },
   { kind: 'type', instruction: '提示された台湾を打ってください', regionGlow: 'rimland',
-    advisor: '参謀「白い★は要衝です。リムランドの要衝20カ国が勝敗の対象です」',
+    advisor: '参謀「白い★はリムランドです。リムランド20カ国が勝敗の対象です」',
     highlight: 'Taiwan', targetId: 'Taiwan',
     phaseInstructions: ['提示された台湾を打ってください', '首都も打ってください'] },
   { kind: 'message', instruction: '勝つのは、あなた個人ではなく陣営です', gauge: true, regionGlow: 'rimland',
-    advisor: () => { const sea = keySharePctText(G, 'sea'); const land = keySharePctText(G, 'land'); return `参謀「上のバーで優勢が分かります。今は要衝シェアがシーパワー${sea}、ランドパワー${land}です。★の要衝を多く取る陣営が勝ち、20カ国すべて取れば即時勝利です」`; } },
+    advisor: () => { const sea = keySharePctText(G, 'sea'); const land = keySharePctText(G, 'land'); return `参謀「上のバーで優勢が分かります。今はリムランドシェアがシーパワー${sea}、ランドパワー${land}です。★のリムランドを多く取る陣営が勝ち、20カ国すべて取れば即時勝利です」`; } },
   { kind: 'type', instruction: '提示されたモンゴルを打ってください',
     advisor: '参謀「モンゴルは内陸の国です。シーパワーは内陸が苦手なので、首都も打つ必要があります」',
     highlight: 'Mongolia', targetId: 'Mongolia',
@@ -3565,7 +3563,7 @@ const TUT_STEPS_INTERMEDIATE = [
     highlight: 'China', targetId: 'China',
     candidates: [{ countryId: 'China', digit: 3 }, { countryId: 'Taiwan', digit: 5 }, { countryId: 'Siberia', digit: 8 }] },
   { kind: 'type', instruction: '中国の国名を打ってください',
-    advisor: '参謀「沿岸の中国は、シーパワーなら国名だけで取れます。逆にランドパワーは沿岸が苦手で、首都も必要です。なお、首都なしの樺太・カムチャッカは要衝でも国名のみです。打つ長さも見て候補を選びましょう」',
+    advisor: '参謀「沿岸の中国は、シーパワーなら国名だけで取れます。逆にランドパワーは沿岸が苦手で、首都も必要です。なお、首都なしの樺太・カムチャッカはリムランドでも国名のみです。打つ長さも見て候補を選びましょう」',
     highlight: 'China', targetId: 'China',
     phaseInstructions: ['中国の国名を打ってください'] },
   { kind: 'defense', instruction: '母国日本が攻められています！ 0キーで防衛',
@@ -3715,7 +3713,7 @@ function tutRender() {
   $('timer').textContent = '--:--';
   $('timer').style.color = '#f1c40f';
   $('mode-label').textContent = `チュートリアル（${TUT_VARIANTS[TUT.variant].label}）`;
-  $('header-title').textContent = `世界タイピング戦争 チュートリアル（${TUT_VARIANTS[TUT.variant].label}）`;
+  $('header-title').textContent = `タイピング地政学 チュートリアル（${TUT_VARIANTS[TUT.variant].label}）`;
   const phaseInstruction = step.kind === 'defense'
     ? step.phaseInstructions[G.target && G.target.defense ? 1 : 0]
     : step.phaseInstructions
@@ -3830,7 +3828,7 @@ function exitTutorial(next) {
   $('result-screen').classList.add('hidden');
   $('lobby-screen').classList.add('hidden');
   $('candidates').innerHTML = '';
-  $('target-jp').textContent = '世界タイピング戦争';
+  $('target-jp').textContent = 'タイピング地政学';
   $('target-hint').textContent = '';
   $('typed').textContent = '';
   $('phase-badge').classList.add('hidden');
@@ -4013,11 +4011,11 @@ function fillRandomRoomNameIfEmpty() {
 // 招待はBloggerトップページ経由にする（広告収入のため）。?room=CODEはiframe内に
 // 渡らないので付けず、部屋名／部屋コードを添えて「今ある部屋」一覧から選んでもらう。
 // 直接リンク（?room=CODE）で開かれた場合の参加自体は従来どおり動く。
-const INVITE_PAGE_URL = 'https://worldtypingwar.blogspot.com/';
+const INVITE_PAGE_URL = 'https://geopoliticaltyping.blogspot.com/';
 function inviteText(code, roomName) {
   const name = (roomName || '').trim();
-  if (name) return `部屋名：${name} で対戦しよう ${INVITE_PAGE_URL} （今ある部屋の一覧から選んでください）`;
-  return `部屋コード ${code || ''} で対戦しよう ${INVITE_PAGE_URL} （今ある部屋の一覧から選んでください）`;
+  if (name) return `タイピング地政学 部屋名：${name} で対戦しよう ${INVITE_PAGE_URL} （今ある部屋の一覧から選んでください）`;
+  return `タイピング地政学 部屋コード ${code || ''} で対戦しよう ${INVITE_PAGE_URL} （今ある部屋の一覧から選んでください）`;
 }
 // ===== 定期試合（15分ごと・地政学3分固定） =====
 // 次スロットは毎時0/15/30/45分。サーバーがスロット部屋を用意し、
@@ -4585,9 +4583,9 @@ function finishOnline(state) {
   G.pendingAttack = false;
   bgmSetScene('result');
   const result = state.result || { winners: [], draw: true, standings: [], reason: '' };
-  // 勝敗は要衝20カ国のGPシェアで判定する。サーバーresultに依存しすぎず、
+  // 勝敗はリムランド20カ国のGPシェアで判定する。サーバーresultに依存しすぎず、
   // ownersから勢力判定を計算して表示する。サーバー側も、両モード共通で
-  // 要衝20カ国リスト・要衝GP表を持ち、全制圧の即時終了と時間切れの
+  // リムランド20カ国リスト・リムランドGP表を持ち、全制圧の即時終了と時間切れの
   // GPシェア判定に合わせる必要がある（未対応サーバーでは終了タイミングがずれる）。
   let winnerFaction = winnerFactionAtTimeUp(G);
   if (result.reason === 'last_survivor') {
@@ -4606,8 +4604,8 @@ function finishOnline(state) {
       { priority: true });
   }
   const reasonMap = {
-    time_up: '時間切れ判定（要衝GPシェア）',
-    keypoints_complete: '要衝20カ国を勢力で全制圧（GPシェア100%）',
+    time_up: '時間切れ判定（リムランドGPシェア）',
+    keypoints_complete: 'リムランド20カ国を勢力で全制圧（GPシェア100%）',
     last_survivor: '相手勢力の全滅',
   };
   const reasonText = reasonMap[result.reason] || result.reason || '';
@@ -5106,7 +5104,7 @@ function setPlayType(type) {
   document.querySelectorAll('#seg-playtype button').forEach(b => b.classList.toggle('sel', b.dataset.v === type));
   $('online-panel').classList.toggle('hidden', type !== 'online');
   $('cpu-setup').classList.toggle('hidden', type === 'online');
-  $('header-title').textContent = type === 'online' ? '世界タイピング戦争 オンライン対戦' : '世界タイピング戦争 CPU対戦試作';
+  $('header-title').textContent = type === 'online' ? 'タイピング地政学 オンライン対戦' : 'タイピング地政学 CPU対戦試作';
   if (type === 'online') { fillRandomRoomNameIfEmpty(); startRoomListAutoRefresh(); }
   else stopRoomListAutoRefresh();
 }
