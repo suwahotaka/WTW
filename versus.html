@@ -28,6 +28,22 @@ html:-webkit-full-screen #game-container{width:100vw;max-width:none;height:100dv
 .faction-bar-label.sea{left:0}.faction-bar-label.land{right:0}
 .faction-stars{letter-spacing:1px;font-size:1.05rem;line-height:1}
 .faction-stars.many{font-size:.78rem;letter-spacing:-2px}
+/* 初心者モード: 陣営バーの代わりに全員のGP積み上げ棒グラフ1行（陣営バーと同じ高さ） */
+.gp-onerow{position:relative;flex:1 1 100%;height:24px;border-radius:5px;overflow:hidden;background:rgba(255,255,255,.12);display:flex;font-weight:bold}
+.gp-onerow-seg{position:relative;height:100%;min-width:0;border-right:1px solid rgba(44,62,80,.75);display:flex;align-items:center;justify-content:center;transition:flex-grow .3s}
+.gp-onerow-seg:last-child{border-right:none}
+.gp-onerow-seg.mine{box-shadow:inset 0 0 0 3px var(--hl);z-index:1}
+.gp-onerow-name{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.65);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px;font-size:.92rem}
+.gp-onerow-seg.pat-1{background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.65) 0 1.5px,transparent 1.5px 4px)}
+.gp-onerow-seg.pat-2{background-image:radial-gradient(rgba(255,255,255,.8) 1.2px,transparent 1.3px);background-size:5px 5px}
+.gp-onerow-seg.pat-3{background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.65) 0 1.5px,transparent 1.5px 4px),repeating-linear-gradient(90deg,rgba(255,255,255,.65) 0 1.5px,transparent 1.5px 4px)}
+.gp-onerow-seg.pat-4{background-image:repeating-linear-gradient(0deg,rgba(0,0,0,.5) 0 1.5px,transparent 1.5px 4px)}
+.gp-onerow.result{height:44px;margin:10px 0 18px;flex:none}
+.gp-onerow.result .gp-onerow-name{font-size:1.05rem}
+.player-card.oneline{display:flex;align-items:center;min-height:46px}
+#players.many .player-card.oneline{min-height:38px}
+.player-card.mine{outline:2px solid var(--hl);outline-offset:-2px}
+.player-card.mine .player-gp{color:var(--hl)}
 #warning{background:#c0392b;color:#fff;text-align:center;padding:6px;font-weight:bold}
 #map-area{background:var(--mapbg);border-top:2px solid #34495e;border-bottom:2px solid #34495e;flex:1 1 auto;min-height:0;display:flex}
 svg{width:100%;height:100%;display:block}
@@ -532,14 +548,14 @@ h1{font-size:2.4rem;margin:6px 0 2px}
       <div id="title-settings">
         <span class="label">モード</span>
         <div class="seg" id="seg-mode">
-          <button data-v="beginner" type="button" title="攻める国がランダムに提示され、陣営の獲得GP（保有する国のGP合計）で勝敗が決まります">初心者</button>
+          <button data-v="beginner" type="button" title="攻める国がランダムに提示され、自分のGP（保有する国のGP合計）を一番大きくした人が1位です">初心者</button>
           <button data-v="geopolitics" class="sel" type="button" title="候補3択を数字キーで選択し、リムランド20カ国のGPシェアで勝敗が決まります">地政学</button>
         </div>
         <span class="label">時間</span>
         <div class="seg" id="seg-time">
           <button data-v="1" type="button" title="試作用">1分</button>
           <button data-v="3" class="sel" type="button">3分</button>
-          <button data-v="15" type="button" title="長時間（地政学モードはリムランドGPシェア、初心者モードは獲得GPで判定）">15分</button>
+          <button data-v="15" type="button" title="長時間（地政学モードはリムランドGPシェア、初心者モードは個人GPで判定）">15分</button>
         </div>
         <span class="label">CPU数</span>
         <div class="seg" id="seg-cpu">
@@ -1389,6 +1405,30 @@ function sortedResultPlayers(state) {
 function resultOrderLabel(state) {
   return state.mode === 'beginner' ? '獲得GP順' : 'リムランド獲得GP順';
 }
+// 初心者モードの1位: 個人GP（保有国GP合計）最大の人。同GPは同順位で複数返す。
+function beginnerTopPlayers(state) {
+  const max = Math.max(0, ...state.players.map(pl => playerGp(state, pl)));
+  return state.players.filter(pl => playerGp(state, pl) === max);
+}
+// 初心者モードの積み上げ棒グラフ1行（陣営バーの代わり）。
+// 全員のGPを1本の横棒に積み上げ、区間幅はGP比例、色・模様は各プレイヤーのもの。
+// 重ねるのは1〜3位の名前だけ（順位・GP数値は重ねない。同GPで3位タイならその分も出す）。
+// 自国の区間は名前を重ねず黄色太枠で強調する（自国が1〜3位なら名前を重ねた上で強調）。
+function beginnerBarHtml(state, extraClass) {
+  const ranked = sortedResultPlayers(state);
+  const gps = ranked.map(pl => playerGp(state, pl));
+  const segs = ranked.map((pl, i) => {
+    const gp = gps[i];
+    const rank = 1 + gps.filter(v => v > gp).length;
+    const name = (rank <= 3 && gp > 0)
+      ? `<span class="gp-onerow-name">${escHtml(pl.name)}</span>` : '';
+    return `<div class="gp-onerow-seg${patternClassFor(pl)}${pl.id === state.myId ? ' mine' : ''}" ` +
+      `title="${escHtml(displayName(pl))} GP${gp}" ` +
+      `style="flex:${gp} 1 0%;background-color:${pl.color}">${name}</div>`;
+  }).join('');
+  return `<div class="gp-onerow${extraClass ? ' ' + extraClass : ''}" role="img" ` +
+    `aria-label="全員のGP積み上げ棒グラフ">${segs}</div>`;
+}
 function factionDeltaGp(state, faction) {
   return factionPlayers(state, faction).reduce((sum, p) => sum + playerDeltaGp(state, p), 0);
 }
@@ -1544,9 +1584,10 @@ function holdingCount(state, player, durationMin) {
 // 地政学モード: 両陣営ともリムランド20カ国のGPシェア（リムランド合計GPに
 // 対する獲得GPの割合）を競う。20すべて（シェア100%）で即時勝利、時間切れは
 // シェアが多い陣営の勝利、同シェア（同GP）なら引き分け。
-// 初心者モード（2026-12-26変更）: 陣営の獲得GP（保有する国のGP合計）を競う。
-// 時間切れは獲得GPが多い陣営の勝利、同GPなら引き分け。リムランド全制圧での
-// 即時勝利はない（相手勢力全滅での終了は両モード共通）。
+// 初心者モード（2026-12-27変更）: 自国GP最大化が目的で、陣営の勝利ではない。
+// 時間切れ時に個人GP（保有国GP合計）が最大の人が1位、同GPは同順位。
+// リムランド全制圧での即時勝利はない（相手陣営全滅での終了は両モード共通）。
+// 陣営バーは廃止し、全員のGP積み上げ棒グラフ1行を表示する。
 function keySetForFaction(faction, durationMin) {
   return KEY_RIMLAND;
 }
@@ -1561,25 +1602,15 @@ function factionHoldingCount(state, faction, durationMin) {
   const ids = new Set(factionPlayers(state, faction).map(p => p.id));
   return keySetForFaction(faction, durationMin).filter(id => ids.has(state.owner[id])).length;
 }
-// 勢力の判定指標: 地政学はリムランド20カ国の獲得GP（シェアと同順）、
-// 初心者は陣営の獲得GP（保有する国のGP合計）
+// 勢力の判定指標（地政学のみ）: リムランド20カ国の獲得GP（シェアと同順）
 function factionMetric(state, faction) {
-  return state.mode === 'beginner' ? factionGp(state, faction) : factionKeyGp(state, faction);
+  return factionKeyGp(state, faction);
 }
-// 陣営バーの表示値（初心者は獲得GP、地政学はリムランドGPとシェア）
+// 陣営バーの表示値（地政学のみ。初心者は積み上げ棒グラフ1行で、陣営バーはない）
 function factionBarValues(state) {
-  const beginner = state.mode === 'beginner';
   const sea = factionMetric(state, 'sea');
   const land = factionMetric(state, 'land');
-  if (beginner) {
-    const total = sea + land;
-    return { beginner, sea, land,
-      seaPct: total ? sea / total * 100 : 50,
-      landPct: total ? land / total * 100 : 50,
-      seaLabel: `獲得GP${sea}`, landLabel: `獲得GP${land}`,
-      seaStars: 0, landStars: 0 };
-  }
-  return { beginner, sea, land,
+  return { beginner: false, sea, land,
     seaPct: keyGpShare(state, 'sea') * 100,
     landPct: keyGpShare(state, 'land') * 100,
     seaLabel: `リムランドGP${sea}（${keySharePctText(state, 'sea')}）`,
@@ -1597,7 +1628,7 @@ function instantWinnerFaction(state) {
   }
   return null;
 }
-// 時間切れ判定: 勝者勢力（'sea'/'land'）、同値（地政学は同シェア、初心者は同獲得GP）なら null（引き分け）
+// 時間切れ判定（地政学のみ）: 勝者勢力（'sea'/'land'）、同シェアなら null（引き分け）
 function winnerFactionAtTimeUp(state) {
   const sea = factionMetric(state, 'sea');
   const land = factionMetric(state, 'land');
@@ -1614,7 +1645,7 @@ function playerKeypointCount(state, player) {
 }
 function scoreRuleText() {
   if (G && G.mode === 'beginner') {
-    return 'GP＝地政学ポイント。初心者モードの勝敗は陣営の獲得GP（保有する国のGP合計）。個人順位は獲得GP順（同値はΔGP順）。ΔGPは現在のGP合計−開始国のGPで、国を取れば増え、取られれば減ります（正確さは自分の分だけ別表示）';
+    return 'GP＝地政学ポイント。初心者モードは自国GP最大化が目的で、時間切れ時に個人GP（保有する国のGP合計）が最大の人が1位です（同GPは同順位）。ΔGPは現在のGP合計−開始国のGPで、国を取れば増え、取られれば減ります（正確さは自分の分だけ別表示）';
   }
   return `GP＝地政学ポイント。地政学モードの勝敗はリムランド20カ国のGPシェア（リムランド合計GP${KEY_TOTAL_GP}に対する獲得GP）。個人順位はリムランド獲得GP順（同値はΔGP順）。ΔGPは現在のGP合計−開始国のGPで、国を取れば増え、取られれば減ります（正確さは自分の分だけ別表示）`;
 }
@@ -1860,7 +1891,7 @@ function romajiIsComplete(typed, keys) {
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'v2026.12.26.25';
+const APP_VERSION = 'v2026.12.27.1';
 // 世界地図の表示範囲は全画面共通。左端 x=45.5 は南米北端（コロンビア北岸）、
 // 右端 x=1045.5 は +1000 ずらしたパナマの東端に合わせる。
 const MAP_X_MIN = 45.5;
@@ -2201,22 +2232,37 @@ function showSpectate() {
 }
 function factionSummaryLine(state) {
   if (state.mode === 'beginner') {
-    return `獲得GP${factionGp(state, 'sea')} 対 獲得GP${factionGp(state, 'land')}`;
+    const top = beginnerTopPlayers(state);
+    return top.length === 1
+      ? `1位 ${displayName(top[0])} GP${playerGp(state, top[0])}`
+      : `1位タイ ${top.map(pl => displayName(pl)).join('・')}`;
   }
   return `リムランドGP${factionKeyGp(state, 'sea')}（${keySharePctText(state, 'sea')}）${starsText(factionHoldingCount(state, 'sea', state.durationMin))}` +
     ` 対 リムランドGP${factionKeyGp(state, 'land')}（${keySharePctText(state, 'land')}）${starsText(factionHoldingCount(state, 'land', state.durationMin))}`;
 }
 function narrateAdvantage() {
   if (!G || !G.playing) return;
+  if (G.mode === 'beginner') {
+    // 初心者は陣営の優勢ではなく、個人1位の交代を読み上げる
+    const top = beginnerTopPlayers(G);
+    const leader = top.length === 1 ? top[0] : null;
+    if (G.leaderId === undefined) { G.leaderId = leader ? leader.id : null; return; }
+    if (leader && leader.id !== G.leaderId) {
+      G.leaderId = leader.id;
+      narrate(`${displayName(leader)}が1位になりました。GPは${playerGp(G, leader)}です。`,
+        { key: 'leader', minIntervalMs: 15000 });
+    } else if (leader) {
+      G.leaderId = leader.id;
+    }
+    return;
+  }
   const diff = factionMetric(G, 'sea') - factionMetric(G, 'land');
   const sign = diff > 0 ? 1 : diff < 0 ? -1 : 0;
   if (G.advantageSign === undefined) { G.advantageSign = sign; return; }
   if (sign !== 0 && sign !== G.advantageSign) {
     G.advantageSign = sign;
     narrate(`${factionLabel(sign > 0 ? 'sea' : 'land')}が優勢になりました。` +
-      (G.mode === 'beginner'
-        ? `獲得GPはシーパワー${factionGp(G, 'sea')}、ランドパワー${factionGp(G, 'land')}です。`
-        : `リムランドGPシェアはシーパワー${keySharePctText(G, 'sea')}、ランドパワー${keySharePctText(G, 'land')}です。`),
+      `リムランドGPシェアはシーパワー${keySharePctText(G, 'sea')}、ランドパワー${keySharePctText(G, 'land')}です。`,
       { key: 'advantage', minIntervalMs: 15000 });
   } else if (sign !== 0) {
     G.advantageSign = sign;
@@ -2511,7 +2557,7 @@ function startGame() {
     timeLeft: setup.durationMin * 60, playing: true, finished: false,
     candidates: [], target: null, typed: '', phaseIndex: 0,
     keystrokes: 0, errors: 0, lastWarnAt: 0, log: [], online: false, myId: 0, resultFinishedAt: null,
-    announced60: false, announced30: false, advantageSign: undefined,
+    announced60: false, announced30: false, advantageSign: undefined, leaderId: undefined,
     homelandWarned: new Set(),
   };
   $('setup-screen').classList.add('hidden');
@@ -2811,17 +2857,23 @@ function typingSpeedText(p) {
   return (v === null ? '―' : v) + '打/分';
 }
 function resultRowsHtml() {
-  // 陣営表示は対戦中と同じ陣営バー（地政学はリムランドGPシェア＋★で残りは
-  // 中立分、初心者は獲得GPで両陣営の比率）。プレイヤーごとの並びは
+  // 上段のバーは対戦中と同じ（地政学は陣営バー＝リムランドGPシェア＋★で残りは
+  // 中立分、初心者は全員のGP積み上げ棒グラフ1行で陣営バーなし）。
+  // プレイヤーごとの並びは
   // 「国名 → GP絶対値 → ★リムランド獲得GP → GP積み上げ棒グラフ → ΔGP数値 → 速度」。
-  const bar = factionBarValues(G);
-  const starClass = n => 'faction-stars' + (n > 8 ? ' many' : '');
-  const factionBar = `<div class="faction-bar result-faction-bar" aria-label="シーパワー ${bar.seaLabel}${starsText(bar.seaStars)} 対 ランドパワー ${bar.landLabel}${starsText(bar.landStars)}">` +
-    `<div class="faction-bar-sea" style="width:${bar.seaPct}%"></div>` +
-    `<div class="faction-bar-land" style="width:${bar.landPct}%"></div>` +
-    `<div class="faction-bar-label sea"><span>シーパワー ${bar.seaLabel}</span><span class="${starClass(bar.seaStars)}">${starsText(bar.seaStars)}</span></div>` +
-    `<div class="faction-bar-label land"><span>${bar.landLabel} ランドパワー</span><span class="${starClass(bar.landStars)}">${starsText(bar.landStars)}</span></div>` +
-    `</div>`;
+  let factionBar;
+  if (G.mode === 'beginner') {
+    factionBar = beginnerBarHtml(G, 'result');
+  } else {
+    const bar = factionBarValues(G);
+    const starClass = n => 'faction-stars' + (n > 8 ? ' many' : '');
+    factionBar = `<div class="faction-bar result-faction-bar" aria-label="シーパワー ${bar.seaLabel}${starsText(bar.seaStars)} 対 ランドパワー ${bar.landLabel}${starsText(bar.landStars)}">` +
+      `<div class="faction-bar-sea" style="width:${bar.seaPct}%"></div>` +
+      `<div class="faction-bar-land" style="width:${bar.landPct}%"></div>` +
+      `<div class="faction-bar-label sea"><span>シーパワー ${bar.seaLabel}</span><span class="${starClass(bar.seaStars)}">${starsText(bar.seaStars)}</span></div>` +
+      `<div class="faction-bar-label land"><span>${bar.landLabel} ランドパワー</span><span class="${starClass(bar.landStars)}">${starsText(bar.landStars)}</span></div>` +
+      `</div>`;
+  }
   const sorted = sortedResultPlayers(G);
   const maxGp = Math.max(1, ...sorted.map(p => playerGp(G, p)));
   const heading = `<div class="result-heading"><span class="result-heading-main">プレイヤー成績（${resultOrderLabel(G)}）</span>` +
@@ -2849,8 +2901,9 @@ function resultRowsHtml() {
   }).join('');
   return factionBar + heading + playerRows;
 }
-function showFactionResult(winnerFaction, reasonText) {
-  const title = !winnerFaction ? '引き分け' : factionLabel(winnerFaction) + 'の勝利';
+function showFactionResult(winnerFaction, reasonText, titleOverride) {
+  const title = titleOverride ||
+    (!winnerFaction ? '引き分け' : factionLabel(winnerFaction) + 'の勝利');
   $('result-title').textContent = title;
   $('result-reason').textContent = reasonText +
     ` ／ あなたの正確さ ${G.keystrokes ? Math.round((1 - G.errors / G.keystrokes) * 100) : 100}%（${G.keystrokes}打中ミス${G.errors}）`;
@@ -2884,16 +2937,26 @@ function finishGame(winnerFaction, reason) {
   clearInterval(G.timer);
   bgmSetScene('result');
   const myFaction = me() ? me().faction : null;
-  if (winnerFaction && winnerFaction === myFaction) sfx.win();
-  else if (winnerFaction) sfx.lose();
   const reasonText = reason === 'keypoints_complete'
     ? 'リムランド20カ国を勢力で全制圧（GPシェア100%）'
-    : reason === 'last_survivor' ? '相手勢力の全滅'
-    : G.mode === 'beginner' ? '時間切れ判定（獲得GP）'
+    : reason === 'last_survivor' ? '相手陣営の全滅'
+    : G.mode === 'beginner' ? '時間切れ判定（個人GP）'
     : '時間切れ判定（リムランドGPシェア）';
-  showFactionResult(winnerFaction, reasonText);
-  narrate(!winnerFaction ? '引き分けです。' : `${factionLabel(winnerFaction)}の勝利です。`,
-    { priority: true });
+  if (G.mode === 'beginner') {
+    // 初心者は陣営の勝利ではなく、個人GP最大の人が1位（同GPは同順位で引き分け）
+    const top = beginnerTopPlayers(G);
+    const title = top.length === 1 ? `${displayName(top[0])}の勝利` : '引き分け';
+    if (top.some(pl => pl.id === G.myId)) sfx.win(); else sfx.lose();
+    showFactionResult(null, reasonText, title);
+    narrate(top.length === 1 ? `${displayName(top[0])}の勝利です。` : '引き分けです。同率1位です。',
+      { priority: true });
+  } else {
+    if (winnerFaction && winnerFaction === myFaction) sfx.win();
+    else if (winnerFaction) sfx.lose();
+    showFactionResult(winnerFaction, reasonText);
+    narrate(!winnerFaction ? '引き分けです。' : `${factionLabel(winnerFaction)}の勝利です。`,
+      { priority: true });
+  }
   $('result-screen').classList.remove('hidden');
   renderMap();
   renderMiniKeyboard();
@@ -3116,7 +3179,7 @@ function renderResultCanvas(done) {
   if (!G || !G.finished) { done(null); return; }
   const key = resultCanvasKey();
   if (resultCanvasCache && resultCanvasCacheKey === key) { done(resultCanvasCache); return; }
-  const W = 1600, H = 1460 + Math.max(0, G.players.length - 4) * 56; // 陣営バー2段＋10人分が収まる高さ
+  const W = 1600, H = 1460 + Math.max(0, G.players.length - 4) * 56 - (G.mode === 'beginner' ? 28 : 0); // 陣営バー2段（初心者は1行）＋10人分が収まる高さ
   const canvas = document.createElement('canvas');
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext && canvas.getContext('2d');
@@ -3156,7 +3219,8 @@ function renderResultCanvas(done) {
     // 地図（1000x437）を横幅いっぱいに描く
     const mapW = W - 80, mapH = mapW * 437 / 1000;
     ctx.drawImage(img, 40, 240, mapW, mapH);
-    // 陣営バー（地政学はリムランドGPシェア＋★で残りは中立分、初心者は獲得GPの比率）
+    // 上段のバー（地政学は陣営バー＝リムランドGPシェア＋★で残りは中立分、
+    // 初心者は全員のGP積み上げ棒グラフ1行で陣営バーなし）
     // ＋プレイヤーごとの横棒グラフ。結果画面と同じ考え方で、成績順はモード別
     // （地政学はリムランド獲得GP順、初心者は獲得GP順）。
     // 並びは「国名 → GP絶対値 → ★リムランド獲得GP
@@ -3164,7 +3228,79 @@ function renderResultCanvas(done) {
     // QRはマップ右下へ移したので、下段は横幅いっぱいに使う。
     const contentX = 90, contentW = 1420;
     let y = 240 + mapH + 28;
-    {
+    if (G.mode === 'beginner') {
+      // 全員のGP積み上げ棒グラフ1行。重ねるのは1〜3位の名前だけ。
+      // 自国の区間は名前を重ねず黄色太枠で強調する。
+      const ranked = sortedResultPlayers(G);
+      const gps = ranked.map(pl => playerGp(G, pl));
+      const totalGp = Math.max(1, gps.reduce((a, b) => a + b, 0));
+      const barH = 56;
+      ctx.fillStyle = 'rgba(255,255,255,.12)';
+      ctx.fillRect(contentX, y, contentW, barH);
+      let segX = contentX;
+      ranked.forEach((pl, i) => {
+        const gp = gps[i];
+        const segW = contentW * gp / totalGp;
+        if (segW > 0) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(segX, y, segW, barH);
+          ctx.clip();
+          ctx.fillStyle = pl.color;
+          ctx.fillRect(segX, y, segW, barH);
+          // 模様（画面表示と同じ考え方）
+          ctx.strokeStyle = pl.pattern === 4 ? 'rgba(0,0,0,.5)' : 'rgba(255,255,255,.65)';
+          ctx.fillStyle = 'rgba(255,255,255,.8)';
+          ctx.lineWidth = 2;
+          if (pl.pattern === 1) {
+            for (let x = segX - barH; x < segX + segW; x += 7) {
+              ctx.beginPath(); ctx.moveTo(x, y + barH); ctx.lineTo(x + barH, y); ctx.stroke();
+            }
+          } else if (pl.pattern === 2) {
+            for (let x = segX + 3; x < segX + segW; x += 8)
+              for (let yy = y + 5; yy < y + barH; yy += 8) {
+                ctx.beginPath(); ctx.arc(x, yy, 1.8, 0, Math.PI * 2); ctx.fill();
+              }
+          } else if (pl.pattern === 3) {
+            for (let x = segX; x < segX + segW; x += 7) {
+              ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + barH); ctx.stroke();
+            }
+            for (let yy = y; yy < y + barH; yy += 7) {
+              ctx.beginPath(); ctx.moveTo(segX, yy); ctx.lineTo(segX + segW, yy); ctx.stroke();
+            }
+          } else if (pl.pattern === 4) {
+            for (let yy = y; yy < y + barH; yy += 7) {
+              ctx.beginPath(); ctx.moveTo(segX, yy); ctx.lineTo(segX + segW, yy); ctx.stroke();
+            }
+          }
+          ctx.restore();
+          ctx.fillStyle = 'rgba(44,62,80,.75)';
+          ctx.fillRect(segX + segW - 1, y, 1, barH);
+          const rank = 1 + gps.filter(v => v > gp).length;
+          if (rank <= 3 && gp > 0) {
+            ctx.fillStyle = '#ffffff';
+            ctx.textAlign = 'center';
+            let nameSize = 30;
+            ctx.font = `bold ${nameSize}px sans-serif`;
+            while (nameSize > 16 && ctx.measureText(pl.name).width > segW - 10) {
+              nameSize -= 2;
+              ctx.font = `bold ${nameSize}px sans-serif`;
+            }
+            ctx.shadowColor = 'rgba(0,0,0,.65)';
+            ctx.shadowBlur = 3;
+            ctx.fillText(pl.name, segX + segW / 2, y + barH / 2 + nameSize / 3, Math.max(10, segW - 8));
+            ctx.shadowBlur = 0;
+          }
+          if (pl.id === G.myId) {
+            ctx.strokeStyle = '#f1c40f';
+            ctx.lineWidth = 5;
+            ctx.strokeRect(segX + 2.5, y + 2.5, Math.max(5, segW - 5), barH - 5);
+          }
+        }
+        segX += segW;
+      });
+      y += barH + 44;
+    } else {
       const bar = factionBarValues(G);
       const seaW = contentW * bar.seaPct / 100;
       const landW = contentW * bar.landPct / 100;
@@ -3644,9 +3780,24 @@ function renderCpuProgress() {
   wrap.classList.remove('hidden');
 }
 function renderPlayers() {
-  // 陣営バー: 地政学はリムランドGPシェア（青=シーパワーのシェア、
+  if (G.mode === 'beginner') {
+    // 初心者: 陣営バーは出さず、全員のGP積み上げ棒グラフ1行（陣営バーと同じ高さで
+    // 地図の大きさは変えない）＋下の各国カードは一国一行・順位なし。
+    // カードはGP降順、自国カードは黄色枠。1位までの差は出さない。
+    $('players').classList.toggle('many', G.players.length > 4);
+    $('players').innerHTML = beginnerBarHtml(G) + sortedResultPlayers(G).map(p => {
+      const gp = playerGp(G, p);
+      const mine = p.id === G.myId;
+      return `<div class="player-card oneline${mine ? ' mine' : ''}${p.alive ? '' : ' dead'}">` +
+        `<span class="dot${patternClassFor(p)}" style="background-color:${p.color}"></span>` +
+        `<b>${escHtml(displayName(p))}</b>${p.isCpu ? '<span class="cpu-mark">CPU</span>' : ''}` +
+        `${p.alive ? '' : '<span>（脱落）</span>'}` +
+        `<span class="player-gp">GP${gp}</span></div>`;
+    }).join('');
+    return;
+  }
+  // 陣営バー（地政学）: リムランドGPシェア（青=シーパワーのシェア、
   // 赤=ランドパワーのシェア、残り=中立のリムランドGP。★は保有リムランドの数）。
-  // 初心者は獲得GP（保有する国のGP合計）の両陣営比率で、★は出さない。
   const bar = factionBarValues(G);
   const starClass = n => 'faction-stars' + (n > 8 ? ' many' : '');
   const factionBar = `<div class="faction-bar" aria-label="${bar.seaLabel}${starsText(bar.seaStars)} 対 ${bar.landLabel}${starsText(bar.landStars)}">` +
@@ -3692,7 +3843,7 @@ function renderAll() {
 const TUT = { active: false, stepIndex: 0, step: null, variant: 'beginner', steps: [], snapshots: [] };
 // 初心者モード（11コマ）: 台本 WTW-tutorial-script-v2.md（2026-12-26）。
 // 専門用語はランドパワー・シーパワー・リムランドのみ。地政学モード（経験者用）と重複させない。
-// 勝利条件は獲得GP（保有する国のGP合計）。
+// 勝利条件は自国GP最大化（個人GP最大の人が1位）。陣営バーはなく積み上げ棒グラフ1行。
 const TUT_STEPS_BEGINNER = [
   { kind: 'message', instruction: 'すべてがタイピングで決まる世界へようこそ',
     advisor: '参謀「あなたは日本のリーダーです。画面に出る国を打って進めましょう」' },
@@ -3710,8 +3861,8 @@ const TUT_STEPS_BEGINNER = [
     phaseInstructions: ['海を越えて韓国を打ってください', '首都も打ってください'] },
   { kind: 'message', instruction: '制圧しました！ 領地が広がりました', highlight: 'SouthKorea',
     advisor: '参謀「国を取るたびに攻撃可能範囲が広がります」' },
-  { kind: 'message', instruction: 'あなたの力でシーパワー陣営を勝利に導きましょう', gauge: true,
-    advisor: '参謀「上のバーで情勢が分かります。初心者モードは、獲得GP（保有する国のGP合計）が多い陣営が勝利します。個人も獲得GPの大きさで順位が決まります。」' },
+  { kind: 'message', instruction: '自分のGPを一番大きくしましょう', gauge: true,
+    advisor: '参謀「下のバーは全員のGPの積み上げです。名前が出ているのが上位3人で、黄色い枠があなたです。初心者モードは、自分のGP（保有する国のGP合計）を一番大きくした人が1位です。」' },
   { kind: 'type', instruction: '次は内陸国モンゴルを打ってください',
     advisor: '参謀「シーパワーは内陸が苦手なので、首都も打つ必要があります」',
     highlight: 'Mongolia', targetId: 'Mongolia',
@@ -3729,7 +3880,7 @@ const TUT_STEPS_BEGINNER = [
 // 勝利条件はリムランドGPシェア。
 const TUT_STEPS_INTERMEDIATE = [
   { kind: 'message', instruction: 'タイピングで世界を塗り替えろ！地政学モード（経験者用）へようこそ。',
-    advisor: '参謀「ここでは地政学モード、オンライン対戦、定期試合へ進むためのルールを実際に操作して覚えます」' },
+    advisor: '参謀「初心者モードと違い、ここからは陣営でリムランドを狙います。地政学モード、オンライン対戦、定期試合へ進むためのルールを実際に操作して覚えます」' },
   { kind: 'message', instruction: '世界島の心臓部がハートランドです', regionGlow: 'heartland',
     advisor: '参謀「少しだけ地政学用語を覚えましょう」' },
   { kind: 'message', instruction: 'リムランドの外側の海がマージナルシーです', regionGlow: 'marginalsea',
@@ -3786,7 +3937,7 @@ function startTutorial(variant) {
     owner, timeLeft: 180, playing: true, finished: false,
     candidates: [], target: null, typed: '', phaseIndex: 0,
     keystrokes: 0, errors: 0, lastWarnAt: 0, log: [],
-    announced60: true, announced30: true, advantageSign: undefined,
+    announced60: true, announced30: true, advantageSign: undefined, leaderId: undefined,
     homelandWarned: new Set(),
   };
   TUT.active = true;
@@ -4527,6 +4678,7 @@ function syncOnlineState(state, event) {
     resultFinishedAt: keep ? keep.resultFinishedAt : null,
     announced60: keep ? !!keep.announced60 : false, announced30: keep ? !!keep.announced30 : false,
     advantageSign: keep ? keep.advantageSign : undefined,
+    leaderId: keep ? keep.leaderId : undefined,
     homelandWarned: keep && keep.homelandWarned ? keep.homelandWarned : new Set(),
     remoteAttacks: online.remoteAttacks,
   };
@@ -4550,7 +4702,7 @@ function syncOnlineState(state, event) {
     if (prevPhase !== 'playing') {
       clearLobbyChat();
       G.keystrokes = 0; G.errors = 0; G.log = []; G.target = null; G.candidates = []; G.pendingAttack = false;
-      G.announced60 = false; G.announced30 = false; G.advantageSign = undefined;
+      G.announced60 = false; G.announced30 = false; G.advantageSign = undefined; G.leaderId = undefined;
       G.homelandWarned = new Set();
       G.players.forEach(pl => { pl.captures = 0; });
       $('warning').classList.add('hidden');
@@ -4822,9 +4974,9 @@ function finishOnline(state) {
   G.pendingAttack = false;
   bgmSetScene('result');
   const result = state.result || { winners: [], draw: true, standings: [], reason: '' };
-  // 勝敗は地政学モードがリムランド20カ国のGPシェア、初心者モードが陣営の
-  // 獲得GP（保有する国のGP合計）で判定する。サーバーresultに依存しすぎず、
-  // ownersから勢力判定を計算して表示する。サーバー側も同じ判定に合わせる
+  // 勝敗は地政学モードがリムランド20カ国のGPシェア（陣営）、初心者モードが
+  // 個人GP最大（自国GP最大化）で判定する。サーバーresultに依存しすぎず、
+  // ownersから判定を計算して表示する。サーバー側も同じ判定に合わせる
   // 必要がある（未対応サーバーでは終了タイミング・勝者がずれる）。
   let winnerFaction = winnerFactionAtTimeUp(G);
   if (result.reason === 'last_survivor') {
@@ -4836,16 +4988,30 @@ function finishOnline(state) {
     winnerFaction = instantWinnerFaction(G) || winnerFaction;
   }
   const myFaction = me() ? me().faction : null;
+  // 初心者は個人1位（サーバーの winnerPlayerIds があればそれを正とし、なければ owners から計算）
+  let beginnerTop = null;
+  if (G.mode === 'beginner') {
+    const ids = Array.isArray(result.winnerPlayerIds) ? result.winnerPlayerIds : [];
+    beginnerTop = ids.map(id => playerById(G, id)).filter(Boolean);
+    if (!beginnerTop.length) beginnerTop = beginnerTopPlayers(G);
+  }
   if (!already) {
-    if (winnerFaction && winnerFaction === myFaction) sfx.win();
-    else if (winnerFaction) sfx.lose();
-    narrate(!winnerFaction ? '引き分けです。' : `${factionLabel(winnerFaction)}の勝利です。`,
-      { priority: true });
+    if (beginnerTop) {
+      if (beginnerTop.some(pl => pl.id === G.myId)) sfx.win(); else sfx.lose();
+      narrate(beginnerTop.length === 1
+        ? `${displayName(beginnerTop[0])}の勝利です。` : '引き分けです。同率1位です。',
+        { priority: true });
+    } else {
+      if (winnerFaction && winnerFaction === myFaction) sfx.win();
+      else if (winnerFaction) sfx.lose();
+      narrate(!winnerFaction ? '引き分けです。' : `${factionLabel(winnerFaction)}の勝利です。`,
+        { priority: true });
+    }
   }
   const reasonMap = {
-    time_up: G.mode === 'beginner' ? '時間切れ判定（獲得GP）' : '時間切れ判定（リムランドGPシェア）',
+    time_up: G.mode === 'beginner' ? '時間切れ判定（個人GP）' : '時間切れ判定（リムランドGPシェア）',
     keypoints_complete: 'リムランド20カ国を勢力で全制圧（GPシェア100%）',
-    last_survivor: '相手勢力の全滅',
+    last_survivor: '相手陣営の全滅',
   };
   const reasonText = reasonMap[result.reason] || result.reason || '';
   // サーバーstandingsのタイピング速度を取り込む（結果画面・画像の各行表示用）
@@ -4853,7 +5019,12 @@ function finishOnline(state) {
     const pl = playerById(G, st.playerId);
     if (pl && typeof st.typingSpeed === 'number') pl.typingSpeed = st.typingSpeed;
   });
-  showFactionResult(winnerFaction, reasonText);
+  if (beginnerTop) {
+    showFactionResult(null, reasonText,
+      beginnerTop.length === 1 ? `${displayName(beginnerTop[0])}の勝利` : '引き分け');
+  } else {
+    showFactionResult(winnerFaction, reasonText);
+  }
   const rematchBtn = $('btn-rematch');
   if (state.kind === 'scheduled') { rematchBtn.textContent = '次の定期試合はタイトルから参加'; rematchBtn.disabled = true; $('result-ranking-note').classList.remove('hidden'); }
   else if (isOnlineHost()) { rematchBtn.textContent = '再戦（ロビーに戻る）'; rematchBtn.disabled = false; }
