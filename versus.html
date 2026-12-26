@@ -66,12 +66,14 @@ svg{width:100%;height:100%;display:block}
 #result-image{display:block;max-width:min(1120px,96vw);max-height:calc(100dvh - 175px);width:auto;height:auto;object-fit:contain;border-radius:8px}
 #result-actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:center}
 #result-actions .big-btn{margin-top:10px}
-.result-faction-bar{width:100%;height:42px;border-radius:8px;font-size:1.18rem;margin:10px 0 18px;flex:none}
-.result-faction-bar .faction-bar-label{gap:14px;padding:0 18px}
+.result-faction-bar{width:100%;height:64px;border-radius:8px;font-size:1.18rem;margin:10px 0 18px;flex:none}
+.result-faction-bar .faction-bar-label{flex-direction:column;justify-content:center;gap:2px;padding:0 18px;max-width:50%;overflow:hidden}
+.result-faction-bar .faction-bar-label.land{align-items:flex-end}
+.result-faction-bar .faction-stars{font-size:.95rem;letter-spacing:0}
 .result-heading{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin:0 4px 6px}
 .result-heading-main{font-size:1.25rem;font-weight:bold}
 .result-heading-note{color:#95a5a6;font-size:.88rem;white-space:nowrap}
-.result-player-row{display:grid;grid-template-columns:minmax(190px,320px) 115px 1fr 140px;align-items:center;gap:18px;padding:10px 14px;margin:4px 0;border:2px solid transparent;border-radius:10px;font-size:1.12rem}
+.result-player-row{display:grid;grid-template-columns:minmax(190px,320px) 115px 1fr 140px 115px;align-items:center;gap:18px;padding:10px 14px;margin:4px 0;border:2px solid transparent;border-radius:10px;font-size:1.12rem}
 .result-player-row.mine{border-color:var(--hl);background:rgba(241,196,15,.13)}
 .result-player-row.mine .result-gp,.result-player-row.mine .result-delta{color:var(--hl)}
 .result-player-row.dead{opacity:.5}
@@ -85,14 +87,15 @@ svg{width:100%;height:100%;display:block}
 .result-bar-seg:last-child{border-right:none}
 .result-delta{font-weight:bold;white-space:nowrap}
 .result-delta.negative{color:#ff6b5e}
+.result-speed{color:#bdc3c7;font-size:.95em;white-space:nowrap}
 #result-table.many .result-player-row{padding:5px 12px;margin:2px 0;font-size:.98rem}
 #result-table.many .result-bar-track{height:18px}
-#result-table.many .result-faction-bar{height:36px;font-size:1.05rem;margin-bottom:12px}
+#result-table.many .result-faction-bar{height:56px;font-size:1.05rem;margin-bottom:12px}
 @media (max-width:760px){
-  .result-player-row{grid-template-columns:minmax(118px,1fr) 78px 1.25fr 96px;gap:8px;padding:7px 8px;font-size:.92rem}
+  .result-player-row{grid-template-columns:minmax(104px,1fr) 66px 1.1fr 84px 76px;gap:6px;padding:7px 8px;font-size:.88rem}
   .result-bar-track{height:20px}
-  .result-faction-bar{height:36px;font-size:.92rem}
-  .result-faction-bar .faction-bar-label{gap:6px;padding:0 9px}
+  .result-faction-bar{height:54px;font-size:.88rem}
+  .result-faction-bar .faction-bar-label{gap:1px;padding:0 9px}
   .result-heading-main{font-size:1.05rem}
   .result-heading-note{display:none}
 }
@@ -315,6 +318,24 @@ h1{font-size:2.4rem;margin:6px 0 2px}
 #lobby-action-row .big-btn{margin:0;padding:11px 6px;font-size:1.05rem;white-space:nowrap}
 #btn-ready.is-ready{box-shadow:inset 0 0 0 2px #fff}
 #lobby-footnote{flex:none;color:#95a5a6;font-size:.76rem}
+/* ロビーチャット: 地図と下段の間の帯。暗号通信（自陣専用）とホットライン（全体用）のタブ切替 */
+#lobby-chat{flex:none;border:1px solid #34495e;border-radius:12px;background:rgba(0,0,0,.25);padding:6px 10px;display:flex;flex-direction:column;gap:5px}
+#lobby-chat.hidden{display:none}
+#lobby-chat-tabs{display:flex;gap:6px;align-items:center}
+.lobby-chat-tab{padding:4px 12px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.25);color:#d6dbdf;border-radius:8px;cursor:pointer;font-size:.88rem;font-weight:bold;font-family:inherit}
+.lobby-chat-tab.sel{background:var(--hl);color:#2c3e50;border-color:var(--hl)}
+.lobby-chat-unread{color:#e74c3c;font-size:.7rem;vertical-align:top}
+#lobby-chat-log{height:58px;overflow-y:auto;font-size:.9rem;line-height:1.45;padding:2px 4px;word-break:break-word}
+.lobby-chat-line .chat-name{font-weight:bold}
+.lobby-chat-line .chat-name.sea{color:#5dade2}
+.lobby-chat-line .chat-name.land{color:#f1948a}
+.lobby-chat-line .chat-country{color:#95a5a6;font-size:.78rem}
+.lobby-chat-empty{color:#95a5a6;font-size:.85rem}
+#lobby-chat-input-row{display:flex;gap:6px}
+#lobby-chat-input{flex:1;min-width:0;padding:6px 10px;font-size:.95rem}
+#btn-lobby-chat-send{flex:none}
+#btn-lobby-chat-send:disabled{opacity:.45;cursor:not-allowed}
+@media (max-height:700px){#lobby-chat-log{height:40px}}
 #lobby-error{position:absolute;top:50px;left:50%;transform:translateX(-50%);z-index:5;color:#f5b7b1;background:rgba(120,20,10,.88);border-radius:8px;padding:4px 14px;text-align:center;font-size:.9rem;white-space:nowrap}
 #lobby-error:empty{display:none}
 .badge{background:rgba(255,255,255,.16);border-radius:6px;padding:1px 7px;font-size:.78rem}
@@ -559,6 +580,17 @@ h1{font-size:2.4rem;margin:6px 0 2px}
     <div id="lobby-map-panel">
       <svg id="lobby-map" viewBox="45.5 -2 1000 437" preserveAspectRatio="xMidYMid meet" role="group" aria-label="開始国を選ぶ世界地図"></svg>
       <div id="lobby-map-message">開始国を地図で選んでください</div>
+    </div>
+    <div id="lobby-chat" class="hidden">
+      <div id="lobby-chat-tabs">
+        <button class="lobby-chat-tab sel" type="button" data-chat-tab="team">暗号通信（自陣専用）<span class="lobby-chat-unread hidden" id="chat-unread-team">●</span></button>
+        <button class="lobby-chat-tab" type="button" data-chat-tab="hotline">ホットライン（全体用）<span class="lobby-chat-unread hidden" id="chat-unread-hotline">●</span></button>
+      </div>
+      <div id="lobby-chat-log" aria-live="polite"></div>
+      <div id="lobby-chat-input-row">
+        <input id="lobby-chat-input" class="text-input" maxlength="100" placeholder="メッセージを入力（100文字まで）" aria-label="チャットメッセージ">
+        <button id="btn-lobby-chat-send" class="small-btn" type="button">送信</button>
+      </div>
     </div>
     <div id="lobby-bottom">
       <section class="lobby-col land" id="lobby-col-land">
@@ -1766,7 +1798,7 @@ function romajiIsComplete(typed, keys) {
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'v2026.12.26.19';
+const APP_VERSION = 'v2026.12.26.21';
 // 世界地図の表示範囲は全画面共通。左端 x=45.5 は南米北端（コロンビア北岸）、
 // 右端 x=1045.5 は +1000 ずらしたパナマの東端に合わせる。
 const MAP_X_MIN = 45.5;
@@ -2697,6 +2729,20 @@ function showWarning(msg) {
   clearTimeout(showWarning.t);
   showWarning.t = setTimeout(() => w.classList.add('hidden'), 3000);
 }
+// 各プレイヤーのタイピング速度（打/分）。自分は実測（打鍵数÷経過分）、
+// オンラインの他プレイヤーはサーバー経由で受け取った申告値、
+// オフラインCPUは設定速度（弱72／普通132／強210打/分）。不明な場合は null。
+function playerTypingSpeed(p) {
+  const elapsedSec = Math.max(1, G.durationMin * 60 - Math.max(0, G.timeLeft || 0));
+  if (p.id === G.myId) return Math.round(G.keystrokes / (elapsedSec / 60));
+  if (typeof p.typingSpeed === 'number') return Math.round(p.typingSpeed);
+  if (p.isCpu && !G.online && p.speed) return Math.round(p.speed * 60);
+  return null;
+}
+function typingSpeedText(p) {
+  const v = playerTypingSpeed(p);
+  return (v === null ? '―' : v) + '打/分';
+}
 function resultRowsHtml() {
   // 陣営表示は対戦中と同じ陣営バー（リムランドGPシェア＋★。残りは中立分）。
   // プレイヤーごとはΔGP順の横棒グラフで、並びは「国名 → GP絶対値（数値のみ）
@@ -2711,8 +2757,8 @@ function resultRowsHtml() {
   const factionBar = `<div class="faction-bar result-faction-bar" aria-label="シーパワー リムランドGP${seaKeyGp}（${keySharePctText(G, 'sea')}）${starsText(seaStars)} 対 ランドパワー リムランドGP${landKeyGp}（${keySharePctText(G, 'land')}）${starsText(landStars)}">` +
     `<div class="faction-bar-sea" style="width:${seaPct}%"></div>` +
     `<div class="faction-bar-land" style="width:${landPct}%"></div>` +
-    `<div class="faction-bar-label sea"><span>シーパワー</span><span>リムランドGP${seaKeyGp}（${keySharePctText(G, 'sea')}）</span><span class="${starClass(seaStars)}">${starsText(seaStars)}</span></div>` +
-    `<div class="faction-bar-label land"><span class="${starClass(landStars)}">${starsText(landStars)}</span><span>リムランドGP${landKeyGp}（${keySharePctText(G, 'land')}）</span><span>ランドパワー</span></div>` +
+    `<div class="faction-bar-label sea"><span>シーパワー リムランドGP${seaKeyGp}（${keySharePctText(G, 'sea')}）</span><span class="${starClass(seaStars)}">${starsText(seaStars)}</span></div>` +
+    `<div class="faction-bar-label land"><span>リムランドGP${landKeyGp}（${keySharePctText(G, 'land')}） ランドパワー</span><span class="${starClass(landStars)}">${starsText(landStars)}</span></div>` +
     `</div>`;
   const sorted = [...G.players]
     .sort((a, b) => playerDeltaGp(G, b) - playerDeltaGp(G, a) || playerGp(G, b) - playerGp(G, a));
@@ -2736,7 +2782,8 @@ function resultRowsHtml() {
       `${p.alive ? '' : '<div class="result-dead-label">脱落</div>'}</div>` +
       `<div class="result-gp">GP${gp}</div>` +
       `<div class="result-bar-track" style="width:${pct}%">${segs}</div>` +
-      `<div class="result-delta${delta < 0 ? ' negative' : ''}">${deltaGpText(delta)}</div></div>`;
+      `<div class="result-delta${delta < 0 ? ' negative' : ''}">${deltaGpText(delta)}</div>` +
+      `<div class="result-speed">${typingSpeedText(p)}</div></div>`;
   }).join('');
   return factionBar + heading + playerRows;
 }
@@ -2957,14 +3004,17 @@ function makeQrModules(text) {
   }
   return best;
 }
-function drawResultQr(ctx, W, H) {
+function drawResultQr(ctx, mapX, mapY, mapW, mapH) {
   const modules = makeQrModules(RESULT_QR_URL);
   if (!modules) return;
   const unit = 6; // 1モジュール6px、クワイエットゾーン4モジュール込みで222px四方
   const box = (modules.length + 8) * unit;
-  const x0 = W - 24 - box, y0 = H - 24 - box;
+  // QRはマップ右下に重ねる（下段の成績表を横幅いっぱいに使えるようにするため）
+  const x0 = mapX + mapW - 24 - box, y0 = mapY + mapH - 24 - box;
   ctx.textAlign = 'center';
   ctx.font = 'bold 26px sans-serif';
+  ctx.fillStyle = 'rgba(26,37,47,.75)';
+  ctx.fillRect(x0, y0 - 42, box, 36);
   ctx.fillStyle = '#f1c40f';
   ctx.fillText('対戦はこちら', x0 + box / 2, y0 - 12);
   ctx.fillStyle = '#ffffff';
@@ -2980,7 +3030,7 @@ function resultCanvasKey() {
   if (!G) return '';
   return [G.resultTitle, G.resultReason, G.mode, G.durationMin, G.keystrokes, G.errors,
     G.resultFinishedAt || '',
-    G.players.map(p => p.id + ':' + playerGp(G, p) + ':' + (p.alive ? 1 : 0)).join(','),
+    G.players.map(p => p.id + ':' + playerGp(G, p) + ':' + (p.alive ? 1 : 0) + ':' + (playerTypingSpeed(p) ?? '')).join(','),
   ].join('|');
 }
 function renderResultImagePreview() {
@@ -3003,7 +3053,7 @@ function renderResultCanvas(done) {
   if (!G || !G.finished) { done(null); return; }
   const key = resultCanvasKey();
   if (resultCanvasCache && resultCanvasCacheKey === key) { done(resultCanvasCache); return; }
-  const W = 1600, H = 1420 + Math.max(0, G.players.length - 4) * 56; // 10人分でもQRと重ならない高さ
+  const W = 1600, H = 1460 + Math.max(0, G.players.length - 4) * 56; // 陣営バー2段＋10人分が収まる高さ
   const canvas = document.createElement('canvas');
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext && canvas.getContext('2d');
@@ -3044,8 +3094,9 @@ function renderResultCanvas(done) {
     const mapW = W - 80, mapH = mapW * 437 / 1000;
     ctx.drawImage(img, 40, 240, mapW, mapH);
     // 陣営バー（リムランドGPシェア＋★、残りは中立分）＋プレイヤーごとのΔGP横棒グラフ。結果画面と同じ考え方で、
-    // 並びは「国名 → GP絶対値（数値のみ）→ ΔGP棒グラフ → ΔGP数値」。右下QRと重ならない幅に収める。
-    const contentX = 90, contentW = 1230;
+    // 並びは「国名 → GP絶対値（数値のみ）→ 棒グラフ → ΔGP数値 → タイピング速度」。
+    // QRはマップ右下へ移したので、下段は横幅いっぱいに使う。
+    const contentX = 90, contentW = 1420;
     let y = 240 + mapH + 28;
     {
       const seaKeyGp = factionKeyGp(G, 'sea'), landKeyGp = factionKeyGp(G, 'land');
@@ -3053,19 +3104,36 @@ function renderResultCanvas(done) {
       const landW = contentW * keyGpShare(G, 'land');
       const seaStars = starsText(factionHoldingCount(G, 'sea', G.durationMin));
       const landStars = starsText(factionHoldingCount(G, 'land', G.durationMin));
+      // 文字がかぶらないよう2段にする: 上段=陣営名とGP、下段=★。
+      // 左右それぞれ半分の幅に収まるよう、必要なら文字を小さくする。
+      const barH = 84;
       ctx.fillStyle = 'rgba(255,255,255,.12)';
-      ctx.fillRect(contentX, y, contentW, 48);
+      ctx.fillRect(contentX, y, contentW, barH);
       ctx.fillStyle = '#2450d8';
-      ctx.fillRect(contentX, y, seaW, 48);
+      ctx.fillRect(contentX, y, seaW, barH);
       ctx.fillStyle = '#e02626';
-      ctx.fillRect(contentX + contentW - landW, y, landW, 48);
+      ctx.fillRect(contentX + contentW - landW, y, landW, barH);
       ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 30px sans-serif';
+      const seaLabel = `シーパワー リムランドGP${seaKeyGp}（${keySharePctText(G, 'sea')}）`;
+      const landLabel = `リムランドGP${landKeyGp}（${keySharePctText(G, 'land')}） ランドパワー`;
+      let labelSize = 30;
+      ctx.font = `bold ${labelSize}px sans-serif`;
+      const labelMax = contentW / 2 - 36;
+      while (labelSize > 18 &&
+             (ctx.measureText(seaLabel).width > labelMax || ctx.measureText(landLabel).width > labelMax)) {
+        labelSize -= 2;
+        ctx.font = `bold ${labelSize}px sans-serif`;
+      }
       ctx.textAlign = 'left';
-      ctx.fillText(`シーパワー リムランドGP${seaKeyGp}（${keySharePctText(G, 'sea')}）${seaStars ? ' ' + seaStars : ''}`, contentX + 18, y + 34, contentW - 36);
+      ctx.fillText(seaLabel, contentX + 18, y + 38);
       ctx.textAlign = 'right';
-      ctx.fillText(`${landStars ? landStars + ' ' : ''}リムランドGP${landKeyGp}（${keySharePctText(G, 'land')}） ランドパワー`, contentX + contentW - 18, y + 34, contentW - 36);
-      y += 48 + 44;
+      ctx.fillText(landLabel, contentX + contentW - 18, y + 38);
+      ctx.font = '26px sans-serif';
+      ctx.textAlign = 'left';
+      if (seaStars) ctx.fillText(seaStars, contentX + 18, y + 72);
+      ctx.textAlign = 'right';
+      if (landStars) ctx.fillText(landStars, contentX + contentW - 18, y + 72);
+      y += barH + 44;
     }
     ctx.textAlign = 'left';
     ctx.font = 'bold 30px sans-serif';
@@ -3109,7 +3177,7 @@ function renderResultCanvas(done) {
       ctx.font = 'bold 30px sans-serif';
       ctx.fillStyle = mine ? '#f1c40f' : '#ecf0f1';
       ctx.fillText(`GP${playerGp(G, pl)}`, contentX + 380, baseY, 140);
-      const barX = contentX + 540, barW = 470;
+      const barX = contentX + 540, barW = 520;
       ctx.fillStyle = 'rgba(255,255,255,.13)';
       ctx.fillRect(barX, y + 12, barW, 28);
       {
@@ -3130,21 +3198,24 @@ function renderResultCanvas(done) {
       }
       ctx.font = 'bold 30px sans-serif';
       ctx.fillStyle = delta < 0 ? '#ff6b5e' : (mine ? '#f1c40f' : '#ecf0f1');
-      ctx.fillText(deltaGpText(delta), barX + barW + 24, baseY, 180);
+      ctx.fillText(deltaGpText(delta), barX + barW + 24, baseY, 160);
+      ctx.font = '26px sans-serif';
+      ctx.fillStyle = '#bdc3c7';
+      ctx.fillText(typingSpeedText(pl), barX + barW + 196, baseY, 180);
       ctx.restore();
       y += rowH + 4;
     });
     y += 14;
     ctx.font = '23px sans-serif';
     ctx.fillStyle = '#bdc3c7';
-    ctx.fillText(scoreRuleText(), 90, y + 4, 1230);
+    ctx.fillText(scoreRuleText(), 90, y + 4, 1420);
     y += 38;
     {
       ctx.font = '24px sans-serif';
       ctx.fillStyle = '#ffffff';
-      ctx.fillText('★＝リムランド　⚓＝チョークポイント', 90, y + 6, 1230);
+      ctx.fillText('★＝リムランド　⚓＝チョークポイント', 90, y + 6, 1420);
     }
-    drawResultQr(ctx, W, H);
+    drawResultQr(ctx, 40, 240, mapW, mapH);
     resultCanvasCache = canvas;
     resultCanvasCacheKey = key;
     done(canvas);
@@ -4038,6 +4109,9 @@ const online = {
   // set_profile（asPlayerId）で指定するための待ち行列、空き枠での選択状態
   cpuStrengthById: {}, pendingCpuAdds: [], remoteAttacks: {},
   lobbyCpuChoice: { land: { country: null, strength: 'normal' }, sea: { country: null, strength: 'normal' } },
+  // ロビーチャット: 暗号通信（自陣専用 team）とホットライン（全体用 hotline）。履歴は保存しない
+  chatChannel: 'team', chatLogs: { team: [], hotline: [] }, chatUnread: { team: false, hotline: false },
+  chatFaction: null, lastChatSentAt: 0,
 };
 const escHtml = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function onlineStatus(msg) { $('online-status').textContent = msg || ''; }
@@ -4283,6 +4357,7 @@ function handleOnlineMessage(msg) {
     return;
   }
   if (msg.type === 'state') { syncOnlineState(msg.state, msg.event || {}); return; }
+  if (msg.type === 'chat') { handleLobbyChatMessage(msg); return; }
   if (msg.type === 'attack_failed') { handleAttackFailed(msg); return; }
   if (msg.type === 'attack_started' || msg.type === 'attack_ended') {
     if (msg.playerId !== undefined && msg.playerId !== online.myId) {
@@ -4367,6 +4442,7 @@ function syncOnlineState(state, event) {
       defenseTotal: prev.defenseTotal || 1, defenseDecided: !!prev.defenseDecided,
       pendingAttack: !!prev.pendingAttack, pendingSince: prev.pendingSince || 0,
       speed: CPU_SPEEDS[online.cpuStrengthById[sp.id] || online.cpuStrength], captures: prev.captures || 0,
+      typingSpeed: (typeof sp.typingSpeed === 'number' ? sp.typingSpeed : (prev.typingSpeed ?? null)),
     };
   });
   const owner = {};
@@ -4397,6 +4473,7 @@ function syncOnlineState(state, event) {
     $('lobby-screen').classList.remove('hidden');
     $('spectate').classList.add('hidden');
     bgmSetScene('title');
+    if (event.kind === 'rematch_lobby') clearLobbyChat();
     renderLobby();
     if (event.kind === 'rematch_lobby') logMsg('ロビーに戻りました');
     return;
@@ -4406,6 +4483,7 @@ function syncOnlineState(state, event) {
   if (state.phase === 'playing') {
     $('result-screen').classList.add('hidden');
     if (prevPhase !== 'playing') {
+      clearLobbyChat();
       G.keystrokes = 0; G.errors = 0; G.log = []; G.target = null; G.candidates = []; G.pendingAttack = false;
       G.announced60 = false; G.announced30 = false; G.advantageSign = undefined;
       G.homelandWarned = new Set();
@@ -4588,6 +4666,26 @@ function handleDefenseMessage(msg) {
   renderAll();
   renderCandidates();
 }
+// 結果画面で各プレイヤーのタイピング速度を出すため、対戦中に自分の速度
+// （ホストはCPU分も）をサーバーへ申告する。サーバーが capabilities.typingStats
+// を示す場合だけ送る（未対応サーバーでは他プレイヤーは「―打/分」表示）。
+function onlineTypingStatsSupported() {
+  const st = online.state;
+  return !!(st && st.capabilities && st.capabilities.typingStats);
+}
+function onlineReportTypingStats() {
+  if (!G || !G.online || !G.playing || !onlineTypingStatsSupported()) return;
+  const now = Date.now();
+  if (now - (online.lastTypingStatsAt || 0) < 5000) return;
+  online.lastTypingStatsAt = now;
+  onlineSend({ type: 'typing_stats', typingSpeed: playerTypingSpeed(me()) });
+  if (isOnlineHost()) {
+    for (const cpu of G.players.filter(pl => pl.isCpu)) {
+      onlineSend({ type: 'typing_stats', asPlayerId: cpu.id,
+        typingSpeed: Math.round((cpu.speed || 2.2) * 60) });
+    }
+  }
+}
 function onlineSendAttack(countryId, expectedOwner) {
   G.pendingAttack = true;
   $('candidates').innerHTML = `<div class="hint">${byId[countryId].name} の制圧を送信中…</div>`;
@@ -4647,7 +4745,7 @@ function startOnlineTick() {
         }
       }
     }
-    if (G.playing) checkHomelandWarning();
+    if (G.playing) { checkHomelandWarning(); onlineReportTypingStats(); }
     if (G.playing || G.finished) renderAll();
   }, 100);
 }
@@ -4685,6 +4783,11 @@ function finishOnline(state) {
     last_survivor: '相手勢力の全滅',
   };
   const reasonText = reasonMap[result.reason] || result.reason || '';
+  // サーバーstandingsのタイピング速度を取り込む（結果画面・画像の各行表示用）
+  (result.standings || []).forEach(st => {
+    const pl = playerById(G, st.playerId);
+    if (pl && typeof st.typingSpeed === 'number') pl.typingSpeed = st.typingSpeed;
+  });
   showFactionResult(winnerFaction, reasonText);
   const rematchBtn = $('btn-rematch');
   if (state.kind === 'scheduled') { rematchBtn.textContent = '次の定期試合はタイトルから参加'; rematchBtn.disabled = true; $('result-ranking-note').classList.remove('hidden'); }
@@ -4959,6 +5062,7 @@ function renderLobby() {
     ? 'GP＝地政学ポイント。開始時刻になると自動で始まります。開始国は地図から変更できます'
     : 'GP＝地政学ポイント。自分の名前・開始国は、自分のカードと地図から変更できます';
   updateScheduledCountdowns();
+  renderLobbyChat();
   // 下段左＝ランドパワー、中央＝シーパワー。陣営変更でカードは反対側へ移る
   for (const faction of ['land', 'sea']) {
     const members = G.players.filter(p => p.faction === faction);
@@ -5074,6 +5178,107 @@ function renderLobby() {
   startBtn.title = host ? '' : 'ホストのみ開始できます';
   updateLobbyMap();
 }
+
+// ===== ロビーチャット（暗号通信＝自陣専用／ホットライン＝全体用） =====
+// ロビー中のみ。サーバーが state.capabilities.chat で対応を示したときだけ表示・送信する。
+// 暗号通信はサーバー側で同陣営の人間にだけ配られる（敵には届かない）。履歴は保存しない。
+function lobbyChatSupported() {
+  const st = online.state;
+  return !!(st && st.phase === 'lobby' && st.capabilities && st.capabilities.chat);
+}
+function clearLobbyChat() {
+  online.chatLogs = { team: [], hotline: [] };
+  online.chatUnread = { team: false, hotline: false };
+  online.chatFaction = null;
+  renderLobbyChatLog();
+  renderLobbyChatTabs();
+}
+function renderLobbyChatTabs() {
+  document.querySelectorAll('[data-chat-tab]').forEach(b => {
+    b.classList.toggle('sel', b.dataset.chatTab === online.chatChannel);
+  });
+  $('chat-unread-team').classList.toggle('hidden', !online.chatUnread.team);
+  $('chat-unread-hotline').classList.toggle('hidden', !online.chatUnread.hotline);
+}
+function renderLobbyChatLog() {
+  const log = $('lobby-chat-log');
+  if (!log) return;
+  const lines = online.chatLogs[online.chatChannel];
+  if (lines.length === 0) {
+    log.innerHTML = `<div class="lobby-chat-empty">${online.chatChannel === 'team'
+      ? '暗号通信: 同じ陣営の味方だけに届きます'
+      : 'ホットライン: 両陣営の全員に届きます'}</div>`;
+    return;
+  }
+  log.innerHTML = lines.map(m => {
+    const country = byId[m.startCountry] ? byId[m.startCountry].name : '';
+    return `<div class="lobby-chat-line"><span class="chat-name ${m.faction === 'land' ? 'land' : 'sea'}">${escHtml(m.name)}</span>`
+      + (country ? `<span class="chat-country">（${escHtml(country)}）</span>` : '')
+      + `: ${escHtml(m.text)}</div>`;
+  }).join('');
+  log.scrollTop = log.scrollHeight;
+}
+function renderLobbyChat() {
+  const box = $('lobby-chat');
+  if (!box) return;
+  // 陣営を変えたら、旧陣営の暗号通信の表示は消す（新陣営の過去分は見せない）
+  const my = G && G.players ? G.players.find(p => p.id === online.myId) : null;
+  if (my && online.chatFaction && my.faction !== online.chatFaction) {
+    online.chatLogs.team = [];
+    online.chatUnread.team = false;
+    if (online.chatChannel === 'team') renderLobbyChatLog();
+  }
+  if (my) online.chatFaction = my.faction;
+  box.classList.toggle('hidden', !lobbyChatSupported());
+  renderLobbyChatTabs();
+}
+function handleLobbyChatMessage(msg) {
+  if (!lobbyChatSupported()) return;
+  if (msg.channel !== 'team' && msg.channel !== 'hotline') return;
+  const entry = { name: String(msg.name || 'プレイヤー'), faction: msg.faction,
+    startCountry: msg.startCountry, text: String(msg.text || '') };
+  const lines = online.chatLogs[msg.channel];
+  lines.push(entry);
+  if (lines.length > 50) lines.splice(0, lines.length - 50);
+  if (msg.channel === online.chatChannel) renderLobbyChatLog();
+  else { online.chatUnread[msg.channel] = true; renderLobbyChatTabs(); }
+}
+function switchLobbyChatTab(channel) {
+  if (channel !== 'team' && channel !== 'hotline') return;
+  online.chatChannel = channel;
+  online.chatUnread[channel] = false;
+  renderLobbyChatTabs();
+  renderLobbyChatLog();
+}
+function sendLobbyChat() {
+  if (!lobbyChatSupported()) return;
+  const input = $('lobby-chat-input');
+  const text = [...input.value.trim()].slice(0, 100).join('');
+  if (!text) return;
+  const now = Date.now();
+  if (now - online.lastChatSentAt < 1000) return; // 1秒に1回まで（両チャンネル合算）
+  if (!onlineSend({ type: 'chat', channel: online.chatChannel, text })) {
+    lobbyError('接続されていません');
+    return;
+  }
+  online.lastChatSentAt = now;
+  input.value = '';
+  const btn = $('btn-lobby-chat-send');
+  btn.disabled = true;
+  setTimeout(() => { btn.disabled = false; }, 1000);
+  input.focus();
+}
+document.querySelectorAll('[data-chat-tab]').forEach(b => {
+  b.addEventListener('click', () => switchLobbyChatTab(b.dataset.chatTab));
+});
+$('btn-lobby-chat-send').addEventListener('click', sendLobbyChat);
+$('lobby-chat-input').addEventListener('keydown', e => {
+  // 日本語入力の変換確定Enterでは送信しない
+  if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) {
+    e.preventDefault();
+    sendLobbyChat();
+  }
+});
 function leaveOnline() {
   online.intentionalClose = true;
   clearTimeout(online.reconnectTimer);
@@ -5082,6 +5287,7 @@ function leaveOnline() {
   if (online.ws) { try { online.ws.close(); } catch (e) {} }
   online.ws = null; online.code = null; online.myId = null; online.token = null; online.state = null;
   online.cpuStrengthById = {}; online.pendingCpuAdds = [];
+  clearLobbyChat();
   if (online.tickTimer) { clearInterval(online.tickTimer); online.tickTimer = null; }
   G = null;
   $('lobby-screen').classList.add('hidden');
