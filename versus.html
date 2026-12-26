@@ -73,13 +73,15 @@ svg{width:100%;height:100%;display:block}
 .result-heading{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin:0 4px 6px}
 .result-heading-main{font-size:1.25rem;font-weight:bold}
 .result-heading-note{color:#95a5a6;font-size:.88rem;white-space:nowrap}
-.result-player-row{display:grid;grid-template-columns:minmax(190px,320px) 115px 1fr 140px 115px;align-items:center;gap:18px;padding:10px 14px;margin:4px 0;border:2px solid transparent;border-radius:10px;font-size:1.12rem}
+.result-player-row{display:grid;grid-template-columns:minmax(180px,300px) 110px 105px 1fr 140px 115px;align-items:center;gap:18px;padding:10px 14px;margin:4px 0;border:2px solid transparent;border-radius:10px;font-size:1.12rem}
 .result-player-row.mine{border-color:var(--hl);background:rgba(241,196,15,.13)}
 .result-player-row.mine .result-gp,.result-player-row.mine .result-delta{color:var(--hl)}
 .result-player-row.dead{opacity:.5}
 .result-player-name{font-weight:bold;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .result-dead-label{color:#ff6b5e;font-size:.78rem;font-weight:bold;margin-left:26px;line-height:1.2}
 .result-gp{font-weight:bold;white-space:nowrap}
+.result-rimland{font-weight:bold;white-space:nowrap;color:#7fd0ff}
+.result-player-row.mine .result-rimland{color:var(--hl)}
 .result-bar-track{height:26px;background:rgba(255,255,255,.13);border-radius:6px;overflow:hidden}
 .result-bar-fill{height:100%;border-radius:6px;min-width:0}
 .result-bar-track{display:flex}
@@ -92,7 +94,7 @@ svg{width:100%;height:100%;display:block}
 #result-table.many .result-bar-track{height:18px}
 #result-table.many .result-faction-bar{height:56px;font-size:1.05rem;margin-bottom:12px}
 @media (max-width:760px){
-  .result-player-row{grid-template-columns:minmax(104px,1fr) 66px 1.1fr 84px 76px;gap:6px;padding:7px 8px;font-size:.88rem}
+  .result-player-row{grid-template-columns:minmax(92px,1fr) 58px 66px 1fr 78px 70px;gap:5px;padding:7px 8px;font-size:.86rem}
   .result-bar-track{height:20px}
   .result-faction-bar{height:54px;font-size:.88rem}
   .result-faction-bar .faction-bar-label{gap:1px;padding:0 9px}
@@ -318,24 +320,22 @@ h1{font-size:2.4rem;margin:6px 0 2px}
 #lobby-action-row .big-btn{margin:0;padding:11px 6px;font-size:1.05rem;white-space:nowrap}
 #btn-ready.is-ready{box-shadow:inset 0 0 0 2px #fff}
 #lobby-footnote{flex:none;color:#95a5a6;font-size:.76rem}
-/* ロビーチャット: 地図と下段の間の帯。暗号通信（自陣専用）とホットライン（全体用）のタブ切替 */
-#lobby-chat{flex:none;border:1px solid #34495e;border-radius:12px;background:rgba(0,0,0,.25);padding:6px 10px;display:flex;flex-direction:column;gap:5px}
+/* ロビーチャット: 地図と下段の間の帯。左=ホットライン（全体用）、右=暗号通信（自陣専用）の左右2分割 */
+#lobby-chat{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #lobby-chat.hidden{display:none}
-#lobby-chat-tabs{display:flex;gap:6px;align-items:center}
-.lobby-chat-tab{padding:4px 12px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.25);color:#d6dbdf;border-radius:8px;cursor:pointer;font-size:.88rem;font-weight:bold;font-family:inherit}
-.lobby-chat-tab.sel{background:var(--hl);color:#2c3e50;border-color:var(--hl)}
-.lobby-chat-unread{color:#e74c3c;font-size:.7rem;vertical-align:top}
-#lobby-chat-log{height:58px;overflow-y:auto;font-size:.9rem;line-height:1.45;padding:2px 4px;word-break:break-word}
+.lobby-chat-pane{border:1px solid #34495e;border-radius:12px;background:rgba(0,0,0,.25);padding:6px 10px;display:flex;flex-direction:column;gap:5px;min-width:0}
+.lobby-chat-head{font-size:.88rem;font-weight:bold;color:#d6dbdf}
+.lobby-chat-log{height:58px;overflow-y:auto;font-size:.9rem;line-height:1.45;padding:2px 4px;word-break:break-word}
 .lobby-chat-line .chat-name{font-weight:bold}
 .lobby-chat-line .chat-name.sea{color:#5dade2}
 .lobby-chat-line .chat-name.land{color:#f1948a}
 .lobby-chat-line .chat-country{color:#95a5a6;font-size:.78rem}
 .lobby-chat-empty{color:#95a5a6;font-size:.85rem}
-#lobby-chat-input-row{display:flex;gap:6px}
-#lobby-chat-input{flex:1;min-width:0;padding:6px 10px;font-size:.95rem}
-#btn-lobby-chat-send{flex:none}
-#btn-lobby-chat-send:disabled{opacity:.45;cursor:not-allowed}
-@media (max-height:700px){#lobby-chat-log{height:40px}}
+.lobby-chat-input-row{display:flex;gap:6px}
+.lobby-chat-input{flex:1;min-width:0;padding:6px 10px;font-size:.95rem}
+.btn-lobby-chat-send{flex:none}
+.btn-lobby-chat-send:disabled{opacity:.45;cursor:not-allowed}
+@media (max-height:700px){.lobby-chat-log{height:40px}}
 #lobby-error{position:absolute;top:50px;left:50%;transform:translateX(-50%);z-index:5;color:#f5b7b1;background:rgba(120,20,10,.88);border-radius:8px;padding:4px 14px;text-align:center;font-size:.9rem;white-space:nowrap}
 #lobby-error:empty{display:none}
 .badge{background:rgba(255,255,255,.16);border-radius:6px;padding:1px 7px;font-size:.78rem}
@@ -582,15 +582,22 @@ h1{font-size:2.4rem;margin:6px 0 2px}
       <div id="lobby-map-message">開始国を地図で選んでください</div>
     </div>
     <div id="lobby-chat" class="hidden">
-      <div id="lobby-chat-tabs">
-        <button class="lobby-chat-tab sel" type="button" data-chat-tab="team">暗号通信（自陣専用）<span class="lobby-chat-unread hidden" id="chat-unread-team">●</span></button>
-        <button class="lobby-chat-tab" type="button" data-chat-tab="hotline">ホットライン（全体用）<span class="lobby-chat-unread hidden" id="chat-unread-hotline">●</span></button>
-      </div>
-      <div id="lobby-chat-log" aria-live="polite"></div>
-      <div id="lobby-chat-input-row">
-        <input id="lobby-chat-input" class="text-input" maxlength="100" placeholder="メッセージを入力（100文字まで）" aria-label="チャットメッセージ">
-        <button id="btn-lobby-chat-send" class="small-btn" type="button">送信</button>
-      </div>
+      <section class="lobby-chat-pane" id="lobby-chat-hotline">
+        <div class="lobby-chat-head">ホットライン（全体用）</div>
+        <div class="lobby-chat-log" id="lobby-chat-log-hotline" aria-live="polite"></div>
+        <div class="lobby-chat-input-row">
+          <input id="lobby-chat-input-hotline" class="text-input lobby-chat-input" maxlength="100" placeholder="全体へ送信（100文字まで）" aria-label="ホットラインのメッセージ">
+          <button id="btn-lobby-chat-send-hotline" class="small-btn btn-lobby-chat-send" type="button">送信</button>
+        </div>
+      </section>
+      <section class="lobby-chat-pane" id="lobby-chat-team">
+        <div class="lobby-chat-head">暗号通信（自陣専用）</div>
+        <div class="lobby-chat-log" id="lobby-chat-log-team" aria-live="polite"></div>
+        <div class="lobby-chat-input-row">
+          <input id="lobby-chat-input-team" class="text-input lobby-chat-input" maxlength="100" placeholder="味方へ送信（100文字まで）" aria-label="暗号通信のメッセージ">
+          <button id="btn-lobby-chat-send-team" class="small-btn btn-lobby-chat-send" type="button">送信</button>
+        </div>
+      </section>
     </div>
     <div id="lobby-bottom">
       <section class="lobby-col land" id="lobby-col-land">
@@ -1357,6 +1364,20 @@ function keySharePctText(state, faction) {
 function playerDeltaGp(state, player) {
   return playerGp(state, player) - (player.startCountry ? countryValue(player.startCountry) : 0);
 }
+// リムランド獲得GP: 終了時点で保有するリムランド20カ国のGP合計。
+// 開始国がリムランドの場合は開始時点で保有している分も含む（陣営シェア・
+// 定期試合ランキングと同じ数え方）。全ての成績順はこれで統一する。
+function playerRimlandGp(state, player) {
+  return KEY_RIMLAND.filter(id => state.owner[id] === player.id)
+    .reduce((sum, id) => sum + countryValue(id), 0);
+}
+// 成績順: リムランド獲得GP降順、同値はΔGP降順、次に個人GP合計降順。
+function sortedResultPlayers(state) {
+  return [...state.players].sort((a, b) =>
+    playerRimlandGp(state, b) - playerRimlandGp(state, a) ||
+    playerDeltaGp(state, b) - playerDeltaGp(state, a) ||
+    playerGp(state, b) - playerGp(state, a));
+}
 function factionDeltaGp(state, faction) {
   return factionPlayers(state, faction).reduce((sum, p) => sum + playerDeltaGp(state, p), 0);
 }
@@ -1554,7 +1575,7 @@ function playerKeypointCount(state, player) {
   return keySetFor(player, state.durationMin).filter(id => state.owner[id] === player.id).length;
 }
 function scoreRuleText() {
-  return `GP＝地政学ポイント。勝敗はリムランド20カ国のGPシェア（リムランド合計GP${KEY_TOTAL_GP}に対する獲得GP）。個人成績はΔGP（現在のGP合計−開始国のGP）。国を取れば増え、取られれば減ります（正確さは自分の分だけ別表示）`;
+  return `GP＝地政学ポイント。勝敗はリムランド20カ国のGPシェア（リムランド合計GP${KEY_TOTAL_GP}に対する獲得GP）。個人順位はリムランド獲得GP順（同値はΔGP順）。ΔGPは現在のGP合計−開始国のGPで、国を取れば増え、取られれば減ります（正確さは自分の分だけ別表示）`;
 }
 // 制圧を確定させる。イベント配列を返す
 function capture(state, player, countryId) {
@@ -1798,7 +1819,7 @@ function romajiIsComplete(typed, keys) {
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'v2026.12.26.21';
+const APP_VERSION = 'v2026.12.26.23';
 // 世界地図の表示範囲は全画面共通。左端 x=45.5 は南米北端（コロンビア北岸）、
 // 右端 x=1045.5 は +1000 ずらしたパナマの東端に合わせる。
 const MAP_X_MIN = 45.5;
@@ -2745,8 +2766,8 @@ function typingSpeedText(p) {
 }
 function resultRowsHtml() {
   // 陣営表示は対戦中と同じ陣営バー（リムランドGPシェア＋★。残りは中立分）。
-  // プレイヤーごとはΔGP順の横棒グラフで、並びは「国名 → GP絶対値（数値のみ）
-  // → ΔGP棒グラフ → ΔGP数値」（採用案 v3）。
+  // プレイヤーごとはリムランド獲得GP順の横棒グラフで、並びは
+  // 「国名 → GP絶対値 → ★リムランド獲得GP → GP積み上げ棒グラフ → ΔGP数値 → 速度」。
   const seaKeyGp = factionKeyGp(G, 'sea');
   const landKeyGp = factionKeyGp(G, 'land');
   const seaPct = keyGpShare(G, 'sea') * 100;
@@ -2760,10 +2781,9 @@ function resultRowsHtml() {
     `<div class="faction-bar-label sea"><span>シーパワー リムランドGP${seaKeyGp}（${keySharePctText(G, 'sea')}）</span><span class="${starClass(seaStars)}">${starsText(seaStars)}</span></div>` +
     `<div class="faction-bar-label land"><span>リムランドGP${landKeyGp}（${keySharePctText(G, 'land')}） ランドパワー</span><span class="${starClass(landStars)}">${starsText(landStars)}</span></div>` +
     `</div>`;
-  const sorted = [...G.players]
-    .sort((a, b) => playerDeltaGp(G, b) - playerDeltaGp(G, a) || playerGp(G, b) - playerGp(G, a));
+  const sorted = sortedResultPlayers(G);
   const maxGp = Math.max(1, ...sorted.map(p => playerGp(G, p)));
-  const heading = `<div class="result-heading"><span class="result-heading-main">プレイヤー成績（ΔGP順）</span>` +
+  const heading = `<div class="result-heading"><span class="result-heading-main">プレイヤー成績（リムランド獲得GP順）</span>` +
     `<span class="result-heading-note">棒の長さ＝個人GP（攻略した国のGP積み上げ）</span></div>`;
   const playerRows = sorted.map(p => {
     const delta = playerDeltaGp(G, p);
@@ -2781,6 +2801,7 @@ function resultRowsHtml() {
       `<div><div class="result-player-name"><span class="dot${patternClassFor(p)}" style="background-color:${p.color}"></span>${escHtml(displayName(p))}${p.isCpu ? '<span class="cpu-mark">CPU</span>' : ''}</div>` +
       `${p.alive ? '' : '<div class="result-dead-label">脱落</div>'}</div>` +
       `<div class="result-gp">GP${gp}</div>` +
+      `<div class="result-rimland">★GP${playerRimlandGp(G, p)}</div>` +
       `<div class="result-bar-track" style="width:${pct}%">${segs}</div>` +
       `<div class="result-delta${delta < 0 ? ' negative' : ''}">${deltaGpText(delta)}</div>` +
       `<div class="result-speed">${typingSpeedText(p)}</div></div>`;
@@ -3093,8 +3114,9 @@ function renderResultCanvas(done) {
     // 地図（1000x437）を横幅いっぱいに描く
     const mapW = W - 80, mapH = mapW * 437 / 1000;
     ctx.drawImage(img, 40, 240, mapW, mapH);
-    // 陣営バー（リムランドGPシェア＋★、残りは中立分）＋プレイヤーごとのΔGP横棒グラフ。結果画面と同じ考え方で、
-    // 並びは「国名 → GP絶対値（数値のみ）→ 棒グラフ → ΔGP数値 → タイピング速度」。
+    // 陣営バー（リムランドGPシェア＋★、残りは中立分）＋プレイヤーごとの横棒グラフ。結果画面と同じ考え方で、
+    // 成績順はリムランド獲得GP順。並びは「国名 → GP絶対値 → ★リムランド獲得GP
+    // → 棒グラフ → ΔGP数値 → タイピング速度」。
     // QRはマップ右下へ移したので、下段は横幅いっぱいに使う。
     const contentX = 90, contentW = 1420;
     let y = 240 + mapH + 28;
@@ -3138,15 +3160,14 @@ function renderResultCanvas(done) {
     ctx.textAlign = 'left';
     ctx.font = 'bold 30px sans-serif';
     ctx.fillStyle = '#ecf0f1';
-    ctx.fillText('プレイヤー成績（ΔGP順）', contentX, y);
+    ctx.fillText('プレイヤー成績（リムランド獲得GP順）', contentX, y);
     ctx.font = '23px sans-serif';
     ctx.fillStyle = '#95a5a6';
     ctx.textAlign = 'right';
     ctx.fillText('棒の長さ＝個人GP（攻略した国のGP積み上げ）', contentX + contentW, y);
     ctx.textAlign = 'left';
     y += 22;
-    const sortedPlayers = [...G.players]
-      .sort((a, b) => playerDeltaGp(G, b) - playerDeltaGp(G, a) || playerGp(G, b) - playerGp(G, a));
+    const sortedPlayers = sortedResultPlayers(G);
     const maxGp = Math.max(1, ...sortedPlayers.map(pl => playerGp(G, pl)));
     sortedPlayers.forEach(pl => {
       const delta = playerDeltaGp(G, pl);
@@ -3176,8 +3197,10 @@ function renderResultCanvas(done) {
       }
       ctx.font = 'bold 30px sans-serif';
       ctx.fillStyle = mine ? '#f1c40f' : '#ecf0f1';
-      ctx.fillText(`GP${playerGp(G, pl)}`, contentX + 380, baseY, 140);
-      const barX = contentX + 540, barW = 520;
+      ctx.fillText(`GP${playerGp(G, pl)}`, contentX + 370, baseY, 130);
+      ctx.fillStyle = mine ? '#f1c40f' : '#7fd0ff';
+      ctx.fillText(`★GP${playerRimlandGp(G, pl)}`, contentX + 505, baseY, 140);
+      const barX = contentX + 655, barW = 405;
       ctx.fillStyle = 'rgba(255,255,255,.13)';
       ctx.fillRect(barX, y + 12, barW, 28);
       {
@@ -4110,7 +4133,7 @@ const online = {
   cpuStrengthById: {}, pendingCpuAdds: [], remoteAttacks: {},
   lobbyCpuChoice: { land: { country: null, strength: 'normal' }, sea: { country: null, strength: 'normal' } },
   // ロビーチャット: 暗号通信（自陣専用 team）とホットライン（全体用 hotline）。履歴は保存しない
-  chatChannel: 'team', chatLogs: { team: [], hotline: [] }, chatUnread: { team: false, hotline: false },
+  chatLogs: { team: [], hotline: [] },
   chatFaction: null, lastChatSentAt: 0,
 };
 const escHtml = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -5188,24 +5211,16 @@ function lobbyChatSupported() {
 }
 function clearLobbyChat() {
   online.chatLogs = { team: [], hotline: [] };
-  online.chatUnread = { team: false, hotline: false };
   online.chatFaction = null;
-  renderLobbyChatLog();
-  renderLobbyChatTabs();
+  renderLobbyChatLog('hotline');
+  renderLobbyChatLog('team');
 }
-function renderLobbyChatTabs() {
-  document.querySelectorAll('[data-chat-tab]').forEach(b => {
-    b.classList.toggle('sel', b.dataset.chatTab === online.chatChannel);
-  });
-  $('chat-unread-team').classList.toggle('hidden', !online.chatUnread.team);
-  $('chat-unread-hotline').classList.toggle('hidden', !online.chatUnread.hotline);
-}
-function renderLobbyChatLog() {
-  const log = $('lobby-chat-log');
+function renderLobbyChatLog(channel) {
+  const log = $('lobby-chat-log-' + channel);
   if (!log) return;
-  const lines = online.chatLogs[online.chatChannel];
+  const lines = online.chatLogs[channel];
   if (lines.length === 0) {
-    log.innerHTML = `<div class="lobby-chat-empty">${online.chatChannel === 'team'
+    log.innerHTML = `<div class="lobby-chat-empty">${channel === 'team'
       ? '暗号通信: 同じ陣営の味方だけに届きます'
       : 'ホットライン: 両陣営の全員に届きます'}</div>`;
     return;
@@ -5225,12 +5240,15 @@ function renderLobbyChat() {
   const my = G && G.players ? G.players.find(p => p.id === online.myId) : null;
   if (my && online.chatFaction && my.faction !== online.chatFaction) {
     online.chatLogs.team = [];
-    online.chatUnread.team = false;
-    if (online.chatChannel === 'team') renderLobbyChatLog();
+    renderLobbyChatLog('team');
   }
   if (my) online.chatFaction = my.faction;
   box.classList.toggle('hidden', !lobbyChatSupported());
-  renderLobbyChatTabs();
+  // 初回表示時に空メッセージを出す（描画済みならスクロール位置を保つため触らない）
+  ['hotline', 'team'].forEach(channel => {
+    const log = $('lobby-chat-log-' + channel);
+    if (log && log.childElementCount === 0) renderLobbyChatLog(channel);
+  });
 }
 function handleLobbyChatMessage(msg) {
   if (!lobbyChatSupported()) return;
@@ -5240,44 +5258,36 @@ function handleLobbyChatMessage(msg) {
   const lines = online.chatLogs[msg.channel];
   lines.push(entry);
   if (lines.length > 50) lines.splice(0, lines.length - 50);
-  if (msg.channel === online.chatChannel) renderLobbyChatLog();
-  else { online.chatUnread[msg.channel] = true; renderLobbyChatTabs(); }
+  renderLobbyChatLog(msg.channel);
 }
-function switchLobbyChatTab(channel) {
-  if (channel !== 'team' && channel !== 'hotline') return;
-  online.chatChannel = channel;
-  online.chatUnread[channel] = false;
-  renderLobbyChatTabs();
-  renderLobbyChatLog();
-}
-function sendLobbyChat() {
+function sendLobbyChat(channel) {
   if (!lobbyChatSupported()) return;
-  const input = $('lobby-chat-input');
+  const input = $('lobby-chat-input-' + channel);
   const text = [...input.value.trim()].slice(0, 100).join('');
   if (!text) return;
   const now = Date.now();
   if (now - online.lastChatSentAt < 1000) return; // 1秒に1回まで（両チャンネル合算）
-  if (!onlineSend({ type: 'chat', channel: online.chatChannel, text })) {
+  if (!onlineSend({ type: 'chat', channel, text })) {
     lobbyError('接続されていません');
     return;
   }
   online.lastChatSentAt = now;
   input.value = '';
-  const btn = $('btn-lobby-chat-send');
-  btn.disabled = true;
-  setTimeout(() => { btn.disabled = false; }, 1000);
+  document.querySelectorAll('.btn-lobby-chat-send').forEach(btn => {
+    btn.disabled = true;
+    setTimeout(() => { btn.disabled = false; }, 1000);
+  });
   input.focus();
 }
-document.querySelectorAll('[data-chat-tab]').forEach(b => {
-  b.addEventListener('click', () => switchLobbyChatTab(b.dataset.chatTab));
-});
-$('btn-lobby-chat-send').addEventListener('click', sendLobbyChat);
-$('lobby-chat-input').addEventListener('keydown', e => {
-  // 日本語入力の変換確定Enterでは送信しない
-  if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) {
-    e.preventDefault();
-    sendLobbyChat();
-  }
+['hotline', 'team'].forEach(channel => {
+  $('btn-lobby-chat-send-' + channel).addEventListener('click', () => sendLobbyChat(channel));
+  $('lobby-chat-input-' + channel).addEventListener('keydown', e => {
+    // 日本語入力の変換確定Enterでは送信しない
+    if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) {
+      e.preventDefault();
+      sendLobbyChat(channel);
+    }
+  });
 });
 function leaveOnline() {
   online.intentionalClose = true;
