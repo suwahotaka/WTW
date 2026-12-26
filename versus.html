@@ -465,10 +465,10 @@ h1{font-size:2.4rem;margin:6px 0 2px}
       <div class="entrance tutorial" id="tutorial-entrance">
         <span class="sel-mark">&nbsp;</span>
         <span class="entrance-main">チュートリアル</span>
-        <span class="entrance-sub">初めての人は初心者版から</span>
+        <span class="entrance-sub">初めての人は初心者モードから</span>
         <div class="tutorial-choices">
-          <button id="btn-tutorial-beginner-edition" type="button">初心者版</button>
-          <button id="btn-tutorial-intermediate-edition" type="button">中級版</button>
+          <button id="btn-tutorial-beginner-edition" type="button">初心者モード</button>
+          <button id="btn-tutorial-intermediate-edition" type="button">地政学モード（経験者用）</button>
         </div>
       </div>
       <div class="seg" id="seg-playtype">
@@ -532,14 +532,14 @@ h1{font-size:2.4rem;margin:6px 0 2px}
       <div id="title-settings">
         <span class="label">モード</span>
         <div class="seg" id="seg-mode">
-          <button data-v="beginner" type="button" title="攻める国がランダムに提示され、リムランド20カ国のGPシェアで勝敗が決まります">初心者</button>
+          <button data-v="beginner" type="button" title="攻める国がランダムに提示され、陣営の獲得GP（保有する国のGP合計）で勝敗が決まります">初心者</button>
           <button data-v="geopolitics" class="sel" type="button" title="候補3択を数字キーで選択し、リムランド20カ国のGPシェアで勝敗が決まります">地政学</button>
         </div>
         <span class="label">時間</span>
         <div class="seg" id="seg-time">
           <button data-v="1" type="button" title="試作用">1分</button>
           <button data-v="3" class="sel" type="button">3分</button>
-          <button data-v="15" type="button" title="長時間（勝利条件はリムランド20カ国のGPシェア）">15分</button>
+          <button data-v="15" type="button" title="長時間（地政学モードはリムランドGPシェア、初心者モードは獲得GPで判定）">15分</button>
         </div>
         <span class="label">CPU数</span>
         <div class="seg" id="seg-cpu">
@@ -1347,7 +1347,7 @@ function playerGp(state, player) {
 function factionGp(state, faction) {
   return factionPlayers(state, faction).reduce((sum, p) => sum + playerGp(state, p), 0);
 }
-// リムランド20カ国の合計GPと、陣営のリムランドGPシェア（勝利条件。仕様書v2.5）
+// リムランド20カ国の合計GPと、陣営のリムランドGPシェア（地政学モードの勝利条件）
 const KEY_TOTAL_GP = KEY_RIMLAND.reduce((sum, id) => sum + countryValue(id), 0);
 function factionKeyGp(state, faction) {
   const ids = new Set(factionPlayers(state, faction).map(p => p.id));
@@ -1371,12 +1371,23 @@ function playerRimlandGp(state, player) {
   return KEY_RIMLAND.filter(id => state.owner[id] === player.id)
     .reduce((sum, id) => sum + countryValue(id), 0);
 }
-// 成績順: リムランド獲得GP降順、同値はΔGP降順、次に個人GP合計降順。
+// 成績順: 地政学モードはリムランド獲得GP降順（同値はΔGP降順、次に個人GP合計降順）。
+// 初心者モードは勝利条件に合わせて獲得GP（個人GP合計）降順（同値はΔGP降順、
+// 次にリムランド獲得GP降順）。
 function sortedResultPlayers(state) {
+  if (state.mode === 'beginner') {
+    return [...state.players].sort((a, b) =>
+      playerGp(state, b) - playerGp(state, a) ||
+      playerDeltaGp(state, b) - playerDeltaGp(state, a) ||
+      playerRimlandGp(state, b) - playerRimlandGp(state, a));
+  }
   return [...state.players].sort((a, b) =>
     playerRimlandGp(state, b) - playerRimlandGp(state, a) ||
     playerDeltaGp(state, b) - playerDeltaGp(state, a) ||
     playerGp(state, b) - playerGp(state, a));
+}
+function resultOrderLabel(state) {
+  return state.mode === 'beginner' ? '獲得GP順' : 'リムランド獲得GP順';
 }
 function factionDeltaGp(state, faction) {
   return factionPlayers(state, faction).reduce((sum, p) => sum + playerDeltaGp(state, p), 0);
@@ -1529,10 +1540,13 @@ function keySetFor(player, durationMin) {
 function holdingCount(state, player, durationMin) {
   return keySetFor(player, durationMin).filter(id => state.owner[id] === player.id).length;
 }
-// ---- 勢力単位の勝敗判定（仕様書v2.5）----
-// 両陣営ともリムランド20カ国のGPシェア（リムランド合計GPに対する獲得GPの割合）を競う。
-// 20すべて（シェア100%）で即時勝利、時間切れはシェアが多い陣営の勝利、
-// 同シェア（同GP）なら引き分け。
+// ---- 勢力単位の勝敗判定 ----
+// 地政学モード: 両陣営ともリムランド20カ国のGPシェア（リムランド合計GPに
+// 対する獲得GPの割合）を競う。20すべて（シェア100%）で即時勝利、時間切れは
+// シェアが多い陣営の勝利、同シェア（同GP）なら引き分け。
+// 初心者モード（2026-12-26変更）: 陣営の獲得GP（保有する国のGP合計）を競う。
+// 時間切れは獲得GPが多い陣営の勝利、同GPなら引き分け。リムランド全制圧での
+// 即時勝利はない（相手勢力全滅での終了は両モード共通）。
 function keySetForFaction(faction, durationMin) {
   return KEY_RIMLAND;
 }
@@ -1547,19 +1561,43 @@ function factionHoldingCount(state, faction, durationMin) {
   const ids = new Set(factionPlayers(state, faction).map(p => p.id));
   return keySetForFaction(faction, durationMin).filter(id => ids.has(state.owner[id])).length;
 }
-// 勢力の判定指標: 地政学・初心者ともリムランド20カ国の獲得GP（シェアと同順）
+// 勢力の判定指標: 地政学はリムランド20カ国の獲得GP（シェアと同順）、
+// 初心者は陣営の獲得GP（保有する国のGP合計）
 function factionMetric(state, faction) {
-  return factionKeyGp(state, faction);
+  return state.mode === 'beginner' ? factionGp(state, faction) : factionKeyGp(state, faction);
 }
-// 即時勝利した勢力があれば返す（両モード共通、勢力合計でリムランド20カ国すべて）
+// 陣営バーの表示値（初心者は獲得GP、地政学はリムランドGPとシェア）
+function factionBarValues(state) {
+  const beginner = state.mode === 'beginner';
+  const sea = factionMetric(state, 'sea');
+  const land = factionMetric(state, 'land');
+  if (beginner) {
+    const total = sea + land;
+    return { beginner, sea, land,
+      seaPct: total ? sea / total * 100 : 50,
+      landPct: total ? land / total * 100 : 50,
+      seaLabel: `獲得GP${sea}`, landLabel: `獲得GP${land}`,
+      seaStars: 0, landStars: 0 };
+  }
+  return { beginner, sea, land,
+    seaPct: keyGpShare(state, 'sea') * 100,
+    landPct: keyGpShare(state, 'land') * 100,
+    seaLabel: `リムランドGP${sea}（${keySharePctText(state, 'sea')}）`,
+    landLabel: `リムランドGP${land}（${keySharePctText(state, 'land')}）`,
+    seaStars: factionHoldingCount(state, 'sea', state.durationMin),
+    landStars: factionHoldingCount(state, 'land', state.durationMin) };
+}
+// 即時勝利した勢力があれば返す（地政学のみ、勢力合計でリムランド20カ国すべて。
+// 初心者モードにはリムランド全制圧での即時勝利はない）
 function instantWinnerFaction(state) {
+  if (state.mode === 'beginner') return null;
   for (const faction of ['sea', 'land']) {
     if (factionPlayers(state, faction).length &&
         factionHoldingCount(state, faction, state.durationMin) >= KEY_RIMLAND.length) return faction;
   }
   return null;
 }
-// 時間切れ判定: 勝者勢力（'sea'/'land'）、同シェア（同GP）なら null（引き分け）
+// 時間切れ判定: 勝者勢力（'sea'/'land'）、同値（地政学は同シェア、初心者は同獲得GP）なら null（引き分け）
 function winnerFactionAtTimeUp(state) {
   const sea = factionMetric(state, 'sea');
   const land = factionMetric(state, 'land');
@@ -1575,7 +1613,10 @@ function playerKeypointCount(state, player) {
   return keySetFor(player, state.durationMin).filter(id => state.owner[id] === player.id).length;
 }
 function scoreRuleText() {
-  return `GP＝地政学ポイント。勝敗はリムランド20カ国のGPシェア（リムランド合計GP${KEY_TOTAL_GP}に対する獲得GP）。個人順位はリムランド獲得GP順（同値はΔGP順）。ΔGPは現在のGP合計−開始国のGPで、国を取れば増え、取られれば減ります（正確さは自分の分だけ別表示）`;
+  if (G && G.mode === 'beginner') {
+    return 'GP＝地政学ポイント。初心者モードの勝敗は陣営の獲得GP（保有する国のGP合計）。個人順位は獲得GP順（同値はΔGP順）。ΔGPは現在のGP合計−開始国のGPで、国を取れば増え、取られれば減ります（正確さは自分の分だけ別表示）';
+  }
+  return `GP＝地政学ポイント。地政学モードの勝敗はリムランド20カ国のGPシェア（リムランド合計GP${KEY_TOTAL_GP}に対する獲得GP）。個人順位はリムランド獲得GP順（同値はΔGP順）。ΔGPは現在のGP合計−開始国のGPで、国を取れば増え、取られれば減ります（正確さは自分の分だけ別表示）`;
 }
 // 制圧を確定させる。イベント配列を返す
 function capture(state, player, countryId) {
@@ -1819,7 +1860,7 @@ function romajiIsComplete(typed, keys) {
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'v2026.12.26.23';
+const APP_VERSION = 'v2026.12.26.25';
 // 世界地図の表示範囲は全画面共通。左端 x=45.5 は南米北端（コロンビア北岸）、
 // 右端 x=1045.5 は +1000 ずらしたパナマの東端に合わせる。
 const MAP_X_MIN = 45.5;
@@ -2159,6 +2200,9 @@ function showSpectate() {
   el.classList.remove('hidden');
 }
 function factionSummaryLine(state) {
+  if (state.mode === 'beginner') {
+    return `獲得GP${factionGp(state, 'sea')} 対 獲得GP${factionGp(state, 'land')}`;
+  }
   return `リムランドGP${factionKeyGp(state, 'sea')}（${keySharePctText(state, 'sea')}）${starsText(factionHoldingCount(state, 'sea', state.durationMin))}` +
     ` 対 リムランドGP${factionKeyGp(state, 'land')}（${keySharePctText(state, 'land')}）${starsText(factionHoldingCount(state, 'land', state.durationMin))}`;
 }
@@ -2170,7 +2214,9 @@ function narrateAdvantage() {
   if (sign !== 0 && sign !== G.advantageSign) {
     G.advantageSign = sign;
     narrate(`${factionLabel(sign > 0 ? 'sea' : 'land')}が優勢になりました。` +
-      `リムランドGPシェアはシーパワー${keySharePctText(G, 'sea')}、ランドパワー${keySharePctText(G, 'land')}です。`,
+      (G.mode === 'beginner'
+        ? `獲得GPはシーパワー${factionGp(G, 'sea')}、ランドパワー${factionGp(G, 'land')}です。`
+        : `リムランドGPシェアはシーパワー${keySharePctText(G, 'sea')}、ランドパワー${keySharePctText(G, 'land')}です。`),
       { key: 'advantage', minIntervalMs: 15000 });
   } else if (sign !== 0) {
     G.advantageSign = sign;
@@ -2765,25 +2811,20 @@ function typingSpeedText(p) {
   return (v === null ? '―' : v) + '打/分';
 }
 function resultRowsHtml() {
-  // 陣営表示は対戦中と同じ陣営バー（リムランドGPシェア＋★。残りは中立分）。
-  // プレイヤーごとはリムランド獲得GP順の横棒グラフで、並びは
+  // 陣営表示は対戦中と同じ陣営バー（地政学はリムランドGPシェア＋★で残りは
+  // 中立分、初心者は獲得GPで両陣営の比率）。プレイヤーごとの並びは
   // 「国名 → GP絶対値 → ★リムランド獲得GP → GP積み上げ棒グラフ → ΔGP数値 → 速度」。
-  const seaKeyGp = factionKeyGp(G, 'sea');
-  const landKeyGp = factionKeyGp(G, 'land');
-  const seaPct = keyGpShare(G, 'sea') * 100;
-  const landPct = keyGpShare(G, 'land') * 100;
-  const seaStars = factionHoldingCount(G, 'sea', G.durationMin);
-  const landStars = factionHoldingCount(G, 'land', G.durationMin);
+  const bar = factionBarValues(G);
   const starClass = n => 'faction-stars' + (n > 8 ? ' many' : '');
-  const factionBar = `<div class="faction-bar result-faction-bar" aria-label="シーパワー リムランドGP${seaKeyGp}（${keySharePctText(G, 'sea')}）${starsText(seaStars)} 対 ランドパワー リムランドGP${landKeyGp}（${keySharePctText(G, 'land')}）${starsText(landStars)}">` +
-    `<div class="faction-bar-sea" style="width:${seaPct}%"></div>` +
-    `<div class="faction-bar-land" style="width:${landPct}%"></div>` +
-    `<div class="faction-bar-label sea"><span>シーパワー リムランドGP${seaKeyGp}（${keySharePctText(G, 'sea')}）</span><span class="${starClass(seaStars)}">${starsText(seaStars)}</span></div>` +
-    `<div class="faction-bar-label land"><span>リムランドGP${landKeyGp}（${keySharePctText(G, 'land')}） ランドパワー</span><span class="${starClass(landStars)}">${starsText(landStars)}</span></div>` +
+  const factionBar = `<div class="faction-bar result-faction-bar" aria-label="シーパワー ${bar.seaLabel}${starsText(bar.seaStars)} 対 ランドパワー ${bar.landLabel}${starsText(bar.landStars)}">` +
+    `<div class="faction-bar-sea" style="width:${bar.seaPct}%"></div>` +
+    `<div class="faction-bar-land" style="width:${bar.landPct}%"></div>` +
+    `<div class="faction-bar-label sea"><span>シーパワー ${bar.seaLabel}</span><span class="${starClass(bar.seaStars)}">${starsText(bar.seaStars)}</span></div>` +
+    `<div class="faction-bar-label land"><span>${bar.landLabel} ランドパワー</span><span class="${starClass(bar.landStars)}">${starsText(bar.landStars)}</span></div>` +
     `</div>`;
   const sorted = sortedResultPlayers(G);
   const maxGp = Math.max(1, ...sorted.map(p => playerGp(G, p)));
-  const heading = `<div class="result-heading"><span class="result-heading-main">プレイヤー成績（リムランド獲得GP順）</span>` +
+  const heading = `<div class="result-heading"><span class="result-heading-main">プレイヤー成績（${resultOrderLabel(G)}）</span>` +
     `<span class="result-heading-note">棒の長さ＝個人GP（攻略した国のGP積み上げ）</span></div>`;
   const playerRows = sorted.map(p => {
     const delta = playerDeltaGp(G, p);
@@ -2848,6 +2889,7 @@ function finishGame(winnerFaction, reason) {
   const reasonText = reason === 'keypoints_complete'
     ? 'リムランド20カ国を勢力で全制圧（GPシェア100%）'
     : reason === 'last_survivor' ? '相手勢力の全滅'
+    : G.mode === 'beginner' ? '時間切れ判定（獲得GP）'
     : '時間切れ判定（リムランドGPシェア）';
   showFactionResult(winnerFaction, reasonText);
   narrate(!winnerFaction ? '引き分けです。' : `${factionLabel(winnerFaction)}の勝利です。`,
@@ -3114,18 +3156,20 @@ function renderResultCanvas(done) {
     // 地図（1000x437）を横幅いっぱいに描く
     const mapW = W - 80, mapH = mapW * 437 / 1000;
     ctx.drawImage(img, 40, 240, mapW, mapH);
-    // 陣営バー（リムランドGPシェア＋★、残りは中立分）＋プレイヤーごとの横棒グラフ。結果画面と同じ考え方で、
-    // 成績順はリムランド獲得GP順。並びは「国名 → GP絶対値 → ★リムランド獲得GP
+    // 陣営バー（地政学はリムランドGPシェア＋★で残りは中立分、初心者は獲得GPの比率）
+    // ＋プレイヤーごとの横棒グラフ。結果画面と同じ考え方で、成績順はモード別
+    // （地政学はリムランド獲得GP順、初心者は獲得GP順）。
+    // 並びは「国名 → GP絶対値 → ★リムランド獲得GP
     // → 棒グラフ → ΔGP数値 → タイピング速度」。
     // QRはマップ右下へ移したので、下段は横幅いっぱいに使う。
     const contentX = 90, contentW = 1420;
     let y = 240 + mapH + 28;
     {
-      const seaKeyGp = factionKeyGp(G, 'sea'), landKeyGp = factionKeyGp(G, 'land');
-      const seaW = contentW * keyGpShare(G, 'sea');
-      const landW = contentW * keyGpShare(G, 'land');
-      const seaStars = starsText(factionHoldingCount(G, 'sea', G.durationMin));
-      const landStars = starsText(factionHoldingCount(G, 'land', G.durationMin));
+      const bar = factionBarValues(G);
+      const seaW = contentW * bar.seaPct / 100;
+      const landW = contentW * bar.landPct / 100;
+      const seaStars = starsText(bar.seaStars);
+      const landStars = starsText(bar.landStars);
       // 文字がかぶらないよう2段にする: 上段=陣営名とGP、下段=★。
       // 左右それぞれ半分の幅に収まるよう、必要なら文字を小さくする。
       const barH = 84;
@@ -3136,8 +3180,8 @@ function renderResultCanvas(done) {
       ctx.fillStyle = '#e02626';
       ctx.fillRect(contentX + contentW - landW, y, landW, barH);
       ctx.fillStyle = '#ffffff';
-      const seaLabel = `シーパワー リムランドGP${seaKeyGp}（${keySharePctText(G, 'sea')}）`;
-      const landLabel = `リムランドGP${landKeyGp}（${keySharePctText(G, 'land')}） ランドパワー`;
+      const seaLabel = `シーパワー ${bar.seaLabel}`;
+      const landLabel = `${bar.landLabel} ランドパワー`;
       let labelSize = 30;
       ctx.font = `bold ${labelSize}px sans-serif`;
       const labelMax = contentW / 2 - 36;
@@ -3160,7 +3204,7 @@ function renderResultCanvas(done) {
     ctx.textAlign = 'left';
     ctx.font = 'bold 30px sans-serif';
     ctx.fillStyle = '#ecf0f1';
-    ctx.fillText('プレイヤー成績（リムランド獲得GP順）', contentX, y);
+    ctx.fillText(`プレイヤー成績（${resultOrderLabel(G)}）`, contentX, y);
     ctx.font = '23px sans-serif';
     ctx.fillStyle = '#95a5a6';
     ctx.textAlign = 'right';
@@ -3600,20 +3644,16 @@ function renderCpuProgress() {
   wrap.classList.remove('hidden');
 }
 function renderPlayers() {
-  // 陣営バーはリムランドGPシェア（青=シーパワーのシェア、赤=ランドパワーのシェア、
-  // 残り=中立のリムランドGP）。★は保有リムランドの数。
-  const seaKeyGp = factionKeyGp(G, 'sea');
-  const landKeyGp = factionKeyGp(G, 'land');
-  const seaPct = keyGpShare(G, 'sea') * 100;
-  const landPct = keyGpShare(G, 'land') * 100;
-  const seaStars = factionHoldingCount(G, 'sea', G.durationMin);
-  const landStars = factionHoldingCount(G, 'land', G.durationMin);
+  // 陣営バー: 地政学はリムランドGPシェア（青=シーパワーのシェア、
+  // 赤=ランドパワーのシェア、残り=中立のリムランドGP。★は保有リムランドの数）。
+  // 初心者は獲得GP（保有する国のGP合計）の両陣営比率で、★は出さない。
+  const bar = factionBarValues(G);
   const starClass = n => 'faction-stars' + (n > 8 ? ' many' : '');
-  const factionBar = `<div class="faction-bar" aria-label="リムランドGP${seaKeyGp}（${keySharePctText(G, 'sea')}）${starsText(seaStars)} 対 リムランドGP${landKeyGp}（${keySharePctText(G, 'land')}）${starsText(landStars)}">` +
-    `<div class="faction-bar-sea" style="width:${seaPct}%"></div>` +
-    `<div class="faction-bar-land" style="width:${landPct}%"></div>` +
-    `<div class="faction-bar-label sea"><span>リムランドGP${seaKeyGp}（${keySharePctText(G, 'sea')}）</span><span class="${starClass(seaStars)}">${starsText(seaStars)}</span></div>` +
-    `<div class="faction-bar-label land"><span class="${starClass(landStars)}">${starsText(landStars)}</span><span>リムランドGP${landKeyGp}（${keySharePctText(G, 'land')}）</span></div>` +
+  const factionBar = `<div class="faction-bar" aria-label="${bar.seaLabel}${starsText(bar.seaStars)} 対 ${bar.landLabel}${starsText(bar.landStars)}">` +
+    `<div class="faction-bar-sea" style="width:${bar.seaPct}%"></div>` +
+    `<div class="faction-bar-land" style="width:${bar.landPct}%"></div>` +
+    `<div class="faction-bar-label sea"><span>${bar.seaLabel}</span><span class="${starClass(bar.seaStars)}">${starsText(bar.seaStars)}</span></div>` +
+    `<div class="faction-bar-label land"><span class="${starClass(bar.landStars)}">${starsText(bar.landStars)}</span><span>${bar.landLabel}</span></div>` +
     `</div>`;
   const maxPlayerGp = Math.max(1, ...G.players.map(p => playerGp(G, p)));
   $('players').classList.toggle('many', G.players.length > 4);
@@ -3650,8 +3690,9 @@ function renderAll() {
 // マップ上の大きな指示文で「次にやること」を1つだけ示し、実際に操作してもらう。
 // 制限時間なし・失敗なし。候補と敵イベントは台本どおりに進む。
 const TUT = { active: false, stepIndex: 0, step: null, variant: 'beginner', steps: [], snapshots: [] };
-// 初心者版（11コマ）: 台本 WTW-tutorial-script-v2.md（2026-12-26）。
-// 専門用語はランドパワー・シーパワー・リムランドのみ。中級版と重複させない。
+// 初心者モード（11コマ）: 台本 WTW-tutorial-script-v2.md（2026-12-26）。
+// 専門用語はランドパワー・シーパワー・リムランドのみ。地政学モード（経験者用）と重複させない。
+// 勝利条件は獲得GP（保有する国のGP合計）。
 const TUT_STEPS_BEGINNER = [
   { kind: 'message', instruction: 'すべてがタイピングで決まる世界へようこそ',
     advisor: '参謀「あなたは日本のリーダーです。画面に出る国を打って進めましょう」' },
@@ -3660,7 +3701,7 @@ const TUT_STEPS_BEGINNER = [
   { kind: 'message', instruction: 'シーパワーは世界島を囲む島国です', regionGlow: 'seapower',
     advisor: '参謀「海を渡るのが得意です。」' },
   { kind: 'message', instruction: '世界島を囲む重要な地域がリムランドです', regionGlow: 'rimland',
-    advisor: '参謀「両陣営とも、ここをねらいます」' },
+    advisor: '参謀「白い★の国がリムランドです。取るには首都も必要です」' },
   { kind: 'message', instruction: '今回、あなたの国は日本です', highlight: 'Japan',
     advisor: '参謀「水色が仲間のアメリカです。自陣営の国は奪えません」' },
   { kind: 'type', instruction: '海を越えて韓国を打ってください',
@@ -3670,7 +3711,7 @@ const TUT_STEPS_BEGINNER = [
   { kind: 'message', instruction: '制圧しました！ 領地が広がりました', highlight: 'SouthKorea',
     advisor: '参謀「国を取るたびに攻撃可能範囲が広がります」' },
   { kind: 'message', instruction: 'あなたの力でシーパワー陣営を勝利に導きましょう', gauge: true,
-    advisor: () => { const sea = keySharePctText(G, 'sea'); const land = keySharePctText(G, 'land'); return `参謀「上のバーで情勢が分かります。★のリムランドシェアが高い陣営が勝利します。今のリムランドシェアはシーパワー${sea}、ランドパワー${land}です。個人成績は別に表示されます。」`; } },
+    advisor: '参謀「上のバーで情勢が分かります。初心者モードは、獲得GP（保有する国のGP合計）が多い陣営が勝利します。個人も獲得GPの大きさで順位が決まります。」' },
   { kind: 'type', instruction: '次は内陸国モンゴルを打ってください',
     advisor: '参謀「シーパワーは内陸が苦手なので、首都も打つ必要があります」',
     highlight: 'Mongolia', targetId: 'Mongolia',
@@ -3681,19 +3722,20 @@ const TUT_STEPS_BEGINNER = [
     phaseInstructions: ['敵にフィリピンを奪われました！ フィリピンをとりかえしましょう', '首都も打ってください', '主食も打ってください'],
     onEnter: () => { G.owner.Philippines = 1; sfx.warn(); setTimeout(() => sfx.lose(), 250); logMsg('ランドパワーがフィリピンを制圧'); } },
   { kind: 'finish', instruction: '対戦は3分で終わります。まずはCPU対戦へ',
-    advisor: '参謀「結果は画像保存できます。まずはCPU対戦の初心者モードがおすすめです。慣れたら中級版チュートリアルへどうぞ」' },
+    advisor: '参謀「結果は画像保存できます。まずはCPU対戦の初心者モードがおすすめです。慣れたら地政学モード（経験者用）チュートリアルへどうぞ」' },
 ];
-// 中級版（12コマ）: 台本 WTW-tutorial-script-v2.md。初心者版を終えた人向けで、
-// 初心者版の用語・ルールは説明し直さない。ハートランド・マージナルシーは中級版のみ。
+// 地政学モード（経験者用）（12コマ）: 台本 WTW-tutorial-script-v2.md。初心者モードを終えた人向けで、
+// 初心者モードの用語・ルールは説明し直さない。ハートランド・マージナルシーはこちらだけ。
+// 勝利条件はリムランドGPシェア。
 const TUT_STEPS_INTERMEDIATE = [
-  { kind: 'message', instruction: 'タイピングで世界を塗り替えろ！中級版へようこそ。',
+  { kind: 'message', instruction: 'タイピングで世界を塗り替えろ！地政学モード（経験者用）へようこそ。',
     advisor: '参謀「ここでは地政学モード、オンライン対戦、定期試合へ進むためのルールを実際に操作して覚えます」' },
   { kind: 'message', instruction: '世界島の心臓部がハートランドです', regionGlow: 'heartland',
     advisor: '参謀「少しだけ地政学用語を覚えましょう」' },
   { kind: 'message', instruction: 'リムランドの外側の海がマージナルシーです', regionGlow: 'marginalsea',
     advisor: '参謀「日本海や南シナ海、地中海のような、世界島の縁の海です」' },
   { kind: 'message', instruction: 'GPは地政学ポイントです。', gauge: true,
-    advisor: '参謀「経済力と地理的位置から決まる指標です。数字が大きい国ほど、大事な国です。候補カードの数字で見分けられます」' },
+    advisor: '参謀「経済力と地理的位置から決まる指標です。数字が大きい国ほど、大事な国です。候補カードの数字で見分けられます。地政学モードは、★のリムランドシェアが高い陣営が勝利します」' },
   { kind: 'select', instruction: '候補3択から、中国を数字キーで選んでください',
     advisor: '参謀「候補は近い国2つとランダム1つです。選んだ国は変更できません」',
     highlight: 'China', targetId: 'China',
@@ -3716,15 +3758,15 @@ const TUT_STEPS_INTERMEDIATE = [
     candidates: [{ countryId: 'Indonesia', digit: 7 }, { countryId: 'NorthKorea', digit: 2 }, { countryId: 'Siberia', digit: 8 }],
     phaseInstructions: ['遠いインドネシアへ遠征しましょう', '国名を打ってください', '首都も打ってください', '主要産業も打ってください'] },
   { kind: 'message', instruction: 'オンライン対戦の入り方', gauge: true,
-    advisor: '参謀「オンラインは部屋一覧から選ぶか、部屋を作って招待リンクを送ります。ロビーで開始国と準備を決めます」' },
+    advisor: '参謀「オンラインは部屋一覧から選ぶか、部屋を作って招待リンクを送ります。ロビーで開始国を決めます」' },
   { kind: 'message', instruction: '定期試合と、人数・時間・結果画面', gauge: true,
     advisor: '参謀「定期試合は15分ごとに始まり、両陣営同人数、最低3対3になるようCPUが補充されます。最大10人、同陣営5人までです。15分の長丁場も選べます。結果画面では正確さなどを見られます」' },
   { kind: 'finish', instruction: '準備は整いました。地政学モードへ出発しましょう',
     advisor: '参謀「地政学モード、オンライン対戦、定期試合へどうぞ」' },
 ];
 const TUT_VARIANTS = {
-  beginner: { label: '初心者版', mode: 'beginner', steps: TUT_STEPS_BEGINNER },
-  intermediate: { label: '中級版', mode: 'geopolitics', steps: TUT_STEPS_INTERMEDIATE },
+  beginner: { label: '初心者モード', mode: 'beginner', steps: TUT_STEPS_BEGINNER },
+  intermediate: { label: '地政学モード（経験者用）', mode: 'geopolitics', steps: TUT_STEPS_INTERMEDIATE },
 };
 function startTutorial(variant) {
   const owner = {};
@@ -3732,7 +3774,7 @@ function startTutorial(variant) {
   owner.Japan = 0;
   owner.USA = 2; owner.Philippines = 2; // 仲間アメリカ（空色・斜線）。フィリピンは奪還イベントの対象
   owner.Russia = 1; owner.Siberia = 1; owner.Germany = 1; // 敵ランドパワー（赤）
-  // 中国は初心者版では敵（赤い中国）。中級版では沿岸国を国名のみで取る練習のため中立にする
+  // 中国は初心者モードでは敵（赤い中国）。地政学モード（経験者用）では沿岸国を国名のみで取る練習のため中立にする
   owner.China = variant === 'intermediate' ? null : 1;
   G = {
     mode: (TUT_VARIANTS[variant] || TUT_VARIANTS.beginner).mode, durationMin: 3, tutorial: true, online: false, myId: 0,
@@ -3861,8 +3903,8 @@ function tutRender() {
   $('btn-tutorial-back').disabled = TUT.stepIndex <= 0;
   $('tutorial-finish-btns').classList.toggle('hidden', step.kind !== 'finish');
   if (step.kind === 'finish') {
-    // 完了ボタンの顔ぶれは版ごと（初心者版=CPU対戦（初心者モード）、
-    // 中級版=地政学モード/オンライン/定期試合）
+    // 完了ボタンの顔ぶれはチュートリアルごと（初心者モード=CPU対戦（初心者モード）、
+    // 地政学モード（経験者用）=地政学モード/オンライン/定期試合）
     const v = TUT.variant;
     $('btn-tutorial-beginner').classList.toggle('hidden', v === 'intermediate');
     $('btn-tutorial-beginner').textContent = v === 'beginner' ? 'CPU対戦（初心者モード）' : '初心者モードで対戦';
@@ -4780,10 +4822,10 @@ function finishOnline(state) {
   G.pendingAttack = false;
   bgmSetScene('result');
   const result = state.result || { winners: [], draw: true, standings: [], reason: '' };
-  // 勝敗はリムランド20カ国のGPシェアで判定する。サーバーresultに依存しすぎず、
-  // ownersから勢力判定を計算して表示する。サーバー側も、両モード共通で
-  // リムランド20カ国リスト・リムランドGP表を持ち、全制圧の即時終了と時間切れの
-  // GPシェア判定に合わせる必要がある（未対応サーバーでは終了タイミングがずれる）。
+  // 勝敗は地政学モードがリムランド20カ国のGPシェア、初心者モードが陣営の
+  // 獲得GP（保有する国のGP合計）で判定する。サーバーresultに依存しすぎず、
+  // ownersから勢力判定を計算して表示する。サーバー側も同じ判定に合わせる
+  // 必要がある（未対応サーバーでは終了タイミング・勝者がずれる）。
   let winnerFaction = winnerFactionAtTimeUp(G);
   if (result.reason === 'last_survivor') {
     const aliveFactions = ['sea', 'land'].filter(f =>
@@ -4801,7 +4843,7 @@ function finishOnline(state) {
       { priority: true });
   }
   const reasonMap = {
-    time_up: '時間切れ判定（リムランドGPシェア）',
+    time_up: G.mode === 'beginner' ? '時間切れ判定（獲得GP）' : '時間切れ判定（リムランドGPシェア）',
     keypoints_complete: 'リムランド20カ国を勢力で全制圧（GPシェア100%）',
     last_survivor: '相手勢力の全滅',
   };
