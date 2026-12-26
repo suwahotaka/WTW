@@ -430,7 +430,7 @@ h1{font-size:2.4rem;margin:6px 0 2px}
       <button id="btn-fullscreen-setup" class="small-btn" type="button" aria-pressed="false">全画面</button>
     </div>
     <h1>タイピング地政学</h1>
-    <div class="subtitle">国名を打って、世界を制圧しよう　<span class="gp-note">GP＝地政学ポイント</span></div>
+    <div class="subtitle">タイピングで世界を塗り替えろ！　<span class="gp-note">GP＝地政学ポイント</span></div>
     <div id="entrance-row">
       <div class="entrance tutorial" id="tutorial-entrance">
         <span class="sel-mark">&nbsp;</span>
@@ -476,6 +476,7 @@ h1{font-size:2.4rem;margin:6px 0 2px}
         <span id="scheduled-countdown">次回開始を確認中…</span>
         <button id="btn-join-scheduled" class="big-btn" type="button">定期試合に参加</button>
         <span class="note">15分ごと開始・地政学3分・両陣営同人数（最低3対3）になるようCPU補充</span>
+        <a id="ranking-board-link" class="note" href="https://geopoliticaltyping.blogspot.com/p/ranking.html" target="_top" rel="noopener">ランキング掲示板（ΔGP上位3か国・過去24回分）</a>
       </div>
       <div id="room-list-box">
         <div id="room-list-head"><span>今ある部屋（参加待ち）</span><span class="spacer"></span><button id="btn-refresh-rooms" class="small-btn" type="button">更新</button></div>
@@ -579,6 +580,7 @@ h1{font-size:2.4rem;margin:6px 0 2px}
     <p id="result-reason"></p>
     <div id="result-table"></div>
     <p class="note" id="result-score-note"></p>
+    <p class="note hidden" id="result-ranking-note">この定期試合のΔGP上位3か国は<a href="https://geopoliticaltyping.blogspot.com/p/ranking.html" target="_top" rel="noopener">ランキング掲示板</a>に載ります（過去24回分）。</p>
     <button id="btn-save-image" class="big-btn">結果を画像で保存</button>
     <button id="btn-rematch" class="big-btn sub">再戦（同じ設定）</button>
     <button id="btn-setup" class="big-btn sub">設定に戻る</button>
@@ -1751,7 +1753,7 @@ function romajiIsComplete(typed, keys) {
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'v2026.12.26.11';
+const APP_VERSION = 'v2026.12.26.13';
 // 世界地図の表示範囲は全画面共通。左端 x=45.5 は南米北端（コロンビア北岸）、
 // 右端 x=1045.5 は +1000 ずらしたパナマの東端に合わせる。
 const MAP_X_MIN = 45.5;
@@ -2725,6 +2727,7 @@ function showFactionResult(winnerFaction, reasonText) {
   $('result-table').classList.toggle('many', G.players.length > 6);
   $('result-table').innerHTML = resultRowsHtml();
   $('result-score-note').textContent = scoreRuleText();
+  $('result-ranking-note').classList.add('hidden');
   // 結果画面・結果画像はCPU対戦とオンライン対戦で共通表示にする。
   // オンライン側はこの後、ホスト／定期試合に応じた再戦ボタン文言だけ上書きする。
   $('btn-save-image').textContent = '結果を画像で保存';
@@ -4596,7 +4599,7 @@ function finishOnline(state) {
   const reasonText = reasonMap[result.reason] || result.reason || '';
   showFactionResult(winnerFaction, reasonText);
   const rematchBtn = $('btn-rematch');
-  if (state.kind === 'scheduled') { rematchBtn.textContent = '次の定期試合はタイトルから参加'; rematchBtn.disabled = true; }
+  if (state.kind === 'scheduled') { rematchBtn.textContent = '次の定期試合はタイトルから参加'; rematchBtn.disabled = true; $('result-ranking-note').classList.remove('hidden'); }
   else if (isOnlineHost()) { rematchBtn.textContent = '再戦（ロビーに戻る）'; rematchBtn.disabled = false; }
   else { rematchBtn.textContent = 'ホストの再戦待ち'; rematchBtn.disabled = true; }
   $('btn-setup').textContent = 'タイトルに戻る（退出）';
