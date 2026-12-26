@@ -61,6 +61,11 @@ svg{width:100%;height:100%;display:block}
 #result-title{color:var(--hl)}
 #result-reason{color:#bdc3c7;text-align:center;margin:4px 0 6px}
 #result-table{width:min(1120px,96vw)}
+#result-screen{padding-top:14px}
+#btn-fullscreen-result{position:absolute;top:12px;right:12px;z-index:2}
+#result-image{display:block;max-width:min(1120px,96vw);max-height:calc(100dvh - 175px);width:auto;height:auto;object-fit:contain;border-radius:8px}
+#result-actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:center}
+#result-actions .big-btn{margin-top:10px}
 .result-faction-bar{width:100%;height:42px;border-radius:8px;font-size:1.18rem;margin:10px 0 18px;flex:none}
 .result-faction-bar .faction-bar-label{gap:14px;padding:0 18px}
 .result-heading{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin:0 4px 6px}
@@ -75,6 +80,9 @@ svg{width:100%;height:100%;display:block}
 .result-gp{font-weight:bold;white-space:nowrap}
 .result-bar-track{height:26px;background:rgba(255,255,255,.13);border-radius:6px;overflow:hidden}
 .result-bar-fill{height:100%;border-radius:6px;min-width:0}
+.result-bar-track{display:flex}
+.result-bar-seg{display:block;height:100%;min-width:1px;border-right:1px solid rgba(44,62,80,.75)}
+.result-bar-seg:last-child{border-right:none}
 .result-delta{font-weight:bold;white-space:nowrap}
 .result-delta.negative{color:#ff6b5e}
 #result-table.many .result-player-row{padding:5px 12px;margin:2px 0;font-size:.98rem}
@@ -160,6 +168,7 @@ h1{font-size:2.4rem;margin:6px 0 2px}
 #setup-screen .entrance:hover{background:rgba(255,255,255,.10)}
 .entrance-main{display:block;font-size:clamp(1.05rem,2.8vw,1.7rem);font-weight:bold;line-height:1.2}
 .entrance-sub{display:block;color:#bdc3c7;font-size:clamp(.7rem,1.6vw,.88rem);margin-top:2px}
+.entrance-guide{display:block;color:#f9e79f;font-size:clamp(.72rem,1.6vw,.9rem);font-weight:bold;margin-top:3px}
 #setup-screen .entrance.tutorial{border-color:#af7ac5}
 .tutorial-choices{display:flex;gap:6px;justify-content:center;margin-top:7px;flex-wrap:wrap}
 .tutorial-choices button{padding:6px 12px;border:1px solid rgba(255,255,255,.45);background:rgba(175,122,197,.28);color:#fff;border-radius:8px;cursor:pointer;font-family:inherit;font-weight:bold;font-size:.92rem}
@@ -181,8 +190,7 @@ h1{font-size:2.4rem;margin:6px 0 2px}
 .faction-sign{position:absolute;bottom:10px;width:min(300px,32%);border:2px solid;border-radius:12px;padding:10px 12px;text-align:center;pointer-events:none;line-height:1.35}
 .faction-sign.land{left:12px;border-color:#e02626;background:rgba(80,18,12,.72)}
 .faction-sign.sea{right:12px;border-color:#2450d8;background:rgba(10,42,72,.72)}
-.faction-sign .sign-name{font-size:clamp(1rem,2.4vw,1.45rem);font-weight:bold}
-.faction-sign .sign-sub{font-size:clamp(.72rem,1.6vw,.9rem);color:#d6dbdf}
+.faction-sign .sign-name{font-size:clamp(.9rem,2.15vw,1.32rem);font-weight:bold}
 .faction-sign .sign-strong{font-size:clamp(.85rem,2vw,1.1rem);font-weight:bold}
 .faction-sign .sign-countries{font-size:clamp(.72rem,1.6vw,.9rem)}
 #title-map-message{position:absolute;left:50%;transform:translateX(-50%);bottom:12px;max-width:34%;text-align:center;color:var(--hl);font-weight:bold;font-size:clamp(.78rem,1.9vw,1.02rem);background:rgba(0,0,0,.55);border:1.5px solid var(--hl);border-radius:9px;padding:5px 14px;pointer-events:none;white-space:nowrap}
@@ -236,7 +244,6 @@ h1{font-size:2.4rem;margin:6px 0 2px}
   .faction-sign{width:35%;padding:5px 6px;bottom:6px}
   .faction-sign.land{left:6px}
   .faction-sign.sea{right:6px}
-  .faction-sign .sign-sub{display:none}
   #title-map-message{max-width:28%;white-space:normal;font-size:.72rem;padding:3px 6px;bottom:6px}
   #title-settings{font-size:.82rem;gap:4px 6px}
   #title-settings .seg button{padding:4px 8px;font-size:.82rem}
@@ -253,7 +260,9 @@ h1{font-size:2.4rem;margin:6px 0 2px}
 #lobby-top .spacer{flex:1}
 #lobby-code-wrap{font-weight:bold;white-space:nowrap}
 #lobby-code{color:var(--hl);letter-spacing:.08em}
-#invite-link{width:min(300px,30vw);padding:5px 8px;font-size:.78rem}
+#invite-link{width:min(300px,30vw);min-width:0;padding:5px 8px;font-size:.78rem}
+#lobby-room-name{min-width:0}
+#lobby-top .small-btn{flex:none}
 #lobby-map-panel{position:relative;flex:1 1 auto;min-height:110px;background:var(--mapbg);border:1px solid #34495e;border-radius:12px;overflow:hidden}
 #lobby-map{width:100%;height:100%;display:block}
 .lobby-country{stroke:#1a252f;stroke-width:.5}
@@ -451,21 +460,20 @@ h1{font-size:2.4rem;margin:6px 0 2px}
           <span class="sel-mark">● 選択中</span>
           <span class="entrance-main">オンライン対戦</span>
           <span class="entrance-sub">今ある部屋から最大10人</span>
+          <span class="entrance-guide">定期対戦はこちら（15分ごと開始）</span>
         </button>
       </div>
     </div>
     <div id="title-map-panel">
       <svg id="title-map" viewBox="45.5 -2 1000 437" preserveAspectRatio="xMidYMid meet" role="group" aria-label="開始国を選ぶ世界地図"></svg>
       <div class="faction-sign land">
-        <div class="sign-name">ランドパワー</div>
-        <div class="sign-sub">（ランドパワー）</div>
-        <div class="sign-strong">内陸の国が得意</div>
+        <div class="sign-name">ランドパワー（大陸国家）</div>
+        <div class="sign-strong">大陸を進むのが得意</div>
         <div class="sign-countries">ロシア・中国・ドイツ<br>カザフスタン・ウクライナ</div>
       </div>
       <div class="faction-sign sea">
-        <div class="sign-name">シーパワー</div>
-        <div class="sign-sub">（シーパワー）</div>
-        <div class="sign-strong">沿岸の国が得意</div>
+        <div class="sign-name">シーパワー（海洋国家）</div>
+        <div class="sign-strong">海を渡るのが得意</div>
         <div class="sign-countries">日本・アメリカ・イギリス<br>インド・オーストラリア</div>
       </div>
       <div id="title-map-message">開始国を地図で選んでください</div>
@@ -476,7 +484,7 @@ h1{font-size:2.4rem;margin:6px 0 2px}
         <span id="scheduled-countdown">次回開始を確認中…</span>
         <button id="btn-join-scheduled" class="big-btn" type="button">定期試合に参加</button>
         <span class="note">15分ごと開始・地政学3分・両陣営同人数（最低3対3）になるようCPU補充</span>
-        <a id="ranking-board-link" class="note" href="https://geopoliticaltyping.blogspot.com/p/ranking.html" target="_top" rel="noopener">ランキング掲示板（ΔGP上位3か国・過去24回分）</a>
+        <a id="ranking-board-link" class="note" href="https://geopoliticaltyping.blogspot.com/p/ranking.html" target="_top" rel="noopener">ランキング掲示板（リムランド獲得GP上位3か国・過去24回分）</a>
       </div>
       <div id="room-list-box">
         <div id="room-list-head"><span>今ある部屋（参加待ち）</span><span class="spacer"></span><button id="btn-refresh-rooms" class="small-btn" type="button">更新</button></div>
@@ -545,6 +553,7 @@ h1{font-size:2.4rem;margin:6px 0 2px}
       <span id="lobby-code-wrap">部屋コード <span id="lobby-code"></span></span>
       <input id="invite-link" class="text-input" readonly aria-label="招待リンク（Blogger経由）">
       <button id="btn-copy-invite" class="small-btn" type="button">招待リンクをコピー</button>
+      <button id="btn-fullscreen-lobby" class="small-btn" type="button" aria-pressed="false">全画面</button>
       <button id="btn-lobby-leave" class="small-btn" type="button">退出</button>
     </div>
     <div id="lobby-map-panel">
@@ -576,14 +585,18 @@ h1{font-size:2.4rem;margin:6px 0 2px}
   </div>
 
   <div id="result-screen" class="overlay hidden">
+    <button id="btn-fullscreen-result" class="small-btn" type="button" aria-pressed="false">全画面</button>
     <h1 id="result-title">結果</h1>
     <p id="result-reason"></p>
+    <img id="result-image" class="hidden" alt="対戦結果（結果保存画像と同じ表示）">
     <div id="result-table"></div>
     <p class="note" id="result-score-note"></p>
-    <p class="note hidden" id="result-ranking-note">この定期試合のΔGP上位3か国は<a href="https://geopoliticaltyping.blogspot.com/p/ranking.html" target="_top" rel="noopener">ランキング掲示板</a>に載ります（過去24回分）。</p>
-    <button id="btn-save-image" class="big-btn">結果を画像で保存</button>
-    <button id="btn-rematch" class="big-btn sub">再戦（同じ設定）</button>
-    <button id="btn-setup" class="big-btn sub">設定に戻る</button>
+    <p class="note hidden" id="result-ranking-note">この定期試合のリムランド獲得GP上位3か国は<a href="https://geopoliticaltyping.blogspot.com/p/ranking.html" target="_top" rel="noopener">ランキング掲示板</a>に載ります（過去24回分）。</p>
+    <div id="result-actions">
+      <button id="btn-save-image" class="big-btn">結果を画像で保存</button>
+      <button id="btn-rematch" class="big-btn sub">再戦（同じ設定）</button>
+      <button id="btn-setup" class="big-btn sub">設定に戻る</button>
+    </div>
   </div>
 </div>
 <script>
@@ -1753,7 +1766,7 @@ function romajiIsComplete(typed, keys) {
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'v2026.12.26.13';
+const APP_VERSION = 'v2026.12.26.19';
 // 世界地図の表示範囲は全画面共通。左端 x=45.5 は南米北端（コロンビア北岸）、
 // 右端 x=1045.5 は +1000 ずらしたパナマの東端に合わせる。
 const MAP_X_MIN = 45.5;
@@ -2398,7 +2411,7 @@ function startGame() {
     mode: setup.mode, durationMin: setup.durationMin, players, owner,
     timeLeft: setup.durationMin * 60, playing: true, finished: false,
     candidates: [], target: null, typed: '', phaseIndex: 0,
-    keystrokes: 0, errors: 0, lastWarnAt: 0, log: [], online: false, myId: 0,
+    keystrokes: 0, errors: 0, lastWarnAt: 0, log: [], online: false, myId: 0, resultFinishedAt: null,
     announced60: false, announced30: false, advantageSign: undefined,
     homelandWarned: new Set(),
   };
@@ -2703,18 +2716,26 @@ function resultRowsHtml() {
     `</div>`;
   const sorted = [...G.players]
     .sort((a, b) => playerDeltaGp(G, b) - playerDeltaGp(G, a) || playerGp(G, b) - playerGp(G, a));
-  const maxDelta = Math.max(1, ...sorted.map(p => playerDeltaGp(G, p)));
+  const maxGp = Math.max(1, ...sorted.map(p => playerGp(G, p)));
   const heading = `<div class="result-heading"><span class="result-heading-main">プレイヤー成績（ΔGP順）</span>` +
-    `<span class="result-heading-note">棒の長さ＝ΔGP ／ GPは数値のみ</span></div>`;
+    `<span class="result-heading-note">棒の長さ＝個人GP（攻略した国のGP積み上げ）</span></div>`;
   const playerRows = sorted.map(p => {
     const delta = playerDeltaGp(G, p);
-    const pct = delta > 0 ? Math.max(0.8, delta / maxDelta * 100) : 0;
+    const gp = playerGp(G, p);
+    const pct = gp > 0 ? Math.max(0.8, gp / maxGp * 100) : 0;
+    const owned = territoryOf(G, p.id)
+      .map(id => ({ id, gp: countryValue(id) }))
+      .sort((a, b) => b.gp - a.gp);
+    const factors = [1, .78, 1.22, .62, 1.42];
+    const segs = owned.map((x, i) =>
+      `<span class="result-bar-seg" title="${escHtml(byId[x.id].name)} GP${x.gp}" style="flex:${Math.max(1, x.gp)} 1 0;background:${shadeHex(p.color, factors[i % factors.length])}"></span>`
+    ).join('');
     const mine = p.id === G.myId;
     return `<div class="result-player-row${mine ? ' mine' : ''}${p.alive ? '' : ' dead'}">` +
       `<div><div class="result-player-name"><span class="dot${patternClassFor(p)}" style="background-color:${p.color}"></span>${escHtml(displayName(p))}${p.isCpu ? '<span class="cpu-mark">CPU</span>' : ''}</div>` +
       `${p.alive ? '' : '<div class="result-dead-label">脱落</div>'}</div>` +
-      `<div class="result-gp">GP${playerGp(G, p)}</div>` +
-      `<div class="result-bar-track"><div class="result-bar-fill" style="width:${pct}%;background-color:${p.color}"></div></div>` +
+      `<div class="result-gp">GP${gp}</div>` +
+      `<div class="result-bar-track" style="width:${pct}%">${segs}</div>` +
       `<div class="result-delta${delta < 0 ? ' negative' : ''}">${deltaGpText(delta)}</div></div>`;
   }).join('');
   return factionBar + heading + playerRows;
@@ -2724,6 +2745,9 @@ function showFactionResult(winnerFaction, reasonText) {
   $('result-title').textContent = title;
   $('result-reason').textContent = reasonText +
     ` ／ あなたの正確さ ${G.keystrokes ? Math.round((1 - G.errors / G.keystrokes) * 100) : 100}%（${G.keystrokes}打中ミス${G.errors}）`;
+  // 前回の結果画像表示で隠した要素を戻す（描画できたら再び隠れる）
+  ['result-title','result-reason','result-table','result-score-note'].forEach(id => $(id).classList.remove('hidden'));
+  $('result-image').classList.add('hidden');
   $('result-table').classList.toggle('many', G.players.length > 6);
   $('result-table').innerHTML = resultRowsHtml();
   $('result-score-note').textContent = scoreRuleText();
@@ -2738,6 +2762,10 @@ function showFactionResult(winnerFaction, reasonText) {
   G.resultTitle = title;
   G.resultReason = reasonText;
   G.winnerFaction = winnerFaction;
+  if (!G.resultFinishedAt) G.resultFinishedAt = Date.now();
+  // 結果画面には、結果保存画像そのものを表示する（定期試合・CPU対戦・
+  // オンライン対戦共通）。描画できない環境では従来の表表示にフォールバック。
+  renderResultImagePreview();
   return title;
 }
 function finishGame(winnerFaction, reason) {
@@ -2946,18 +2974,53 @@ function drawResultQr(ctx, W, H) {
     if (dark) ctx.fillRect(x0 + (x + 4) * unit, y0 + (y + 4) * unit, unit, unit);
   }));
 }
-function saveResultImage() {
-  if (!G || !G.finished) return;
+let resultCanvasCache = null;
+let resultCanvasCacheKey = '';
+function resultCanvasKey() {
+  if (!G) return '';
+  return [G.resultTitle, G.resultReason, G.mode, G.durationMin, G.keystrokes, G.errors,
+    G.resultFinishedAt || '',
+    G.players.map(p => p.id + ':' + playerGp(G, p) + ':' + (p.alive ? 1 : 0)).join(','),
+  ].join('|');
+}
+function renderResultImagePreview() {
+  renderResultCanvas(canvas => {
+    if (!canvas) return; // 描画できない環境では従来の表表示のまま
+    try {
+      const img = $('result-image');
+      img.src = canvas.toDataURL('image/png');
+      img.classList.remove('hidden');
+      // 保存画像と同じ見た目にするため、重複する見出し・表・注記は隠す
+      // （要素自体はフォールバック・読み上げ用に残す）。
+      $('result-title').classList.add('hidden');
+      $('result-reason').classList.add('hidden');
+      $('result-table').classList.add('hidden');
+      $('result-score-note').classList.add('hidden');
+    } catch (e) { /* 失敗時は従来表示のまま */ }
+  });
+}
+function renderResultCanvas(done) {
+  if (!G || !G.finished) { done(null); return; }
+  const key = resultCanvasKey();
+  if (resultCanvasCache && resultCanvasCacheKey === key) { done(resultCanvasCache); return; }
   const W = 1600, H = 1420 + Math.max(0, G.players.length - 4) * 56; // 10人分でもQRと重ならない高さ
   const canvas = document.createElement('canvas');
   canvas.width = W; canvas.height = H;
-  const ctx = canvas.getContext('2d');
+  const ctx = canvas.getContext && canvas.getContext('2d');
+  if (!ctx) { done(null); return; }
   ctx.fillStyle = '#2c3e50';
   ctx.fillRect(0, 0, W, H);
   ctx.textAlign = 'right';
   ctx.font = 'bold 24px sans-serif';
   ctx.fillStyle = '#bdc3c7';
   ctx.fillText(APP_VERSION, W - 36, 44);
+  {
+    const d = new Date(G.resultFinishedAt || Date.now());
+    const pad = n => String(n).padStart(2, '0');
+    ctx.font = '22px sans-serif';
+    ctx.fillStyle = '#95a5a6';
+    ctx.fillText(`${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`, W - 36, 74);
+  }
   ctx.fillStyle = '#ecf0f1';
   ctx.textAlign = 'center';
   ctx.font = 'bold 54px sans-serif';
@@ -2972,7 +3035,9 @@ function saveResultImage() {
   const accuracy = G.keystrokes ? Math.round((1 - G.errors / G.keystrokes) * 100) : 100;
   ctx.font = '26px sans-serif';
   ctx.fillStyle = '#bdc3c7';
-  ctx.fillText(`あなたの正確さ ${accuracy}%（${G.keystrokes}打中ミス${G.errors}）`, W / 2, 218);
+  const elapsedSec = Math.max(1, G.durationMin * 60 - Math.max(0, G.timeLeft || 0));
+  const typingSpeed = Math.round(G.keystrokes / (elapsedSec / 60));
+  ctx.fillText(`あなたの正確さ ${accuracy}%（${G.keystrokes}打中ミス${G.errors}） ／ タイピング速度 ${typingSpeed}打/分`, W / 2, 218);
   const img = new Image();
   img.onload = () => {
     // 地図（1000x437）を横幅いっぱいに描く
@@ -3009,12 +3074,12 @@ function saveResultImage() {
     ctx.font = '23px sans-serif';
     ctx.fillStyle = '#95a5a6';
     ctx.textAlign = 'right';
-    ctx.fillText('棒の長さ＝ΔGP ／ GPは数値のみ', contentX + contentW, y);
+    ctx.fillText('棒の長さ＝個人GP（攻略した国のGP積み上げ）', contentX + contentW, y);
     ctx.textAlign = 'left';
     y += 22;
     const sortedPlayers = [...G.players]
       .sort((a, b) => playerDeltaGp(G, b) - playerDeltaGp(G, a) || playerGp(G, b) - playerGp(G, a));
-    const maxDelta = Math.max(1, ...sortedPlayers.map(pl => playerDeltaGp(G, pl)));
+    const maxGp = Math.max(1, ...sortedPlayers.map(pl => playerGp(G, pl)));
     sortedPlayers.forEach(pl => {
       const delta = playerDeltaGp(G, pl);
       const mine = pl.id === G.myId;
@@ -3047,9 +3112,21 @@ function saveResultImage() {
       const barX = contentX + 540, barW = 470;
       ctx.fillStyle = 'rgba(255,255,255,.13)';
       ctx.fillRect(barX, y + 12, barW, 28);
-      if (delta > 0) {
-        ctx.fillStyle = pl.color;
-        ctx.fillRect(barX, y + 12, Math.max(6, barW * delta / maxDelta), 28);
+      {
+        // 攻略した国のGP積み上げ棒グラフ（長さ＝個人GP、区切り＝各国のGP比率）
+        const owned = territoryOf(G, pl.id)
+          .map(id => ({ id, gp: countryValue(id) }))
+          .sort((a, b) => b.gp - a.gp);
+        const gpTotal = owned.reduce((sum, x) => sum + x.gp, 0);
+        const factors = [1, .78, 1.22, .62, 1.42];
+        let segX = barX;
+        const stackW = gpTotal > 0 ? Math.max(6, barW * gpTotal / maxGp) : 0;
+        owned.forEach((x, i) => {
+          const segW = gpTotal > 0 ? stackW * x.gp / gpTotal : 0;
+          ctx.fillStyle = shadeHex(pl.color, factors[i % factors.length]);
+          ctx.fillRect(segX, y + 12, Math.max(1, segW - 1), 28);
+          segX += segW;
+        });
       }
       ctx.font = 'bold 30px sans-serif';
       ctx.fillStyle = delta < 0 ? '#ff6b5e' : (mine ? '#f1c40f' : '#ecf0f1');
@@ -3068,6 +3145,17 @@ function saveResultImage() {
       ctx.fillText('★＝リムランド　⚓＝チョークポイント', 90, y + 6, 1230);
     }
     drawResultQr(ctx, W, H);
+    resultCanvasCache = canvas;
+    resultCanvasCacheKey = key;
+    done(canvas);
+  };
+  img.onerror = () => done(null);
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(buildResultSvg());
+}
+function saveResultImage() {
+  // 結果画面に表示している画像とまったく同じcanvasを保存する。
+  renderResultCanvas(canvas => {
+    if (!canvas || !canvas.toBlob) return;
     canvas.toBlob(blob => {
       if (!blob) return;
       const now = new Date();
@@ -3081,8 +3169,7 @@ function saveResultImage() {
       a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 5000);
     }, 'image/png');
-  };
-  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(buildResultSvg());
+  });
 }
 // ---- 描画 ----
 function initMap() {
@@ -3513,7 +3600,7 @@ const TUT_STEPS_INTERMEDIATE = [
     advisor: '参謀「日本海や南シナ海、地中海のような、世界島の縁の海です」' },
   { kind: 'message', instruction: 'GPは地政学ポイントです。', gauge: true,
     advisor: '参謀「経済力と地理的位置から決まる指標です。数字が大きい国ほど、大事な国です。候補カードの数字で見分けられます」' },
-  { kind: 'select', instruction: '候補3択から数字キーで選んでください',
+  { kind: 'select', instruction: '候補3択から、中国を数字キーで選んでください',
     advisor: '参謀「候補は近い国2つとランダム1つです。選んだ国は変更できません」',
     highlight: 'China', targetId: 'China',
     candidates: [{ countryId: 'China', digit: 3 }, { countryId: 'Taiwan', digit: 5 }, { countryId: 'Siberia', digit: 8 }] },
@@ -4296,6 +4383,7 @@ function syncOnlineState(state, event) {
     lastWarnAt: keep ? keep.lastWarnAt : 0, log: keep ? keep.log : [],
     online: true, myId: online.myId, pendingAttack: keep ? !!keep.pendingAttack : false,
     resultTitle: keep ? keep.resultTitle : null, resultReason: keep ? keep.resultReason : null,
+    resultFinishedAt: keep ? keep.resultFinishedAt : null,
     announced60: keep ? !!keep.announced60 : false, announced30: keep ? !!keep.announced30 : false,
     advantageSign: keep ? keep.advantageSign : undefined,
     homelandWarned: keep && keep.homelandWarned ? keep.homelandWarned : new Set(),
@@ -5037,7 +5125,7 @@ function fullscreenSupported() {
 }
 function fullscreenSyncButtons() {
   const active = !!fullscreenElement();
-  ['btn-fullscreen', 'btn-fullscreen-setup'].forEach(id => {
+  ['btn-fullscreen', 'btn-fullscreen-setup', 'btn-fullscreen-lobby', 'btn-fullscreen-result'].forEach(id => {
     const b = $(id);
     if (!b) return;
     b.textContent = active ? '全画面解除' : '全画面';
@@ -5060,12 +5148,16 @@ async function fullscreenToggle() {
 if (fullscreenSupported()) {
   $('btn-fullscreen').addEventListener('click', fullscreenToggle);
   $('btn-fullscreen-setup').addEventListener('click', fullscreenToggle);
+  $('btn-fullscreen-lobby').addEventListener('click', fullscreenToggle);
+  $('btn-fullscreen-result').addEventListener('click', fullscreenToggle);
   document.addEventListener('fullscreenchange', fullscreenSyncButtons);
   document.addEventListener('webkitfullscreenchange', fullscreenSyncButtons);
   fullscreenSyncButtons();
 } else {
   $('btn-fullscreen').classList.add('hidden');
   $('btn-fullscreen-setup').classList.add('hidden');
+  $('btn-fullscreen-lobby').classList.add('hidden');
+  $('btn-fullscreen-result').classList.add('hidden');
 }
 // 対戦中にタイトルへ戻る（確認あり）
 $('btn-title').addEventListener('click', () => {
