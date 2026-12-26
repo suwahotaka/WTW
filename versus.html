@@ -408,6 +408,7 @@ h1{font-size:2.4rem;margin:6px 0 2px}
 .tutorial-region-glow.rimland path{stroke:#35a7ff;filter:drop-shadow(0 0 3px rgba(255,255,255,.95)) drop-shadow(0 0 8px rgba(52,152,219,.95))}
 .tutorial-region-glow.landpower path{stroke:#ff3b30;filter:drop-shadow(0 0 3px rgba(255,255,255,.95)) drop-shadow(0 0 8px rgba(231,76,60,.95))}
 .tutorial-region-glow.seapower path{stroke:#35a7ff;filter:drop-shadow(0 0 3px rgba(255,255,255,.95)) drop-shadow(0 0 8px rgba(52,152,219,.95))}
+.tutorial-region-glow.worldisland path{stroke:#f7dc6f;filter:drop-shadow(0 0 3px rgba(255,255,255,.95)) drop-shadow(0 0 8px rgba(241,196,15,.95))}
 .tutorial-region-glow.marginalsea ellipse{fill:rgba(46,204,213,.38);stroke:#2eccd5;stroke-width:2.5;animation:blink .55s infinite alternate;filter:drop-shadow(0 0 8px rgba(46,204,213,.95))}
 #players.tutorial-gauge-highlight{outline:3px solid var(--hl);outline-offset:-3px}
 @media (max-width:760px){#tutorial-bottom{gap:8px;min-height:82px}#btn-tutorial-back{min-width:76px;min-height:64px;padding:10px 12px}#btn-tutorial-next{min-width:112px;min-height:64px;padding:10px 18px}#tutorial-finish-btns{flex-basis:300px}#tutorial-finish-btns .big-btn{padding:8px 12px;font-size:.9rem}}
@@ -1891,7 +1892,7 @@ function romajiIsComplete(typed, keys) {
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'v2026.12.27.1';
+const APP_VERSION = 'v2026.12.27.3';
 // 世界地図の表示範囲は全画面共通。左端 x=45.5 は南米北端（コロンビア北岸）、
 // 右端 x=1045.5 は +1000 ずらしたパナマの東端に合わせる。
 const MAP_X_MIN = 45.5;
@@ -3841,78 +3842,70 @@ function renderAll() {
 // マップ上の大きな指示文で「次にやること」を1つだけ示し、実際に操作してもらう。
 // 制限時間なし・失敗なし。候補と敵イベントは台本どおりに進む。
 const TUT = { active: false, stepIndex: 0, step: null, variant: 'beginner', steps: [], snapshots: [] };
-// 初心者モード（11コマ）: 台本 WTW-tutorial-script-v2.md（2026-12-26）。
-// 専門用語はランドパワー・シーパワー・リムランドのみ。地政学モード（経験者用）と重複させない。
+// 初心者モード（8コマ）: 台本 WTW-tutorial-script-v2.md（2026-12-27承認）。
+// シンプル化し、GPは「地政学視点の国力（GP）」と説明する。母国防衛も初心者で体験する。
 // 勝利条件は自国GP最大化（個人GP最大の人が1位）。陣営バーはなく積み上げ棒グラフ1行。
 const TUT_STEPS_BEGINNER = [
   { kind: 'message', instruction: 'すべてがタイピングで決まる世界へようこそ',
-    advisor: '参謀「あなたは日本のリーダーです。画面に出る国を打って進めましょう」' },
-  { kind: 'message', instruction: 'ランドパワーは世界島にある陸の国です', regionGlow: 'landpower',
-    advisor: '参謀「陸を進むのが得意です。」' },
-  { kind: 'message', instruction: 'シーパワーは世界島を囲む島国です', regionGlow: 'seapower',
-    advisor: '参謀「海を渡るのが得意です。」' },
-  { kind: 'message', instruction: '世界島を囲む重要な地域がリムランドです', regionGlow: 'rimland',
-    advisor: '参謀「白い★の国がリムランドです。取るには首都も必要です」' },
+    advisor: '参謀「画面に出る国を打って、地政学視点の国力（GP）を一番大きくしましょう」' },
   { kind: 'message', instruction: '今回、あなたの国は日本です', highlight: 'Japan',
-    advisor: '参謀「水色が仲間のアメリカです。自陣営の国は奪えません」' },
+    advisor: '参謀「水色が仲間のアメリカです。仲間の国は奪えません」' },
   { kind: 'type', instruction: '海を越えて韓国を打ってください',
-    advisor: '参謀「表示されたローマ字をそのまま打ってください。小さいキーボードで次に打つキーが光ります。韓国は白い★のリムランド20カ国の1つなので、首都も必要です」',
+    advisor: '参謀「表示されたローマ字をそのまま打ってください。白い★の国は、首都も必要です」',
     highlight: 'SouthKorea', targetId: 'SouthKorea',
     phaseInstructions: ['海を越えて韓国を打ってください', '首都も打ってください'] },
-  { kind: 'message', instruction: '制圧しました！ 領地が広がりました', highlight: 'SouthKorea',
-    advisor: '参謀「国を取るたびに攻撃可能範囲が広がります」' },
-  { kind: 'message', instruction: '自分のGPを一番大きくしましょう', gauge: true,
-    advisor: '参謀「下のバーは全員のGPの積み上げです。名前が出ているのが上位3人で、黄色い枠があなたです。初心者モードは、自分のGP（保有する国のGP合計）を一番大きくした人が1位です。」' },
+  { kind: 'message', instruction: '制圧しました！ GPが増えました', highlight: 'SouthKorea', gauge: true,
+    advisor: '参謀「棒グラフの黄色い枠があなたです。ベスト3も把握できます」' },
   { kind: 'type', instruction: '次は内陸国モンゴルを打ってください',
-    advisor: '参謀「シーパワーは内陸が苦手なので、首都も打つ必要があります」',
+    advisor: '参謀「日本のような島国は内陸が苦手なので、首都も打つ必要があります」',
     highlight: 'Mongolia', targetId: 'Mongolia',
     phaseInstructions: ['次は内陸国モンゴルを打ってください', '首都も打ってください'] },
-  { kind: 'type', instruction: '敵にフィリピンを奪われました！ フィリピンをとりかえしましょう',
-    advisor: '参謀「敵から国を取り返すときは、国名と首都に加えて主食も打ちます。フィリピンの主食は米です。主食が長い国ほど取り返すのが大変です」',
+  { kind: 'type', instruction: '敵にフィリピンを奪われました！ とりかえしましょう',
+    advisor: '参謀「敵から国を取り返すときは、主食も打ちます。フィリピンの主食は米です」',
     highlight: 'Philippines', targetId: 'Philippines',
-    phaseInstructions: ['敵にフィリピンを奪われました！ フィリピンをとりかえしましょう', '首都も打ってください', '主食も打ってください'],
+    phaseInstructions: ['敵にフィリピンを奪われました！ とりかえしましょう', '首都も打ってください', '主食も打ってください'],
     onEnter: () => { G.owner.Philippines = 1; sfx.warn(); setTimeout(() => sfx.lose(), 250); logMsg('ランドパワーがフィリピンを制圧'); } },
+  { kind: 'defense', instruction: '母国日本が攻められています！ 0キーで防衛',
+    advisor: '参謀「防衛できるのは自分の母国だけです。先に打ち終えれば、攻撃を退けられます」',
+    highlight: 'Japan',
+    phaseInstructions: ['母国日本が攻められています！ 0キーで防衛', '日本と打ってください'],
+    onEnter: () => { const enemy = G.players.find(p => p.id === 1); if (enemy) enemy.targetId = 'Japan'; sfx.warn(); logMsg('母国日本が攻められています！'); } },
   { kind: 'finish', instruction: '対戦は3分で終わります。まずはCPU対戦へ',
-    advisor: '参謀「結果は画像保存できます。まずはCPU対戦の初心者モードがおすすめです。慣れたら地政学モード（経験者用）チュートリアルへどうぞ」' },
+    advisor: '参謀「慣れたら地政学モード（経験者用）チュートリアルへどうぞ」' },
 ];
-// 地政学モード（経験者用）（12コマ）: 台本 WTW-tutorial-script-v2.md。初心者モードを終えた人向けで、
-// 初心者モードの用語・ルールは説明し直さない。ハートランド・マージナルシーはこちらだけ。
-// 勝利条件はリムランドGPシェア。
+// 地政学モード（経験者用）（10コマ）: 台本 WTW-tutorial-script-v2.md（2026-12-27承認）。
+// 初心者モードを終えた人向けで、簡単な地政学を学びながらチームバトルの
+// ルールを覚える。母国防衛は初心者モード コマ7にあるためこちらにはなく、
+// マージナルシーとGP説明コマも削除済み。勝利条件はリムランドGPシェア。
 const TUT_STEPS_INTERMEDIATE = [
-  { kind: 'message', instruction: 'タイピングで世界を塗り替えろ！地政学モード（経験者用）へようこそ。',
-    advisor: '参謀「初心者モードと違い、ここからは陣営でリムランドを狙います。地政学モード、オンライン対戦、定期試合へ進むためのルールを実際に操作して覚えます」' },
-  { kind: 'message', instruction: '世界島の心臓部がハートランドです', regionGlow: 'heartland',
-    advisor: '参謀「少しだけ地政学用語を覚えましょう」' },
-  { kind: 'message', instruction: 'リムランドの外側の海がマージナルシーです', regionGlow: 'marginalsea',
-    advisor: '参謀「日本海や南シナ海、地中海のような、世界島の縁の海です」' },
-  { kind: 'message', instruction: 'GPは地政学ポイントです。', gauge: true,
-    advisor: '参謀「経済力と地理的位置から決まる指標です。数字が大きい国ほど、大事な国です。候補カードの数字で見分けられます。地政学モードは、★のリムランドシェアが高い陣営が勝利します」' },
+  { kind: 'message', instruction: 'タイピングで世界を塗り替えろ！地政学モードは、チームバトルです。',
+    advisor: '参謀「簡単に地政学を学びながらゲームルールを覚えましょう」' },
+  { kind: 'message', instruction: '人口と資源が集中するユーラシア大陸を世界島と呼びます',
+    regionGlow: ['worldisland', 'heartland'],
+    advisor: '参謀「その世界島の心臓部がハートランドです」' },
+  { kind: 'message', instruction: '世界島にある陸の国がランドパワー、世界島を囲む島国がシーパワーです',
+    regionGlow: ['landpower', 'seapower'],
+    advisor: '参謀「ランドパワーは大陸を進むのが得意です。シーパワーは海を渡るのが得意です」' },
+  { kind: 'message', instruction: '世界島を囲む重要地域がリムランドです', regionGlow: 'rimland',
+    advisor: '参謀「ランドパワー陣営もシーパワー陣営も、ここをねらいます」' },
+  { kind: 'message', instruction: '陣営の勝利はリムランドシェアで決まります', gauge: true,
+    advisor: '参謀「上のバーで情勢が分かります。個人成績はリムランド獲得GP順です」' },
   { kind: 'select', instruction: '候補3択から、中国を数字キーで選んでください',
     advisor: '参謀「候補は近い国2つとランダム1つです。選んだ国は変更できません」',
     highlight: 'China', targetId: 'China',
     candidates: [{ countryId: 'China', digit: 3 }, { countryId: 'Taiwan', digit: 5 }, { countryId: 'Siberia', digit: 8 }] },
   { kind: 'type', instruction: '中国と打ってください',
-    advisor: '参謀「沿岸の中国は、シーパワーなら国名だけで取れます。逆にランドパワーは沿岸が苦手で、首都も必要です。なお、首都なしの樺太・カムチャッカはリムランドでも国名のみです」',
+    advisor: '参謀「沿岸の中国はシーパワーなら国名だけです。ランドパワーは沿岸が苦手で首都も必要です。首都なしの樺太・カムチャッカは★でも国名のみです」',
     highlight: 'China', targetId: 'China',
     phaseInstructions: ['中国と打ってください'] },
-  { kind: 'defense', instruction: '母国日本が攻められています！ 0キーで防衛',
-    advisor: '参謀「防衛できるのは自分の母国だけです。0を打つと攻撃を中止して防衛モードに入ります。防衛しなければ攻撃を続けられます」',
-    highlight: 'Japan',
-    phaseInstructions: ['母国日本が攻められています！ 0キーで防衛', '母国の国名を打ってください'],
-    onEnter: () => { const enemy = G.players.find(p => p.id === 1); if (enemy) enemy.targetId = 'Japan'; sfx.warn(); logMsg('母国日本が攻められています！'); } },
-  { kind: 'message', instruction: '母国防衛に成功しました', highlight: 'Japan',
-    advisor: '参謀「母国の国名を先に打ち終えれば、その時点の攻撃をすべて退けられます」',
-    onEnter: () => { const enemy = G.players.find(p => p.id === 1); if (enemy) enemy.targetId = null; } },
-  { kind: 'selectType', instruction: '遠いインドネシアへ遠征しましょう', expedition: true,
-    advisor: '参謀「シーパワーは、海路800km超の沿岸国へ遠征できます。距離は最寄りの自領地から測るので、中継国を取ると近くなります。」',
+  { kind: 'selectType', instruction: '遠いインドネシアへ遠征しましょう → 国名 → 首都 → 主要産業', expedition: true,
+    advisor: '参謀「シーパワーは海路800km超へ遠征できます。中継国を取ると近くなります」',
     highlight: 'Indonesia', targetId: 'Indonesia',
     candidates: [{ countryId: 'Indonesia', digit: 7 }, { countryId: 'NorthKorea', digit: 2 }, { countryId: 'Siberia', digit: 8 }],
     phaseInstructions: ['遠いインドネシアへ遠征しましょう', '国名を打ってください', '首都も打ってください', '主要産業も打ってください'] },
-  { kind: 'message', instruction: 'オンライン対戦の入り方', gauge: true,
-    advisor: '参謀「オンラインは部屋一覧から選ぶか、部屋を作って招待リンクを送ります。ロビーで開始国を決めます」' },
-  { kind: 'message', instruction: '定期試合と、人数・時間・結果画面', gauge: true,
-    advisor: '参謀「定期試合は15分ごとに始まり、両陣営同人数、最低3対3になるようCPUが補充されます。最大10人、同陣営5人までです。15分の長丁場も選べます。結果画面では正確さなどを見られます」' },
-  { kind: 'finish', instruction: '準備は整いました。地政学モードへ出発しましょう',
+  { kind: 'message', instruction: 'オンライン対人対戦がアツい！', gauge: true,
+    advisor: '参謀「部屋を作るか、部屋一覧から参加できます。定期試合は15分ごとに始まり、ベスト3はランキングに載ります」' },
+  { kind: 'finish', instruction: '準備は整いました。剥き出しの地政学を体感せよ！',
     advisor: '参謀「地政学モード、オンライン対戦、定期試合へどうぞ」' },
 ];
 const TUT_VARIANTS = {
@@ -4099,66 +4092,54 @@ function tutGlowPathData(d) {
     return !(w > 100 && h < 3);
   }).join('');
 }
-// ハートランド／リムランド説明時だけ、その領域の国々を光る輪郭で囲む
+// ハートランド／リムランド説明時だけ、その領域の国々を光る輪郭で囲む。
+// kind は単一でも複数（配列）でもよい。世界島（ユーラシア）とハートランド、
+// ランドパワーとシーパワーのように2領域を同時に光らせるコマがある。
 function tutRenderRegionGlow(svg, kind) {
   const old = document.getElementById('tutorial-region-glow');
   if (old) old.remove();
   if (!kind) return;
+  const kinds = Array.isArray(kind) ? kind : [kind];
   const NS = 'http://www.w3.org/2000/svg';
-  if (kind === 'marginalsea') {
-    // マージナルシー（縁海）の海域を楕円で光らせる（日本海・東シナ海・南シナ海・
-    // ベンガル湾・地中海・北海など、リムランドの外側に並ぶ海）
-    const seas = [
-      [675, 172, 20, 14], [655, 218, 18, 13], [626, 262, 22, 17],
-      [578, 238, 20, 16], [492, 74, 30, 13], [528, 24, 18, 12],
-      [518, 162, 16, 20], [660, 196, 13, 10],
-    ];
-    const gSea = document.createElementNS(NS, 'g');
-    gSea.setAttribute('id', 'tutorial-region-glow');
-    gSea.setAttribute('class', 'tutorial-region-glow marginalsea');
-    gSea.dataset.kind = kind;
-    seas.forEach(([cx, cy, rx, ry]) => {
-      const el = document.createElementNS(NS, 'ellipse');
-      el.setAttribute('cx', cx); el.setAttribute('cy', cy);
-      el.setAttribute('rx', rx); el.setAttribute('ry', ry);
-      el.setAttribute('class', 'tutorial-region-glow-sea');
-      gSea.appendChild(el);
-    });
-    const firstStarSea = svg.querySelector('.key-star-label');
-    if (firstStarSea) svg.insertBefore(gSea, firstStarSea);
-    else svg.appendChild(gSea);
-    return;
-  }
-  const ids = kind === 'heartland' ? HEARTLAND_FULL
-    : kind === 'landpower' ? START_COUNTRIES.land
-    : kind === 'seapower' ? START_COUNTRIES.sea
+  const wrap = document.createElementNS(NS, 'g');
+  wrap.setAttribute('id', 'tutorial-region-glow');
+  wrap.dataset.kind = kinds.join(' ');
+  const glowIds = k => k === 'heartland' ? HEARTLAND_FULL
+    : k === 'landpower' ? START_COUNTRIES.land
+    : k === 'seapower' ? START_COUNTRIES.sea
+    : k === 'worldisland'
+      // 世界島＝ユーラシア大陸。ハートランド全土＋リムランド全土から
+      // ユーラシア外のパナマを除いたもの。
+      ? [...new Set([...HEARTLAND_FULL, ...RIMLAND_FULL])].filter(id => id !== 'Panama')
     : RIMLAND_FULL;
-  const g = document.createElementNS(NS, 'g');
-  g.setAttribute('id', 'tutorial-region-glow');
-  g.setAttribute('class', `tutorial-region-glow ${kind}`);
-  g.dataset.kind = kind;
-  ids.forEach(id => {
-    if (!byId[id]) return;
-    const path = document.createElementNS(NS, 'path');
-    path.setAttribute('d', tutGlowPathData(byId[id].path));
-    path.setAttribute('fill', 'none');
-    path.setAttribute('class', 'tutorial-region-glow-path');
-    path.dataset.countryId = id;
-    g.appendChild(path);
-    if (MAP_WRAP_IDS.includes(id)) {
-      const wrap = document.createElementNS(NS, 'path');
-      wrap.setAttribute('d', tutGlowPathData(byId[id].path));
-      wrap.setAttribute('fill', 'none');
-      wrap.setAttribute('class', 'tutorial-region-glow-path');
-      wrap.dataset.countryId = id;
-      wrap.setAttribute('transform', 'translate(1000 0)');
-      g.appendChild(wrap);
-    }
+  kinds.forEach(k => {
+    const g = document.createElementNS(NS, 'g');
+    g.setAttribute('class', `tutorial-region-glow ${k}`);
+    g.dataset.kind = k;
+    glowIds(k).forEach(id => {
+      if (!byId[id]) return;
+      const path = document.createElementNS(NS, 'path');
+      path.setAttribute('d', tutGlowPathData(byId[id].path));
+      path.setAttribute('fill', 'none');
+      path.setAttribute('class', 'tutorial-region-glow-path');
+      path.dataset.countryId = id;
+      g.appendChild(path);
+      if (MAP_WRAP_IDS.includes(id)) {
+        const wrapPath = document.createElementNS(NS, 'path');
+        wrapPath.setAttribute('d', tutGlowPathData(byId[id].path));
+        wrapPath.setAttribute('fill', 'none');
+        wrapPath.setAttribute('class', 'tutorial-region-glow-path');
+        wrapPath.dataset.countryId = id;
+        wrapPath.setAttribute('transform', 'translate(1000 0)');
+        g.appendChild(wrapPath);
+      }
+    });
+    wrap.appendChild(g);
   });
   // ★表示より下、国の塗りより上に置く
   const firstStar = svg.querySelector('.key-star-label');
-  if (firstStar) svg.insertBefore(g, firstStar);
-  else svg.appendChild(g);
+  if (firstStar) svg.insertBefore(wrap, firstStar);
+  else svg.appendChild(wrap);
 }
 function tutNext() { tutShowStep(TUT.stepIndex + 1); }
 function exitTutorial(next) {
