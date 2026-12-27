@@ -586,6 +586,304 @@ h1{font-size:2.4rem;margin:6px 0 2px}
   #players{max-height:86px;overflow:hidden}
   #log{display:none}
 }
+
+/* ===== スマホ版 v2026.12.27.2 文字重なり修正 ===== */
+.overlay{background:#2c3e50}
+#result-screen{background:#1a252f}
+#game-container:has(.overlay:not(.hidden)) #flick-area{visibility:hidden}
+.subtitle .gp-note{margin-left:.6em}
+.gp-onerow-seg{overflow:hidden}
+.gp-onerow-name{max-width:100%;box-sizing:border-box}
+#map-area:has(#tutorial-overlay:not(.hidden)) #log{display:none}
+#tutorial-gp-note{z-index:2}
+.flick-key{padding:2px 2px 15px;line-height:1.15}
+.flick-key .flick-sub{bottom:3px;line-height:1}
+#btn-flick-defense:disabled{opacity:.78;color:#f5b7b1;background:#5b2c2c;border-color:#922b21}
+@media (max-width:640px){
+  html,body{overflow-x:hidden}
+  #game-container{width:100%}
+  header{padding:4px 6px;gap:4px;flex-wrap:wrap}
+  #header-title{display:none}
+  header>.gp-note{display:none}
+  #mode-label{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.82rem}
+  #timer{font-size:1rem}
+  .header-btns{order:3;flex:1 1 100%;justify-content:space-between;gap:4px}
+  .small-btn{padding:4px 5px;font-size:.68rem}
+  #setup-screen{padding:6px 8px 8px;gap:5px}
+  #app-version{top:8px;left:8px;font-size:.7rem}
+  #setup-screen .corner-btns{top:6px;right:6px;max-width:calc(100% - 132px);flex-wrap:wrap;justify-content:flex-end;gap:4px}
+  #setup-screen h1{margin-top:52px;font-size:1.55rem}
+  #setup-screen .subtitle{font-size:.78rem;line-height:1.45;padding:0 4px}
+  #setup-screen .subtitle .gp-note{display:inline;font-size:.78rem}
+  #mode-select{grid-template-columns:1fr;gap:6px}
+  #mode-select button{height:auto;min-height:58px;padding:7px 10px}
+  #mode-select .mode-main{font-size:1.18rem}
+  #mode-select .mode-sub{font-size:.74rem}
+  .entrance-selected{padding:6px 8px}
+  .entrance-selected .sel-mark{top:4px;left:8px;font-size:.7rem}
+  .entrance-selected .mode-main{font-size:1.12rem}
+  .entrance-selected .mode-sub{font-size:.7rem;white-space:normal}
+  .entrance-btns{height:72px;gap:5px}
+  .entrance-btns button{padding:5px 3px}
+  .entrance-btns .btn-main{font-size:.95rem}
+  .entrance-btns .btn-sub{font-size:.62rem}
+  #title-back-bar{flex-wrap:wrap;gap:6px}
+  #title-view-label{font-size:1rem}
+  .faction-sign{width:32%;padding:4px 5px;bottom:6px;line-height:1.3}
+  .faction-sign.land{left:6px}
+  .faction-sign.sea{right:6px}
+  .faction-sign .sign-name{font-size:.76rem}
+  .faction-sign .sign-strong{font-size:.74rem}
+  .faction-sign .sign-countries{font-size:.64rem}
+  #title-map-message{max-width:32%;font-size:.68rem;padding:3px 5px;bottom:6px}
+  #cpu-setup,#online-panel{width:100%}
+  #title-settings{width:100%;gap:5px 6px;font-size:.82rem}
+  #title-settings .seg{gap:4px}
+  #title-settings .seg button{padding:4px 7px;font-size:.82rem}
+  #seg-cpu button{min-width:31px;padding:4px 0!important}
+  #setup-screen #btn-start{width:100%}
+  .setup-row{width:100%}
+  .setup-row .label{width:auto}
+  .text-input{min-width:0}
+  #online-name{width:100%}
+  #room-create-row .text-input,#room-join-row .text-input{flex:1 1 130px;width:auto!important}
+  #online-panel .big-btn{flex:1 1 120px;padding:9px 8px;font-size:.95rem}
+  #online-panel .note{white-space:normal;overflow-wrap:anywhere}
+  .room-row{flex-wrap:wrap;gap:4px 8px}
+  .room-row .rname{min-width:0;flex:1 1 140px}
+  .room-row .rmeta{white-space:normal}
+  #scheduled-box{gap:6px;padding:6px 8px}
+  #lobby-screen{padding:6px;gap:5px}
+  #lobby-top{flex-wrap:wrap;gap:5px}
+  #lobby-top h1{font-size:1.1rem}
+  #lobby-room-name{flex:1 1 110px;min-width:0}
+  #lobby-code-wrap{font-size:.82rem}
+  #lobby-top .small-btn{font-size:.7rem;padding:4px 6px}
+  #lobby-map-panel{min-height:64px}
+  #lobby-chat{gap:5px}
+  .lobby-chat-pane{padding:5px 6px;gap:4px}
+  .lobby-chat-head{font-size:.78rem}
+  .lobby-chat-log{height:34px;font-size:.8rem}
+  .lobby-chat-input{padding:5px 6px;font-size:.85rem}
+  #lobby-bottom{gap:5px}
+  .lobby-col{padding:5px 6px;gap:4px}
+  .lobby-col-head h2{font-size:.92rem}
+  .lobby-card{padding:3px 5px}
+  .lobby-card-name{font-size:.8rem}
+  .lobby-ready{font-size:.72rem}
+  #lobby-settings .seg button{padding:4px 6px;font-size:.78rem}
+  #lobby-action-row .big-btn{font-size:.92rem;padding:9px 4px}
+  #lobby-footnote{font-size:.68rem}
+  #players{max-height:none;padding:3px 5px;gap:4px}
+  .player-card{flex:1 1 30%;min-width:0;padding:3px 5px;font-size:.72rem}
+  .player-card.oneline{min-height:32px}
+  .gp-onerow-name{font-size:.72rem;padding:0 2px}
+  #candidates{left:6px;right:6px;top:6px;bottom:auto;width:auto;flex-direction:row;gap:6px}
+  .candidate-card{flex:1 1 0;flex-direction:column;gap:2px;padding:7px 3px;font-size:.95rem;text-align:center;min-height:52px;justify-content:center}
+  .candidate-gp{margin-left:0;font-size:.82rem}
+  #control{left:6px;right:6px;bottom:6px;transform:none;width:auto;padding:4px 8px 6px}
+  #target-jp{font-size:1.25rem}
+  #typed{min-width:0;width:min(320px,92%);font-size:1.2rem}
+  #tutorial-gp-note{top:66px;left:6px;font-size:.72rem}
+  #btn-tutorial-skip{top:6px;right:6px}
+  #tutorial-overlay{padding:8px 6px}
+  #tutorial-bottom{flex-wrap:wrap;gap:6px;min-height:0}
+  #tutorial-text{flex:1 1 100%}
+  #tutorial-instruction{font-size:1.08rem}
+  #tutorial-advisor{font-size:.78rem;padding:4px 8px}
+  #btn-tutorial-back{flex:1 1 0;min-width:0;min-height:52px;padding:8px}
+  #btn-tutorial-next{flex:1.4 1 0;min-width:0;min-height:52px;padding:8px}
+  #tutorial-finish-btns{flex:1 1 100%;justify-content:center}
+  #tutorial-finish-btns .big-btn{flex:1 1 30%;padding:8px 6px;font-size:.85rem}
+  #map-area:has(#tutorial-overlay:not(.hidden)) #control{bottom:150px}
+  .result-map-wrap{height:min(52dvh,78vw)}
+  .result-band{flex-direction:column;align-items:stretch;gap:5px;padding:7px 10px}
+  .result-band-left{display:block;text-align:center}
+  .result-band-mode{font-size:1rem;white-space:normal}
+  .result-band-meta{font-size:.72rem;margin-top:2px;white-space:normal}
+  .result-band-center{text-align:center}
+  .result-band-title{font-size:1.35rem;white-space:normal}
+  .result-band-sub{font-size:.88rem;white-space:normal}
+  .result-band-factions{font-size:.8rem;margin-bottom:4px;white-space:normal}
+  .result-band .faction-bar,.result-band .gp-onerow{height:28px}
+  .result-hidden-players{right:6px;bottom:6px;font-size:.75rem;max-width:96%}
+  #result-actions{flex-wrap:wrap;gap:5px;padding:5px}
+  #result-actions .big-btn{flex:1 1 28%;font-size:.82rem;padding:10px 4px;white-space:normal}
+  #flick-area{padding:5px 6px calc(8px + env(safe-area-inset-bottom))}
+  #flick-grid{gap:5px}
+  .flick-key{min-height:54px;font-size:1.25rem;padding-bottom:16px}
+  .flick-key.fn{font-size:.95rem}
+  .flick-key .flick-sub{font-size:.55rem;letter-spacing:.12em}
+}
+
+@media (max-width:640px){
+  .faction-sign{width:37%}
+  .faction-sign .sign-name{font-size:.72rem;white-space:nowrap}
+  .faction-sign .sign-strong{font-size:.72rem;white-space:nowrap}
+  .faction-sign .sign-countries{font-size:.62rem}
+  #title-map-message{max-width:24%}
+  .faction-bar{height:28px}
+  .faction-bar-label{gap:4px;padding:0 6px;font-size:.7rem}
+  .faction-stars{font-size:.65rem;letter-spacing:-1px}
+  #players.many .player-card{flex:1 1 30%;min-width:0;padding:3px 5px;font-size:.7rem}
+  .player-gp-row{gap:4px}
+  .gp-stack{flex:0 1 22px}
+  .player-gp{font-size:.72rem}
+  .player-dgp{font-size:.68rem;margin-left:3px}
+  .gp-onerow-name{font-size:.68rem}
+  #lobby-screen{overflow-y:auto}
+  #lobby-map-panel{flex:none;height:132px;min-height:132px}
+  .lobby-col-head{flex-wrap:wrap;gap:2px}
+  .lobby-col-head h2{font-size:.86rem}
+  .lobby-col-sub{font-size:.68rem}
+  .lobby-empty-controls{gap:5px}
+  .lobby-mini-seg{flex-wrap:wrap}
+  .lobby-mini-seg button{font-size:.72rem;padding:3px 5px;white-space:nowrap;writing-mode:horizontal-tb}
+  .lobby-empty-note{font-size:.68rem}
+  .lobby-chat-log{height:30px}
+  .result-map-wrap{height:min(56dvh,96vw)}
+  .result-band{transform:translateY(-68%)}
+  .result-hidden-players{left:6px;right:6px;font-size:.72rem;line-height:1.35}
+  .result-player-label{max-width:100%;overflow:hidden;padding:3px 6px}
+  .result-player-label .rpl-name{font-size:.85rem}
+  .result-player-label .rpl-delta{font-size:.72rem;white-space:normal}
+  .result-country-name{left:3px;bottom:3px;max-width:calc(100% - 6px);overflow:hidden;text-overflow:ellipsis;font-size:.68rem;padding:1px 4px}
+  .result-faction-name{top:0;bottom:auto;font-size:.75rem;padding:1px 6px}
+}
+
+@media (max-width:640px){
+  .player-card.oneline{flex:1 1 100%;min-height:28px;padding:2px 7px}
+  .player-card.oneline b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #lobby-map-panel{height:112px;min-height:112px}
+  .lobby-chat-log{height:42px}
+  .lobby-setting-row{flex-wrap:wrap}
+  .lobby-setting-row .label{width:auto;white-space:nowrap}
+  #lobby-settings .seg{flex-wrap:wrap}
+}
+
+/* ===== スマホ版 v2026.12.27.3 結果画面は保存画像配置（タイル廃止） ===== */
+#result-screen{padding:8px 6px calc(6px + env(safe-area-inset-bottom));overflow:hidden;align-items:center;background:#1a252f}
+#result-image{display:block!important;width:100%;max-width:100%;flex:1 1 auto;min-height:0;max-height:calc(100dvh - 120px);object-fit:contain;border-radius:8px}
+#result-image.hidden{display:none!important}
+#result-table{display:none!important}
+#result-actions{width:100%;flex:none}
+#result-ranking-note{width:100%;text-align:center}
+
+/* ===== スマホ版 v2026.12.27.5 承認済み大陸配置マップ（縦長） ===== */
+@media (max-width:640px){
+  /* ロビーは縦スクロール可。縦長マップの開始国ラベルが読める高さにする */
+  #lobby-map-panel{height:430px;min-height:430px}
+  /* 縦長マップを大きく見せるため、対戦画面の上下UIを圧縮する */
+  .flick-key{min-height:46px}
+  .candidate-card{min-height:44px;padding:5px 3px}
+  #control{padding:2px 8px 4px}
+  #target-jp{font-size:1.12rem}
+  .player-card{padding:2px 5px}
+}
+
+
+/* ===== スマホ版 v2026.12.27.6 マップ表示を全画面で固定 =====
+   タイトル画面のマップの大きさを基準に、すべての画面
+   （タイトル／入口／CPU準備／オンライン／ロビー／
+   チュートリアル／対戦／結果）で同じ大きさにする。
+   オーストラリアの下の海は viewBox 下端（1140）で
+   トリミング済み。画面ごとに拡大縮小しない。 */
+@media (max-width:640px) and (orientation:portrait){
+  #game-container{
+    --sp-map-w:min(calc(100vw - 16px), calc((100dvh - 260px) * 730 / 1140));
+    --sp-map-h:calc(var(--sp-map-w) * 1140 / 730);
+  }
+  /* 全画面共通の固定マップ寸法 */
+  #title-map-panel,#lobby-map-panel,#map-area{
+    width:var(--sp-map-w);height:var(--sp-map-h);
+    flex:none;margin:0 auto;border:none;border-radius:12px;
+  }
+  #map-area{overflow:hidden}
+  #setup-screen{overflow-y:auto}
+  /* タイトル／入口: 上段を圧縮して固定マップと1画面に収める */
+  #setup-screen h1{margin-top:42px;font-size:1.28rem}
+  #setup-screen .corner-btns{max-width:60vw}
+  #setup-screen .subtitle{font-size:.74rem;line-height:1.35}
+  #mode-select{grid-template-columns:1fr 1fr;gap:6px;width:var(--sp-map-w)}
+  #mode-select button{min-height:74px;padding:7px 6px}
+  #mode-select .mode-main{font-size:1.02rem}
+  #mode-select .mode-sub{font-size:.66rem;line-height:1.3}
+  #entrance-groups{width:var(--sp-map-w)}
+  .entrance-selected{padding:5px 8px}
+  .entrance-selected .mode-main{font-size:1.05rem}
+  .entrance-selected .mode-sub{font-size:.68rem}
+  .entrance-btns{height:62px}
+  /* CPU準備／オンライン: 見出しを省き、マップの下に設定・パネルを置く（必要なら縦スクロール） */
+  #setup-screen[data-view="cpu"] h1,#setup-screen[data-view="cpu"] .subtitle,
+  #setup-screen[data-view="room"] h1,#setup-screen[data-view="room"] .subtitle,
+  #setup-screen[data-view="scheduled"] h1,#setup-screen[data-view="scheduled"] .subtitle{display:none}
+  #setup-screen[data-view="cpu"],#setup-screen[data-view="room"],
+  #setup-screen[data-view="scheduled"]{padding-top:46px}
+  #cpu-setup,#online-panel{width:var(--sp-map-w)}
+  #lobby-chat,#lobby-bottom{width:100%}
+  /* 対戦／チュートリアル: ヘッダー＋固定マップ＋フリックで1画面。
+     候補・入力・プレイヤー情報は南アメリカ上部と
+     オーストラリアを隠さない海側の空きに重ねる */
+  header{flex:none}
+  #warning,#spectate{position:absolute;left:6px;right:6px;top:64px;z-index:70;border-radius:8px}
+  #players{
+    position:absolute;right:6px;top:66px;z-index:45;
+    width:196px;max-height:calc(var(--sp-map-h) - 180px);overflow:hidden;
+    display:flex;flex-direction:column;flex-wrap:nowrap;gap:4px;
+    padding:5px;background:rgba(10,18,26,.72);border-radius:10px;
+  }
+  #players .faction-bar,#players .gp-onerow{flex:none;height:26px;width:100%}
+  #players .faction-bar-label{gap:2px;padding:0 4px;font-size:.55rem}
+  #players .faction-stars{font-size:.6rem;letter-spacing:-1px}
+  #players .player-card{flex:none;width:100%;min-width:0;min-height:0;padding:2px 6px;font-size:.7rem}
+  #players .player-card.oneline{min-height:26px}
+  #control{
+    left:6px;right:auto;top:6px;bottom:auto;transform:none;
+    width:168px;padding:5px 8px;background:rgba(10,18,26,.72);
+  }
+  #target-jp{font-size:1.12rem}
+  #target-hint{font-size:.98rem;letter-spacing:2px}
+  #typed{width:100%;min-width:0;font-size:1.08rem;letter-spacing:2px}
+  #candidates{
+    left:auto;right:6px;top:auto;bottom:6px;width:154px;
+    flex-direction:column;gap:6px;
+  }
+  .candidate-card{
+    flex:none;flex-direction:row;min-height:44px;padding:6px 10px;
+    font-size:.98rem;text-align:left;justify-content:flex-start;
+  }
+  .candidate-gp{margin-left:auto;font-size:.82rem}
+  #log{display:none}
+  .flick-key{min-height:43px}
+  /* チュートリアル: 指示文は右下の海側、候補は左側に置く */
+  #tutorial-overlay{inset:auto;right:6px;bottom:6px;width:216px;padding:0}
+  #tutorial-bottom{flex-wrap:wrap;gap:6px;min-height:0}
+  #tutorial-text{
+    flex:1 1 100%;background:rgba(10,18,26,.72);
+    border-radius:10px;padding:7px 9px;
+  }
+  #tutorial-instruction{font-size:1.02rem;line-height:1.35}
+  #tutorial-advisor{font-size:.76rem;padding:4px 7px}
+  #btn-tutorial-back{flex:1 1 0;min-width:0;min-height:46px;padding:6px}
+  #btn-tutorial-next{flex:1.4 1 0;min-width:0;min-height:46px;padding:6px}
+  #tutorial-finish-btns{flex:1 1 100%}
+  #tutorial-finish-btns .big-btn{flex:1 1 44%;padding:7px 4px;font-size:.8rem}
+  #btn-tutorial-skip{top:6px;right:6px}
+  #tutorial-gp-note{display:none}
+  #map-area:has(#tutorial-overlay:not(.hidden)) #control{top:6px;bottom:auto}
+  #map-area:has(#tutorial-overlay:not(.hidden)) #candidates{
+    left:6px;right:auto;top:104px;bottom:auto;width:140px;
+  }
+  /* 結果: 保存画像の中で地図を横幅いっぱいにし、
+     表示時の地図が固定マップとほぼ同じ大きさになる */
+  #result-screen{padding:0;overflow:hidden}
+  #result-image{
+    width:100%;max-width:100%;flex:none;
+    max-height:calc(100dvh - 56px);object-fit:contain;border-radius:0;
+  }
+  #result-actions{width:100%;flex:none;padding:5px}
+}
+
 </style>
 </head>
 <body>
@@ -605,7 +903,7 @@ h1{font-size:2.4rem;margin:6px 0 2px}
   </header>
   <div id="warning" class="hidden"></div>
   <div id="spectate" class="hidden">滅亡しました。結果が出るまで観戦中です</div>
-  <div id="map-area"><svg id="world-map" viewBox="45.5 -2 1000 437" preserveAspectRatio="xMidYMid meet"></svg>
+  <div id="map-area"><svg id="world-map" viewBox="0 0 730 1140" preserveAspectRatio="xMidYMid meet"></svg>
     <div id="mini-keyboard" aria-label="次に打つキーを示す小さいキーボード"></div>
     <div id="candidates"></div>
     <div id="control">
@@ -656,7 +954,7 @@ h1{font-size:2.4rem;margin:6px 0 2px}
       <button id="btn-title-setup" class="small-btn hidden" type="button">タイトルに戻る</button>
     </div>
     <h1>タイピング地政学 <span style="font-size:.45em;color:var(--hl)">スマホ版</span></h1>
-    <div class="subtitle">タイピングで世界を塗り替えろ！　フリック入力版　<span class="gp-note">GP＝地政学視点の国力</span></div>
+    <div class="subtitle">タイピングで世界を塗り替えろ！　フリック入力版 <span class="gp-note">GP＝地政学視点の国力</span></div>
     <div id="mode-select">
       <button id="btn-mode-beginner" class="beginner" type="button">
         <span class="mode-main">初心者モード</span>
@@ -724,7 +1022,7 @@ h1{font-size:2.4rem;margin:6px 0 2px}
       <span class="spacer"></span>
     </div>
     <div id="title-map-panel">
-      <svg id="title-map" viewBox="45.5 -2 1000 437" preserveAspectRatio="xMidYMid meet" role="group" aria-label="開始国を選ぶ世界地図"></svg>
+      <svg id="title-map" viewBox="0 0 730 1140" preserveAspectRatio="xMidYMid meet" role="group" aria-label="開始国を選ぶ世界地図"></svg>
       <div class="faction-sign land">
         <div class="sign-name">ランドパワー（大陸国家）</div>
         <div class="sign-strong">大陸を進むのが得意</div>
@@ -814,7 +1112,7 @@ h1{font-size:2.4rem;margin:6px 0 2px}
       <button id="btn-lobby-leave" class="small-btn" type="button">タイトルに戻る（退出）</button>
     </div>
     <div id="lobby-map-panel">
-      <svg id="lobby-map" viewBox="45.5 -2 1000 437" preserveAspectRatio="xMidYMid meet" role="group" aria-label="開始国を選ぶ世界地図"></svg>
+      <svg id="lobby-map" viewBox="0 0 730 1140" preserveAspectRatio="xMidYMid meet" role="group" aria-label="開始国を選ぶ世界地図"></svg>
       <div id="lobby-map-message">開始国を地図で選んでください</div>
     </div>
     <div id="lobby-chat" class="hidden">
@@ -2114,15 +2412,61 @@ function romajiIsComplete(typed, keys) {
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'スマホ版 v2026.12.27.1';
-// 世界地図の表示範囲は全画面共通。左端 x=45.5 は南米北端（コロンビア北岸）、
-// 右端 x=1045.5 は +1000 ずらしたパナマの東端に合わせる。
-const MAP_X_MIN = 45.5;
-const MAP_X_MAX = 1045.5;
-const MAP_VIEWBOX = '45.5 -2 1000 437';
+const APP_VERSION = 'スマホ版 v2026.12.27.6';
+// スマホ用マップ（2026-12-27ユーザー承認の試作8配置）:
+// 一番上に南アメリカ、右中段に北アメリカ、中央にユーラシア
+// （世界島を他の大陸が囲む構造）、一番下にオーストラリア。
+// 南極は表示しない。大陸ごとに回転＋平行移動＋拡大を適用し、
+// 文字ラベル・★・⚓・矢印は変換後の座標に置いて水平に保つ。
+// PC版マップは変更しない。
+const MAP_VIEW_X = 0;
+const MAP_VIEW_Y = 0;
+const MAP_VIEW_W = 730;
+const MAP_VIEW_H = 1140; // オーストラリア下端(y=1127)の下の海だけトリミング
+const MAP_VIEWBOX = `${MAP_VIEW_X} ${MAP_VIEW_Y} ${MAP_VIEW_W} ${MAP_VIEW_H}`;
 const MAP_WRAP_IDS = ['Cuba', 'Panama'];
+const MAP_SOUTH_AMERICA = new Set(['Colombia','Venezuela','Guyana','Suriname',
+  'Ecuador','Peru','Brazil','Bolivia','Paraguay','Chile','Argentina','Uruguay']);
+const MAP_NORTH_AMERICA = new Set(['USA','Canada','Greenland','Mexico','Cuba',
+  'Panama','Iceland']);
+const MAP_AUSTRALIA = new Set(['Australia','NewZealand']);
+// scale / angle(deg) / 元地図の中心 / 配置先の中心
+const MAP_GROUP_TRANSFORMS = {
+  southAmerica: { scale: 1.55, angle: 225, cx: 115, cy: 170, dx: 365, dy: 150 },
+  northAmerica: { scale: 1.25, angle: 180, cx: 930, cy: 110, dx: 560, dy: 360 },
+  eurasia:      { scale: 1.35, angle: 30,  cx: 560, cy: 170, dx: 350, dy: 640 },
+  australia:    { scale: 1.35, angle: -15, cx: 680, cy: 390, dx: 260, dy: 1060 },
+};
+function mapGroupOf(country) {
+  const id = typeof country === 'string' ? country : country.id;
+  if (MAP_SOUTH_AMERICA.has(id)) return 'southAmerica';
+  if (MAP_NORTH_AMERICA.has(id)) return 'northAmerica';
+  if (MAP_AUSTRALIA.has(id)) return 'australia';
+  return 'eurasia';
+}
 function mapDisplayX(country) {
-  return country.x < MAP_X_MIN ? country.x + 1000 : country.x;
+  return MAP_WRAP_IDS.includes(country.id) ? country.x + 1000 : country.x;
+}
+// 国のパスに適用するSVG transform（キューバ・パナマは+1000した位置が正位置）
+function mapTransformFor(country) {
+  const t = MAP_GROUP_TRANSFORMS[mapGroupOf(country)];
+  const wrap = MAP_WRAP_IDS.includes(country.id) ? ' translate(1000 0)' : '';
+  return `translate(${t.dx} ${t.dy}) rotate(${t.angle}) scale(${t.scale}) ` +
+    `translate(${-t.cx} ${-t.cy})${wrap}`;
+}
+// 元地図座標 → スマホ用マップ座標（国の大陸グループの変換を適用）
+function mapPoint(x, y, country) {
+  const t = MAP_GROUP_TRANSFORMS[country ? mapGroupOf(country) : 'eurasia'];
+  const a = t.angle * Math.PI / 180;
+  const dx = x - t.cx, dy = y - t.cy;
+  return [
+    t.dx + t.scale * (dx * Math.cos(a) - dy * Math.sin(a)),
+    t.dy + t.scale * (dx * Math.sin(a) + dy * Math.cos(a)),
+  ];
+}
+function mapCountryPoint(country) {
+  if (country.id === 'Antarctica') return [365, 1105]; // 南極は非表示。ラベル用に下部中央
+  return mapPoint(mapDisplayX(country), country.y, country);
 }
 const $ = id => document.getElementById(id);
 $('app-version').textContent = APP_VERSION;
@@ -3233,11 +3577,13 @@ segWire('seg-strength', 'cpuStrength');
 // タイトル画面の地図で開始国を選ぶ（案A＋地図選択）。
 // シーパワー開始国は青、ランドパワー開始国は赤、他は中立グレー。
 // 選択中の国も勢力色のまま塗り、白枠＋黄色「●選択中」ラベルで示す。
+// 開始国ラベル位置はスマホ用マップ（承認済み大陸配置）の座標。
+// 国の近くに置き、文字は水平に保つ。
 const TITLE_START_LABEL_POS = {
-  UK: [466, 22], Germany: [560, 24], Russia: [590, 82],
-  Ukraine: [498, 106], Kazakhstan: [662, 104],
-  India: [548, 238], China: [624, 260], Japan: [756, 230],
-  Australia: [658, 420], USA: [920, 190],
+  UK: [403, 398], Germany: [478, 455], Russia: [512, 530],
+  Ukraine: [292, 504], Kazakhstan: [512, 592],
+  India: [242, 671], China: [417, 736], Japan: [578, 757],
+  Australia: [345, 1010], USA: [566, 282],
 };
 const TITLE_FACTION_FILL = { sea: '#2450d8', land: '#e02626' };
 const TITLE_FACTION_TEXT = { sea: '#7fb3f0', land: '#f5a3a3' };
@@ -3261,8 +3607,10 @@ function buildTitleMap() {
     const path = document.createElementNS(NS, 'path');
     path.setAttribute('d', c.path);
     path.setAttribute('id', 'title-map-' + c.id);
+    path.setAttribute('transform', mapTransformFor(c));
     path.setAttribute('class', 'title-country' + (faction ? ' title-start-country' : ''));
     path.setAttribute('fill', faction ? TITLE_FACTION_FILL[faction] : (KEY_RIMLAND.includes(c.id) ? NEUTRAL_KEY_FILL : '#5d6d7e'));
+    if (c.id === 'Antarctica') path.style.display = 'none'; // 南極は表示しない
     if (faction) {
       const title = document.createElementNS(NS, 'title');
       title.textContent = c.name + 'から開始';
@@ -3281,7 +3629,8 @@ function buildTitleMap() {
     path.setAttribute('id', 'title-map-' + id + '-wrap');
     path.setAttribute('class', 'title-country title-country-wrap');
     path.setAttribute('fill', KEY_RIMLAND.includes(id) ? NEUTRAL_KEY_FILL : '#5d6d7e');
-    path.setAttribute('transform', 'translate(1000 0)');
+    path.setAttribute('transform', mapTransformFor(c));
+    path.style.display = 'none'; // 正位置は本体パス側で描画済み
     svg.appendChild(path);
   });
   // 小さい国でも選べるよう、開始国の周囲に大きめの透明な当たり判定を置く
@@ -3289,7 +3638,8 @@ function buildTitleMap() {
     START_COUNTRIES[faction].forEach(id => {
       const c = byId[id];
       const hit = document.createElementNS(NS, 'circle');
-      hit.setAttribute('cx', c.x); hit.setAttribute('cy', c.y);
+      const [hx, hy] = mapCountryPoint(c);
+      hit.setAttribute('cx', hx); hit.setAttribute('cy', hy);
       hit.setAttribute('r', 22);
       hit.setAttribute('class', 'title-hit');
       hit.setAttribute('id', 'title-hit-' + id);
@@ -3301,7 +3651,7 @@ function buildTitleMap() {
   ['sea', 'land'].forEach(faction => {
     START_COUNTRIES[faction].forEach(id => {
       const c = byId[id];
-      const pos = TITLE_START_LABEL_POS[id] || [c.x, c.y];
+      const pos = TITLE_START_LABEL_POS[id] || mapCountryPoint(c);
       const g = document.createElementNS(NS, 'g');
       g.setAttribute('class', 'title-start-label');
       g.setAttribute('id', 'title-label-' + id);
@@ -3344,7 +3694,7 @@ function updateTitleStartSelection() {
       }
       const label = document.getElementById('title-label-' + id);
       if (!label) return;
-      const pos = TITLE_START_LABEL_POS[id] || [byId[id].x, byId[id].y];
+      const pos = TITLE_START_LABEL_POS[id] || mapCountryPoint(byId[id]);
       const nameLen = byId[id].name.length;
       const width = nameLen * 18 + 20 + (selected ? 76 : 0);
       const rect = label.querySelector('rect');
@@ -3826,14 +4176,14 @@ function showFactionResult(winnerFaction, reasonText, titleOverride) {
     (!winnerFaction ? '引き分け' : factionLabel(winnerFaction) + 'の勝利');
   $('result-title').textContent = title;
   $('result-reason').textContent = reasonText;
-  // 結果画面は画面いっぱい表示（地図＋半透明横帯＋ΔGPツリーマップ）。
-  // 見出し・理由・注記は帯にまとめたので隠す（要素は読み上げ用に残す）。
-  // 結果保存画像は従来どおり別に生成する（保存ボタンのみ）。
-  ['result-title','result-reason','result-score-note'].forEach(id => $(id).classList.add('hidden'));
-  $('result-table').classList.remove('hidden');
+  // スマホ版の結果画面はタイル（ツリーマップ）を廃止し、
+  // 結果保存画像そのものを表示する配置にする（PC版は変更なし）。
+  // 見出し・理由・注記は保存画像内に含まれるので隠す
+  // （要素は読み上げ・生成失敗時フォールバック用に残す）。
+  ['result-title','result-reason','result-score-note','result-table'].forEach(id => $(id).classList.add('hidden'));
+  $('result-table').innerHTML = '';
   $('result-image').classList.add('hidden');
   G.resultTitle = title;
-  $('result-table').innerHTML = resultRowsHtml(title);
   $('result-score-note').textContent = scoreRuleText();
   $('result-ranking-note').classList.add('hidden');
   $('btn-result-ranking').classList.add('hidden');
@@ -3847,6 +4197,7 @@ function showFactionResult(winnerFaction, reasonText, titleOverride) {
   G.resultReason = reasonText;
   G.winnerFaction = winnerFaction;
   if (!G.resultFinishedAt) G.resultFinishedAt = Date.now();
+  renderResultImagePreview();
   return title;
 }
 function finishGame(winnerFaction, reason) {
@@ -3886,30 +4237,29 @@ function finishGame(winnerFaction, reason) {
 function buildResultSvg() {
   let paths = '';
   COUNTRY_DATA.forEach(c => {
+    if (c.id === 'Antarctica') return; // 南極は表示しない
     const ownerId = G.owner[c.id];
     const ownerPlayer = (ownerId === null || ownerId === undefined) ? null : playerById(G, ownerId);
     const fill = ownerPlayer ? ownerPlayer.color : neutralFill(c);
     const patId = ownerPlayer ? patternIdFor(ownerPlayer) : null;
-    paths += `<path d="${c.path}" fill="${fill}" stroke="#2c3e50" stroke-width="0.5"/>`;
-    if (patId) paths += `<path d="${c.path}" fill="url(#${patId})"/>`;
-    if (MAP_WRAP_IDS.includes(c.id)) {
-      paths += `<path d="${c.path}" fill="${fill}" stroke="#2c3e50" stroke-width="0.5" transform="translate(1000 0)"/>`;
-      if (patId) paths += `<path d="${c.path}" fill="url(#${patId})" transform="translate(1000 0)"/>`;
-    }
+    paths += `<path d="${c.path}" fill="${fill}" stroke="#2c3e50" stroke-width="0.5" transform="${mapTransformFor(c)}"/>`;
+    if (patId) paths += `<path d="${c.path}" fill="url(#${patId})" transform="${mapTransformFor(c)}"/>`;
+    // キューバ・パナマは本体パスが+1000した正位置に描かれるため複製は不要
   });
   let anchors = '';
   {
     COUNTRY_DATA.forEach(c => {
+      const [ax, ay] = mapCountryPoint(c);
       if (KEY_RIMLAND.includes(c.id)) {
-        anchors += `<text x="${mapDisplayX(c)}" y="${c.y + 4}" font-size="13" font-weight="bold" fill="#ffffff" stroke="#1a252f" stroke-width="0.7" text-anchor="middle">★</text>`;
+        anchors += `<text x="${ax.toFixed(1)}" y="${(ay + 4).toFixed(1)}" font-size="13" font-weight="bold" fill="#ffffff" stroke="#1a252f" stroke-width="0.7" text-anchor="middle">★</text>`;
       }
       if (CHOKEPOINTS[c.id]) {
-        anchors += `<text x="${mapDisplayX(c) + 10}" y="${c.y + 4}" font-size="10" fill="#f1c40f" stroke="#1a252f" stroke-width="0.6" text-anchor="middle">⚓</text>`;
+        anchors += `<text x="${(ax + 11).toFixed(1)}" y="${(ay + 4).toFixed(1)}" font-size="10" fill="#f1c40f" stroke="#1a252f" stroke-width="0.6" text-anchor="middle">⚓</text>`;
       }
     });
   }
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${MAP_VIEWBOX}" width="1000" height="437">` + svgPatternDefs() +
-    `<rect x="${MAP_X_MIN}" y="-2" width="1000" height="437" fill="#1a252f"/>` +
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${MAP_VIEWBOX}" width="${MAP_VIEW_W}" height="${MAP_VIEW_H}">` + svgPatternDefs() +
+    `<rect x="${MAP_VIEW_X}" y="${MAP_VIEW_Y}" width="${MAP_VIEW_W}" height="${MAP_VIEW_H}" fill="#1a252f"/>` +
     paths + anchors + `</svg>`;
 }
 // ---- 結果画像用QRコード（外部ライブラリなし・クライアント内生成） ----
@@ -4081,29 +4431,32 @@ function resultCanvasKey() {
   ].join('|');
 }
 function renderResultImagePreview() {
-  // 結果画面は画面いっぱい表示に変更したため、保存画像のプレビュー表示は
-  // しない（保存画像の生成自体は saveResultImage が行う）。
-  return;
+  // スマホ版: 結果保存画像そのものを結果画面に表示する。
+  // 保存ボタンも同じcanvasを保存するので、画面と保存画像は一致する。
   renderResultCanvas(canvas => {
-    if (!canvas) return; // 描画できない環境では従来の表表示のまま
+    const fallback = () => {
+      // 描画できない環境ではタイルには戻さず、見出し・理由・注記だけ出す
+      $('result-image').classList.add('hidden');
+      ['result-title','result-reason','result-score-note'].forEach(id => $(id).classList.remove('hidden'));
+    };
+    if (!canvas) { fallback(); return; }
     try {
       const img = $('result-image');
       img.src = canvas.toDataURL('image/png');
       img.classList.remove('hidden');
-      // 保存画像と同じ見た目にするため、重複する見出し・表・注記は隠す
-      // （要素自体はフォールバック・読み上げ用に残す）。
-      $('result-title').classList.add('hidden');
-      $('result-reason').classList.add('hidden');
-      $('result-table').classList.add('hidden');
-      $('result-score-note').classList.add('hidden');
-    } catch (e) { /* 失敗時は従来表示のまま */ }
+      ['result-title','result-reason','result-table','result-score-note']
+        .forEach(id => $(id).classList.add('hidden'));
+    } catch (e) { fallback(); }
   });
 }
 function renderResultCanvas(done) {
   if (!G || !G.finished) { done(null); return; }
   const key = resultCanvasKey();
   if (resultCanvasCache && resultCanvasCacheKey === key) { done(resultCanvasCache); return; }
-  const W = 1600, H = 1460 + Math.max(0, G.players.length - 4) * 56 - (G.mode === 'beginner' ? 28 : 0); // 陣営バー2段（初心者は1行）＋10人分が収まる高さ
+  // スマホ用マップは縦長（730×1140）。結果画面でも他画面と
+  // 同じ大きさで見えるよう、保存画像の中で地図を横幅いっぱいに置く。
+  // 結果画面はこの保存画像そのものを表示する。
+  const W = 1600, H = 3098 + Math.max(0, G.players.length - 4) * 56 - (G.mode === 'beginner' ? 28 : 0); // 陣営バー2段（初心者は1行）＋10人分が収まる高さ
   const canvas = document.createElement('canvas');
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext && canvas.getContext('2d');
@@ -4140,9 +4493,11 @@ function renderResultCanvas(done) {
   ctx.fillText(`あなたの正確さ ${accuracy}%（${G.keystrokes}打中ミス${G.errors}） ／ タイピング速度 ${typingSpeed}打/分`, W / 2, 218);
   const img = new Image();
   img.onload = () => {
-    // 地図（1000x437）を横幅いっぱいに描く
-    const mapW = W - 80, mapH = mapW * 437 / 1000;
-    ctx.drawImage(img, 40, 240, mapW, mapH);
+    // スマホ用マップ（730x1140の承認済み大陸配置）を横幅いっぱいに描く
+    const mapW = 1520, mapH = mapW * MAP_VIEW_H / MAP_VIEW_W;
+    ctx.fillStyle = '#1a252f';
+    ctx.fillRect(40, 240, W - 80, mapH);
+    ctx.drawImage(img, (W - mapW) / 2, 240, mapW, mapH);
     // 上段のバー（地政学は陣営バー＝リムランドGPシェア＋★で残りは中立分、
     // 初心者は全員のGP積み上げ棒グラフ1行で陣営バーなし）
     // ＋プレイヤーごとの横棒グラフ。結果画面と同じ考え方で、成績順はモード別
@@ -4342,7 +4697,8 @@ function renderResultCanvas(done) {
       ctx.fillStyle = '#ffffff';
       ctx.fillText('★＝リムランド　⚓＝チョークポイント', 90, y + 6, 1420);
     }
-    drawResultQr(ctx, 40, 240, mapW, mapH);
+    // QRは地図右側の空きスペース下部に置く（地図に重ねない）
+    drawResultQr(ctx, 40, 240, W - 80, mapH);
     resultCanvasCache = canvas;
     resultCanvasCacheKey = key;
     done(canvas);
@@ -4378,6 +4734,8 @@ function initMap() {
     path.setAttribute('d', c.path);
     path.setAttribute('class', 'country');
     path.setAttribute('id', 'map-' + c.id);
+    path.setAttribute('transform', mapTransformFor(c));
+    if (c.id === 'Antarctica') path.style.display = 'none'; // 南極は表示しない
     const title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
     title.textContent = c.name + (CHOKEPOINTS[c.id] ? `（⚓${CHOKEPOINTS[c.id]}）` : '');
     path.appendChild(title);
@@ -4386,8 +4744,10 @@ function initMap() {
     pat.setAttribute('d', c.path);
     pat.setAttribute('class', 'country-pattern');
     pat.setAttribute('id', 'map-' + c.id + '-pat');
+    pat.setAttribute('transform', mapTransformFor(c));
     pat.setAttribute('fill', 'none');
     pat.setAttribute('pointer-events', 'none');
+    if (c.id === 'Antarctica') pat.style.display = 'none';
     svg.appendChild(pat);
     if (MAP_WRAP_IDS.includes(c.id)) {
       const wrap = document.createElementNS('http://www.w3.org/2000/svg', 'path');
@@ -4395,7 +4755,8 @@ function initMap() {
       wrap.setAttribute('class', 'country country-wrap');
       wrap.setAttribute('id', 'map-' + c.id + '-wrap');
       wrap.dataset.countryId = c.id;
-      wrap.setAttribute('transform', 'translate(1000 0)');
+      wrap.setAttribute('transform', mapTransformFor(c));
+      wrap.style.display = 'none'; // 正位置は本体パス側で描画済み
       svg.appendChild(wrap);
       const wrapPat = document.createElementNS('http://www.w3.org/2000/svg', 'path');
       wrapPat.setAttribute('d', c.path);
@@ -4403,7 +4764,8 @@ function initMap() {
       wrapPat.setAttribute('id', 'map-' + c.id + '-wrap-pat');
       wrapPat.setAttribute('fill', 'none');
       wrapPat.setAttribute('pointer-events', 'none');
-      wrapPat.setAttribute('transform', 'translate(1000 0)');
+      wrapPat.setAttribute('transform', mapTransformFor(c));
+      wrapPat.style.display = 'none';
       svg.appendChild(wrapPat);
     }
   });
@@ -4411,7 +4773,8 @@ function initMap() {
   COUNTRY_DATA.forEach(c => {
     if (KEY_RIMLAND.includes(c.id)) {
       const star = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-      star.setAttribute('x', mapDisplayX(c)); star.setAttribute('y', c.y + 4);
+      const [starX, starY] = mapCountryPoint(c);
+      star.setAttribute('x', starX); star.setAttribute('y', starY + 4);
       star.setAttribute('class', 'key-star-label');
       star.setAttribute('id', 'key-star-' + c.id);
       star.textContent = '★';
@@ -4419,7 +4782,8 @@ function initMap() {
     }
     if (!CHOKEPOINTS[c.id]) return;
     const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-    t.setAttribute('x', mapDisplayX(c) + 10); t.setAttribute('y', c.y + 4);
+    const [anchorX, anchorY] = mapCountryPoint(c);
+    t.setAttribute('x', anchorX + 11); t.setAttribute('y', anchorY + 4);
     t.setAttribute('class', 'choke-label');
     t.setAttribute('id', 'choke-' + c.id);
     t.textContent = '⚓';
@@ -4489,13 +4853,8 @@ function renderAttackArrows() {
     const target = byId[targetId];
     const from = nearestOwnedCountry(player, target);
     if (!from) return;
-    const tx = mapDisplayX(target), ty = target.y;
-    // 始点は対象に最も近い表示位置を選ぶ（キューバ・パナマの継ぎ目対策）
-    let fx = mapDisplayX(from);
-    [fx - 1000, fx, fx + 1000].forEach(x => {
-      if (Math.abs(tx - x) < Math.abs(tx - fx)) fx = x;
-    });
-    const fy = from.y;
+    const [tx, ty] = mapCountryPoint(target);
+    const [fx, fy] = mapCountryPoint(from);
     const dx = tx - fx, dy = ty - fy;
     const dist = Math.hypot(dx, dy);
     if (dist < 4) return;
@@ -4561,6 +4920,7 @@ function renderMap() {
   const attacking = {}; // countryId -> player（攻撃中の全員分）
   currentAttacks().forEach(a => { if (!a.mine) attacking[a.targetId] = a.player; });
   COUNTRY_DATA.forEach(c => {
+    if (c.id === 'Antarctica') return; // 南極は表示しない
     const ownerId = G.owner[c.id];
     const isMyTarget = !!(G.target && G.target.countryId === c.id);
     const ownerPlayer = (ownerId === null || ownerId === undefined) ? null : playerById(G, ownerId);
@@ -4598,8 +4958,10 @@ function renderMapTargetLabels() {
     const c = byId[G.target.countryId];
     const label = G.target.defense ? `防衛中：${c.name}` : `攻撃中：${c.name}`;
     const w = label.length * 16 + 20, h = 26;
-    const x = Math.max(MAP_X_MIN + 4, Math.min(MAP_X_MAX - w - 4, mapDisplayX(c) - w / 2));
-    const y = c.y - 44 >= 4 ? c.y - 44 : Math.min(433 - h - 4, c.y + 18);
+    const [cpx, cpy] = mapCountryPoint(c);
+    const x = Math.max(MAP_VIEW_X + 4, Math.min(MAP_VIEW_X + MAP_VIEW_W - w - 4, cpx - w / 2));
+    const y = cpy - 44 >= MAP_VIEW_Y + 4 ? cpy - 44
+      : Math.min(MAP_VIEW_Y + MAP_VIEW_H - h - 4, cpy + 18);
     const g = document.createElementNS(NS, 'g');
     g.setAttribute('id', 'my-target-label');
     g.dataset.countryId = c.id;
@@ -4623,12 +4985,13 @@ function renderMapTargetLabels() {
     G.candidates.forEach(cand => {
       const c = byId[cand.countryId];
       if (!c) return;
-      const cy = Math.max(14, c.y - 16);
+      const [cpx, cpy] = mapCountryPoint(c);
+      const cy = Math.max(MAP_VIEW_Y + 14, cpy - 16);
       const circle = document.createElementNS(NS, 'circle');
-      circle.setAttribute('cx', mapDisplayX(c)); circle.setAttribute('cy', cy); circle.setAttribute('r', '10');
+      circle.setAttribute('cx', cpx); circle.setAttribute('cy', cy); circle.setAttribute('r', '10');
       circle.setAttribute('class', 'candidate-map-badge');
       const text = document.createElementNS(NS, 'text');
-      text.setAttribute('x', mapDisplayX(c)); text.setAttribute('y', cy + 4);
+      text.setAttribute('x', cpx); text.setAttribute('y', cy + 4);
       text.setAttribute('class', 'candidate-map-digit');
       text.textContent = cand.digit;
       g.appendChild(circle); g.appendChild(text);
@@ -5079,8 +5442,8 @@ function tutRenderRimlandArrows(svg, show) {
   [['land', 'Russia', 'Turkey'], ['sea', 'Japan', 'Philippines']].forEach(([faction, fromId, toId]) => {
     const from = byId[fromId], to = byId[toId];
     if (!from || !to) return;
-    const fx = mapDisplayX(from), fy = from.y;
-    const tx = mapDisplayX(to), ty = to.y;
+    const [fx, fy] = mapCountryPoint(from);
+    const [tx, ty] = mapCountryPoint(to);
     const dx = tx - fx, dy = ty - fy;
     const dist = Math.hypot(dx, dy);
     if (dist < 4) return;
@@ -5161,16 +5524,9 @@ function tutRenderRegionGlow(svg, kind) {
       path.setAttribute('fill', 'none');
       path.setAttribute('class', 'tutorial-region-glow-path');
       path.dataset.countryId = id;
+      path.setAttribute('transform', mapTransformFor(c));
       g.appendChild(path);
-      if (MAP_WRAP_IDS.includes(id)) {
-        const wrapPath = document.createElementNS(NS, 'path');
-        wrapPath.setAttribute('d', tutGlowPathData(byId[id].path));
-        wrapPath.setAttribute('fill', 'none');
-        wrapPath.setAttribute('class', 'tutorial-region-glow-path');
-        wrapPath.dataset.countryId = id;
-        wrapPath.setAttribute('transform', 'translate(1000 0)');
-        g.appendChild(wrapPath);
-      }
+      // キューバ・パナマは本体パスが正位置に描かれるため複製は不要
     });
     wrap.appendChild(g);
   });
@@ -5180,10 +5536,9 @@ function tutRenderRegionGlow(svg, kind) {
   else svg.appendChild(wrap);
 }
 // GP定義カード「GP＝地政学視点の国力」: GPが出るコマ（初心者モード
-// コマ1・コマ4、地政学モード（経験者用）コマ5・コマ6）だけ、大西洋上
-// （南米とアフリカ／ヨーロッパの間の海。地図座標 x155〜359、y76〜116）
-// に強調表示する。太平洋版イメージより文字・カードとも少し小さくし、
-// さらに1行分下げた（2026-12-27ユーザー指示）。
+// コマ1・コマ4、地政学モード（経験者用）コマ5・コマ6）だけ、スマホ用
+// マップ左側の空き海域（地図座標 x4〜304、y430〜494）に強調表示する。
+// 対戦UI（入力欄・プレイヤー情報）の重なりを避ける位置。
 function tutRenderGpCard(svg, show) {
   const old = document.getElementById('tutorial-gp-card');
   if (old) old.remove();
@@ -5192,12 +5547,13 @@ function tutRenderGpCard(svg, show) {
   const g = document.createElementNS(NS, 'g');
   g.setAttribute('id', 'tutorial-gp-card');
   const rect = document.createElementNS(NS, 'rect');
-  rect.setAttribute('x', 155); rect.setAttribute('y', 76);
-  rect.setAttribute('width', 204); rect.setAttribute('height', 40);
+  rect.setAttribute('x', 4); rect.setAttribute('y', 430);
+  rect.setAttribute('width', 300); rect.setAttribute('height', 64);
   rect.setAttribute('rx', 10);
   g.appendChild(rect);
   const text = document.createElementNS(NS, 'text');
-  text.setAttribute('x', 257); text.setAttribute('y', 102);
+  text.setAttribute('x', 154); text.setAttribute('y', 472);
+  text.setAttribute('style', 'font-size:24px');
   text.textContent = 'GP＝地政学視点の国力';
   g.appendChild(text);
   svg.appendChild(g);
@@ -6079,8 +6435,10 @@ function buildLobbyMap() {
     const path = document.createElementNS(NS, 'path');
     path.setAttribute('d', c.path);
     path.setAttribute('id', 'lobby-map-' + c.id);
+    path.setAttribute('transform', mapTransformFor(c));
     path.setAttribute('class', 'lobby-country' + (faction ? ' lobby-start-country' : ''));
     path.setAttribute('fill', faction ? TITLE_FACTION_FILL[faction] : (KEY_RIMLAND.includes(c.id) ? NEUTRAL_KEY_FILL : '#5d6d7e'));
+    if (c.id === 'Antarctica') path.style.display = 'none'; // 南極は表示しない
     if (faction) {
       const title = document.createElementNS(NS, 'title');
       title.textContent = c.name + 'から開始';
@@ -6098,7 +6456,8 @@ function buildLobbyMap() {
     path.setAttribute('id', 'lobby-map-' + id + '-wrap');
     path.setAttribute('class', 'lobby-country');
     path.setAttribute('fill', KEY_RIMLAND.includes(id) ? NEUTRAL_KEY_FILL : '#5d6d7e');
-    path.setAttribute('transform', 'translate(1000 0)');
+    path.setAttribute('transform', mapTransformFor(c));
+    path.style.display = 'none'; // 正位置は本体パス側で描画済み
     svg.appendChild(path);
   });
   // 小さい国でも選べるよう、開始国の周囲に大きめの透明な当たり判定を置く
@@ -6106,7 +6465,8 @@ function buildLobbyMap() {
     START_COUNTRIES[faction].forEach(id => {
       const c = byId[id];
       const hit = document.createElementNS(NS, 'circle');
-      hit.setAttribute('cx', c.x); hit.setAttribute('cy', c.y);
+      const [hx, hy] = mapCountryPoint(c);
+      hit.setAttribute('cx', hx); hit.setAttribute('cy', hy);
       hit.setAttribute('r', 22);
       hit.setAttribute('class', 'lobby-hit');
       hit.setAttribute('id', 'lobby-hit-' + id);
@@ -6118,7 +6478,7 @@ function buildLobbyMap() {
   ['sea', 'land'].forEach(faction => {
     START_COUNTRIES[faction].forEach(id => {
       const c = byId[id];
-      const pos = TITLE_START_LABEL_POS[id] || [c.x, c.y];
+      const pos = TITLE_START_LABEL_POS[id] || mapCountryPoint(c);
       const g = document.createElementNS(NS, 'g');
       g.setAttribute('class', 'lobby-start-label');
       g.setAttribute('id', 'lobby-label-' + id);
@@ -6187,7 +6547,7 @@ function updateLobbyMap() {
       suffixSpan.setAttribute('fill', suffixFill);
       const rect = label.querySelector('rect');
       rect.setAttribute('stroke', owner ? owner.color : TITLE_FACTION_FILL[faction]);
-      const pos = TITLE_START_LABEL_POS[id] || [byId[id].x, byId[id].y];
+      const pos = TITLE_START_LABEL_POS[id] || mapCountryPoint(byId[id]);
       const width = [...(byId[id].name + suffix)]
         .reduce((sum, ch) => sum + (ch === ' ' || ch === '●' ? 10 : 18), 20);
       rect.setAttribute('x', pos[0] - width / 2);
@@ -6603,6 +6963,7 @@ let titleView = 'mode';
 function setTitleView(view, mode) {
   if (mode) setup.mode = mode;
   titleView = view;
+  $('setup-screen').dataset.view = view;
   const modeLabel = setup.mode === 'beginner' ? '初心者モード' : '地政学モード（経験者向け）';
   $('mode-select').classList.toggle('hidden', view !== 'mode');
   $('entrance-groups').classList.toggle('hidden', view !== 'entrance');
@@ -6611,7 +6972,7 @@ function setTitleView(view, mode) {
   $('title-back-bar').classList.toggle('hidden', view === 'mode' || view === 'entrance');
   $('btn-title-setup').classList.toggle('hidden', view === 'mode');
   $('btn-title-back').textContent = '← 入口に戻る';
-  $('title-map-panel').classList.toggle('hidden', view === 'room' || view === 'scheduled');
+  $('title-map-panel').classList.remove('hidden'); // オンライン入口でもマップは同じ大きさで表示する
   $('title-map-message').classList.toggle('hidden', view !== 'cpu');
   $('cpu-setup').classList.toggle('hidden', view !== 'cpu');
   $('online-panel').classList.toggle('hidden', view !== 'room' && view !== 'scheduled');
