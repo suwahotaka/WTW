@@ -1220,6 +1220,130 @@ body.native-kb-open #native-input-area{bottom:var(--native-kb-height,0px)}
   #map-area:has(#tutorial-overlay:not(.hidden)) #control{bottom:110px}
   #game-container.input-native:has(#tutorial-overlay:not(.hidden)) #control{top:138px;bottom:auto}
 }
+
+/* ===== スマホ版 v2026.12.27.23 ロビーチャットをマップ上に流す =====
+   ユーザー採用案。ホットラインは南米の高さ、暗号通信は
+   インドネシアの高さに、背景なし・白文字・薄い影で各3件。
+   入力欄はマップ下に左右2つ残す。 */
+.lobby-chat-overlay{
+  position:absolute;left:12px;z-index:30;max-width:74%;
+  color:#fff;pointer-events:none;
+  text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 6px rgba(0,0,0,.75);
+  font-size:.92rem;line-height:1.5;font-weight:bold;
+}
+.lobby-chat-overlay.hidden{display:none}
+#lobby-chat-overlay-hotline{top:7%}
+#lobby-chat-overlay-team{top:62%}
+.lobby-chat-overlay .lobby-chat-head{
+  color:#fff;font-size:.92rem;margin-bottom:1px;
+}
+.lobby-chat-overlay .lobby-chat-log{
+  height:auto;overflow:visible;padding:0;
+}
+.lobby-chat-overlay .lobby-chat-line{
+  color:#fff;white-space:normal;word-break:break-word;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.lobby-chat-overlay .chat-name,
+.lobby-chat-overlay .chat-name.sea,
+.lobby-chat-overlay .chat-name.land,
+.lobby-chat-overlay .chat-country{color:#fff}
+.lobby-chat-overlay .chat-country{font-size:.92rem}
+.lobby-chat-overlay .lobby-chat-empty{color:rgba(255,255,255,.75);font-size:.82rem;font-weight:normal}
+/* 入力欄だけのペインは詰める */
+#lobby-chat .lobby-chat-pane{padding:5px 8px}
+@media (max-width:640px) and (orientation:portrait){
+  .lobby-chat-overlay{font-size:.88rem;left:10px;max-width:76%}
+  .lobby-chat-overlay .lobby-chat-head{font-size:.88rem}
+  .lobby-chat-overlay .chat-country{font-size:.88rem}
+}
+
+/* ===== スマホ版 v2026.12.27.24 スマホKB方式は選択カード・母国防衛を最上段に =====
+   ユーザー指示「選択カード、母国防衛を最上段にもってきて
+   ください」「バーの位置は変えないで」「選択カード、母国
+   防衛ボタン、の背景は半透明」「母国防衛は、小さくして
+   左はじ」「実装して」（確認済みイメージ
+   smartphone-samples/08-play-native-kb-top-mock.png）。
+   スマホKB方式の対戦画面（縦持ち）だけ、選択カード3枚を
+   マップ最上段に横並び、母国防衛はその下の左端に小さく
+   置く。どちらも背景は半透明でマップが透ける。お題
+   （メッセージボックス）は母国防衛の右に置き、スマホの
+   キーボード表示中（画面下半分が隠れる）でも選択カード・
+   母国防衛・お題・入力欄（キーボード直上に固定）がすべて
+   見える。陣営バー／GP積み上げバーの位置は変えない
+   （スマホKB方式では従来どおり下から110px）。
+   専用フリック方式の配置は変えない（母国防衛は従来どおり
+   選択カード3枚の上に横幅いっぱい）。チュートリアル中は
+   文字の帯と重なるため従来配置のまま。マップの大きさは
+   固定のまま。 */
+@media (max-width:640px) and (orientation:portrait){
+  /* 選択カード3枚: マップ最上段に横並び、背景は半透明 */
+  #game-container.input-native:not(:has(#tutorial-overlay:not(.hidden))) #candidates{
+    left:6px;right:6px;top:6px;bottom:auto;width:auto;
+    flex-direction:row;gap:6px;z-index:55;
+  }
+  #game-container.input-native:not(:has(#tutorial-overlay:not(.hidden))) .candidate-card{
+    background:rgba(10,18,26,.55);
+  }
+  #game-container.input-native:not(:has(#tutorial-overlay:not(.hidden))) #candidates .hint{
+    background:rgba(10,18,26,.55);
+    display:flex;align-items:center;justify-content:center;
+    min-height:48px;padding:5px 8px;font-size:.85rem;line-height:1.3;
+  }
+  /* 母国防衛: 選択カードの下、左端に小さく、背景は半透明。
+     母国が攻撃されている間だけ赤く点滅（従来どおり） */
+  #game-container.input-native:not(:has(#tutorial-overlay:not(.hidden))) #btn-defense-common{
+    left:6px;right:auto;top:66px;bottom:auto;
+    width:104px;height:32px;padding:0;
+    border-radius:999px;font-size:.88rem;
+    background:rgba(10,18,26,.55);z-index:56;
+  }
+  #game-container.input-native:not(:has(#tutorial-overlay:not(.hidden))) #btn-defense-common.alert{
+    background:#c0392b;border:2px solid #e74c3c;color:#fff;
+    animation:blink .5s infinite alternate;
+  }
+  /* お題: 母国防衛の右（キーボードに隠れない上部）。
+     幅が狭いので、お題文は折り返し可、打った文字は
+     右側に固定幅で置き、文字が切れないようにする */
+  #game-container.input-native:not(:has(#tutorial-overlay:not(.hidden))) #control{
+    left:116px;right:6px;top:66px;bottom:auto;
+    width:auto;height:82px;z-index:54;text-align:left;
+  }
+  #game-container.input-native:not(:has(#tutorial-overlay:not(.hidden))) .input-row{
+    justify-content:flex-start;gap:6px;
+  }
+  #game-container.input-native:not(:has(#tutorial-overlay:not(.hidden))) .prompt-col{
+    flex:1 1 auto;min-width:0;
+  }
+  #game-container.input-native:not(:has(#tutorial-overlay:not(.hidden))) #target-jp{
+    font-size:1rem;line-height:1.15;
+    white-space:normal;overflow:visible;text-overflow:clip;
+  }
+  #game-container.input-native:not(:has(#tutorial-overlay:not(.hidden))) #target-hint{
+    font-size:.85rem;letter-spacing:1px;
+  }
+  #game-container.input-native:not(:has(#tutorial-overlay:not(.hidden))) #typed{
+    flex:0 1 88px;min-width:64px;font-size:1.05rem;
+  }
+  /* 各国カードはお題の下へ逃がす。陣営バーの位置は変えない */
+  #game-container.input-native:not(:has(#tutorial-overlay:not(.hidden))) .players-land,
+  #game-container.input-native:not(:has(#tutorial-overlay:not(.hidden))) .players-sea{
+    top:153px;
+  }
+  /* 警告・観戦表示は各国カードと重ならない位置へ */
+  #game-container.input-native:not(:has(#tutorial-overlay:not(.hidden))) #warning,
+  #game-container.input-native:not(:has(#tutorial-overlay:not(.hidden))) #spectate{
+    top:332px;
+  }
+}
+/* キーボード表示中は入力欄をキーボードのすぐ上へ。
+   v2026.12.27.22 の bottom:0（#game-container.input-native
+   #native-input-area）の方が詳細度が高く、従来の
+   body.native-kb-open の指定が効いていなかったため、
+   詳細度を上げて上書きする（入力欄がキーボードに隠れない） */
+body.native-kb-open #game-container.input-native #native-input-area{
+  bottom:var(--native-kb-height,0px);
+}
 </style>
 </head>
 <body>
@@ -1464,11 +1588,18 @@ body.native-kb-open #native-input-area{bottom:var(--native-kb-height,0px)}
     <div id="lobby-map-panel">
       <svg id="lobby-map" viewBox="0 0 730 1140" preserveAspectRatio="xMidYMid meet" role="group" aria-label="開始国を選ぶ世界地図"></svg>
       <div id="lobby-map-message">開始国を地図で選んでください</div>
+      <div class="lobby-chat-overlay hidden" id="lobby-chat-overlay-hotline">
+        <div class="lobby-chat-head">ホットライン</div>
+        <div class="lobby-chat-log" id="lobby-chat-log-hotline" aria-live="polite"></div>
+      </div>
+      <div class="lobby-chat-overlay hidden" id="lobby-chat-overlay-team">
+        <div class="lobby-chat-head">暗号通信</div>
+        <div class="lobby-chat-log" id="lobby-chat-log-team" aria-live="polite"></div>
+      </div>
     </div>
     <div id="lobby-chat" class="hidden">
       <section class="lobby-chat-pane" id="lobby-chat-hotline">
         <div class="lobby-chat-head">ホットライン（全体用）</div>
-        <div class="lobby-chat-log" id="lobby-chat-log-hotline" aria-live="polite"></div>
         <div class="lobby-chat-input-row">
           <input id="lobby-chat-input-hotline" class="text-input lobby-chat-input" maxlength="100" placeholder="全体へ送信（100文字まで）" aria-label="ホットラインのメッセージ">
           <button id="btn-lobby-chat-send-hotline" class="small-btn btn-lobby-chat-send" type="button">送信</button>
@@ -1476,7 +1607,6 @@ body.native-kb-open #native-input-area{bottom:var(--native-kb-height,0px)}
       </section>
       <section class="lobby-chat-pane" id="lobby-chat-team">
         <div class="lobby-chat-head">暗号通信（自陣専用）</div>
-        <div class="lobby-chat-log" id="lobby-chat-log-team" aria-live="polite"></div>
         <div class="lobby-chat-input-row">
           <input id="lobby-chat-input-team" class="text-input lobby-chat-input" maxlength="100" placeholder="味方へ送信（100文字まで）" aria-label="暗号通信のメッセージ">
           <button id="btn-lobby-chat-send-team" class="small-btn btn-lobby-chat-send" type="button">送信</button>
@@ -2776,7 +2906,7 @@ function romajiIsComplete(typed, keys) {
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'スマホ版 v2026.12.27.22';
+const APP_VERSION = 'スマホ版 v2026.12.27.24';
 // スマホ用マップ（2026-12-27ユーザー承認の試作8配置）:
 // 一番上に南アメリカ、右中段に北アメリカ、中央にユーラシア
 // （世界島を他の大陸が囲む構造）、一番下にオーストラリア。
@@ -7608,13 +7738,13 @@ function renderLobbyChatLog(channel) {
       : 'ホットライン: 両陣営の全員に届きます'}</div>`;
     return;
   }
-  log.innerHTML = lines.map(m => {
+  // マップ上に流す表示は最新3件だけ（古い行から消える）
+  log.innerHTML = lines.slice(-3).map(m => {
     const country = byId[m.startCountry] ? byId[m.startCountry].name : '';
     return `<div class="lobby-chat-line"><span class="chat-name ${m.faction === 'land' ? 'land' : 'sea'}">${escHtml(m.name)}</span>`
       + (country ? `<span class="chat-country">（${escHtml(country)}）</span>` : '')
-      + `: ${escHtml(m.text)}</div>`;
+      + ` ${escHtml(m.text)}</div>`;
   }).join('');
-  log.scrollTop = log.scrollHeight;
 }
 function renderLobbyChat() {
   const box = $('lobby-chat');
@@ -7626,7 +7756,12 @@ function renderLobbyChat() {
     renderLobbyChatLog('team');
   }
   if (my) online.chatFaction = my.faction;
-  box.classList.toggle('hidden', !lobbyChatSupported());
+  const supported = lobbyChatSupported();
+  box.classList.toggle('hidden', !supported);
+  ['hotline', 'team'].forEach(channel => {
+    const overlay = $('lobby-chat-overlay-' + channel);
+    if (overlay) overlay.classList.toggle('hidden', !supported);
+  });
   // 初回表示時に空メッセージを出す（描画済みならスクロール位置を保つため触らない）
   ['hotline', 'team'].forEach(channel => {
     const log = $('lobby-chat-log-' + channel);
