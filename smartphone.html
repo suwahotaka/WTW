@@ -968,6 +968,21 @@ h1{font-size:2.4rem;margin:6px 0 2px}
   #map-area:has(#candidates .candidate-card) #tutorial-overlay{bottom:180px}
 }
 
+/* ===== スマホ版 v2026.12.27.11 陣営カードを最上段に配置 =====
+   CPU準備画面でランドパワー／シーパワーカードと
+   「開始国を地図で選んでください」がマップ下部で重なって
+   いたため、陣営カードをマップ最上段の左右に置く。
+   マップの大きさは固定のまま。タイトル／入口でも同じ
+   マップパネルを使うため同様に最上段になる。ロビーには
+   陣営カードがない。メッセージは下部中央のまま幅を広げ、
+   1行で表示する。 */
+@media (max-width:640px) and (orientation:portrait){
+  .faction-sign{top:6px;bottom:auto;width:35%}
+  .faction-sign.land{left:6px}
+  .faction-sign.sea{right:6px}
+  #title-map-message{max-width:64%;white-space:nowrap}
+}
+
 </style>
 </head>
 <body>
@@ -2496,7 +2511,7 @@ function romajiIsComplete(typed, keys) {
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'スマホ版 v2026.12.27.9';
+const APP_VERSION = 'スマホ版 v2026.12.27.11';
 // スマホ用マップ（2026-12-27ユーザー承認の試作8配置）:
 // 一番上に南アメリカ、右中段に北アメリカ、中央にユーラシア
 // （世界島を他の大陸が囲む構造）、一番下にオーストラリア。
@@ -5178,7 +5193,7 @@ function renderPlayers() {
       return { faction: p.faction, html:
         `<div class="player-card oneline${mine ? ' mine' : ''}${p.alive ? '' : ' dead'}">` +
         `<span class="dot${patternClassFor(p)}" style="background-color:${p.color}"></span>` +
-        `<b>${escHtml(displayName(p))}</b>${p.isCpu ? '<span class="cpu-mark">CPU</span>' : ''}` +
+        `<b>${escHtml(displayName(p))}</b>` +
         `${p.alive ? '' : '<span>（脱落）</span>'}` +
         `<span class="player-gp">GP${gp}</span></div>` };
     });
@@ -5210,7 +5225,7 @@ function renderPlayers() {
     return { faction: p.faction, html:
       `<div class="player-card${p.alive ? '' : ' dead'}">` +
       `<div class="player-name-row"><span class="dot${patternClassFor(p)}" style="background-color:${p.color}"></span>` +
-      `<b>${escHtml(displayName(p))}</b>${p.isCpu ? '<span class="cpu-mark">CPU</span>' : ''}${p.alive ? '' : '<span>（脱落）</span>'}</div>` +
+      `<b>${escHtml(displayName(p))}</b>${p.alive ? '' : '<span>（脱落）</span>'}</div>` +
       `<div class="player-gp-row"><div class="gp-stack" style="width:${stackWidth}%">${stack}</div>` +
       `<span class="player-gp">GP${gp}<span class="player-dgp">${deltaGpText(playerDeltaGp(G, p))}</span></span></div></div>` };
   });
