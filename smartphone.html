@@ -983,6 +983,25 @@ h1{font-size:2.4rem;margin:6px 0 2px}
   #title-map-message{max-width:64%;white-space:nowrap}
 }
 
+/* ===== スマホ版 v2026.12.27.12 フリック配置をGboardにそろえる =====
+   普通のフリック入力（Gboard）と同じ5列配置にする。
+   かなキーは2〜4列目、濁点・半濁点・小書き変換キーは
+   最下段の左から2番目（あキーの下）、⌫は右上、
+   母国防衛は右下（Gboardの改行キーの位置）。
+   Gboardの機能キー位置（↩・◀▶・記号・あa1・空白）は
+   ゲームでは使わないため、薄い無効キーとして置く。
+   長音ーは最下段4番目（Gboardの句読点キーの位置）。 */
+#flick-grid{grid-template-columns:repeat(5,1fr)}
+.flick-key.noop{opacity:.4;cursor:default}
+.flick-key.noop:active{background:rgba(255,255,255,.06)}
+.flick-key.convert{font-size:1.35rem}
+#btn-flick-defense{font-size:.92rem}
+@media (max-width:640px){
+  .flick-key.fn{font-size:.88rem}
+  .flick-key.convert{font-size:1.3rem}
+  #btn-flick-defense{font-size:.85rem}
+}
+
 </style>
 </head>
 <body>
@@ -2511,7 +2530,7 @@ function romajiIsComplete(typed, keys) {
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'スマホ版 v2026.12.27.11';
+const APP_VERSION = 'スマホ版 v2026.12.27.12';
 // スマホ用マップ（2026-12-27ユーザー承認の試作8配置）:
 // 一番上に南アメリカ、右中段に北アメリカ、中央にユーラシア
 // （世界島を他の大陸が囲む構造）、一番下にオーストラリア。
@@ -2623,20 +2642,28 @@ function romajiToKana(key) {
 function kanaForPhase(phase) { return phase ? romajiToKana(phase.keys[0]) : ''; }
 function tutIsActive() { try { return !!TUT.active; } catch (e) { return false; } }
 // フリックキー定義: center=タップ、left/up/right/down=フリック方向
+// 配置は普通のフリック入力（Gboard）にそろえた5列×4段。
+// かなキーは2〜4列目、変換キー（濁点・半濁点・小書き）は
+// 最下段の左から2番目、⌫は右上、母国防衛は右下。
+// Gboardの機能キー位置は無効キー（noop）として置く。
 const FLICK_KEYS = [
+  { fn:'noop', label:'↩' },
   { center:'あ', left:'い', up:'う', right:'え', down:'お' },
   { center:'か', left:'き', up:'く', right:'け', down:'こ' },
   { center:'さ', left:'し', up:'す', right:'せ', down:'そ' },
   { fn:'backspace', label:'⌫' },
+  { fn:'noop', label:'◀' },
   { center:'た', left:'ち', up:'つ', right:'て', down:'と' },
   { center:'な', left:'に', up:'ぬ', right:'ね', down:'の' },
   { center:'は', left:'ひ', up:'ふ', right:'へ', down:'ほ' },
-  { fn:'dakuten', label:'゛濁点' },
+  { fn:'noop', label:'▶' },
+  { fn:'noop', label:'記号' },
   { center:'ま', left:'み', up:'む', right:'め', down:'も' },
   { center:'や', left:'', up:'ゆ', right:'', down:'よ' },
   { center:'ら', left:'り', up:'る', right:'れ', down:'ろ' },
-  { fn:'handakuten', label:'゜半濁点' },
-  { fn:'small', label:'小' },
+  { fn:'noop', label:'␣' },
+  { fn:'noop', label:'あa1' },
+  { fn:'convert', label:'゛゜', labelSub:'大⇔小' },
   { center:'わ', left:'を', up:'ん', right:'ー', down:'' },
   { fn:'long', label:'ー' },
   { fn:'defense', label:'母国防衛' },
@@ -2665,7 +2692,7 @@ function flickExpected() {
   const steps = flickStepsFor(kana[pos]);
   return { kana, pos, ch: kana[pos], steps, pending: G.flickPending || '' };
 }
-// token: かな1文字 / 'dakuten' / 'handakuten' / 'small' / 'backspace' / 'defense'
+// token: かな1文字 / 'convert'（濁点・半濁点・小書き） / 'backspace' / 'defense'
 // 戻り値: 'ok'（1文字確定）/ 'pending'（変換待ち）/ 'error' / 'back' / 'defense' / 'ignore'
 function flickJudge(token) {
   const exp = flickExpected();
@@ -2677,11 +2704,9 @@ function flickJudge(token) {
   }
   G.keystrokes++;
   if (exp.pending) {
-    // 変換キーは濁点・半濁点のどちらでも受け付ける（記号が小さく
-    // 見分けにくいため）。下地のかなをもう一度打っても変換する。
-    const modKeys = ['dakuten', 'handakuten'];
-    if (token === exp.steps[1] || token === exp.steps[0] ||
-        (modKeys.includes(exp.steps[1]) && modKeys.includes(token))) {
+    // 変換キーはGboardと同じく濁点・半濁点・小書きを1キーで兼ねる。
+    // 下地のかなをもう一度打っても変換する。
+    if (token === 'convert' || token === exp.steps[1] || token === exp.steps[0]) {
       G.flickPending = '';
       G.typed += exp.ch;
       sfx.key();
@@ -2716,11 +2741,13 @@ function buildFlickKeyboard() {
   FLICK_KEYS.forEach(def => {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'flick-key' + (def.fn ? ' fn' : '');
+    btn.className = 'flick-key' + (def.fn ? ' fn' : '') +
+      (def.fn === 'noop' ? ' noop' : '') + (def.fn === 'convert' ? ' convert' : '');
+    if (def.fn === 'noop') btn.disabled = true;
     if (def.fn === 'defense') btn.id = 'btn-flick-defense';
     btn.dataset.center = def.center || '';
     btn.dataset.fn = def.fn || '';
-    const sub = def.center ? [def.left, def.up, def.right, def.down].filter(Boolean).join(' ') : '';
+    const sub = def.labelSub || (def.center ? [def.left, def.up, def.right, def.down].filter(Boolean).join(' ') : '');
     btn.innerHTML = (def.label || def.center) +
       (sub ? `<span class="flick-sub">${sub}</span>` : '');
     let startX = 0, startY = 0, pointerId = null;
@@ -2772,7 +2799,7 @@ function renderFlickKeyboard() {
   document.querySelectorAll('.flick-key').forEach(el => {
     let on = false;
     if (nextToken) {
-      if (['dakuten','handakuten','small'].includes(nextToken)) on = el.dataset.fn === nextToken;
+      if (['dakuten','handakuten','small'].includes(nextToken)) on = el.dataset.fn === 'convert';
       else {
         const def = FLICK_KEYS.find(d => d.center &&
           [d.center, d.left, d.up, d.right, d.down].includes(nextToken));
