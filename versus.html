@@ -183,8 +183,25 @@ h1{font-size:2.4rem;margin:6px 0 2px}
 #setup-screen{overflow:hidden;justify-content:flex-start;padding:8px 12px 10px;gap:6px}
 #setup-screen h1{font-size:clamp(1.7rem,5.2vw,3rem);margin:0;line-height:1.15;text-align:center}
 #setup-screen .subtitle{font-size:clamp(.82rem,1.8vw,1rem);margin:0;line-height:1.3}
-#entrance-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;width:100%;max-width:980px;flex:none}
-#seg-playtype{display:contents}
+#entrance-groups{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:980px;flex:none}
+.entrance-group{border:2px solid rgba(255,255,255,.35);background:rgba(0,0,0,.28);border-radius:14px;padding:10px 12px 12px;text-align:center}
+.entrance-group.beginner{border-color:#27ae60}
+.entrance-group.geopolitics{border-color:#e67e22}
+.entrance-group h2{margin:0;font-size:clamp(1.15rem,3vw,1.7rem);line-height:1.2}
+.entrance-group .group-sub{color:#bdc3c7;font-size:clamp(.72rem,1.6vw,.9rem);margin:2px 0 8px;line-height:1.35}
+.entrance-btns{display:flex;flex-direction:column;gap:7px}
+.entrance-btns button{border:1.5px solid rgba(255,255,255,.45);background:rgba(255,255,255,.07);color:#fff;border-radius:10px;cursor:pointer;padding:9px 8px;text-align:center;font-family:inherit}
+.entrance-btns button:hover{background:rgba(255,255,255,.16)}
+.entrance-btns .btn-main{display:block;font-size:clamp(1rem,2.4vw,1.3rem);font-weight:bold;line-height:1.2}
+.entrance-btns .btn-sub{display:block;color:#bdc3c7;font-size:clamp(.68rem,1.5vw,.84rem);margin-top:1px}
+.entrance-online-label{color:#bdc3c7;font-size:.85rem;font-weight:bold;margin-top:2px}
+.entrance-online-sub{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.entrance-btns button.scheduled{border-color:#f39c12;background:rgba(243,156,18,.16)}
+.entrance-btns button.scheduled .btn-sub{color:#f9e79f;font-weight:bold}
+#title-back-bar{display:flex;align-items:center;gap:10px;width:100%;max-width:980px;flex:none}
+#title-back-bar .spacer{flex:1}
+#title-view-label{font-size:clamp(1rem,2.6vw,1.35rem);font-weight:bold}
+#btn-title-back{padding:7px 16px;font-size:.95rem}
 #setup-screen .entrance{position:relative;border:2px solid rgba(255,255,255,.35);background:rgba(0,0,0,.28);color:#fff;border-radius:12px;cursor:pointer;padding:12px 8px 8px;text-align:center;font-family:inherit}
 #setup-screen .entrance:hover{background:rgba(255,255,255,.10)}
 .entrance-main{display:block;font-size:clamp(1.05rem,2.8vw,1.7rem);font-weight:bold;line-height:1.2}
@@ -261,7 +278,10 @@ h1{font-size:2.4rem;margin:6px 0 2px}
   #setup-screen{padding:6px 8px 8px;gap:5px}
   #setup-screen h1{margin-top:24px}
   #setup-screen .corner-btns{top:6px;right:8px}
-  #entrance-row{gap:6px}
+  #entrance-groups{gap:6px}
+  .entrance-group{padding:7px 7px 8px}
+  .entrance-btns{gap:5px}
+  .entrance-btns button{padding:6px 4px}
   .faction-sign{width:35%;padding:5px 6px;bottom:6px}
   .faction-sign.land{left:6px}
   .faction-sign.sea{right:6px}
@@ -271,6 +291,9 @@ h1{font-size:2.4rem;margin:6px 0 2px}
 }
 .text-input{padding:7px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.3);color:#fff;font-size:1rem}
 #online-panel{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:8px}
+#online-panel.hidden{display:none}
+#cpu-setup.hidden{display:none}
+#entrance-groups.hidden,#title-map-panel.hidden,#title-back-bar.hidden{display:none}
 #online-status{color:#f9e79f;min-height:1.3em;font-size:.9rem;text-align:center;max-width:640px}
 /* ロビー（案2改「上地図＋左右2陣営」）: 上は地図で国選び、下はランド／シー／部屋設定の3列。スクロールなし1画面 */
 #lobby-screen{overflow:hidden;justify-content:flex-start;align-items:stretch;padding:8px 12px 10px;gap:6px}
@@ -489,29 +512,55 @@ h1{font-size:2.4rem;margin:6px 0 2px}
     </div>
     <h1>タイピング地政学</h1>
     <div class="subtitle">タイピングで世界を塗り替えろ！　<span class="gp-note">GP＝地政学視点の国力</span></div>
-    <div id="entrance-row">
-      <div class="entrance tutorial" id="tutorial-entrance">
-        <span class="sel-mark">&nbsp;</span>
-        <span class="entrance-main">チュートリアル</span>
-        <span class="entrance-sub">初めての人は初心者モードから</span>
-        <div class="tutorial-choices">
-          <button id="btn-tutorial-beginner-edition" type="button">初心者モード</button>
-          <button id="btn-tutorial-intermediate-edition" type="button">地政学モード（経験者用）</button>
+    <div id="entrance-groups">
+      <div class="entrance-group beginner" id="entrance-beginner">
+        <h2>初心者モード</h2>
+        <div class="group-sub">提示された国を打って、自分のGPを一番大きくする</div>
+        <div class="entrance-btns">
+          <button id="btn-tutorial-beginner-edition" type="button">
+            <span class="btn-main">チュートリアル</span>
+            <span class="btn-sub">初めての人はまずここから</span>
+          </button>
+          <button id="btn-cpu-beginner" type="button">
+            <span class="btn-main">CPU対戦</span>
+            <span class="btn-sub">一人ですぐ対戦</span>
+          </button>
+          <button id="btn-online-beginner" type="button">
+            <span class="btn-main">オンライン対戦（部屋対戦）</span>
+            <span class="btn-sub">今ある部屋から最大10人</span>
+          </button>
         </div>
       </div>
-      <div class="seg" id="seg-playtype">
-        <button data-v="cpu" class="entrance cpu sel" type="button">
-          <span class="sel-mark">● 選択中</span>
-          <span class="entrance-main">CPU対戦</span>
-          <span class="entrance-sub">一人ですぐ対戦</span>
-        </button>
-        <button data-v="online" class="entrance online" type="button">
-          <span class="sel-mark">● 選択中</span>
-          <span class="entrance-main">オンライン対戦</span>
-          <span class="entrance-sub">今ある部屋から最大10人</span>
-          <span class="entrance-guide">定期対戦はこちら（15分ごと開始）</span>
-        </button>
+      <div class="entrance-group geopolitics" id="entrance-geopolitics">
+        <h2>地政学モード（経験者向け）</h2>
+        <div class="group-sub">候補3択から選び、リムランドのGPシェアで勝敗が決まる</div>
+        <div class="entrance-btns">
+          <button id="btn-tutorial-intermediate-edition" type="button">
+            <span class="btn-main">チュートリアル</span>
+            <span class="btn-sub">地政学の用語とルールを覚える</span>
+          </button>
+          <button id="btn-cpu-geopolitics" type="button">
+            <span class="btn-main">CPU対戦</span>
+            <span class="btn-sub">一人ですぐ対戦</span>
+          </button>
+          <div class="entrance-online-label">オンライン対戦</div>
+          <div class="entrance-online-sub">
+            <button id="btn-scheduled-entrance" class="scheduled" type="button">
+              <span class="btn-main">定期対戦</span>
+              <span class="btn-sub">15分ごと開始</span>
+            </button>
+            <button id="btn-online-geopolitics" type="button">
+              <span class="btn-main">部屋対戦</span>
+              <span class="btn-sub">今ある部屋から最大10人</span>
+            </button>
+          </div>
+        </div>
       </div>
+    </div>
+    <div id="title-back-bar" class="hidden">
+      <button id="btn-title-back" class="small-btn" type="button">← 入口に戻る</button>
+      <span id="title-view-label"></span>
+      <span class="spacer"></span>
     </div>
     <div id="title-map-panel">
       <svg id="title-map" viewBox="45.5 -2 1000 437" preserveAspectRatio="xMidYMid meet" role="group" aria-label="開始国を選ぶ世界地図"></svg>
@@ -525,10 +574,13 @@ h1{font-size:2.4rem;margin:6px 0 2px}
         <div class="sign-strong">海を渡るのが得意</div>
         <div class="sign-countries">日本・アメリカ・イギリス<br>インド・オーストラリア</div>
       </div>
-      <div id="title-map-message">開始国を地図で選んでください</div>
+      <div id="title-map-message" class="hidden">開始国を地図で選んでください</div>
     </div>
     <div id="online-panel" class="hidden">
-      <div id="scheduled-box">
+      <div class="setup-row" id="online-name-row">
+        <input id="online-name" class="text-input" maxlength="16" placeholder="あなたの名前（16文字まで）">
+      </div>
+      <div id="scheduled-box" class="hidden">
         <span class="scheduled-title">定期試合</span>
         <span id="scheduled-countdown">次回開始を確認中…</span>
         <button id="btn-join-scheduled" class="big-btn" type="button">定期試合に参加</button>
@@ -539,13 +591,12 @@ h1{font-size:2.4rem;margin:6px 0 2px}
         <div id="room-list-head"><span>今ある部屋（参加待ち）</span><span class="spacer"></span><button id="btn-refresh-rooms" class="small-btn" type="button">更新</button></div>
         <div id="room-list"><div id="room-list-empty">部屋一覧を読み込んでいます…</div></div>
       </div>
-      <div class="setup-row">
-        <input id="online-name" class="text-input" maxlength="16" placeholder="あなたの名前（16文字まで）">
+      <div class="setup-row" id="room-create-row">
         <input id="room-name-input" class="text-input" maxlength="24" placeholder="部屋名" title="百人一首の上の句からランダムに入ります。書き換えできます" style="width:170px">
         <input id="room-password-input" class="text-input" maxlength="32" type="password" placeholder="入室パスワード（任意）" style="width:190px">
         <button id="btn-create-room" class="big-btn" type="button">部屋を作る</button>
       </div>
-      <div class="setup-row">
+      <div class="setup-row" id="room-join-row">
         <span>部屋コードで入る:</span>
         <input id="room-code-input" class="text-input" maxlength="6" placeholder="部屋コード" style="width:130px;text-transform:uppercase">
         <span id="join-password-row" class="hidden">
@@ -554,15 +605,11 @@ h1{font-size:2.4rem;margin:6px 0 2px}
         <button id="btn-join-room" class="big-btn sub" type="button">部屋に入る</button>
       </div>
       <div id="online-status"></div>
-      <p class="note">一覧の部屋をクリックすると参加できます。🔒は入室パスワード付きです。開始国はロビーでも変更できます。</p>
+      <p class="note" id="online-room-note">一覧の部屋をクリックすると参加できます。🔒は入室パスワード付きです。開始国はロビーでも変更できます。</p>
     </div>
-    <div id="cpu-setup">
+    <div id="cpu-setup" class="hidden">
       <div id="title-settings">
-        <span class="label">モード</span>
-        <div class="seg" id="seg-mode">
-          <button data-v="beginner" type="button" title="攻める国がランダムに提示され、自分のGP（保有する国のGP合計）を一番大きくした人が1位です">初心者</button>
-          <button data-v="geopolitics" class="sel" type="button" title="候補3択を数字キーで選択し、リムランド20カ国のGPシェアで勝敗が決まります">地政学</button>
-        </div>
+        <span class="label" id="cpu-mode-label">地政学モード</span>
         <span class="label">時間</span>
         <div class="seg" id="seg-time">
           <button data-v="1" type="button" title="試作用">1分</button>
@@ -1905,7 +1952,7 @@ function romajiIsComplete(typed, keys) {
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'v2026.12.27.7';
+const APP_VERSION = 'v2026.12.27.8';
 // 世界地図の表示範囲は全画面共通。左端 x=45.5 は南米北端（コロンビア北岸）、
 // 右端 x=1045.5 は +1000 ずらしたパナマの東端に合わせる。
 const MAP_X_MIN = 45.5;
@@ -2405,7 +2452,6 @@ function segWire(id, key, parse) {
     });
   });
 }
-segWire('seg-mode', 'mode');
 segWire('seg-time', 'durationMin', Number);
 segWire('seg-cpu', 'cpuCount', Number);
 segWire('seg-strength', 'cpuStrength');
@@ -4318,13 +4364,13 @@ function exitTutorial(next) {
   $('timer').textContent = '3:00';
   $('mode-label').textContent = '';
   if (next === 'beginner' || next === 'geopolitics') {
-    setup.mode = next;
-    document.querySelectorAll('#seg-mode button').forEach(b => b.classList.toggle('sel', b.dataset.v === next));
-    setPlayType('cpu');
-  } else if (next === 'online' || next === 'scheduled') {
-    setPlayType('online');
+    setTitleView('cpu', next);
+  } else if (next === 'online') {
+    setTitleView('room', 'geopolitics');
+  } else if (next === 'scheduled') {
+    setTitleView('scheduled', 'geopolitics');
   } else {
-    setPlayType('cpu');
+    setTitleView('entrance');
   }
   $('setup-screen').classList.remove('hidden');
   bgmSetScene('title');
@@ -4461,6 +4507,7 @@ const online = {
   // ロビーチャット: 暗号通信（自陣専用 team）とホットライン（全体用 hotline）。履歴は保存しない
   chatLogs: { team: [], hotline: [] },
   chatFaction: null, lastChatSentAt: 0,
+  pendingRoomMode: null, // 入口で選んだモード（部屋作成直後にホストが初期値として設定）
 };
 const escHtml = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function onlineStatus(msg) { $('online-status').textContent = msg || ''; }
@@ -4562,6 +4609,7 @@ async function joinScheduled() {
 }
 async function createRoom() {
   const name = $('online-name').value.trim() || 'プレイヤー';
+  online.pendingRoomMode = setup.mode;
   // 空欄なら百人一首の名前をランダムに入れて、その名前で作成する
   const roomName = fillRandomRoomNameIfEmpty();
   const password = $('room-password-input').value;
@@ -4735,6 +4783,7 @@ function handleOnlineMessage(msg) {
       if (online.ws) { try { online.ws.close(); } catch (e) {} online.ws = null; }
       $('setup-screen').classList.remove('hidden');
       $('lobby-screen').classList.add('hidden');
+      setTitleView('room', setup.mode);
       $('join-password-row').classList.remove('hidden');
       onlineStatus(msg.code === 'password_required'
         ? 'この部屋は入室パスワードが必要です。パスワードを入れて「部屋に入る」を押してください。'
@@ -4750,8 +4799,8 @@ function handleOnlineMessage(msg) {
       online.code = null; online.state = null;
       $('setup-screen').classList.remove('hidden');
       $('lobby-screen').classList.add('hidden');
+      setTitleView('scheduled', 'geopolitics');
       onlineStatus(msg.message || '参加できませんでした。');
-      if (!$('online-panel').classList.contains('hidden')) startRoomListAutoRefresh();
       return;
     }
     const text = msg.message || ('エラー: ' + msg.code);
@@ -4824,6 +4873,11 @@ function syncOnlineState(state, event) {
     $('spectate').classList.add('hidden');
     bgmSetScene('title');
     if (event.kind === 'rematch_lobby') clearLobbyChat();
+    if (online.pendingRoomMode && state.kind !== 'scheduled' && isOnlineHost()) {
+      const wantMode = online.pendingRoomMode;
+      online.pendingRoomMode = null;
+      if (state.settings.mode !== wantMode) onlineSend({ type: 'set_settings', mode: wantMode });
+    }
     renderLobby();
     if (event.kind === 'rematch_lobby') logMsg('ロビーに戻りました');
     return;
@@ -5651,7 +5705,7 @@ function leaveOnline() {
   $('warning').classList.add('hidden');
   $('spectate').classList.add('hidden');
   $('setup-screen').classList.remove('hidden');
-  if (!$('online-panel').classList.contains('hidden')) startRoomListAutoRefresh();
+  setTitleView('entrance');
   $('btn-rematch').disabled = false;
   $('btn-rematch').textContent = '再戦（同じ設定）';
   $('btn-setup').textContent = '設定に戻る';
@@ -5668,6 +5722,7 @@ $('btn-setup').addEventListener('click', () => {
   if (G && G.online) { leaveOnline(); return; }
   $('result-screen').classList.add('hidden');
   $('setup-screen').classList.remove('hidden');
+  setTitleView('entrance');
   bgmSetScene('title');
 });
 $('btn-bgm').addEventListener('click', bgmToggle);
@@ -5738,21 +5793,47 @@ $('btn-title').addEventListener('click', () => {
   $('spectate').classList.add('hidden');
   $('result-screen').classList.add('hidden');
   $('setup-screen').classList.remove('hidden');
+  setTitleView('entrance');
   bgmSetScene('title');
 });
 
-// ---- オンライン対戦UI配線 ----
-function setPlayType(type) {
-  document.querySelectorAll('#seg-playtype button').forEach(b => b.classList.toggle('sel', b.dataset.v === type));
-  $('online-panel').classList.toggle('hidden', type !== 'online');
-  $('cpu-setup').classList.toggle('hidden', type === 'online');
-  $('header-title').textContent = type === 'online' ? 'タイピング地政学 オンライン対戦' : 'タイピング地政学 CPU対戦試作';
-  if (type === 'online') { fillRandomRoomNameIfEmpty(); startRoomListAutoRefresh(); }
+// ---- タイトル入口UI配線 ----
+// 入口は初心者モード／地政学モード（経験者向け）の2グループ。
+// 初心者オンラインは部屋対戦のみ。定期対戦は地政学モード固定。
+// view: 'entrance'（入口）/ 'cpu'（開始国マップ＋設定）/ 'room'（部屋対戦）/ 'scheduled'（定期対戦）
+let titleView = 'entrance';
+function setTitleView(view, mode) {
+  if (mode) setup.mode = mode;
+  titleView = view;
+  const modeLabel = setup.mode === 'beginner' ? '初心者モード' : '地政学モード（経験者向け）';
+  $('entrance-groups').classList.toggle('hidden', view !== 'entrance');
+  $('title-back-bar').classList.toggle('hidden', view === 'entrance');
+  $('title-map-panel').classList.toggle('hidden', view === 'room' || view === 'scheduled');
+  $('title-map-message').classList.toggle('hidden', view !== 'cpu');
+  $('cpu-setup').classList.toggle('hidden', view !== 'cpu');
+  $('online-panel').classList.toggle('hidden', view !== 'room' && view !== 'scheduled');
+  $('scheduled-box').classList.toggle('hidden', view !== 'scheduled');
+  $('room-list-box').classList.toggle('hidden', view !== 'room');
+  $('room-create-row').classList.toggle('hidden', view !== 'room');
+  $('room-join-row').classList.toggle('hidden', view !== 'room');
+  $('online-room-note').classList.toggle('hidden', view !== 'room');
+  $('cpu-mode-label').textContent = modeLabel;
+  $('title-view-label').textContent =
+    view === 'cpu' ? modeLabel + '　CPU対戦' :
+    view === 'room' ? modeLabel + '　オンライン対戦（部屋対戦）' :
+    view === 'scheduled' ? '地政学モード（経験者向け）　定期対戦' : '';
+  $('header-title').textContent =
+    (view === 'room' || view === 'scheduled') ? 'タイピング地政学 オンライン対戦' : 'タイピング地政学 CPU対戦試作';
+  if (view === 'room') { fillRandomRoomNameIfEmpty(); startRoomListAutoRefresh(); }
   else stopRoomListAutoRefresh();
+  if (view === 'scheduled') updateScheduledCountdowns();
 }
-document.querySelectorAll('#seg-playtype button').forEach(b => {
-  b.addEventListener('click', () => setPlayType(b.dataset.v));
-});
+$('btn-cpu-beginner').addEventListener('click', () => setTitleView('cpu', 'beginner'));
+$('btn-cpu-geopolitics').addEventListener('click', () => setTitleView('cpu', 'geopolitics'));
+$('btn-online-beginner').addEventListener('click', () => setTitleView('room', 'beginner'));
+$('btn-online-geopolitics').addEventListener('click', () => setTitleView('room', 'geopolitics'));
+$('btn-scheduled-entrance').addEventListener('click', () => setTitleView('scheduled', 'geopolitics'));
+$('btn-title-back').addEventListener('click', () => setTitleView('entrance'));
 fillRandomRoomNameIfEmpty();
 $('btn-create-room').addEventListener('click', createRoom);
 $('btn-join-scheduled').addEventListener('click', joinScheduled);
@@ -5778,7 +5859,7 @@ $('btn-lobby-leave').addEventListener('click', () => {
 (() => {
   const code = new URLSearchParams(location.search).get('room');
   if (code) {
-    setPlayType('online');
+    setTitleView('room', setup.mode);
     $('room-code-input').value = code.toUpperCase();
     onlineStatus('招待リンクから部屋 ' + code.toUpperCase() + ' への参加です。名前を入れて「部屋に入る」を押してください。');
   }
