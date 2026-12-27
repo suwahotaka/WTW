@@ -411,6 +411,10 @@ h1{font-size:2.4rem;margin:6px 0 2px}
 .tutorial-region-glow.worldisland path{stroke:#f7dc6f;filter:drop-shadow(0 0 3px rgba(255,255,255,.95)) drop-shadow(0 0 8px rgba(241,196,15,.95))}
 .tutorial-region-glow.marginalsea ellipse{fill:rgba(46,204,213,.38);stroke:#2eccd5;stroke-width:2.5;animation:blink .55s infinite alternate;filter:drop-shadow(0 0 8px rgba(46,204,213,.95))}
 #players.tutorial-gauge-highlight{outline:3px solid var(--hl);outline-offset:-3px}
+/* GP定義カード: 初心者モードでGPが出るコマ（1・4）に大西洋上へ出す */
+#tutorial-gp-card{pointer-events:none}
+#tutorial-gp-card rect{fill:rgba(10,18,26,.88);stroke:var(--hl);stroke-width:2.5;filter:drop-shadow(0 0 7px rgba(241,196,15,.75))}
+#tutorial-gp-card text{fill:#f9e79f;font-size:17.5px;font-weight:bold;text-anchor:middle}
 @media (max-width:760px){#tutorial-bottom{gap:8px;min-height:82px}#btn-tutorial-back{min-width:76px;min-height:64px;padding:10px 12px}#btn-tutorial-next{min-width:112px;min-height:64px;padding:10px 18px}#tutorial-finish-btns{flex-basis:300px}#tutorial-finish-btns .big-btn{padding:8px 12px;font-size:.9rem}}
 @media (max-height:700px){#tutorial-bottom{min-height:76px}#tutorial-instruction{font-size:clamp(1.2rem,3.4vw,1.85rem)}#tutorial-advisor{font-size:.86rem}#btn-tutorial-next{min-height:60px}}
 </style>
@@ -1892,7 +1896,7 @@ function romajiIsComplete(typed, keys) {
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'v2026.12.27.3';
+const APP_VERSION = 'v2026.12.27.5';
 // 世界地図の表示範囲は全画面共通。左端 x=45.5 は南米北端（コロンビア北岸）、
 // 右端 x=1045.5 は +1000 ずらしたパナマの東端に合わせる。
 const MAP_X_MIN = 45.5;
@@ -3846,7 +3850,7 @@ const TUT = { active: false, stepIndex: 0, step: null, variant: 'beginner', step
 // シンプル化し、GPは「地政学視点の国力（GP）」と説明する。母国防衛も初心者で体験する。
 // 勝利条件は自国GP最大化（個人GP最大の人が1位）。陣営バーはなく積み上げ棒グラフ1行。
 const TUT_STEPS_BEGINNER = [
-  { kind: 'message', instruction: 'すべてがタイピングで決まる世界へようこそ',
+  { kind: 'message', instruction: 'すべてがタイピングで決まる世界へようこそ', gpCard: true,
     advisor: '参謀「画面に出る国を打って、地政学視点の国力（GP）を一番大きくしましょう」' },
   { kind: 'message', instruction: '今回、あなたの国は日本です', highlight: 'Japan',
     advisor: '参謀「水色が仲間のアメリカです。仲間の国は奪えません」' },
@@ -3854,7 +3858,7 @@ const TUT_STEPS_BEGINNER = [
     advisor: '参謀「表示されたローマ字をそのまま打ってください。白い★の国は、首都も必要です」',
     highlight: 'SouthKorea', targetId: 'SouthKorea',
     phaseInstructions: ['海を越えて韓国を打ってください', '首都も打ってください'] },
-  { kind: 'message', instruction: '制圧しました！ GPが増えました', highlight: 'SouthKorea', gauge: true,
+  { kind: 'message', instruction: '制圧しました！ GPが増えました', highlight: 'SouthKorea', gauge: true, gpCard: true,
     advisor: '参謀「棒グラフの黄色い枠があなたです。ベスト3も把握できます」' },
   { kind: 'type', instruction: '次は内陸国モンゴルを打ってください',
     advisor: '参謀「日本のような島国は内陸が苦手なので、首都も打つ必要があります」',
@@ -3888,9 +3892,9 @@ const TUT_STEPS_INTERMEDIATE = [
     advisor: '参謀「ランドパワーは大陸を進むのが得意です。シーパワーは海を渡るのが得意です」' },
   { kind: 'message', instruction: '世界島を囲む重要地域がリムランドです', regionGlow: 'rimland',
     advisor: '参謀「ランドパワー陣営もシーパワー陣営も、ここをねらいます」' },
-  { kind: 'message', instruction: '陣営の勝利はリムランドシェアで決まります', gauge: true,
+  { kind: 'message', instruction: '陣営の勝利はリムランドシェアで決まります', gauge: true, gpCard: true,
     advisor: '参謀「上のバーで情勢が分かります。個人成績はリムランド獲得GP順です」' },
-  { kind: 'select', instruction: '候補3択から、中国を数字キーで選んでください',
+  { kind: 'select', instruction: '候補3択から、中国を数字キーで選んでください', gpCard: true,
     advisor: '参謀「候補は近い国2つとランダム1つです。選んだ国は変更できません」',
     highlight: 'China', targetId: 'China',
     candidates: [{ countryId: 'China', digit: 3 }, { countryId: 'Taiwan', digit: 5 }, { countryId: 'Siberia', digit: 8 }] },
@@ -4061,6 +4065,7 @@ function tutRender() {
   document.querySelectorAll('.tutorial-target').forEach(el => el.classList.remove('tutorial-target'));
   const svg = $('world-map');
   tutRenderRegionGlow(svg, step.regionGlow);
+  tutRenderGpCard(svg, !!step.gpCard);
   KEY_RIMLAND.forEach(id => {
     const star = document.getElementById('key-star-' + id);
     if (star) star.style.fontSize = (step.highlight === id) ? '26px' : '';
@@ -4141,6 +4146,29 @@ function tutRenderRegionGlow(svg, kind) {
   if (firstStar) svg.insertBefore(wrap, firstStar);
   else svg.appendChild(wrap);
 }
+// GP定義カード「GP＝地政学視点の国力」: GPが出るコマ（初心者モード
+// コマ1・コマ4、地政学モード（経験者用）コマ5・コマ6）だけ、大西洋上
+// （南米とアフリカ／ヨーロッパの間の海。地図座標 x155〜359、y76〜116）
+// に強調表示する。太平洋版イメージより文字・カードとも少し小さくし、
+// さらに1行分下げた（2026-12-27ユーザー指示）。
+function tutRenderGpCard(svg, show) {
+  const old = document.getElementById('tutorial-gp-card');
+  if (old) old.remove();
+  if (!show) return;
+  const NS = 'http://www.w3.org/2000/svg';
+  const g = document.createElementNS(NS, 'g');
+  g.setAttribute('id', 'tutorial-gp-card');
+  const rect = document.createElementNS(NS, 'rect');
+  rect.setAttribute('x', 155); rect.setAttribute('y', 76);
+  rect.setAttribute('width', 204); rect.setAttribute('height', 40);
+  rect.setAttribute('rx', 10);
+  g.appendChild(rect);
+  const text = document.createElementNS(NS, 'text');
+  text.setAttribute('x', 257); text.setAttribute('y', 102);
+  text.textContent = 'GP＝地政学視点の国力';
+  g.appendChild(text);
+  svg.appendChild(g);
+}
 function tutNext() { tutShowStep(TUT.stepIndex + 1); }
 function exitTutorial(next) {
   TUT.active = false;
@@ -4151,6 +4179,8 @@ function exitTutorial(next) {
   document.querySelectorAll('.tutorial-target').forEach(el => el.classList.remove('tutorial-target'));
   const regionGlow = document.getElementById('tutorial-region-glow');
   if (regionGlow) regionGlow.remove();
+  const gpCard = document.getElementById('tutorial-gp-card');
+  if (gpCard) gpCard.remove();
   G = null;
   $('warning').classList.add('hidden');
   $('spectate').classList.add('hidden');
