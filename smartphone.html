@@ -1132,6 +1132,61 @@ h1{font-size:2.4rem;margin:6px 0 2px}
   }
 }
 
+/* ===== スマホ版 v2026.12.27.21 スマホのキーボード入力への切替 =====
+   ユーザー指示「スマホのキーボードを使うと切り替えられるように
+   できますか？」。上部の「フリック: ON」ボタンを入力方式の
+   切替にし、「入力: フリック」⇔「入力: スマホKB」をタップで
+   切り替える。選択は保存して次回も維持する。
+   スマホKB方式では専用フリックの代わりに入力欄と母国防衛
+   ボタンを出し、かな・漢字変換確定を1文字ずつ判定する。
+   キーボードで下半分が隠れてもお題と入力欄が見えるよう、
+   お題（メッセージボックス）はマップ上部へ移し、入力欄は
+   キーボードのすぐ上に固定する。マップの大きさは固定のまま。 */
+#native-input-area{
+  flex:none;background:#223140;border-top:2px solid #34495e;
+  padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:80;
+}
+#native-input-row{display:flex;gap:8px;max-width:560px;margin:0 auto}
+#native-input{
+  flex:1 1 auto;min-width:0;height:52px;border-radius:10px;
+  border:2px solid var(--hl);background:#fff;color:#2c3e50;
+  font-size:1.25rem;font-weight:bold;padding:4px 12px;
+}
+#native-input::placeholder{color:#7f8c8d;font-size:.92rem;font-weight:normal}
+#btn-native-defense{
+  flex:0 0 92px;border-radius:10px;border:1px solid rgba(255,255,255,.28);
+  background:rgba(255,255,255,.06);color:#fff;font-size:.95rem;font-weight:bold;
+  cursor:pointer;-webkit-tap-highlight-color:transparent;
+}
+#btn-native-defense:disabled{color:#aebfd0}
+#btn-native-defense.alert{
+  background:#c0392b;border:2px solid #e74c3c;color:#fff;
+  animation:blink .5s infinite alternate;
+}
+#game-container:has(.overlay:not(.hidden)) #native-input-area{visibility:hidden}
+body.native-kb-open #native-input-area{
+  position:fixed;left:0;right:0;
+  bottom:var(--native-kb-height,0px);
+}
+@media (max-width:640px) and (orientation:portrait){
+  /* スマホKB方式: お題はマップ上部（キーボードに隠れない） */
+  #game-container.input-native #control{
+    top:6px;bottom:auto;height:76px;
+  }
+  #game-container.input-native .players-land,
+  #game-container.input-native .players-sea{top:88px}
+  #game-container.input-native #players .faction-bar,
+  #game-container.input-native #players .gp-onerow{bottom:71px}
+  /* チュートリアル: 文字の帯の下にお題を置く */
+  #game-container.input-native:has(#tutorial-overlay:not(.hidden)) #control{
+    top:138px;bottom:auto;
+  }
+  #game-container.input-native:has(#tutorial-overlay:not(.hidden)) .players-land,
+  #game-container.input-native:has(#tutorial-overlay:not(.hidden)) .players-sea{
+    top:220px;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -1143,7 +1198,7 @@ h1{font-size:2.4rem;margin:6px 0 2px}
     <div class="stats">残り <span id="timer">3:00</span></div>
     <div class="header-btns">
       <button id="btn-bgm" class="small-btn" type="button">BGM: ON</button>
-      <button id="btn-keyboard" class="small-btn" type="button" aria-pressed="true">フリック: ON</button>
+      <button id="btn-keyboard" class="small-btn" type="button" aria-pressed="true">入力: フリック</button>
       <button id="btn-tts" class="small-btn" type="button">読み上げ: ON</button>
       <button id="btn-fullscreen" class="small-btn" type="button" aria-pressed="false">全画面</button>
       <button id="btn-title" class="small-btn" type="button">タイトルに戻る</button>
@@ -1194,13 +1249,22 @@ h1{font-size:2.4rem;margin:6px 0 2px}
   <div id="flick-area" aria-label="フリック入力キーボード">
     <div id="flick-grid"></div>
   </div>
+  <div id="native-input-area" class="hidden" aria-label="スマホのキーボード入力">
+    <div id="native-input-row">
+      <input id="native-input" type="text" autocomplete="off" autocapitalize="off"
+        autocorrect="off" spellcheck="false" enterkeyhint="done"
+        placeholder="ここをタップしてスマホのキーボードで入力"
+        aria-label="スマホのキーボードで入力">
+      <button id="btn-native-defense" type="button">母国防衛</button>
+    </div>
+  </div>
   <div id="flick-guide"></div>
 
   <div id="setup-screen" class="overlay">
     <div id="app-version" aria-label="バージョン"></div>
     <div class="corner-btns">
       <button id="btn-tts-setup" class="small-btn" type="button">読み上げ: ON</button>
-      <button id="btn-keyboard-setup" class="small-btn" type="button" aria-pressed="true">フリック: ON</button>
+      <button id="btn-keyboard-setup" class="small-btn" type="button" aria-pressed="true">入力: フリック</button>
       <button id="btn-bgm-setup" class="small-btn" type="button">BGM: ON</button>
       <button id="btn-fullscreen-setup" class="small-btn" type="button" aria-pressed="false">全画面</button>
       <button id="btn-title-setup" class="small-btn hidden" type="button">タイトルに戻る</button>
@@ -2678,7 +2742,7 @@ function romajiIsComplete(typed, keys) {
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'スマホ版 v2026.12.27.20';
+const APP_VERSION = 'スマホ版 v2026.12.27.21';
 // スマホ用マップ（2026-12-27ユーザー承認の試作8配置）:
 // 一番上に南アメリカ、右中段に北アメリカ、中央にユーラシア
 // （世界島を他の大陸が囲む構造）、一番下にオーストラリア。
@@ -2877,6 +2941,15 @@ function flickJudge(token) {
     return 'back';
   }
   G.keystrokes++;
+  // スマホのキーボードでは濁音・半濁音・小書きが1文字で届く
+  // （例: ぺ・ご）。完成形そのものならそのまま確定する。
+  if (token === exp.ch && exp.steps.length > 1) {
+    G.flickError = '';
+    G.flickPending = '';
+    G.typed += exp.ch;
+    sfx.key();
+    return 'ok';
+  }
   if (exp.pending) {
     // 変換キーはGboardと同じく濁点・半濁点・小書きを1キーで兼ねる。
     // 下地のかなをもう一度打っても変換する。
@@ -2987,6 +3060,8 @@ function renderFlickKeyboard() {
   buildFlickKeyboard();
   const area = $('flick-area');
   if (area) area.classList.toggle('hidden', !keyboardEnabled);
+  const nativeArea = $('native-input-area');
+  if (nativeArea) nativeArea.classList.toggle('hidden', keyboardEnabled);
   const exp = (G && G.playing && !G.finished) ? flickExpected() : null;
   const nextToken = exp ? (exp.pending ? exp.steps[1] : exp.steps[0]) : null;
   const canDefendNow = !!(G && G.playing && !G.finished && me() && me().alive &&
@@ -2997,7 +3072,7 @@ function renderFlickKeyboard() {
     homelandUnderAttack());
   const tutUnderAttackNow = !!(tutIsActive() && TUT.step &&
     TUT.step.kind === 'defense' && !TUT.defenseSucceeded);
-  const kbSig = [keyboardEnabled, nextToken, canDefendNow, tutDefendNow,
+  const kbSig = [keyboardEnabled, inputMode, nextToken, canDefendNow, tutDefendNow,
     underAttackNow, tutUnderAttackNow].join('|');
   if (RENDER_CACHE.keyboard === kbSig) return;
   RENDER_CACHE.keyboard = kbSig;
@@ -3020,6 +3095,11 @@ function renderFlickKeyboard() {
     // 赤くするのは母国が攻撃されている間だけ（防衛入力中を含む）。
     // 防衛成功・攻撃終了・試合終了で通常色に戻る。
     defBtn.classList.toggle('alert', underAttackNow || tutUnderAttackNow);
+  }
+  const nativeDefBtn = $('btn-native-defense');
+  if (nativeDefBtn) {
+    nativeDefBtn.disabled = !(canDefendNow || tutDefendNow);
+    nativeDefBtn.classList.toggle('alert', underAttackNow || tutUnderAttackNow);
   }
 }
 function flickInput(token) {
@@ -3133,6 +3213,7 @@ function flickSelectCandidate(cand) {
       }
       tutRender();
       narrate(step.phaseInstructions[1] + '。', { priority: true });
+      focusNativeInput();
       return;
     }
     tutNext();
@@ -3140,6 +3221,7 @@ function flickSelectCandidate(cand) {
   }
   if (!G || !G.playing || G.finished || G.target) return;
   selectCandidate(cand);
+  focusNativeInput();
 }
 
 let audioCtx = null;
@@ -3916,11 +3998,15 @@ function narrateTimeLeft() {
 
 // ---- 小さいキーボード（次に打つキーを光らせる） ----
 const KB_ROWS = ['1234567890-', 'qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
-let keyboardEnabled = true;
+// 入力方式: 'flick'（専用フリック）/ 'native'（スマホのキーボード）。
+// 上部の「入力: フリック／スマホKB」ボタンで切り替え、選択を保存する。
+let inputMode = 'flick';
 try {
-  const savedKeyboard = localStorage.getItem('wtw-flick-keyboard');
-  if (savedKeyboard !== null) keyboardEnabled = savedKeyboard !== 'off';
-} catch (e) { /* localStorageが使えない環境では初期値ON */ }
+  const savedMode = localStorage.getItem('wtw-input-mode');
+  if (savedMode === 'native' || savedMode === 'flick') inputMode = savedMode;
+  else if (localStorage.getItem('wtw-flick-keyboard') === 'off') inputMode = 'native';
+} catch (e) { /* localStorageが使えない環境では初期値フリック */ }
+let keyboardEnabled = inputMode === 'flick';
 function buildMiniKeyboard() {
   buildFlickKeyboard();
   return;
@@ -3974,23 +4060,157 @@ function syncKeyboardButtons() {
   ['btn-keyboard', 'btn-keyboard-setup'].forEach(id => {
     const btn = $(id);
     if (!btn) return;
-    btn.textContent = 'フリック: ' + (keyboardEnabled ? 'ON' : 'OFF');
-    btn.setAttribute('aria-pressed', keyboardEnabled ? 'true' : 'false');
+    btn.textContent = inputMode === 'native' ? '入力: スマホKB' : '入力: フリック';
+    btn.title = 'タップで入力方式を切り替え（専用フリック／スマホのキーボード）';
+    btn.setAttribute('aria-pressed', inputMode === 'native' ? 'true' : 'false');
   });
+  const container = $('game-container');
+  if (container) container.classList.toggle('input-native', inputMode === 'native');
 }
-function setKeyboardEnabled(enabled) {
-  keyboardEnabled = !!enabled;
-  try { localStorage.setItem('wtw-flick-keyboard', keyboardEnabled ? 'on' : 'off'); } catch (e) {}
+function setInputMode(mode, focus) {
+  inputMode = mode === 'native' ? 'native' : 'flick';
+  keyboardEnabled = inputMode === 'flick';
+  try {
+    localStorage.setItem('wtw-input-mode', inputMode);
+    localStorage.setItem('wtw-flick-keyboard', keyboardEnabled ? 'on' : 'off');
+  } catch (e) {}
   syncKeyboardButtons();
   renderMiniKeyboard();
+  if (typeof tutIsActive === 'function' && tutIsActive()) tutRender();
+  const input = $('native-input');
+  if (inputMode === 'native') {
+    if (focus !== false) focusNativeInput();
+  } else if (input) {
+    input.blur();
+    document.body.classList.remove('native-kb-open');
+  }
+}
+function setKeyboardEnabled(enabled) {
+  setInputMode(enabled ? 'flick' : 'native');
 }
 ['btn-keyboard', 'btn-keyboard-setup'].forEach(id => {
   const btn = $(id);
-  if (btn) btn.addEventListener('click', e => {
-    setKeyboardEnabled(!keyboardEnabled);
-    e.currentTarget.blur();
+  if (btn) btn.addEventListener('click', () => {
+    setInputMode(inputMode === 'native' ? 'flick' : 'native');
   });
 });
+// ===== スマホのキーボード入力 =====
+// かなは1文字ずつ判定する。漢字変換・予測変換で確定した
+// 文字（例: 台湾）も、お題と一致すれば判定する。変換途中の
+// かなで既に判定済みの分は、漢字に置き換わっても二重に数えない。
+function focusNativeInput() {
+  if (inputMode !== 'native') return;
+  const input = $('native-input');
+  if (!input) return;
+  // 候補選択中はキーボードを開かず、候補カードを見せる。
+  // お題が出ているとき・防衛できるときだけ開く。
+  const hasTarget = !!(G && G.target);
+  const tutTyping = !!(tutIsActive() && TUT.step &&
+    ['type', 'defense', 'selectType'].includes(TUT.step.kind) && G && G.target);
+  if (!hasTarget && !tutTyping) return;
+  // 候補カード／切替ボタンのタップ直後に同期で開く（遅らせると
+  // ブラウザがキーボード表示を許可しない場合がある）
+  try { input.focus({ preventScroll: true }); } catch (e) { input.focus(); }
+}
+function normalizeNativeText(text) {
+  return [...String(text || '')].map(ch => {
+    const code = ch.codePointAt(0);
+    // カタカナ→ひらがな（長音ーはそのまま）
+    if (code >= 0x30a1 && code <= 0x30f6) return String.fromCodePoint(code - 0x60);
+    return ch;
+  }).join('');
+}
+function nativeFeedText(text) {
+  if (!text) return;
+  const phase = (G && G.target) ? currentPhase() : null;
+  const kana = phase ? kanaForPhase(phase) : '';
+  const normalized = normalizeNativeText(text);
+  // 漢字変換で確定したお題そのもの（例: 台湾・東京）は残りを全部判定
+  if (phase && (text === phase.jp || normalized === normalizeNativeText(phase.jp))) {
+    const rest = kana.slice(G.typed.length);
+    [...rest].forEach(ch => flickInput(ch));
+    return;
+  }
+  [...normalized].forEach(ch => {
+    if (/^[ぁ-んゔー]$/.test(ch)) flickInput(ch);
+    // 漢字などは、変換途中のかなで判定済みのため数えない。
+    // お題と一致する確定は上で処理済み。
+  });
+}
+let nativeComposing = false;
+let nativePrevComposition = '';
+function nativeCompositionDiff(data) {
+  const prev = nativePrevComposition;
+  if (data === prev) return;
+  if (data.startsWith(prev)) {
+    nativeFeedText(data.slice(prev.length));
+  } else if (prev.startsWith(data)) {
+    // 変換途中の削除: 消えたかなの分だけ戻す
+    const removed = [...prev.slice(data.length)]
+      .filter(ch => /^[ぁ-んゔーァ-ヶ]$/.test(ch)).length;
+    for (let i = 0; i < removed; i++) flickInput('backspace');
+  } else if ([...data].length === 1 && [...prev].length === 1) {
+    // へ→ぺ、こ→ご のような置き換え
+    nativeFeedText(data);
+  } else {
+    // たいわん→台湾 のような変換確定。かなで判定済みなら数え直さない。
+    const phase = (G && G.target) ? currentPhase() : null;
+    if (phase && data === phase.jp && G.typed.length < kanaForPhase(phase).length) {
+      nativeFeedText(data);
+    }
+  }
+  nativePrevComposition = data;
+}
+(function wireNativeInput() {
+  const input = $('native-input');
+  if (!input) return;
+  input.addEventListener('compositionstart', () => {
+    nativeComposing = true;
+    nativePrevComposition = '';
+  });
+  input.addEventListener('compositionupdate', e => {
+    nativeCompositionDiff(e.data || input.value || '');
+  });
+  input.addEventListener('compositionend', e => {
+    const data = e.data || '';
+    if (data) nativeCompositionDiff(data);
+    nativeComposing = false;
+    nativePrevComposition = '';
+    input.value = '';
+  });
+  input.addEventListener('input', e => {
+    if (nativeComposing || e.isComposing) return;
+    if (e.inputType === 'deleteContentBackward') {
+      flickInput('backspace');
+      input.value = '';
+      return;
+    }
+    const data = e.data || input.value || '';
+    if (data) nativeFeedText(data);
+    input.value = '';
+  });
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); input.blur(); }
+  });
+  const defBtn = $('btn-native-defense');
+  if (defBtn) defBtn.addEventListener('click', () => {
+    flickInput('defense');
+    focusNativeInput();
+  });
+  // キーボードの高さ分、入力欄をキーボードのすぐ上に固定する
+  if (window.visualViewport) {
+    const updateKb = () => {
+      const vv = window.visualViewport;
+      const kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+      document.documentElement.style.setProperty('--native-kb-height', kb + 'px');
+      document.body.classList.toggle('native-kb-open',
+        inputMode === 'native' && kb > 120);
+    };
+    window.visualViewport.addEventListener('resize', updateKb);
+    window.visualViewport.addEventListener('scroll', updateKb);
+    updateKb();
+  }
+})();
 buildMiniKeyboard();
 syncKeyboardButtons();
 renderMiniKeyboard();
@@ -5497,6 +5717,10 @@ function renderTarget() {
   if (RENDER_CACHE.target === targetSig) { renderCpuProgress(); return; }
   RENDER_CACHE.target = targetSig;
   if (!G.target || !phase) {
+    // 候補選択待ちではキーボードを閉じて候補カードを見せる
+    const nativeInput = $('native-input');
+    if (inputMode === 'native' && nativeInput &&
+        document.activeElement === nativeInput) nativeInput.blur();
     $('target-jp').textContent = !me().alive ? '観戦中'
       : G.mode === 'beginner' ? '攻められる国がありません' : '攻める国を選んでください';
     $('target-hint').textContent = me().alive && G.mode !== 'beginner' ? '候補カードをタップ' : '';
@@ -5777,7 +6001,11 @@ function startTutorial(variant) {
   tutShowStep(0);
 }
 function tutAdvisorText(step) {
-  return typeof step.advisor === 'function' ? step.advisor() : (step.advisor || '');
+  const text = typeof step.advisor === 'function' ? step.advisor() : (step.advisor || '');
+  return inputMode === 'native'
+    ? text.replace('表示されたかなをフリックで打ってください',
+        '表示されたかなをスマホのキーボードで打ってください')
+    : text;
 }
 // 「戻る」用に、各コマ開始時点（onEnter・対象設定後＝画面に出た状態）の
 // 地図・所有国・入力状態を保存する。戻るとその状態を復元し、onEnterは再実行しない。
