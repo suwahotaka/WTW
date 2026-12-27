@@ -1344,6 +1344,173 @@ body.native-kb-open #native-input-area{bottom:var(--native-kb-height,0px)}
 body.native-kb-open #game-container.input-native #native-input-area{
   bottom:var(--native-kb-height,0px);
 }
+/* ===== スマホ版 v2026.12.27.25 スマホKB方式の対戦マップをPC版と同じ横長に =====
+   ユーザー指示「スマホ版のマップも大戦中はPC版と同じにします」
+   「半分はスマホキーボードで埋まる前提です」「母国防衛ボタンは
+   太平洋上に移動させて、めっせーじを横幅いっぱいにして」
+   「フリック入力モードではこれまでで作ったのから変えないで」
+   「母国防衛はマップ右下」「3枚の選択カードと、打つ文字表示部は
+   かぶらないように」（確認済みイメージ
+   smartphone-samples/08-play-pc-map-mock.png）。
+   スマホKB方式・縦持ち・対戦中（チュートリアル中を除く）だけ、
+   マップをPC版と同じ横長マップ（ユーラシア中央・左端南米北部・
+   右端パナマ、比率不変）にする。下半分はスマホのキーボードで
+   埋まる前提で、上半分に選択カード3枚・メッセージ（お題）・
+   横長マップ・陣営バー（初心者はGP積み上げバー）・入力欄を
+   縦に並べる。選択カードとお題・打った文字は別の行なので
+   重ならない。母国防衛はマップ右下（太平洋上）に小さく半透明、
+   母国攻撃時だけ赤く点滅する。各国カードはマップ上端の左右
+   （左=ランドパワー、右=シーパワー）に小さく重ねる。
+   フリック方式・チュートリアル・タイトル／入口／ロビー／結果の
+   マップと配置は従来のスマホ版のまま変えない。 */
+@media (max-width:640px) and (orientation:portrait){
+  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) header{padding:3px 6px}
+  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) .stats{font-size:.95rem}
+  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #timer{font-size:1.15rem}
+  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) .small-btn{padding:3px 5px;font-size:.68rem}
+  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) .header-btns{gap:3px}
+  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #warning,
+  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #spectate{
+    position:static;width:calc(100vw - 12px);margin:4px auto 0;
+    border-radius:8px;padding:4px 6px;font-size:.85rem;
+  }
+  /* カード・メッセージ・マップを縦に並べる（重ねない） */
+  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #map-area{
+    width:calc(100vw - 12px);height:auto;flex:none;margin:4px auto 0;
+    display:flex;flex-direction:column;gap:5px;
+    background:transparent;border:none;border-radius:0;overflow:visible;
+  }
+  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #candidates{
+    position:static;order:1;left:auto;right:auto;top:auto;bottom:auto;
+    width:auto;height:52px;flex:none;flex-direction:row;gap:6px;z-index:auto;
+  }
+  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) .candidate-card{
+    flex:1 1 0;min-width:0;min-height:0;height:52px;
+    flex-direction:column;gap:1px;padding:5px 3px;
+    font-size:1rem;text-align:center;justify-content:center;
+    background:rgba(10,18,26,.78);
+  }
+  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #candidates .hint{
+    flex:1 1 0;min-width:0;height:52px;padding:5px 8px;
+    display:flex;align-items:center;justify-content:center;
+    text-align:center;font-size:.88rem;line-height:1.3;
+    background:rgba(10,18,26,.78);border-radius:12px;
+  }
+  /* メッセージ（お題ボックス）は横幅いっぱい。打った文字は右側 */
+  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #control{
+    position:relative;order:2;left:auto;right:auto;top:auto;bottom:auto;
+    transform:none;width:auto;height:64px;flex:none;overflow:hidden;
+    padding:5px 10px;text-align:left;z-index:auto;
+    display:flex;align-items:center;gap:8px;
+    background:rgba(10,18,26,.78);
+  }
+  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #phase-badge{
+    font-size:.7rem;line-height:1.25;padding:3px 6px;margin:0;
+    max-width:82px;text-align:center;
+  }
+  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) .input-row{
+    flex:1 1 auto;min-width:0;justify-content:space-between;gap:8px;
+  }
+  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) .prompt-col{flex:1 1 auto;min-width:0}
+  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #target-jp{
+    font-size:1.08rem;line-height:1.2;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #target-hint{
+    font-size:.9rem;letter-spacing:1px;min-height:1.15em;line-height:1.15;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #typed{
+    flex:0 1 118px;min-width:76px;max-width:118px;
+    font-size:1.08rem;min-height:1.2em;line-height:1.2;padding:2px 8px;
+  }
+  /* 相手CPUの進捗はメッセージ下端の細いバーだけ出す */
+  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #cpu-progress-wrap{
+    position:absolute;left:0;right:0;bottom:0;margin:0;max-width:none;
+  }
+  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #cpu-progress-label{display:none}
+  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #cpu-progress-track{height:5px;border-radius:0}
+  /* PC版と同じ横長マップ（比率 1000:437 を変えない） */
+  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #world-map{
+    order:3;width:100%;height:auto;aspect-ratio:1000/437;flex:none;
+    background:var(--mapbg);border-radius:10px;
+  }
+  /* 母国防衛: マップ右下（太平洋上）に小さく半透明 */
+  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #btn-defense-common{
+    left:auto;right:8px;top:auto;bottom:8px;
+    width:104px;height:34px;padding:0;
+    border-radius:999px;font-size:.9rem;
+    background:rgba(10,18,26,.55);z-index:56;
+  }
+  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #btn-defense-common.alert{
+    background:#c0392b;border:2px solid #e74c3c;color:#fff;
+    animation:blink .5s infinite alternate;
+  }
+  /* 陣営バー／GP積み上げバーはマップの下に横幅いっぱい */
+  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #players{
+    position:static;width:calc(100vw - 12px);height:auto;
+    margin:5px auto 0;padding:0;overflow:visible;
+    display:block;background:transparent;z-index:auto;
+  }
+  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #players .faction-bar,
+  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #players .gp-onerow{
+    position:relative;left:auto;right:auto;bottom:auto;
+    width:100%;height:22px;opacity:1;align-self:auto;
+  }
+  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #players .faction-bar-label{
+    gap:5px;padding:0 8px;font-size:.72rem;
+  }
+  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #players .faction-stars{
+    font-size:.68rem;letter-spacing:-1px;
+  }
+  /* 各国カードはマップ上端の左右に小さく（人数が多くても
+     マップの高さの中に収め、母国防衛には重ねない） */
+  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) .players-land,
+  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) .players-sea{
+    position:absolute;top:calc(var(--pc-map-top,300px) + 5px);bottom:auto;
+    width:136px;max-height:calc(var(--pc-map-h,165px) - 48px);
+    overflow:hidden;z-index:46;
+    display:flex;flex-direction:column;gap:2px;
+    padding:3px;background:rgba(10,18,26,.45);border-radius:9px;
+  }
+  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) .players-land{
+    left:calc(var(--pc-map-left,6px) + 5px);right:auto;
+  }
+  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) .players-sea{
+    right:calc(100vw - var(--pc-map-right,384px) + 5px);left:auto;
+  }
+  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #players .player-card{
+    flex:none;width:100%;min-width:0;min-height:0;height:19px;
+    padding:1px 5px;font-size:.64rem;line-height:1.15;
+    background:rgba(255,255,255,.05);
+    display:flex;align-items:center;gap:4px;
+  }
+  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #players .player-card.oneline{min-height:19px}
+  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #players .player-name-row,
+  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #players .player-card>b{
+    flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+  }
+  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #players .player-gp-row{margin:0;flex:none}
+  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #players .gp-stack{display:none}
+  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #players .player-dgp{display:none}
+  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #players .cpu-mark{font-size:.5rem;padding:0 3px}
+  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #players .dot{width:9px;height:9px;margin-right:3px;flex:none}
+  /* 入力欄は横幅いっぱい（キーボード表示中はその直上） */
+  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #native-input-area{padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #native-input-row{max-width:none}
+  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #native-input{height:48px}
+}
+/* 横長マップでは縮小率に合わせて★・⚓・ラベル・国境線を太くする
+   （PC版相当の見え方。候補の数字バッジも出す） */
+#world-map.pc-wide .country{stroke-width:1.4}
+#world-map.pc-wide .country.candidate{stroke-width:3.2}
+#world-map.pc-wide .country.my-target{stroke-width:5}
+#world-map.pc-wide .key-star-label{font-size:27px;stroke-width:1.4}
+#world-map.pc-wide .choke-label{font-size:21px;stroke-width:1.2}
+#world-map.pc-wide .candidate-map-badge{display:block;stroke-width:2.2}
+#world-map.pc-wide .candidate-map-digit{display:block;font-size:22px}
+#world-map.pc-wide .my-target-label-text{font-size:28px}
+
 </style>
 </head>
 <body>
@@ -2906,7 +3073,7 @@ function romajiIsComplete(typed, keys) {
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'スマホ版 v2026.12.27.24';
+const APP_VERSION = 'スマホ版 v2026.12.27.25';
 // スマホ用マップ（2026-12-27ユーザー承認の試作8配置）:
 // 一番上に南アメリカ、右中段に北アメリカ、中央にユーラシア
 // （世界島を他の大陸が囲む構造）、一番下にオーストラリア。
@@ -2918,6 +3085,56 @@ const MAP_VIEW_Y = 0;
 const MAP_VIEW_W = 730;
 const MAP_VIEW_H = 1140; // オーストラリア下端(y=1127)の下の海だけトリミング
 const MAP_VIEWBOX = `${MAP_VIEW_X} ${MAP_VIEW_Y} ${MAP_VIEW_W} ${MAP_VIEW_H}`;
+// PC版と同じ横長マップ（スマホ版 v2026.12.27.25）。
+// スマホKB方式・縦持ち・対戦中（チュートリアル中を除く）だけ
+// 対戦マップをPC版と同じ切り出し（ユーラシア中央・左端南米北部・
+// 右端パナマ）にする。フリック方式・チュートリアル・タイトル／
+// 入口／ロビー／結果は従来のスマホ用縦長マップのまま。
+const PC_MAP_VIEWBOX = '45.5 -2 1000 437';
+const PC_MAP_VIEW = { x: 45.5, y: -2, w: 1000, h: 437 };
+let playMapWide = false;
+function shouldWidePlayMap() {
+  return typeof inputMode !== 'undefined' && inputMode === 'native' &&
+    !!G && !!G.playing && !G.tutorial &&
+    !(typeof tutIsActive === 'function' && tutIsActive()) &&
+    window.matchMedia('(max-width: 640px) and (orientation: portrait)').matches;
+}
+// 各国カードを横長マップ上端の左右に置くため、マップの実位置を
+// CSS変数に渡す（ヘッダーや警告表示で上下してもずれない）。
+function measureWidePlayMap() {
+  const container = $('game-container');
+  const svg = $('world-map');
+  if (!container || !svg || !playMapWide) return;
+  const c = container.getBoundingClientRect();
+  const r = svg.getBoundingClientRect();
+  if (!r.width || !r.height) return;
+  container.style.setProperty('--pc-map-top', (r.top - c.top) + 'px');
+  container.style.setProperty('--pc-map-left', (r.left - c.left) + 'px');
+  container.style.setProperty('--pc-map-right', (r.right - c.left) + 'px');
+  container.style.setProperty('--pc-map-h', r.height + 'px');
+}
+// 入力方式・画面向き・対戦開始／終了でマップと配置を切り替える。
+// 切り替わったときだけ地図DOMを作り直して再描画する。
+let wideMapMeasuredAt = 0;
+function syncPlayMapLayout(forceMeasure) {
+  const wide = shouldWidePlayMap();
+  const container = $('game-container');
+  if (container) container.classList.toggle('wide-play', wide);
+  if (wide === playMapWide) {
+    // 警告表示などでマップ位置が動くことがあるため、たまに測り直す
+    if (wide && (forceMeasure || Date.now() - wideMapMeasuredAt > 400)) {
+      wideMapMeasuredAt = Date.now();
+      measureWidePlayMap();
+    }
+    return;
+  }
+  playMapWide = wide;
+  if (document.getElementById('map-Japan')) {
+    initMap();
+    if (G) { renderMap(); renderPlayers(); renderCandidates(); renderTarget(); }
+  }
+  measureWidePlayMap();
+}
 const MAP_WRAP_IDS = ['Cuba', 'Panama'];
 const MAP_SOUTH_AMERICA = new Set(['Colombia','Venezuela','Guyana','Suriname',
   'Ecuador','Peru','Brazil','Bolivia','Paraguay','Chile','Argentina','Uruguay']);
@@ -2942,7 +3159,8 @@ function mapDisplayX(country) {
   return MAP_WRAP_IDS.includes(country.id) ? country.x + 1000 : country.x;
 }
 // 国のパスに適用するSVG transform（キューバ・パナマは+1000した位置が正位置）
-function mapTransformFor(country) {
+function mapTransformFor(country, wide) {
+  if (wide) return ''; // PC版マップは元座標のまま（変換なし）
   const t = MAP_GROUP_TRANSFORMS[mapGroupOf(country)];
   const wrap = MAP_WRAP_IDS.includes(country.id) ? ' translate(1000 0)' : '';
   return `translate(${t.dx} ${t.dy}) rotate(${t.angle}) scale(${t.scale}) ` +
@@ -2958,7 +3176,8 @@ function mapPoint(x, y, country) {
     t.dy + t.scale * (dx * Math.sin(a) + dy * Math.cos(a)),
   ];
 }
-function mapCountryPoint(country) {
+function mapCountryPoint(country, wide) {
+  if (wide) return [mapDisplayX(country), country.y]; // PC版マップは元座標（南極も表示）
   if (country.id === 'Antarctica') return [365, 1105]; // 南極は非表示。ラベル用に下部中央
   return mapPoint(mapDisplayX(country), country.y, country);
 }
@@ -4245,6 +4464,7 @@ function setInputMode(mode, focus) {
     localStorage.setItem('wtw-flick-keyboard', keyboardEnabled ? 'on' : 'off');
   } catch (e) {}
   syncKeyboardButtons();
+  syncPlayMapLayout();
   renderMiniKeyboard();
   if (typeof tutIsActive === 'function' && tutIsActive()) tutRender();
   const input = $('native-input');
@@ -4389,6 +4609,8 @@ function nativeCompositionDiff(data) {
 buildMiniKeyboard();
 syncKeyboardButtons();
 renderMiniKeyboard();
+window.addEventListener('resize', () => syncPlayMapLayout(true));
+window.addEventListener('orientationchange', () => syncPlayMapLayout(true));
 // ---- セットアップ画面 ----
 function segWire(id, key, parse) {
   $(id).querySelectorAll('button').forEach(b => {
@@ -5556,14 +5778,21 @@ function saveResultImage() {
 function initMap() {
   resetRenderCache(); // 地図DOMを作り直すので描画キャッシュも捨てる
   const svg = $('world-map');
+  // スマホKB方式の対戦中だけPC版と同じ横長マップにする
+  const wide = shouldWidePlayMap();
+  playMapWide = wide;
+  const container = $('game-container');
+  if (container) container.classList.toggle('wide-play', wide);
+  svg.setAttribute('viewBox', wide ? PC_MAP_VIEWBOX : MAP_VIEWBOX);
+  svg.classList.toggle('pc-wide', wide);
   svg.innerHTML = svgPatternDefs();
   COUNTRY_DATA.forEach(c => {
     const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
     path.setAttribute('d', c.path);
     path.setAttribute('class', 'country');
     path.setAttribute('id', 'map-' + c.id);
-    path.setAttribute('transform', mapTransformFor(c));
-    if (c.id === 'Antarctica') path.style.display = 'none'; // 南極は表示しない
+    path.setAttribute('transform', mapTransformFor(c, wide));
+    if (c.id === 'Antarctica' && !wide) path.style.display = 'none'; // 南極はスマホ用マップでは非表示（PC版マップでは表示）
     const title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
     title.textContent = c.name + (CHOKEPOINTS[c.id] ? `（⚓${CHOKEPOINTS[c.id]}）` : '');
     path.appendChild(title);
@@ -5572,10 +5801,10 @@ function initMap() {
     pat.setAttribute('d', c.path);
     pat.setAttribute('class', 'country-pattern');
     pat.setAttribute('id', 'map-' + c.id + '-pat');
-    pat.setAttribute('transform', mapTransformFor(c));
+    pat.setAttribute('transform', mapTransformFor(c, wide));
     pat.setAttribute('fill', 'none');
     pat.setAttribute('pointer-events', 'none');
-    if (c.id === 'Antarctica') pat.style.display = 'none';
+    if (c.id === 'Antarctica' && !wide) pat.style.display = 'none';
     svg.appendChild(pat);
     if (MAP_WRAP_IDS.includes(c.id)) {
       const wrap = document.createElementNS('http://www.w3.org/2000/svg', 'path');
@@ -5583,8 +5812,10 @@ function initMap() {
       wrap.setAttribute('class', 'country country-wrap');
       wrap.setAttribute('id', 'map-' + c.id + '-wrap');
       wrap.dataset.countryId = c.id;
-      wrap.setAttribute('transform', mapTransformFor(c));
-      wrap.style.display = 'none'; // 正位置は本体パス側で描画済み
+      // PC版マップでは右端（+1000）が正位置なので表示する。
+      // スマホ用マップでは本体パス側が正位置のため隠す。
+      wrap.setAttribute('transform', wide ? 'translate(1000 0)' : mapTransformFor(c));
+      wrap.style.display = wide ? '' : 'none';
       svg.appendChild(wrap);
       const wrapPat = document.createElementNS('http://www.w3.org/2000/svg', 'path');
       wrapPat.setAttribute('d', c.path);
@@ -5592,8 +5823,8 @@ function initMap() {
       wrapPat.setAttribute('id', 'map-' + c.id + '-wrap-pat');
       wrapPat.setAttribute('fill', 'none');
       wrapPat.setAttribute('pointer-events', 'none');
-      wrapPat.setAttribute('transform', mapTransformFor(c));
-      wrapPat.style.display = 'none';
+      wrapPat.setAttribute('transform', wide ? 'translate(1000 0)' : mapTransformFor(c));
+      wrapPat.style.display = wide ? '' : 'none';
       svg.appendChild(wrapPat);
     }
   });
@@ -5601,8 +5832,8 @@ function initMap() {
   COUNTRY_DATA.forEach(c => {
     if (KEY_RIMLAND.includes(c.id)) {
       const star = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-      const [starX, starY] = mapCountryPoint(c);
-      star.setAttribute('x', starX); star.setAttribute('y', starY + 4);
+      const [starX, starY] = mapCountryPoint(c, wide);
+      star.setAttribute('x', starX); star.setAttribute('y', starY + (wide ? 9 : 4));
       star.setAttribute('class', 'key-star-label');
       star.setAttribute('id', 'key-star-' + c.id);
       star.textContent = '★';
@@ -5610,13 +5841,14 @@ function initMap() {
     }
     if (!CHOKEPOINTS[c.id]) return;
     const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-    const [anchorX, anchorY] = mapCountryPoint(c);
-    t.setAttribute('x', anchorX + 11); t.setAttribute('y', anchorY + 4);
+    const [anchorX, anchorY] = mapCountryPoint(c, wide);
+    t.setAttribute('x', anchorX + (wide ? 19 : 11)); t.setAttribute('y', anchorY + (wide ? 8 : 4));
     t.setAttribute('class', 'choke-label');
     t.setAttribute('id', 'choke-' + c.id);
     t.textContent = '⚓';
     svg.appendChild(t);
   });
+  measureWidePlayMap();
 }
 
 // ===== 攻撃矢印 =====
@@ -5676,7 +5908,7 @@ function renderAttackArrows() {
   const attacks = currentAttacks();
   // 矢印の始点（最寄りの自領地）まで含めた署名が同じなら描き直さない
   const withFrom = attacks.map(a => ({ ...a, from: nearestOwnedCountry(a.player, byId[a.targetId]) }));
-  const arrowsSig = withFrom.map(a =>
+  const arrowsSig = (playMapWide ? 'W|' : 'S|') + withFrom.map(a =>
     `${a.player.id}>${a.targetId}@${a.from ? a.from.id : '-'}${a.mine ? '!' : ''}`).join(',');
   if (RENDER_CACHE.arrows === arrowsSig &&
       (!attacks.length || document.getElementById('attack-arrows'))) return;
@@ -5692,14 +5924,14 @@ function renderAttackArrows() {
   ordered.forEach(({ player, targetId, mine, from }) => {
     const target = byId[targetId];
     if (!from) return;
-    const [tx, ty] = mapCountryPoint(target);
-    const [fx, fy] = mapCountryPoint(from);
+    const [tx, ty] = mapCountryPoint(target, playMapWide);
+    const [fx, fy] = mapCountryPoint(from, playMapWide);
     const dx = tx - fx, dy = ty - fy;
     const dist = Math.hypot(dx, dy);
     if (dist < 4) return;
     const ux = dx / dist, uy = dy / dist;
-    const headLen = mine ? 19 : 15;
-    const headHalf = mine ? 9 : 7;
+    const headLen = (mine ? 19 : 15) * (playMapWide ? 1.5 : 1);
+    const headHalf = (mine ? 9 : 7) * (playMapWide ? 1.5 : 1);
     // 始点と矢じりの先端は国中心から少し離す
     const sx = fx + ux * Math.min(9, dist * 0.25);
     const sy = fy + uy * Math.min(9, dist * 0.25);
@@ -5713,7 +5945,7 @@ function renderAttackArrows() {
     const path = document.createElementNS(NS, 'path');
     path.setAttribute('d', `M${sx.toFixed(1)} ${sy.toFixed(1)} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${tipX.toFixed(1)} ${tipY.toFixed(1)}`);
     path.setAttribute('class', `attack-arrow ${player.faction}${mine ? ' mine' : ''}`);
-    path.setAttribute('stroke-width', mine ? 5 : 3);
+    path.setAttribute('stroke-width', (mine ? 5 : 3) * (playMapWide ? 1.6 : 1));
     path.style.color = color;
     path.dataset.playerId = player.id;
     path.dataset.fromId = from.id;
@@ -5734,7 +5966,7 @@ function renderAttackArrows() {
     g.appendChild(head);
     if (mine) {
       const ring = document.createElementNS(NS, 'circle');
-      ring.setAttribute('cx', tx); ring.setAttribute('cy', ty); ring.setAttribute('r', 15);
+      ring.setAttribute('cx', tx); ring.setAttribute('cy', ty); ring.setAttribute('r', playMapWide ? 26 : 15);
       ring.setAttribute('class', 'attack-target-ring');
       ring.setAttribute('stroke', color);
       ring.dataset.targetId = targetId;
@@ -5753,7 +5985,7 @@ function renderMap() {
   const candidateIds = (!G.target && G.candidates)
     ? new Set(G.candidates.map(x => x.countryId)) : null;
   COUNTRY_DATA.forEach(c => {
-    if (c.id === 'Antarctica') return; // 南極は表示しない
+    // 南極はスマホ用マップでは非表示だが、PC版マップでは表示するので塗りは更新する
     const ownerId = G.owner[c.id];
     const isMyTarget = !!(G.target && G.target.countryId === c.id);
     const ownerPlayer = (ownerId === null || ownerId === undefined) ? null : playerById(G, ownerId);
@@ -5788,9 +6020,9 @@ function renderMapTargetLabels() {
   const svg = $('world-map');
   if (!svg) return;
   const NS = 'http://www.w3.org/2000/svg';
-  const labelsSig = !G ? ''
+  const labelsSig = (playMapWide ? 'W|' : 'S|') + (!G ? ''
     : G.target ? `t:${G.target.countryId}:${G.target.defense ? 1 : 0}`
-    : 'c:' + (G.candidates || []).map(x => x.countryId + x.digit).join(',');
+    : 'c:' + (G.candidates || []).map(x => x.countryId + x.digit).join(','));
   if (RENDER_CACHE.mapLabels === labelsSig) return;
   RENDER_CACHE.mapLabels = labelsSig;
   ['my-target-label', 'candidate-map-labels'].forEach(id => {
@@ -5801,22 +6033,27 @@ function renderMapTargetLabels() {
   if (G.target && byId[G.target.countryId]) {
     const c = byId[G.target.countryId];
     const label = G.target.defense ? `防衛中：${c.name}` : `攻撃中：${c.name}`;
-    const w = label.length * 16 + 20, h = 26;
-    const [cpx, cpy] = mapCountryPoint(c);
-    const x = Math.max(MAP_VIEW_X + 4, Math.min(MAP_VIEW_X + MAP_VIEW_W - w - 4, cpx - w / 2));
-    const y = cpy - 44 >= MAP_VIEW_Y + 4 ? cpy - 44
-      : Math.min(MAP_VIEW_Y + MAP_VIEW_H - h - 4, cpy + 18);
+    const view = playMapWide ? PC_MAP_VIEW
+      : { x: MAP_VIEW_X, y: MAP_VIEW_Y, w: MAP_VIEW_W, h: MAP_VIEW_H };
+    const w = playMapWide ? label.length * 30 + 36 : label.length * 16 + 20;
+    const h = playMapWide ? 48 : 26;
+    const [cpx, cpy] = mapCountryPoint(c, playMapWide);
+    const x = Math.max(view.x + 4, Math.min(view.x + view.w - w - 4, cpx - w / 2));
+    const y = cpy - (playMapWide ? 82 : 44) >= view.y + 4
+      ? cpy - (playMapWide ? 82 : 44)
+      : Math.min(view.y + view.h - h - 4, cpy + (playMapWide ? 34 : 18));
     const g = document.createElementNS(NS, 'g');
     g.setAttribute('id', 'my-target-label');
     g.dataset.countryId = c.id;
     const rect = document.createElementNS(NS, 'rect');
     rect.setAttribute('x', x); rect.setAttribute('y', y);
     rect.setAttribute('width', w); rect.setAttribute('height', h);
-    rect.setAttribute('rx', '7');
+    rect.setAttribute('rx', playMapWide ? '12' : '7');
     rect.setAttribute('fill', 'rgba(17,24,32,0.88)');
-    rect.setAttribute('stroke', '#ffffff'); rect.setAttribute('stroke-width', '1.6');
+    rect.setAttribute('stroke', '#ffffff');
+    rect.setAttribute('stroke-width', playMapWide ? '2.6' : '1.6');
     const text = document.createElementNS(NS, 'text');
-    text.setAttribute('x', x + w / 2); text.setAttribute('y', y + 18);
+    text.setAttribute('x', x + w / 2); text.setAttribute('y', y + (playMapWide ? 33 : 18));
     text.setAttribute('class', 'my-target-label-text');
     text.textContent = label;
     g.appendChild(rect); g.appendChild(text);
@@ -5829,13 +6066,16 @@ function renderMapTargetLabels() {
     G.candidates.forEach(cand => {
       const c = byId[cand.countryId];
       if (!c) return;
-      const [cpx, cpy] = mapCountryPoint(c);
-      const cy = Math.max(MAP_VIEW_Y + 14, cpy - 16);
+      const [cpx, cpy] = mapCountryPoint(c, playMapWide);
+      const viewY = playMapWide ? PC_MAP_VIEW.y : MAP_VIEW_Y;
+      const cy = Math.max(viewY + (playMapWide ? 24 : 14),
+        cpy - (playMapWide ? 30 : 16));
       const circle = document.createElementNS(NS, 'circle');
-      circle.setAttribute('cx', cpx); circle.setAttribute('cy', cy); circle.setAttribute('r', '10');
+      circle.setAttribute('cx', cpx); circle.setAttribute('cy', cy);
+      circle.setAttribute('r', playMapWide ? '19' : '10');
       circle.setAttribute('class', 'candidate-map-badge');
       const text = document.createElementNS(NS, 'text');
-      text.setAttribute('x', cpx); text.setAttribute('y', cy + 4);
+      text.setAttribute('x', cpx); text.setAttribute('y', cy + (playMapWide ? 8 : 4));
       text.setAttribute('class', 'candidate-map-digit');
       text.textContent = cand.digit;
       g.appendChild(circle); g.appendChild(text);
@@ -6023,6 +6263,7 @@ function renderPlayers() {
 }
 function renderAll() {
   if (!G) return;
+  syncPlayMapLayout();
   const m = Math.floor(G.timeLeft / 60), s = Math.floor(G.timeLeft % 60);
   const timerText = `${m}:${String(s).padStart(2, '0')}`;
   const timerSig = timerText + '|' + (G.timeLeft <= 30 ? 'r' : 'y');
