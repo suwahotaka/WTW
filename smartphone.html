@@ -1002,6 +1002,52 @@ h1{font-size:2.4rem;margin:6px 0 2px}
   #btn-flick-defense{font-size:.85rem}
 }
 
+/* ===== スマホ版 v2026.12.27.13 チュートリアルの文字を最上段に横幅いっぱい =====
+   ユーザー指示「チュートリアルの文字が被ってるので最上段に
+   横幅いっぱいに変更して」。指示文・参謀文はマップ最上段の
+   横幅いっぱいの帯に置く。帯の高さは固定し、コマごとに
+   下の要素が動かないようにする。各国カードは帯の下へ逃がし、
+   スキップ／戻る／次へは陣営バーの上の1行に並べる。
+   GP定義カード（マップ左側）・メッセージボックス・選択カード
+   とは重ならない。マップの大きさは固定のまま。 */
+#tutorial-overlay{justify-content:space-between}
+#tutorial-text{
+  width:100%;flex:none;
+  background:rgba(10,18,26,.78);border-radius:10px;padding:8px 12px;
+}
+#tutorial-advisor{width:100%}
+#tutorial-gp-note{display:none}
+#tutorial-bottom{width:100%}
+#btn-tutorial-skip{position:static;flex:0 0 auto;align-self:center}
+@media (max-width:640px) and (orientation:portrait){
+  #tutorial-overlay{inset:0;width:auto;padding:6px}
+  #map-area:has(#candidates .candidate-card) #tutorial-overlay{bottom:0}
+  #tutorial-text{height:124px;justify-content:center;padding:8px 10px}
+  #tutorial-instruction{font-size:1.06rem;line-height:1.3}
+  #tutorial-advisor{font-size:.82rem;line-height:1.4;padding:4px 8px}
+  /* 各国カードは文字の帯の下（南アメリカの左右のまま下げる） */
+  #game-container:has(#tutorial-overlay:not(.hidden)) .players-land,
+  #game-container:has(#tutorial-overlay:not(.hidden)) .players-sea{top:132px}
+  /* スキップ／戻る／次へは陣営バーの上の1行 */
+  #tutorial-bottom{flex:none;flex-wrap:nowrap;gap:6px;margin-bottom:170px}
+  #btn-tutorial-skip{min-height:46px;padding:6px 8px}
+  #btn-tutorial-back{flex:0 0 76px;min-width:0;min-height:46px;padding:6px}
+  #btn-tutorial-next{flex:1 1 auto;min-width:0;min-height:46px;padding:6px}
+  #tutorial-finish-btns{flex:1 1 auto;justify-content:flex-end}
+  #tutorial-finish-btns .big-btn{flex:1 1 44%;min-height:44px;padding:7px 4px;font-size:.8rem}
+  #tutorial-bottom:has(#tutorial-finish-btns:not(.hidden)) #btn-tutorial-back{margin-left:0}
+}
+
+
+/* ===== スマホ版 v2026.12.27.14 母国防衛ボタンは攻撃時だけ赤く =====
+   ユーザー指示「母国防衛ボタンは、母国が攻撃されたときだけ
+   赤くするようにしてください」。通常時は他のキーと同じ色にし、
+   母国が攻撃されている間（防衛入力中を含む）だけ赤く点滅させる。
+   防衛成功・攻撃終了・試合終了で通常色に戻る。 */
+#btn-flick-defense{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.28);color:#fff}
+#btn-flick-defense:disabled{opacity:1;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.28);color:#aebfd0}
+#btn-flick-defense.alert,#btn-flick-defense:disabled.alert{background:#c0392b;border:2px solid #e74c3c;color:#fff;animation:blink .5s infinite alternate}
+
 </style>
 </head>
 <body>
@@ -1037,12 +1083,12 @@ h1{font-size:2.4rem;margin:6px 0 2px}
     <div id="log"></div>
     <div id="tutorial-overlay" class="hidden">
       <div id="tutorial-gp-note" class="gp-note">GP＝地政学視点の国力</div>
-      <button id="btn-tutorial-skip" class="small-btn" type="button">スキップ</button>
+      <div id="tutorial-text">
+        <div id="tutorial-instruction"></div>
+        <div id="tutorial-advisor"></div>
+      </div>
       <div id="tutorial-bottom">
-        <div id="tutorial-text">
-          <div id="tutorial-instruction"></div>
-          <div id="tutorial-advisor"></div>
-        </div>
+        <button id="btn-tutorial-skip" class="small-btn" type="button">スキップ</button>
         <button id="btn-tutorial-back" class="big-btn sub" type="button">戻る</button>
         <button id="btn-tutorial-next" class="big-btn hidden" type="button">次へ</button>
         <div id="tutorial-finish-btns" class="hidden">
@@ -2530,7 +2576,7 @@ function romajiIsComplete(typed, keys) {
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'スマホ版 v2026.12.27.12';
+const APP_VERSION = 'スマホ版 v2026.12.27.14';
 // スマホ用マップ（2026-12-27ユーザー承認の試作8配置）:
 // 一番上に南アメリカ、右中段に北アメリカ、中央にユーラシア
 // （世界島を他の大陸が囲む構造）、一番下にオーストラリア。
@@ -2816,7 +2862,13 @@ function renderFlickKeyboard() {
     const tutDefend = !!(tutIsActive() && TUT.step &&
       TUT.step.kind === 'defense' && !(G && G.target && G.target.defense) && !TUT.defenseSucceeded);
     defBtn.disabled = !(canDefend || tutDefend);
-    defBtn.classList.toggle('alert', canDefend || tutDefend);
+    // 赤くするのは母国が攻撃されている間だけ（防衛入力中を含む）。
+    // 防衛成功・攻撃終了・試合終了で通常色に戻る。
+    const underAttack = !!(G && G.playing && !G.finished && me() && me().alive &&
+      homelandUnderAttack());
+    const tutUnderAttack = !!(tutIsActive() && TUT.step &&
+      TUT.step.kind === 'defense' && !TUT.defenseSucceeded);
+    defBtn.classList.toggle('alert', underAttack || tutUnderAttack);
   }
 }
 function flickInput(token) {
@@ -5667,7 +5719,7 @@ function tutRenderRegionGlow(svg, kind) {
       path.setAttribute('fill', 'none');
       path.setAttribute('class', 'tutorial-region-glow-path');
       path.dataset.countryId = id;
-      path.setAttribute('transform', mapTransformFor(c));
+      path.setAttribute('transform', mapTransformFor(byId[id]));
       g.appendChild(path);
       // キューバ・パナマは本体パスが正位置に描かれるため複製は不要
     });
