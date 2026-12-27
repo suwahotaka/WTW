@@ -82,6 +82,53 @@ svg{width:100%;height:100%;display:block}
 #result-image{display:block;max-width:min(1120px,96vw);max-height:calc(100dvh - 175px);width:auto;height:auto;object-fit:contain;border-radius:8px}
 #result-actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:center}
 #result-actions .big-btn{margin-top:10px}
+/* 結果画面（画面いっぱい表示。結果保存画像とは別レイアウト） */
+#result-screen{padding:0;overflow:hidden;justify-content:flex-start;background:#1a252f}
+#result-screen #result-title,#result-screen #result-reason,#result-screen #result-score-note{flex:none}
+#result-table{width:100%;flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+#result-image{display:none!important}
+.result-map-wrap{position:relative;width:100%;flex:none;height:min(58dvh,43.7vw);min-height:180px;background:#1a252f;overflow:hidden}
+.result-map-wrap>svg{width:100%;height:100%;display:block}
+.result-band{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);width:100%;background:rgba(0,0,0,.55);border-top:2px solid var(--hl);border-bottom:2px solid var(--hl);display:flex;align-items:center;gap:18px;padding:10px 22px;z-index:2}
+.result-band-left{flex:1 1 0;min-width:0}
+.result-band-mode{font-size:clamp(1rem,2.2vw,1.7rem);font-weight:bold;white-space:nowrap}
+.result-band-meta{color:#d5dbdb;font-size:clamp(.72rem,1.3vw,1.05rem);margin-top:6px;white-space:nowrap}
+.result-band-center{flex:1.4 1 0;text-align:center;min-width:0}
+.result-band-title{color:var(--hl);font-size:clamp(1.3rem,3.4vw,2.9rem);font-weight:bold;line-height:1.15;white-space:nowrap}
+.result-band-sub{font-size:clamp(.85rem,1.8vw,1.5rem);font-weight:bold;margin-top:4px;white-space:nowrap}
+.result-band-right{flex:1 1 0;min-width:0}
+.result-band-factions{display:flex;justify-content:space-between;font-weight:bold;font-size:clamp(.8rem,1.5vw,1.25rem);margin-bottom:6px;white-space:nowrap}
+.result-band-factions .sea{color:#7fd0ff}.result-band-factions .land{color:#ff9a8a}
+.result-band .faction-bar{height:34px;flex:none}
+.result-band .gp-onerow{height:34px;flex:none}
+.result-hidden-players{position:absolute;right:10px;bottom:8px;z-index:3;background:rgba(0,0,0,.5);border:1.5px solid #e02626;border-radius:8px;padding:6px 12px;font-weight:bold;font-size:clamp(.78rem,1.4vw,1.1rem);line-height:1.5;max-width:92%}
+.result-hidden-players .dot{margin-right:6px}
+.result-treemap{position:relative;width:100%;flex:1 1 auto;min-height:90px;background:#111}
+.result-faction-group{position:absolute;overflow:hidden}
+.result-faction-group.sea{box-shadow:inset -2px 0 0 #fff}
+.result-faction-name{position:absolute;left:0;bottom:0;z-index:4;background:rgba(0,0,0,.5);color:#fff;font-weight:bold;padding:2px 10px;font-size:clamp(.8rem,1.4vw,1.1rem);pointer-events:none}
+.result-player-tile{position:absolute;overflow:hidden;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.55)}
+.result-player-tile.mine{box-shadow:inset 0 0 0 3px var(--hl);z-index:2}
+.result-country-tile{position:absolute;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.45);color:#fff}
+.result-country-tile.pat-1{background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.5) 0 2px,transparent 2px 6px)}
+.result-country-tile.pat-2{background-image:radial-gradient(rgba(255,255,255,.65) 1.6px,transparent 1.7px);background-size:7px 7px}
+.result-country-tile.pat-3{background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.5) 0 2px,transparent 2px 6px),repeating-linear-gradient(90deg,rgba(255,255,255,.5) 0 2px,transparent 2px 6px)}
+.result-country-tile.pat-4{background-image:repeating-linear-gradient(0deg,rgba(0,0,0,.45) 0 2px,transparent 2px 6px)}
+.result-country-name{position:absolute;left:6px;bottom:4px;background:rgba(0,0,0,.5);padding:1px 6px;font-weight:bold;font-size:clamp(.7rem,1.15vw,1rem);white-space:nowrap;pointer-events:none}
+.result-player-label{position:absolute;left:0;top:0;z-index:3;background:rgba(0,0,0,.5);color:#fff;padding:4px 10px 5px;font-weight:bold;line-height:1.3;max-width:100%;pointer-events:none}
+.result-player-label .rpl-name{font-size:clamp(.85rem,1.7vw,1.45rem);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.result-player-label .rpl-delta{font-size:clamp(.75rem,1.35vw,1.15rem);white-space:nowrap}
+.result-player-label .rpl-delta .neg{color:#ff9a8a}
+#result-actions{width:100%;flex:none;gap:6px;padding:6px;background:#1a252f;flex-wrap:nowrap}
+#result-actions .big-btn{margin-top:0;flex:1 1 0;padding:11px 6px;font-size:clamp(.85rem,1.5vw,1.15rem);white-space:nowrap;border-radius:8px}
+#btn-result-ranking{background:#7d3c98}
+#result-ranking-note{flex:none;margin:0;padding:4px 10px;background:#1a252f;font-size:.85rem}
+@media (max-width:760px){
+  .result-band{gap:8px;padding:7px 10px}
+  .result-band-left{display:none}
+  .result-map-wrap{height:min(52dvh,62vw)}
+}
+
 .result-faction-bar{width:100%;height:64px;border-radius:8px;font-size:1.18rem;margin:10px 0 18px;flex:none}
 .result-faction-bar .faction-bar-label{flex-direction:column;justify-content:center;gap:2px;padding:0 18px;max-width:50%;overflow:hidden}
 .result-faction-bar .faction-bar-label.land{align-items:flex-end}
@@ -746,6 +793,7 @@ h1{font-size:2.4rem;margin:6px 0 2px}
       <button id="btn-save-image" class="big-btn">結果を画像で保存</button>
       <button id="btn-rematch" class="big-btn sub">再戦（同じ設定）</button>
       <button id="btn-setup" class="big-btn sub">設定に戻る</button>
+      <button id="btn-result-ranking" class="big-btn sub hidden">ランキング</button>
     </div>
   </div>
 </div>
@@ -1988,7 +2036,7 @@ function romajiIsComplete(typed, keys) {
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'v2026.12.27.15';
+const APP_VERSION = 'v2026.12.27.17';
 // 世界地図の表示範囲は全画面共通。左端 x=45.5 は南米北端（コロンビア北岸）、
 // 右端 x=1045.5 は +1000 ずらしたパナマの東端に合わせる。
 const MAP_X_MIN = 45.5;
@@ -2031,70 +2079,125 @@ const BGM = {
   enabled: true, scene: 'title', started: false,
   timer: null, step: 0, nextTime: 0, master: null, noiseBuf: null,
 };
-// テーマ旋律: 2小節（8分音符16ステップ）の音程（ルートからの半音）。nullは休符。
-const BGM_THEME_MINOR = [0, null, 3, null, 7, null, 3, null, 5, null, 3, null, 0, null, -2, null];
-const BGM_THEME_MAJOR = [0, null, 4, null, 7, null, 4, null, 5, null, 4, null, 0, null, -1, null];
-const BGM_THEME_FANFARE = [0, 0, 7, null, 12, null, 7, 12, 16, null, null, null, 12, null, null, null];
-// chords: 小節ごとのコード（midi）。melodyRoot: テーマ旋律のルート。
-// lead: 旋律の楽器 / pad: コードの持続音 / staccato: 弦の刻み / bass: ベースの刻み間隔（ステップ）
-// drum: 0=なし 1=小節頭と裏 2=4分音符 3=8分音符 / clap: 手拍子
+// テーマ旋律のモチーフ（短調: ラ・ド・ミ／長調: ド・ミ・ソ）を各曲で変奏する。
+// 旋律は4小節（8分音符32ステップ）の音程（ルートからの半音）。nullは休符。
+// chords: 小節ごとのコード（midi、7th等を含む）。melodyRoot: 旋律のルート。
+// lead: 旋律の楽器 / pad: コードの持続音 / arp: アルペジオ {inst, pattern(8ステップのコード音index), octave}
+// staccato: 弦の刻み（staccatoPatternで刻むコード音indexを指定）
+// bassLine: 8ステップのベース音（コードルートからの半音、nullは休符）。なければ bass 間隔で刻む
+// drumPattern: {kick,snare,hat,clap,timpani} 鳴らすステップ(0-7)。なければ drum/clap の従来パターン
+// harmony: 旋律に重ねる音程（半音）/ brassBeats: 低い金管を鳴らすステップ
 const BGM_SONGS = {
-  // タイトル（モード選択）: 静かな期待感、ゆっくり短調、ピアノ単音＋低い弦
+  // タイトル（モード選択）: 静かな期待感。ピアノのモチーフにベルのアルペジオ、9thコードで浮遊感
   title: { tempo: 72, volume: 0.2, lead: 'piano', pad: 'strings', bass: 8, drum: 0,
-    melodyRoot: 69, melody: BGM_THEME_MINOR,
-    chords: [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]] }, // Am F C G
-  // 初心者モード入口: 明るく軽い、中くらい長調、マリンバ＋手拍子
-  'entrance-beginner': { tempo: 96, volume: 0.2, lead: 'marimba', bass: 4, drum: 0, clap: true,
-    melodyRoot: 72, melody: BGM_THEME_MAJOR,
-    chords: [[60, 64, 67], [65, 69, 72], [67, 71, 74], [60, 64, 67]] }, // C F G C
-  // 地政学モード入口: 重く緊張感、ゆっくり短調、低い弦＋太鼓
-  'entrance-geopolitics': { tempo: 72, volume: 0.2, lead: 'strings', pad: 'strings', bass: 4, drum: 1,
-    melodyRoot: 57, melody: BGM_THEME_MINOR,
-    chords: [[57, 60, 64], [57, 60, 64], [53, 57, 60], [52, 56, 59]] }, // Am Am F E
-  // チュートリアル: 落ち着いて聞ける、ゆっくり、ピアノだけ（読み上げの邪魔をしない音量）
+    melodyRoot: 69,
+    melody: [0,null,3,null,7,null,3,null, 5,null,3,null,0,null,-2,null,
+             0,null,3,null,10,null,7,null, 5,null,3,null,0,null,null,null],
+    arp: { inst: 'bell', pattern: [null,null,2,null,null,null,1,null], octave: 12 },
+    chords: [[57,60,64,71],[53,57,60,64],[48,52,55,59],[55,59,62,64]] }, // Am9 Fmaj7 Cmaj7 G6
+  // 初心者モード入口: 明るく軽い。マリンバの跳ねる旋律＋手拍子、ベースは歩く
+  'entrance-beginner': { tempo: 96, volume: 0.2, lead: 'marimba', drum: 0, clap: true,
+    melodyRoot: 72,
+    melody: [0,null,4,7,null,4,null,null, 9,null,7,4,null,2,null,null,
+             0,null,4,7,null,9,null,7, 4,null,2,null,0,null,null,null],
+    bassLine: [0,null,7,null,0,null,7,null],
+    chords: [[60,64,67],[57,60,64],[53,57,60],[55,59,62]] }, // C Am F G
+  // 地政学モード入口: 重く緊張感。低い弦のうなり＋ティンパニ＋金管の合図、半音の不穏さ
+  'entrance-geopolitics': { tempo: 68, volume: 0.2, lead: 'strings', pad: 'choir', bass: 4,
+    melodyRoot: 57,
+    melody: [0,null,null,0,null,1,null,null, 0,null,null,-2,null,0,null,null,
+             3,null,null,1,null,0,null,null, -2,null,null,null,0,null,null,null],
+    brassBeats: [0,6],
+    drumPattern: { timpani: [0,6], kick: [0] },
+    chords: [[57,60,64],[57,60,64],[58,62,65],[52,56,59]] }, // Am Am Bb E
+  // チュートリアル: 落ち着いて聞ける。ピアノだけ、下降するアルペジオ、長調寄りで穏やか
   tutorial: { tempo: 66, volume: 0.2, lead: 'piano', bass: 8, drum: 0,
-    melodyRoot: 69, melody: BGM_THEME_MINOR,
-    chords: [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]] },
-  // CPU対戦の準備: そわそわする、中くらい、弦の刻み＋小さな太鼓
-  'cpu-setup': { tempo: 100, volume: 0.2, lead: 'marimba', staccato: true, bass: 4, drum: 1,
-    melodyRoot: 69, melody: BGM_THEME_MINOR,
-    chords: [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]] },
-  // 部屋ロビー: 待つ感じ、ゆっくり、ピアノ＋弦（チャットの邪魔をしない音量）
-  lobby: { tempo: 72, volume: 0.2, lead: 'piano', pad: 'strings', bass: 8, drum: 0,
-    melodyRoot: 69, melody: BGM_THEME_MINOR,
-    chords: [[57, 60, 64], [53, 57, 60], [50, 53, 57], [52, 56, 59]] }, // Am F Dm E
-  // 定期対戦の待機: カウントダウンの緊張、太鼓が入る
-  'scheduled-wait': { tempo: 92, volume: 0.2, lead: 'strings', staccato: true, bass: 4, drum: 1,
-    melodyRoot: 57, melody: BGM_THEME_MINOR,
-    chords: [[57, 60, 64], [57, 60, 64], [53, 57, 60], [52, 56, 59]] },
-  // 定期対戦の待機（開始30秒前）: 速く、太鼓の刻みを細かく
-  'scheduled-wait-final': { tempo: 116, volume: 0.2, lead: 'strings', staccato: true, bass: 2, drum: 3,
-    melodyRoot: 57, melody: BGM_THEME_MINOR,
-    chords: [[57, 60, 64], [57, 60, 64], [53, 57, 60], [52, 56, 59]] },
-  // 対戦中（初心者）: 軽快、速め長調、マリンバ＋ベース＋手拍子
-  'play-beginner': { tempo: 124, volume: 0.2, lead: 'marimba', bass: 2, drum: 0, clap: true,
-    melodyRoot: 72, melody: BGM_THEME_MAJOR,
-    chords: [[60, 64, 67], [65, 69, 72], [67, 71, 74], [60, 64, 67]] },
-  // 対戦中（地政学）: 戦場の緊張、速め短調、弦の刻み＋太鼓＋低い金管
-  'play-geopolitics': { tempo: 124, volume: 0.2, lead: 'strings', staccato: true, brass: true, bass: 2, drum: 2,
-    melodyRoot: 69, melody: BGM_THEME_MINOR,
-    chords: [[57, 60, 64], [57, 60, 64], [53, 57, 60], [55, 59, 62]] },
-  // 残り30秒: 焦り、さらに速く、太鼓を強く、半音上げる
-  'play-final': { tempo: 140, volume: 0.2, lead: 'strings', staccato: true, brass: true, bass: 2, drum: 3, transpose: 1,
-    melodyRoot: 69, melody: BGM_THEME_MINOR,
-    chords: [[57, 60, 64], [57, 60, 64], [53, 57, 60], [52, 56, 59]] },
-  // 結果（勝利）: ファンファーレ、金管＋太鼓（後半はピアノでテーマに戻る）
-  'result-win': { tempo: 112, volume: 0.2, lead: 'brass', bass: 4, drum: 1, fanfare: true,
-    melodyRoot: 72, melody: BGM_THEME_FANFARE,
-    chords: [[60, 64, 67], [65, 69, 72], [67, 71, 74], [60, 64, 67]] },
-  // 結果（敗北・引き分け）: 静かに、ゆっくり、ピアノでテーマ旋律に戻る
-  'result-lose': { tempo: 66, volume: 0.2, lead: 'piano', pad: 'strings', bass: 8, drum: 0,
-    melodyRoot: 69, melody: BGM_THEME_MINOR,
-    chords: [[57, 60, 64], [53, 57, 60], [48, 52, 55], [57, 60, 64]] },
+    melodyRoot: 72,
+    melody: [7,null,4,null,0,null,4,null, 5,null,4,null,2,null,null,null,
+             7,null,4,null,0,null,-1,null, 0,null,null,null,null,null,null,null],
+    arp: { inst: 'piano', pattern: [2,null,1,null,0,null,1,null], octave: 0 },
+    chords: [[60,64,67],[57,60,64],[62,65,69],[55,59,62]] }, // C Am Dm G
+  // CPU対戦の準備: そわそわする。プラックのシンコペーション＋小さな太鼓
+  'cpu-setup': { tempo: 104, volume: 0.2, lead: 'pluck', staccato: true,
+    staccatoPattern: [0,2,1,2,0,2,1,2],
+    melodyRoot: 69,
+    melody: [0,null,0,3,null,7,null,3, 5,null,5,3,null,0,null,null,
+             0,null,0,3,null,10,null,7, 5,3,null,0,null,null,null,null],
+    bassLine: [0,null,null,7,null,0,null,null],
+    drumPattern: { kick: [0,4], hat: [2,6] },
+    chords: [[62,65,69],[58,62,65],[53,57,60],[57,61,64]] }, // Dm Bb F A
+  // 部屋ロビー: 待つ感じ。フルートの浮遊する旋律＋合唱パッド、7thコード
+  lobby: { tempo: 72, volume: 0.2, lead: 'flute', pad: 'choir', bass: 8, drum: 0,
+    melodyRoot: 69,
+    melody: [12,null,null,10,null,7,null,null, 9,null,null,7,null,5,null,null,
+             7,null,null,5,null,3,null,null, 0,null,null,null,null,null,null,null],
+    arp: { inst: 'bell', pattern: [null,0,null,null,null,2,null,null], octave: 12 },
+    chords: [[53,57,60,64],[52,55,59,62],[50,53,57,60],[48,52,55,59]] }, // Fmaj7 Em7 Dm7 Cmaj7
+  // 定期対戦の待機: カウントダウンの緊張。弦のオスティナート＋時計のようなハット
+  'scheduled-wait': { tempo: 92, volume: 0.2, lead: 'strings', staccato: true,
+    staccatoPattern: [0,0,1,1,2,2,1,1],
+    melodyRoot: 69,
+    melody: [0,null,0,null,3,null,3,null, 5,null,5,null,7,null,7,null,
+             10,null,7,null,5,null,3,null, 0,null,null,null,0,null,null,null],
+    bassLine: [0,null,0,null,0,null,7,null],
+    drumPattern: { kick: [0,4], hat: [0,2,4,6] },
+    chords: [[57,60,64],[55,59,62],[53,57,60],[52,56,59]] }, // Am G F E
+  // 定期対戦の待機（開始30秒前）: 速く、太鼓の刻みを細かく、旋律は連打で焦らせる
+  'scheduled-wait-final': { tempo: 118, volume: 0.2, lead: 'strings', staccato: true,
+    staccatoPattern: [2,1,2,1,2,1,2,1], brassBeats: [0,4],
+    melodyRoot: 69,
+    melody: [0,0,3,3,7,7,3,3, 5,5,3,3,0,0,-2,-2,
+             0,0,3,3,10,10,7,7, 5,3,0,-2,0,null,0,null],
+    bassLine: [0,0,null,0,0,0,null,7],
+    drumPattern: { kick: [0,2,4,6], hat: [0,1,2,3,4,5,6,7], snare: [4] },
+    chords: [[57,60,64],[57,60,64],[53,57,60],[52,56,59]] }, // Am Am F E
+  // 対戦中（初心者）: 軽快。マリンバの駆け上がる旋律＋手拍子、ベースは跳ねる
+  'play-beginner': { tempo: 126, volume: 0.2, lead: 'marimba', harmony: 4, drum: 0, clap: true,
+    melodyRoot: 72,
+    melody: [0,4,7,12,null,7,4,null, 9,7,4,7,null,4,2,null,
+             0,4,7,12,null,14,12,9, 7,4,2,4,0,null,null,null],
+    bassLine: [0,null,12,null,7,null,12,null],
+    drumPattern: { kick: [0,4], clap: [2,6], hat: [0,2,4,6] },
+    chords: [[60,64,67],[55,59,62],[57,60,64],[53,57,60]] }, // C G Am F
+  // 対戦中（地政学）: 戦場の緊張。行進のリズム（スネア）＋金管＋弦の刻み、短調の行進曲
+  'play-geopolitics': { tempo: 124, volume: 0.2, lead: 'brass', staccato: true,
+    staccatoPattern: [0,1,2,1,0,1,2,1], brassBeats: [0,3,4,6],
+    melodyRoot: 69,
+    melody: [0,null,0,3,null,7,null,3, 5,null,3,null,0,null,-2,null,
+             0,null,0,3,null,10,null,7, 5,null,7,null,12,null,null,null],
+    bassLine: [0,null,7,null,0,null,7,10],
+    drumPattern: { kick: [0,4], snare: [2,6], hat: [0,2,4,6] },
+    chords: [[62,65,69],[62,65,69],[58,62,65],[57,61,64]] }, // Dm Dm Bb A
+  // 残り30秒: 焦り。半音上げ、連打旋律＋ティンパニ＋細かい太鼓
+  'play-final': { tempo: 142, volume: 0.2, lead: 'strings', staccato: true, transpose: 1,
+    staccatoPattern: [2,2,1,1,2,2,1,1], brassBeats: [0,4],
+    melodyRoot: 69,
+    melody: [12,12,10,10,7,7,10,10, 12,12,10,10,7,5,3,5,
+             12,12,10,10,7,7,10,10, 12,null,12,null,12,12,12,null],
+    bassLine: [0,0,0,0,0,0,7,7],
+    drumPattern: { kick: [0,2,4,6], hat: [0,1,2,3,4,5,6,7], snare: [2,6], timpani: [0] },
+    chords: [[57,60,64],[57,60,64],[53,57,60],[52,56,59]] }, // Am Am F E（半音上げ）
+  // 結果（勝利）: ファンファーレ。金管の合図からピアノの長調テーマへ
+  'result-win': { tempo: 112, volume: 0.2, lead: 'brass', fanfare: true,
+    melodyRoot: 72,
+    melody: [0,0,7,null,12,null,7,12, 16,null,12,null,19,null,null,null,
+             12,null,9,null,7,null,9,null, 12,null,null,null,null,null,null,null],
+    bassLine: [0,null,7,null,0,null,7,null],
+    drumPattern: { kick: [0,4], snare: [2,6], timpani: [0] },
+    chords: [[60,64,67],[65,69,72],[67,71,74],[60,64,67]] }, // C F G C
+  // 結果（敗北・引き分け）: 静かに。ピアノの下降旋律＋合唱パッドでテーマに戻る
+  'result-lose': { tempo: 64, volume: 0.2, lead: 'piano', pad: 'choir', bass: 8, drum: 0,
+    melodyRoot: 69,
+    melody: [7,null,null,5,null,null,3,null, 0,null,null,-2,null,null,0,null,
+             3,null,null,0,null,null,-5,null, 0,null,null,null,null,null,null,null],
+    arp: { inst: 'bell', pattern: [null,null,null,1,null,null,null,null], octave: 12 },
+    chords: [[57,60,64],[52,55,59],[53,57,60],[57,60,64]] }, // Am Em F Am
 };
 const midiFreq = m => 440 * Math.pow(2, (m - 69) / 12);
 // 楽器らしい音の合成: piano=三角波＋倍音の減衰 / strings=のこぎり波＋ローパス＋緩い立ち上がり
 // marimba=正弦波＋倍音の短い減衰 / brass=のこぎり波＋ローパス / bass=正弦波
+// bell=正弦波＋非整数倍音の長い減衰 / pluck=三角波の短い減衰 / flute=正弦波＋弱い倍音
+// choir=のこぎり波＋低いローパス＋緩い立ち上がり（合唱パッド）
 function bgmNote(midi, time, dur, instrument, vol) {
   const ctx = audioCtx;
   const g = ctx.createGain();
@@ -2119,6 +2222,10 @@ function bgmNote(midi, time, dur, instrument, vol) {
   else if (instrument === 'marimba') { mk('sine', freq, 1); mk('sine', freq * 4, 0.18); dur = Math.min(dur, 0.45); }
   else if (instrument === 'strings') { attack = Math.min(0.18, dur * 0.4); mk('sawtooth', freq, 0.5, 1400); mk('sawtooth', freq * 1.003, 0.35, 1200); }
   else if (instrument === 'brass') { attack = 0.05; mk('sawtooth', freq, 0.55, 1800); mk('square', freq, 0.12, 900); }
+  else if (instrument === 'bell') { mk('sine', freq, 0.8); mk('sine', freq * 2.76, 0.3); mk('sine', freq * 5.4, 0.1); dur = Math.max(dur, 1.2); }
+  else if (instrument === 'pluck') { mk('triangle', freq, 1); mk('sine', freq * 3, 0.25); dur = Math.min(dur, 0.35); }
+  else if (instrument === 'flute') { attack = 0.08; mk('sine', freq, 0.9); mk('sine', freq * 2, 0.15); }
+  else if (instrument === 'choir') { attack = Math.min(0.4, dur * 0.5); mk('sawtooth', freq, 0.35, 800); mk('sawtooth', freq * 1.005, 0.25, 700); }
   else { mk('sine', freq, 1); mk('triangle', freq, 0.4); } // bass
   g.gain.setValueAtTime(0.0001, time);
   g.gain.exponentialRampToValueAtTime(Math.max(vol, 0.0002), time + attack);
@@ -2127,6 +2234,17 @@ function bgmNote(midi, time, dur, instrument, vol) {
 // 太鼓・手拍子: ノイズと正弦波のピッチ落下で合成する
 function bgmDrum(kind, time, vol) {
   const ctx = audioCtx;
+  if (kind === 'timpani') {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(110, time);
+    o.frequency.exponentialRampToValueAtTime(55, time + 0.35);
+    g.gain.setValueAtTime(vol, time);
+    g.gain.exponentialRampToValueAtTime(0.0001, time + 0.5);
+    o.connect(g); g.connect(BGM.master);
+    o.start(time); o.stop(time + 0.55);
+    return;
+  }
   if (kind === 'kick') {
     const o = ctx.createOscillator(), g = ctx.createGain();
     o.type = 'sine';
@@ -2147,8 +2265,9 @@ function bgmDrum(kind, time, vol) {
   const f = ctx.createBiquadFilter();
   const g = ctx.createGain();
   if (kind === 'hat') { f.type = 'highpass'; f.frequency.value = 7000; }
+  else if (kind === 'snare') { f.type = 'bandpass'; f.frequency.value = 3000; f.Q.value = 0.6; }
   else { f.type = 'bandpass'; f.frequency.value = 1500; f.Q.value = 0.8; } // clap
-  const dur = kind === 'hat' ? 0.05 : 0.16;
+  const dur = kind === 'hat' ? 0.05 : (kind === 'snare' ? 0.12 : 0.16);
   g.gain.setValueAtTime(vol, time);
   g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
   src.connect(f); f.connect(g); g.connect(BGM.master);
@@ -2165,46 +2284,65 @@ function bgmSchedule() {
     const chord = song.chords[bar];
     const tr = song.transpose || 0;
     const t = BGM.nextTime;
-    // テーマ旋律（2小節周期。ファンファーレは後半ピアノでテーマに戻る）
-    const mel = song.melody[BGM.step % 16];
+    // 旋律（曲ごとの4小節パターン。ファンファーレは後半ピアノで演奏）
+    const mel = song.melody[BGM.step % song.melody.length];
     if (mel !== null && mel !== undefined) {
       const inst = (song.fanfare && bar >= 2) ? 'piano' : song.lead;
-      const note = (song.fanfare && bar >= 2)
-        ? song.melodyRoot + (BGM_THEME_MAJOR[BGM.step % 16] ?? 0)
-        : song.melodyRoot + mel;
-      if (!(song.fanfare && bar >= 2 && BGM_THEME_MAJOR[BGM.step % 16] === null)) {
-        bgmNote(note + tr, t, stepDur * 1.9, inst, 0.42);
-      }
+      bgmNote(song.melodyRoot + mel + tr, t, stepDur * 1.9, inst, 0.42);
+      if (song.harmony) bgmNote(song.melodyRoot + mel + song.harmony + tr, t, stepDur * 1.9, inst, 0.16);
     }
-    // 持続音（低い弦）: 小節頭にコード全体を長く
+    // 持続音（パッド）: 小節頭にコード全体を長く
     if (song.pad && beat === 0) {
       chord.forEach(n => bgmNote(n - 12 + tr, t, stepDur * 8, song.pad, 0.16));
     }
+    // アルペジオ: コードトーンをパターンで拾う
+    if (song.arp) {
+      const ai = song.arp.pattern[beat];
+      if (ai !== null && ai !== undefined && chord[ai] !== undefined) {
+        bgmNote(chord[ai] + (song.arp.octave || 0) + tr, t, stepDur * 1.9, song.arp.inst, 0.20);
+      }
+    }
     // 弦の刻み: コードトーンを8分音符で刻む
     if (song.staccato) {
-      const arp = [0, 1, 2, 1, 0, 1, 2, 1][beat];
-      bgmNote(chord[arp] + tr, t, stepDur * 0.9, 'strings', 0.20);
+      const pat = song.staccatoPattern || [0, 1, 2, 1, 0, 1, 2, 1];
+      const arpIdx = Math.min(pat[beat], chord.length - 1);
+      bgmNote(chord[arpIdx] + tr, t, stepDur * 0.9, 'strings', 0.20);
     }
-    // 低い金管: 小節頭と裏拍にルート
-    if (song.brass && (beat === 0 || beat === 4)) {
+    // 低い金管: 指定ステップにルート
+    const brassBeats = song.brassBeats || (song.brass ? [0, 4] : null);
+    if (brassBeats && brassBeats.includes(beat)) {
       bgmNote(chord[0] - 12 + tr, t, stepDur * 3.2, 'brass', 0.30);
     }
-    // ベース
-    if (song.bass && beat % song.bass === 0) {
+    // ベース: bassLine（8ステップ）優先、なければ間隔で刻む
+    if (song.bassLine) {
+      const b = song.bassLine[beat];
+      if (b !== null && b !== undefined) {
+        bgmNote(chord[0] - 24 + b + tr, t, stepDur * 1.8, 'bass', 0.5);
+      }
+    } else if (song.bass && beat % song.bass === 0) {
       const fifth = (beat % 8 === 4 && song.bass <= 4) ? 7 : 0;
       bgmNote(chord[0] - 24 + fifth + tr, t, stepDur * Math.min(song.bass, 4) * 0.95, 'bass', 0.5);
     }
-    // 太鼓・手拍子
-    if (song.drum === 1 && (beat === 0 || beat === 4)) bgmDrum('kick', t, 0.5);
-    if (song.drum === 2) {
-      if (beat % 2 === 0) bgmDrum('kick', t, 0.55);
-      if (beat === 2 || beat === 6) bgmDrum('hat', t, 0.16);
+    // 太鼓・手拍子: drumPattern優先、なければ従来パターン
+    if (song.drumPattern) {
+      const dp = song.drumPattern;
+      if (dp.kick && dp.kick.includes(beat)) bgmDrum('kick', t, 0.55);
+      if (dp.snare && dp.snare.includes(beat)) bgmDrum('snare', t, 0.28);
+      if (dp.hat && dp.hat.includes(beat)) bgmDrum('hat', t, 0.14);
+      if (dp.clap && dp.clap.includes(beat)) bgmDrum('clap', t, 0.22);
+      if (dp.timpani && dp.timpani.includes(beat)) bgmDrum('timpani', t, 0.6);
+    } else {
+      if (song.drum === 1 && (beat === 0 || beat === 4)) bgmDrum('kick', t, 0.5);
+      if (song.drum === 2) {
+        if (beat % 2 === 0) bgmDrum('kick', t, 0.55);
+        if (beat === 2 || beat === 6) bgmDrum('hat', t, 0.16);
+      }
+      if (song.drum === 3) {
+        if (beat % 2 === 0) bgmDrum('kick', t, 0.65);
+        bgmDrum('hat', t, beat % 2 ? 0.10 : 0.18);
+      }
+      if (song.clap && (beat === 2 || beat === 6)) bgmDrum('clap', t, 0.22);
     }
-    if (song.drum === 3) {
-      if (beat % 2 === 0) bgmDrum('kick', t, 0.65);
-      bgmDrum('hat', t, beat % 2 ? 0.10 : 0.18);
-    }
-    if (song.clap && (beat === 2 || beat === 6)) bgmDrum('clap', t, 0.22);
     BGM.step++;
     BGM.nextTime += stepDur;
   }
@@ -3147,64 +3285,212 @@ function typingSpeedText(p) {
   const v = playerTypingSpeed(p);
   return (v === null ? '―' : v) + '打/分';
 }
-function resultRowsHtml() {
-  // 上段のバーは対戦中と同じ（地政学は陣営バー＝リムランドGPシェア＋★で残りは
-  // 中立分、初心者は全員のGP積み上げ棒グラフ1行で陣営バーなし）。
-  // プレイヤーごとの並びは
-  // 「国名 → GP絶対値 → ★リムランド獲得GP → GP積み上げ棒グラフ → ΔGP数値 → 速度」。
-  let factionBar;
+// 各プレイヤーのタイピング精度（%）。自分は実測、オフラインCPUは
+// ミスなしで打つため100%、オンラインの他プレイヤーはサーバー経由の
+// 申告値（typing_stats の accuracy）。未申告・旧サーバーでは null。
+function playerAccuracy(p) {
+  if (p.id === G.myId) return G.keystrokes ? Math.round((1 - G.errors / G.keystrokes) * 100) : 100;
+  if (typeof p.accuracy === 'number') return Math.round(p.accuracy);
+  if (p.isCpu && !G.online) return 100;
+  return null;
+}
+function accuracySpeedText(p) {
+  const acc = playerAccuracy(p);
+  const spd = playerTypingSpeed(p);
+  return `（${acc === null ? '―' : acc}%, ${spd === null ? '―' : spd}打/分）`;
+}
+// ツリーマップ配置（squarified treemap）。items は {value, ...} の配列で、
+// 戻り値は各要素に x/y/w/h（%）を付けた配列。面積は value に厳密に比例する
+// （座標は % なので、コンテナの縦横比によらず面積比は保たれる）。
+function treemapLayout(items, aspect) {
+  const total = items.reduce((a, it) => a + it.value, 0);
+  if (!items.length || total <= 0) return [];
+  const W = 100, H = 100 / (aspect || 4);
+  const scaled = items.map(it => ({ ...it, area: it.value / total * W * H }));
+  const out = [];
+  let x = 0, y = 0, w = W, h = H;
+  const worst = (row, side) => {
+    const sum = row.reduce((a, r) => a + r.area, 0);
+    if (!sum || !side) return Infinity;
+    let mx = 0, mn = Infinity;
+    row.forEach(r => { mx = Math.max(mx, r.area); mn = Math.min(mn, r.area); });
+    return Math.max(side * side * mx / (sum * sum), sum * sum / (side * side * mn));
+  };
+  const layoutRow = row => {
+    const sum = row.reduce((a, r) => a + r.area, 0);
+    if (w >= h) {
+      const rowW = sum / h;
+      let cy = y;
+      row.forEach(r => {
+        const rh = r.area / rowW;
+        out.push({ ...r, x: x / W * 100, y: cy / H * 100, w: rowW / W * 100, h: rh / H * 100 });
+        cy += rh;
+      });
+      x += rowW; w -= rowW;
+    } else {
+      const rowH = sum / w;
+      let cx = x;
+      row.forEach(r => {
+        const rw = r.area / rowH;
+        out.push({ ...r, x: cx / W * 100, y: y / H * 100, w: rw / W * 100, h: rowH / H * 100 });
+        cx += rw;
+      });
+      y += rowH; h -= rowH;
+    }
+  };
+  let row = [];
+  scaled.forEach(it => {
+    const side = Math.min(w, h);
+    if (row.length && worst(row, side) < worst([...row, it], side)) {
+      layoutRow(row);
+      row = [it];
+    } else {
+      row.push(it);
+    }
+  });
+  if (row.length) layoutRow(row);
+  return out;
+}
+// 結果画面（画面いっぱい表示）:
+// 上段は横幅いっぱいの最終地図＋中央の半透明横帯（勝敗・リムランドGP
+// シェア・陣営バー・モード・時間・試合日時・バージョン。精度・速度は
+// 帯には出さない）。下段は株価ヒートマップ風ツリーマップで、陣営で
+// 大きく区切り、プレイヤータイルの面積はΔGPに厳密に比例させる
+// （母国はタイルに入れない）。タイル内は制圧した国ごとの小タイル
+// （面積はその国のGP比例、大きい国は国名、小さい国は色だけ）。
+// 黒背景（プレイヤー情報・国名・陣営名）は透明度50%。
+// 精度と速度は各プレイヤーのΔGPのとなりに「（98%, 178打/分）」形式。
+// タイルが小さくて見えないプレイヤーと、ΔGPが0以下で面積比例の
+// タイルを持てないプレイヤーの情報は、マップ右下に表示する。
+// 初心者モードは陣営バー・陣営区切りなしで、帯は個人1位表示にする。
+// 結果保存画像（renderResultCanvas）は従来どおりで変更しない。
+function resultScreenHtml(title) {
+  const sorted = sortedResultPlayers(G);
+  const metric = pl => G.mode === 'beginner' ? playerGp(G, pl) : playerRimlandGp(G, pl);
+  const rankOf = pl => 1 + sorted.filter(q => metric(q) > metric(pl)).length;
+  const infos = sorted.map(pl => ({
+    player: pl, rank: rankOf(pl), delta: playerDeltaGp(G, pl),
+    gp: playerGp(G, pl), rimlandGp: playerRimlandGp(G, pl),
+  }));
+  const hiddenInfos = [];
+  const tileHtml = info => {
+    const pl = info.player;
+    const countries = territoryOf(G, pl.id)
+      .filter(id => id !== pl.startCountry)
+      .map(id => ({ id, name: byId[id].name, value: countryValue(id) }))
+      .filter(c => c.value > 0)
+      .sort((a, b) => b.value - a.value);
+    const factors = [1, .78, 1.22, .62, 1.42, .88, 1.1];
+    const countryTiles = treemapLayout(countries, 1.6).map((c, i) => {
+      const showName = c.w >= 16 && c.h >= 20;
+      return `<div class="result-country-tile${patternClassFor(pl)}" title="${escHtml(c.name)} GP${c.value}" ` +
+        `style="left:${c.x}%;top:${c.y}%;width:${c.w}%;height:${c.h}%;background-color:${shadeHex(pl.color, factors[i % factors.length])}">` +
+        (showName ? `<span class="result-country-name">${escHtml(c.name)}</span>` : '') + `</div>`;
+    }).join('');
+    const label = `<div class="result-player-label"><div class="rpl-name">${info.rank} ${escHtml(displayName(pl))}${pl.isCpu ? ' CPU' : ''}</div>` +
+      `<div class="rpl-delta">${deltaGpText(info.delta)} ${accuracySpeedText(pl)}</div></div>`;
+    return { countryTiles, label };
+  };
+  const playerTile = (info, rect) => {
+    const pl = info.player;
+    const { countryTiles, label } = tileHtml(info);
+    // ラベルが読める大きさでなければ、情報はマップ右下へ回す
+    const labeled = rect.w >= 8.5 && rect.h >= 26;
+    if (!labeled) hiddenInfos.push(info);
+    return `<div class="result-player-tile${pl.id === G.myId ? ' mine' : ''}" ` +
+      `title="${escHtml(displayName(pl))} ${deltaGpText(info.delta)} ${accuracySpeedText(pl)}" ` +
+      `style="left:${rect.x}%;top:${rect.y}%;width:${rect.w}%;height:${rect.h}%;background-color:${pl.color}">` +
+      countryTiles + (labeled ? label : '') + `</div>`;
+  };
+  let treemapInner = '';
+  const positive = infos.filter(i => i.delta > 0);
+  infos.filter(i => i.delta <= 0).forEach(i => hiddenInfos.push(i));
   if (G.mode === 'beginner') {
-    factionBar = beginnerBarHtml(G, 'result');
+    // 初心者: 陣営区切りなし。全員を1つのツリーマップに並べる
+    treemapInner = treemapLayout(
+      positive.map(i => ({ value: i.delta, info: i })), 4.2)
+      .map(r => playerTile(r.info, r)).join('');
+  } else {
+    // 地政学: 陣営で大きく区切り（面積は陣営のΔGP合計比例）、
+    // その中をプレイヤーごとに分ける
+    const groups = ['sea', 'land'].map(faction => ({
+      faction,
+      members: positive.filter(i => i.player.faction === faction),
+    })).map(g => ({ ...g, value: g.members.reduce((a, i) => a + i.delta, 0) }))
+      .filter(g => g.value > 0);
+    treemapInner = treemapLayout(groups, 4.2).map(gr => {
+      const inner = treemapLayout(
+        gr.members.map(i => ({ value: i.delta, info: i })), 2.2)
+        .map(r => playerTile(r.info, r)).join('');
+      return `<div class="result-faction-group ${gr.faction}" ` +
+        `style="left:${gr.x}%;top:${gr.y}%;width:${gr.w}%;height:${gr.h}%">` +
+        inner +
+        `<div class="result-faction-name">${factionLabel(gr.faction)}</div></div>`;
+    }).join('');
+  }
+  if (!positive.length) {
+    treemapInner = `<div class="result-faction-name" style="position:static;background:none">ΔGPプラスのプレイヤーがいません</div>`;
+  }
+  // 帯（マップ中央の半透明横帯）
+  const d = new Date(G.resultFinishedAt || Date.now());
+  const pad = n => String(n).padStart(2, '0');
+  const dateText = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  const modeLabel = G.mode === 'beginner' ? '初心者モード' : '地政学モード';
+  let bandRight, bandSub;
+  if (G.mode === 'beginner') {
+    const top = beginnerTopPlayers(G);
+    bandSub = top.length === 1
+      ? `個人GP最大が1位（${escHtml(displayName(top[0]))} GP${playerGp(G, top[0])}）`
+      : '個人GP最大が1位（同GPは同順位）';
+    bandRight = beginnerBarHtml(G, '');
   } else {
     const bar = factionBarValues(G);
+    bandSub = `リムランドGPシェア ${keySharePctText(G, 'sea')} 対 ${keySharePctText(G, 'land')}`;
     const starClass = n => 'faction-stars' + (n > 8 ? ' many' : '');
-    factionBar = `<div class="faction-bar result-faction-bar" aria-label="シーパワー ${bar.seaLabel}${starsText(bar.seaStars)} 対 ランドパワー ${bar.landLabel}${starsText(bar.landStars)}">` +
+    bandRight = `<div class="result-band-factions"><span class="sea">シーパワー ${keySharePctText(G, 'sea')}</span>` +
+      `<span class="land">${keySharePctText(G, 'land')} ランドパワー</span></div>` +
+      `<div class="faction-bar" aria-label="シーパワー ${bar.seaLabel}${starsText(bar.seaStars)} 対 ランドパワー ${bar.landLabel}${starsText(bar.landStars)}">` +
       `<div class="faction-bar-sea" style="width:${bar.seaPct}%"></div>` +
       `<div class="faction-bar-land" style="width:${bar.landPct}%"></div>` +
-      `<div class="faction-bar-label sea"><span>シーパワー ${bar.seaLabel}</span><span class="${starClass(bar.seaStars)}">${starsText(bar.seaStars)}</span></div>` +
-      `<div class="faction-bar-label land"><span>${bar.landLabel} ランドパワー</span><span class="${starClass(bar.landStars)}">${starsText(bar.landStars)}</span></div>` +
-      `</div>`;
+      `<div class="faction-bar-label sea"><span class="${starClass(bar.seaStars)}">${starsText(bar.seaStars)}</span></div>` +
+      `<div class="faction-bar-label land"><span class="${starClass(bar.landStars)}">${starsText(bar.landStars)}</span></div></div>`;
   }
-  const sorted = sortedResultPlayers(G);
-  const maxGp = Math.max(1, ...sorted.map(p => playerGp(G, p)));
-  const heading = `<div class="result-heading"><span class="result-heading-main">プレイヤー成績（${resultOrderLabel(G)}）</span>` +
-    `<span class="result-heading-note">棒の長さ＝個人GP（攻略した国のGP積み上げ）</span></div>`;
-  const playerRows = sorted.map(p => {
-    const delta = playerDeltaGp(G, p);
-    const gp = playerGp(G, p);
-    const pct = gp > 0 ? Math.max(0.8, gp / maxGp * 100) : 0;
-    const owned = territoryOf(G, p.id)
-      .map(id => ({ id, gp: countryValue(id) }))
-      .sort((a, b) => b.gp - a.gp);
-    const factors = [1, .78, 1.22, .62, 1.42];
-    const segs = owned.map((x, i) =>
-      `<span class="result-bar-seg" title="${escHtml(byId[x.id].name)} GP${x.gp}" style="flex:${Math.max(1, x.gp)} 1 0;background:${shadeHex(p.color, factors[i % factors.length])}"></span>`
-    ).join('');
-    const mine = p.id === G.myId;
-    return `<div class="result-player-row${mine ? ' mine' : ''}${p.alive ? '' : ' dead'}">` +
-      `<div><div class="result-player-name"><span class="dot${patternClassFor(p)}" style="background-color:${p.color}"></span>${escHtml(displayName(p))}${p.isCpu ? '<span class="cpu-mark">CPU</span>' : ''}</div>` +
-      `${p.alive ? '' : '<div class="result-dead-label">脱落</div>'}</div>` +
-      `<div class="result-gp">GP${gp}</div>` +
-      `<div class="result-rimland">★GP${playerRimlandGp(G, p)}</div>` +
-      `<div class="result-bar-track" style="width:${pct}%">${segs}</div>` +
-      `<div class="result-delta${delta < 0 ? ' negative' : ''}">${deltaGpText(delta)}</div>` +
-      `<div class="result-speed">${typingSpeedText(p)}</div></div>`;
-  }).join('');
-  return factionBar + heading + playerRows;
+  const band = `<div class="result-band">` +
+    `<div class="result-band-left"><div class="result-band-mode">${modeLabel}・${G.durationMin}分</div>` +
+    `<div class="result-band-meta">${dateText}　${APP_VERSION}</div></div>` +
+    `<div class="result-band-center"><div class="result-band-title">${escHtml(title)}</div>` +
+    `<div class="result-band-sub">${bandSub}</div></div>` +
+    `<div class="result-band-right">${bandRight}</div></div>`;
+  const hiddenBox = hiddenInfos.length
+    ? `<div class="result-hidden-players">` + hiddenInfos
+        .sort((a, b) => a.rank - b.rank)
+        .map(i => `<div><span class="dot${patternClassFor(i.player)}" style="background-color:${i.player.color}"></span>` +
+          `${i.rank} ${escHtml(displayName(i.player))}${i.player.isCpu ? ' CPU' : ''}　${deltaGpText(i.delta)} ${accuracySpeedText(i.player)}</div>`)
+        .join('') + `</div>`
+    : '';
+  const mapSvg = buildResultSvg().replace('<svg ', '<svg preserveAspectRatio="xMidYMid slice" ');
+  return `<div class="result-map-wrap">${mapSvg}${band}${hiddenBox}</div>` +
+    `<div class="result-treemap" role="img" aria-label="ΔGP面積比例ツリーマップ">${treemapInner}</div>`;
+}
+function resultRowsHtml(title) {
+  return resultScreenHtml(title || G.resultTitle || '結果');
 }
 function showFactionResult(winnerFaction, reasonText, titleOverride) {
   const title = titleOverride ||
     (!winnerFaction ? '引き分け' : factionLabel(winnerFaction) + 'の勝利');
   $('result-title').textContent = title;
-  $('result-reason').textContent = reasonText +
-    ` ／ あなたの正確さ ${G.keystrokes ? Math.round((1 - G.errors / G.keystrokes) * 100) : 100}%（${G.keystrokes}打中ミス${G.errors}）`;
-  // 前回の結果画像表示で隠した要素を戻す（描画できたら再び隠れる）
-  ['result-title','result-reason','result-table','result-score-note'].forEach(id => $(id).classList.remove('hidden'));
+  $('result-reason').textContent = reasonText;
+  // 結果画面は画面いっぱい表示（地図＋半透明横帯＋ΔGPツリーマップ）。
+  // 見出し・理由・注記は帯にまとめたので隠す（要素は読み上げ用に残す）。
+  // 結果保存画像は従来どおり別に生成する（保存ボタンのみ）。
+  ['result-title','result-reason','result-score-note'].forEach(id => $(id).classList.add('hidden'));
+  $('result-table').classList.remove('hidden');
   $('result-image').classList.add('hidden');
-  $('result-table').classList.toggle('many', G.players.length > 6);
-  $('result-table').innerHTML = resultRowsHtml();
+  G.resultTitle = title;
+  $('result-table').innerHTML = resultRowsHtml(title);
   $('result-score-note').textContent = scoreRuleText();
   $('result-ranking-note').classList.add('hidden');
+  $('btn-result-ranking').classList.add('hidden');
   // 結果画面・結果画像はCPU対戦とオンライン対戦で共通表示にする。
   // オンライン側はこの後、ホスト／定期試合に応じた再戦ボタン文言だけ上書きする。
   $('btn-save-image').textContent = '結果を画像で保存';
@@ -3212,13 +3498,9 @@ function showFactionResult(winnerFaction, reasonText, titleOverride) {
   $('btn-rematch').textContent = '再戦（同じ設定）';
   $('btn-rematch').disabled = false;
   $('btn-setup').textContent = '設定に戻る';
-  G.resultTitle = title;
   G.resultReason = reasonText;
   G.winnerFaction = winnerFaction;
   if (!G.resultFinishedAt) G.resultFinishedAt = Date.now();
-  // 結果画面には、結果保存画像そのものを表示する（定期試合・CPU対戦・
-  // オンライン対戦共通）。描画できない環境では従来の表表示にフォールバック。
-  renderResultImagePreview();
   return title;
 }
 function finishGame(winnerFaction, reason) {
@@ -3453,6 +3735,9 @@ function resultCanvasKey() {
   ].join('|');
 }
 function renderResultImagePreview() {
+  // 結果画面は画面いっぱい表示に変更したため、保存画像のプレビュー表示は
+  // しない（保存画像の生成自体は saveResultImage が行う）。
+  return;
   renderResultCanvas(canvas => {
     if (!canvas) return; // 描画できない環境では従来の表表示のまま
     try {
@@ -5093,6 +5378,7 @@ function syncOnlineState(state, event) {
       pendingAttack: !!prev.pendingAttack, pendingSince: prev.pendingSince || 0,
       speed: CPU_SPEEDS[online.cpuStrengthById[sp.id] || online.cpuStrength], captures: prev.captures || 0,
       typingSpeed: (typeof sp.typingSpeed === 'number' ? sp.typingSpeed : (prev.typingSpeed ?? null)),
+      accuracy: (typeof sp.accuracy === 'number' ? sp.accuracy : (prev.accuracy ?? null)),
     };
   });
   const owner = {};
@@ -5334,11 +5620,13 @@ function onlineReportTypingStats() {
   const now = Date.now();
   if (now - (online.lastTypingStatsAt || 0) < 5000) return;
   online.lastTypingStatsAt = now;
-  onlineSend({ type: 'typing_stats', typingSpeed: playerTypingSpeed(me()) });
+  onlineSend({ type: 'typing_stats', typingSpeed: playerTypingSpeed(me()),
+    accuracy: playerAccuracy(me()) });
   if (isOnlineHost()) {
     for (const cpu of G.players.filter(pl => pl.isCpu)) {
+      // CPUはミスなしで打つため精度100%として申告する
       onlineSend({ type: 'typing_stats', asPlayerId: cpu.id,
-        typingSpeed: Math.round((cpu.speed || 2.2) * 60) });
+        typingSpeed: Math.round((cpu.speed || 2.2) * 60), accuracy: 100 });
     }
   }
 }
@@ -5456,10 +5744,11 @@ function finishOnline(state) {
     last_survivor: '相手陣営の全滅',
   };
   const reasonText = reasonMap[result.reason] || result.reason || '';
-  // サーバーstandingsのタイピング速度を取り込む（結果画面・画像の各行表示用）
+  // サーバーstandingsのタイピング速度・精度を取り込む（結果画面の各プレイヤー表示用）
   (result.standings || []).forEach(st => {
     const pl = playerById(G, st.playerId);
     if (pl && typeof st.typingSpeed === 'number') pl.typingSpeed = st.typingSpeed;
+    if (pl && typeof st.accuracy === 'number') pl.accuracy = st.accuracy;
   });
   if (beginnerTop) {
     showFactionResult(null, reasonText,
@@ -5468,7 +5757,7 @@ function finishOnline(state) {
     showFactionResult(winnerFaction, reasonText);
   }
   const rematchBtn = $('btn-rematch');
-  if (state.kind === 'scheduled') { rematchBtn.textContent = '次の定期試合はタイトルから参加'; rematchBtn.disabled = true; $('result-ranking-note').classList.remove('hidden'); }
+  if (state.kind === 'scheduled') { rematchBtn.textContent = '次の定期試合はタイトルから参加'; rematchBtn.disabled = true; $('result-ranking-note').classList.remove('hidden'); $('btn-result-ranking').classList.remove('hidden'); }
   else if (isOnlineHost()) { rematchBtn.textContent = '再戦（ロビーに戻る）'; rematchBtn.disabled = false; }
   else { rematchBtn.textContent = 'ホストの再戦待ち'; rematchBtn.disabled = true; }
   $('btn-setup').textContent = 'タイトルに戻る（退出）';
@@ -5969,6 +6258,9 @@ function leaveOnline() {
 
 $('btn-start').addEventListener('click', startGame);
 $('btn-save-image').addEventListener('click', saveResultImage);
+$('btn-result-ranking').addEventListener('click', () => {
+  window.open('https://geopoliticaltyping.blogspot.com/p/ranking.html', '_blank', 'noopener');
+});
 $('btn-rematch').addEventListener('click', () => {
   if (G && G.online) { if (isOnlineHost()) onlineSend({ type: 'rematch' }); return; }
   startGame();
