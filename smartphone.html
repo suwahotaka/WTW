@@ -68,6 +68,7 @@ svg{width:100%;height:100%;display:block}
 .attack-target-ring{fill:none;stroke-width:2.5;filter:drop-shadow(0 0 5px rgba(255,255,255,.95))}
 @keyframes blink{from{stroke-opacity:1}to{stroke-opacity:.15}}
 #players{display:flex;gap:6px;flex-wrap:wrap;padding:4px 10px;background:rgba(0,0,0,.2);flex:none}
+.players-land,.players-sea{display:contents}
 .player-card{background:rgba(255,255,255,.06);border-radius:8px;padding:4px 10px;font-size:.92rem;min-width:170px;flex:1}
 .player-card.dead{opacity:.45}
 #players.many{gap:5px;padding:4px 8px}
@@ -535,7 +536,7 @@ h1{font-size:2.4rem;margin:6px 0 2px}
 .flick-key.next{background:var(--hl);color:#2c3e50;box-shadow:0 0 0 2px #fff,0 0 12px rgba(241,196,15,.95)}
 .flick-key.next .flick-sub{color:#2c3e50}
 .flick-key.fn{font-size:1.05rem;background:rgba(255,255,255,.06)}
-#btn-flick-defense{background:#7b241c;border-color:#e74c3c;font-size:1.05rem}
+#btn-flick-defense{background:#922b21;border:2px solid #e74c3c;color:#fff;font-size:1.02rem}
 #btn-flick-defense:disabled{opacity:.38}
 #btn-flick-defense.alert{background:#c0392b;animation:blink .5s infinite alternate}
 #flick-guide{position:fixed;z-index:300;pointer-events:none;background:rgba(10,18,26,.92);border:2px solid var(--hl);border-radius:12px;padding:8px 18px;font-size:2rem;font-weight:bold;color:#fff;transform:translate(-50%,-130%);display:none}
@@ -598,7 +599,7 @@ h1{font-size:2.4rem;margin:6px 0 2px}
 #tutorial-gp-note{z-index:2}
 .flick-key{padding:2px 2px 15px;line-height:1.15}
 .flick-key .flick-sub{bottom:3px;line-height:1}
-#btn-flick-defense:disabled{opacity:.78;color:#f5b7b1;background:#5b2c2c;border-color:#922b21}
+#btn-flick-defense:disabled{opacity:1;color:#ffe9e6;background:#7b241c;border-color:#e74c3c}
 @media (max-width:640px){
   html,body{overflow-x:hidden}
   #game-container{width:100%}
@@ -827,19 +828,34 @@ h1{font-size:2.4rem;margin:6px 0 2px}
   header{flex:none}
   #warning,#spectate{position:absolute;left:6px;right:6px;top:64px;z-index:70;border-radius:8px}
   #players{
-    position:absolute;right:6px;top:66px;z-index:45;
-    width:196px;max-height:calc(var(--sp-map-h) - 180px);overflow:hidden;
-    display:flex;flex-direction:column;flex-wrap:nowrap;gap:4px;
-    padding:5px;background:rgba(10,18,26,.72);border-radius:10px;
+    position:absolute;left:6px;right:6px;top:66px;height:calc(var(--sp-map-h) - 74px);z-index:45;pointer-events:none;
+    width:auto;max-height:none;overflow:visible;
+    display:flex;flex-direction:column;flex-wrap:nowrap;gap:2px;
+    padding:0;background:transparent;border-radius:0;
   }
-  #players .faction-bar,#players .gp-onerow{flex:none;height:26px;width:100%}
-  #players .faction-bar-label{gap:2px;padding:0 4px;font-size:.55rem}
-  #players .faction-stars{font-size:.6rem;letter-spacing:-1px}
-  #players .player-card{flex:none;width:100%;min-width:0;min-height:0;padding:2px 6px;font-size:.7rem}
-  #players .player-card.oneline{min-height:26px}
+  #players .faction-bar,#players .gp-onerow{align-self:flex-end;width:190px}
+  .players-land,.players-sea{
+    display:flex;flex-direction:column;gap:2px;width:160px;
+    padding:3px;background:rgba(10,18,26,.38);border-radius:10px;
+  }
+  .players-land{position:absolute;left:0;bottom:48px}
+  .players-sea{position:absolute;right:0;top:244px}
+  #players .faction-bar,#players .gp-onerow{flex:none;height:20px;width:190px;opacity:.85}
+  #players .faction-bar-label{gap:2px;padding:0 4px;font-size:.5rem}
+  #players .faction-stars{font-size:.55rem;letter-spacing:-1px}
+  #players .player-card{flex:none;width:100%;min-width:0;min-height:0;padding:1px 5px;font-size:.66rem;line-height:1.15;background:rgba(255,255,255,.04);display:flex;align-items:center;gap:4px}
+  #players .player-card.oneline{min-height:20px}
+  #players .player-name-row{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  #players .player-gp-row{margin:0;flex:none}
+  #players .gp-stack{display:none}
+  #players .cpu-mark{font-size:.5rem;padding:0 3px}
+  #players .dot{width:9px;height:9px;margin-right:3px;flex:none}
+  #players .player-dgp{display:none}
+  #players .player-card{height:20px}
+  #players .player-name-row,#players .player-gp-row{line-height:1}
   #control{
     left:6px;right:auto;top:6px;bottom:auto;transform:none;
-    width:168px;padding:5px 8px;background:rgba(10,18,26,.72);
+    width:168px;padding:5px 8px;background:rgba(10,18,26,.55);
   }
   #target-jp{font-size:1.12rem}
   #target-hint{font-size:.98rem;letter-spacing:2px}
@@ -882,6 +898,74 @@ h1{font-size:2.4rem;margin:6px 0 2px}
     max-height:calc(100dvh - 56px);object-fit:contain;border-radius:0;
   }
   #result-actions{width:100%;flex:none;padding:5px}
+}
+
+/* ===== スマホ版 v2026.12.27.8 選択カードをマップ底辺上に横配置 =====
+   候補3択はオーストラリアくらいの高さの位置に、
+   左・中・右の3枚を半透明で横に並べる。
+   マップの大きさは固定のまま。各国カード（インド洋・
+   太平洋配置）と入力欄には重ねない。 */
+@media (max-width:640px) and (orientation:portrait){
+  #candidates{
+    left:6px;right:6px;top:auto;bottom:14px;width:auto;
+    flex-direction:row;gap:6px;z-index:50;
+  }
+  .candidate-card{
+    flex:1 1 0;min-width:0;flex-direction:column;gap:1px;
+    min-height:48px;padding:5px 3px;
+    font-size:.98rem;text-align:center;justify-content:center;
+    background:rgba(10,18,26,.55);
+  }
+  .candidate-name{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .candidate-gp{margin-left:0;font-size:.8rem}
+  #candidates .hint{
+    flex:1 1 0;min-width:0;text-align:center;
+    background:rgba(10,18,26,.55);
+  }
+  /* インド洋側の各国カードは選択カードの上に逃がす */
+  .players-land{bottom:74px}
+  /* チュートリアルでも同じ底辺横配置。指示文は候補の上に置く */
+  #map-area:has(#tutorial-overlay:not(.hidden)) #candidates{
+    left:6px;right:6px;top:auto;bottom:14px;width:auto;
+  }
+  #map-area:has(#candidates .candidate-card) #tutorial-overlay{bottom:74px}
+}
+
+
+/* ===== スマホ版 v2026.12.27.9 メッセージボックスと各国カード配置 =====
+   「攻める国を選んでください」のメッセージボックス
+   （入力欄・指示表示）は選択カード3枚の上に画面いっぱいの
+   幅で配置する。各国カードはマップ最上段の南アメリカの
+   左右（左=ランドパワー、右=シーパワー）に配置し、
+   大陸を隠さない。マップの大きさは固定のまま。 */
+@media (max-width:640px) and (orientation:portrait){
+  #players{left:8px;right:8px}
+  /* 各国カード: 南アメリカの左右 */
+  .players-land,.players-sea{width:124px;top:6px;bottom:auto}
+  .players-land{left:0}
+  .players-sea{right:0}
+  /* 陣営バー／積み上げバーはメッセージボックスの上に全幅 */
+  #players .faction-bar,#players .gp-onerow{
+    position:absolute;left:0;right:0;bottom:79px;
+    width:auto;height:20px;align-self:auto;
+  }
+  /* メッセージボックス: 選択カードの上に画面いっぱいの幅 */
+  #control{
+    left:6px;right:6px;top:auto;bottom:71px;transform:none;
+    width:auto;height:76px;overflow:hidden;
+    padding:4px 8px;text-align:center;z-index:49;
+  }
+  #phase-badge{font-size:.72rem;padding:1px 8px;margin-bottom:1px}
+  #target-jp{font-size:1.08rem;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #target-hint{font-size:.95rem;min-height:1.15em;line-height:1.15}
+  #typed{font-size:1rem;min-height:1.15em;line-height:1.15}
+  /* 警告・観戦表示は各国カードの下に逃がす */
+  #warning,#spectate{top:192px}
+  /* チュートリアルでも同じ配置。指示文はバーの上に置く */
+  #map-area:has(#tutorial-overlay:not(.hidden)) #control{top:auto;bottom:71px}
+  #tutorial-overlay{bottom:180px;width:196px}
+  #btn-tutorial-skip{top:-38px;right:0}
+  #map-area:has(#candidates .candidate-card) #tutorial-overlay{bottom:180px}
 }
 
 </style>
@@ -2412,7 +2496,7 @@ function romajiIsComplete(typed, keys) {
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'スマホ版 v2026.12.27.6';
+const APP_VERSION = 'スマホ版 v2026.12.27.9';
 // スマホ用マップ（2026-12-27ユーザー承認の試作8配置）:
 // 一番上に南アメリカ、右中段に北アメリカ、中央にユーラシア
 // （世界島を他の大陸が囲む構造）、一番下にオーストラリア。
@@ -2532,15 +2616,15 @@ const FLICK_KEYS = [
   { center:'た', left:'ち', up:'つ', right:'て', down:'と' },
   { center:'な', left:'に', up:'ぬ', right:'ね', down:'の' },
   { center:'は', left:'ひ', up:'ふ', right:'へ', down:'ほ' },
-  { fn:'dakuten', label:'゛' },
+  { fn:'dakuten', label:'゛濁点' },
   { center:'ま', left:'み', up:'む', right:'め', down:'も' },
   { center:'や', left:'', up:'ゆ', right:'', down:'よ' },
   { center:'ら', left:'り', up:'る', right:'れ', down:'ろ' },
-  { fn:'handakuten', label:'゜' },
+  { fn:'handakuten', label:'゜半濁点' },
   { fn:'small', label:'小' },
   { center:'わ', left:'を', up:'ん', right:'ー', down:'' },
   { fn:'long', label:'ー' },
-  { fn:'defense', label:'防衛' },
+  { fn:'defense', label:'母国防衛' },
 ];
 const DAKUTEN_OF = {'か':'が','き':'ぎ','く':'ぐ','け':'げ','こ':'ご','さ':'ざ','し':'じ','す':'ず','せ':'ぜ','そ':'ぞ',
   'た':'だ','ち':'ぢ','つ':'づ','て':'で','と':'ど','は':'ば','ひ':'び','ふ':'ぶ','へ':'べ','ほ':'ぼ','う':'ゔ'};
@@ -2578,7 +2662,11 @@ function flickJudge(token) {
   }
   G.keystrokes++;
   if (exp.pending) {
-    if (token === exp.steps[1]) {
+    // 変換キーは濁点・半濁点のどちらでも受け付ける（記号が小さく
+    // 見分けにくいため）。下地のかなをもう一度打っても変換する。
+    const modKeys = ['dakuten', 'handakuten'];
+    if (token === exp.steps[1] || token === exp.steps[0] ||
+        (modKeys.includes(exp.steps[1]) && modKeys.includes(token))) {
       G.flickPending = '';
       G.typed += exp.ch;
       sfx.key();
@@ -5050,7 +5138,9 @@ function renderTarget() {
   const doneLen = Math.min(G.typed.length, hint.length);
   $('target-hint').innerHTML =
     `<span class="hint-done">${hint.slice(0, doneLen)}</span>${hint.slice(doneLen)}`;
-  $('typed').textContent = G.typed + (G.flickPending || '');
+  const flickExp = flickExpected();
+  $('typed').textContent = G.typed + (G.flickPending
+    ? G.flickPending + '→' + (flickExp ? flickExp.ch : '') : '');
   const badge = $('phase-badge');
   badge.textContent = phase.label + 'を入力' +
     `（${G.phaseIndex + 1}/${G.target.phases.length}）` +
@@ -5069,21 +5159,30 @@ function renderCpuProgress() {
   $('cpu-progress-bar').style.background = rival.color;
   wrap.classList.remove('hidden');
 }
+// スマホ縦画面では各国カードを海域に置く: ランドパワーはインド洋側（左下）、
+// シーパワーは太平洋側（右）。横画面では display:contents で従来どおり並ぶ。
+function playerCardGroups(cards) {
+  const land = cards.filter(c => c.faction !== 'sea').map(c => c.html).join('');
+  const sea = cards.filter(c => c.faction === 'sea').map(c => c.html).join('');
+  return `<div class="players-land">${land}</div><div class="players-sea">${sea}</div>`;
+}
 function renderPlayers() {
   if (G.mode === 'beginner') {
     // 初心者: 陣営バーは出さず、全員のGP積み上げ棒グラフ1行（陣営バーと同じ高さで
     // 地図の大きさは変えない）＋下の各国カードは一国一行・順位なし。
     // カードはGP降順、自国カードは黄色枠。1位までの差は出さない。
     $('players').classList.toggle('many', G.players.length > 4);
-    $('players').innerHTML = beginnerBarHtml(G) + sortedResultPlayers(G).map(p => {
+    const beginnerCards = sortedResultPlayers(G).map(p => {
       const gp = playerGp(G, p);
       const mine = p.id === G.myId;
-      return `<div class="player-card oneline${mine ? ' mine' : ''}${p.alive ? '' : ' dead'}">` +
+      return { faction: p.faction, html:
+        `<div class="player-card oneline${mine ? ' mine' : ''}${p.alive ? '' : ' dead'}">` +
         `<span class="dot${patternClassFor(p)}" style="background-color:${p.color}"></span>` +
         `<b>${escHtml(displayName(p))}</b>${p.isCpu ? '<span class="cpu-mark">CPU</span>' : ''}` +
         `${p.alive ? '' : '<span>（脱落）</span>'}` +
-        `<span class="player-gp">GP${gp}</span></div>`;
-    }).join('');
+        `<span class="player-gp">GP${gp}</span></div>` };
+    });
+    $('players').innerHTML = beginnerBarHtml(G) + playerCardGroups(beginnerCards);
     return;
   }
   // 陣営バー（地政学）: リムランドGPシェア（青=シーパワーのシェア、
@@ -5098,7 +5197,7 @@ function renderPlayers() {
     `</div>`;
   const maxPlayerGp = Math.max(1, ...G.players.map(p => playerGp(G, p)));
   $('players').classList.toggle('many', G.players.length > 4);
-  $('players').innerHTML = factionBar + G.players.map(p => {
+  const geoCards = G.players.map(p => {
     const owned = territoryOf(G, p.id)
       .map(id => ({ id, gp: countryValue(id) }))
       .sort((a, b) => b.gp - a.gp);
@@ -5108,12 +5207,14 @@ function renderPlayers() {
       `<span title="${escHtml(byId[x.id].name)} GP${x.gp}" style="flex:${Math.max(1, x.gp)} 1 0;background:${shadeHex(p.color, factors[i % factors.length])}"></span>`
     ).join('');
     const stackWidth = gp ? Math.max(8, gp / maxPlayerGp * 72) : 0;
-    return `<div class="player-card${p.alive ? '' : ' dead'}">` +
+    return { faction: p.faction, html:
+      `<div class="player-card${p.alive ? '' : ' dead'}">` +
       `<div class="player-name-row"><span class="dot${patternClassFor(p)}" style="background-color:${p.color}"></span>` +
       `<b>${escHtml(displayName(p))}</b>${p.isCpu ? '<span class="cpu-mark">CPU</span>' : ''}${p.alive ? '' : '<span>（脱落）</span>'}</div>` +
       `<div class="player-gp-row"><div class="gp-stack" style="width:${stackWidth}%">${stack}</div>` +
-      `<span class="player-gp">GP${gp}<span class="player-dgp">${deltaGpText(playerDeltaGp(G, p))}</span></span></div></div>`;
-  }).join('');
+      `<span class="player-gp">GP${gp}<span class="player-dgp">${deltaGpText(playerDeltaGp(G, p))}</span></span></div></div>` };
+  });
+  $('players').innerHTML = factionBar + playerCardGroups(geoCards);
 }
 function renderAll() {
   if (!G) return;
