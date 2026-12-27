@@ -1511,6 +1511,91 @@ body.native-kb-open #game-container.input-native #native-input-area{
 #world-map.pc-wide .candidate-map-digit{display:block;font-size:22px}
 #world-map.pc-wide .my-target-label-text{font-size:28px}
 
+/* ===== スマホ版 v2026.12.27.26 入力欄をマップ下（バーの下）に =====
+   ユーザー指示「ここをうってください　というテキスト入力部分を
+   マップしたあたりにもってきて、そこで入力中の文字も見せるので
+   だめですか？」「入力欄をマップ下に移して実装してください」。
+   スマホKB方式・縦持ち・対戦中（チュートリアル中を除く）だけ、
+   入力欄をキーボード直上への固定から外し、マップの下・陣営バー
+   （初心者はGP積み上げバー）のすぐ下に通常配置する。入力中の
+   文字はこの欄にそのまま見える。下半分がスマホのキーボードで
+   埋まっても、選択カード・メッセージ・マップ・母国防衛・バー・
+   入力欄はすべて上半分に収まる。フリック方式・チュートリアル・
+   横向きは従来どおり。 */
+@media (max-width:640px) and (orientation:portrait){
+  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #native-input-area,
+  body.native-kb-open #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #native-input-area{
+    position:static;left:auto;right:auto;bottom:auto;
+    width:calc(100vw - 12px);margin:5px auto 0;flex:none;
+    padding:6px;border:1px solid #34495e;border-radius:10px;
+    background:rgba(10,18,26,.78);
+  }
+  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #native-input{
+    height:48px;
+  }
+  /* 入力中の文字は入力欄で見えるため、メッセージ部分の
+     「打った文字」表示は出さない（お題とかな表示は残す。
+     フリック方式の打った文字表示は変えない） */
+  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #typed{
+    display:none;
+  }
+}
+
+/* ===== スマホ版 v2026.12.27.27 スマホKB方式はマップを最上段に =====
+   ユーザー指示「実装して公開してください」（確認済みイメージ
+   smartphone-samples/08-play-pc-map-top-mock.png）。
+   スマホKB方式・縦持ち・対戦中（チュートリアル中を除く）だけ、
+   配置を上から マップ（母国防衛はマップ右下）→ 陣営バー
+   （初心者はGP積み上げバー）→ 3択カード → 国名表示部
+   （メッセージ）→ 入力中ボックス（スマホキーボードのすぐ上）
+   に変える。v2026.12.27.25 の「選択カード→メッセージ→マップ」
+   の順を入れ替えるだけで、各要素の大きさ・マップ（PC版と同じ
+   横長）・母国防衛（マップ右下に小さく半透明、母国攻撃時だけ
+   赤点滅）・入力欄の通常配置・「打った文字」非表示は変えない。
+   3択カード・国名表示・入力中ボックスは別の行なので重ならず、
+   下半分がスマホのキーボードで埋まってもすべて見える。
+   フリック入力モードは配置・マップとも変えない。
+   チュートリアル・横向き・対戦以外の画面も従来どおり。
+   実装は #map-area を display:contents にして中身を
+   #game-container の flex 並びに参加させ、order で並べ替える
+   （DOMは動かさないのでフリック方式の絶対配置はそのまま）。
+   母国防衛はマップの実位置（--pc-map-*）から右下に置く。 */
+@media (max-width:640px) and (orientation:portrait){
+  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #map-area{
+    display:contents;
+  }
+  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) header{order:1}
+  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #warning,
+  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #spectate{order:2}
+  /* マップ最上段（PC版と同じ横長、比率 1000:437 を変えない） */
+  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #world-map{
+    order:3;width:calc(100vw - 12px);margin:4px auto 0;flex:none;
+  }
+  /* マップ下に陣営バー／GP積み上げバー */
+  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #players{order:4}
+  /* スマホキーボードのすぐ上に 3択カード → 国名表示部 → 入力中ボックス */
+  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #candidates{
+    order:5;width:calc(100vw - 12px);margin:5px auto 0;flex:none;
+  }
+  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #control{
+    order:6;width:calc(100vw - 12px);margin:5px auto 0;flex:none;
+  }
+  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #native-input-area,
+  body.native-kb-open #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #native-input-area{
+    order:7;
+  }
+  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #flick-area{order:8}
+  /* 母国防衛: マップ右下（太平洋上）に小さく半透明。
+     #map-area が display:contents のため、位置はマップの
+     実位置（--pc-map-top / --pc-map-h / --pc-map-right）から
+     計算する。母国攻撃時だけ赤く点滅（従来どおり） */
+  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #btn-defense-common{
+    left:auto;bottom:auto;
+    top:calc(var(--pc-map-top,64px) + var(--pc-map-h,165px) - 42px);
+    right:calc(100vw - var(--pc-map-right,384px) + 8px);
+  }
+}
+
 </style>
 </head>
 <body>
@@ -1578,7 +1663,7 @@ body.native-kb-open #game-container.input-native #native-input-area{
     <div id="native-input-row">
       <input id="native-input" type="text" autocomplete="off" autocapitalize="off"
         autocorrect="off" spellcheck="false" enterkeyhint="done"
-        placeholder="ここをタップしてスマホのキーボードで入力"
+        placeholder="ここをうってください"
         aria-label="スマホのキーボードで入力">
       <button id="btn-native-defense" type="button" class="hidden">母国防衛</button>
     </div>
@@ -3073,7 +3158,7 @@ function romajiIsComplete(typed, keys) {
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'スマホ版 v2026.12.27.25';
+const APP_VERSION = 'スマホ版 v2026.12.27.27';
 // スマホ用マップ（2026-12-27ユーザー承認の試作8配置）:
 // 一番上に南アメリカ、右中段に北アメリカ、中央にユーラシア
 // （世界島を他の大陸が囲む構造）、一番下にオーストラリア。
