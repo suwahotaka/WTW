@@ -411,6 +411,13 @@ h1{font-size:2.4rem;margin:6px 0 2px}
 .tutorial-region-glow.worldisland path{stroke:#f7dc6f;filter:drop-shadow(0 0 3px rgba(255,255,255,.95)) drop-shadow(0 0 8px rgba(241,196,15,.95))}
 .tutorial-region-glow.marginalsea ellipse{fill:rgba(46,204,213,.38);stroke:#2eccd5;stroke-width:2.5;animation:blink .55s infinite alternate;filter:drop-shadow(0 0 8px rgba(46,204,213,.95))}
 #players.tutorial-gauge-highlight{outline:3px solid var(--hl);outline-offset:-3px}
+#players .faction-bar.tutorial-highlight,#players .player-card.tutorial-highlight{outline:3px solid var(--hl);outline-offset:-3px}
+#tutorial-rimland-arrows{pointer-events:none}
+.tutorial-rimland-arrow{fill:none;stroke-width:4;stroke-linecap:round;animation:blink .55s infinite alternate}
+.tutorial-rimland-arrow.land{stroke:#e02626;filter:drop-shadow(0 0 5px rgba(231,76,60,.95))}
+.tutorial-rimland-arrow.sea{stroke:#2d9cdb;filter:drop-shadow(0 0 5px rgba(52,152,219,.95))}
+.tutorial-rimland-arrow-head.land{fill:#e02626}
+.tutorial-rimland-arrow-head.sea{fill:#2d9cdb}
 /* GP定義カード: 初心者モードでGPが出るコマ（1・4）に大西洋上へ出す */
 #tutorial-gp-card{pointer-events:none}
 #tutorial-gp-card rect{fill:rgba(10,18,26,.88);stroke:var(--hl);stroke-width:2.5;filter:drop-shadow(0 0 7px rgba(241,196,15,.75))}
@@ -424,7 +431,7 @@ h1{font-size:2.4rem;margin:6px 0 2px}
   <header>
     <div class="stats" id="header-title">タイピング地政学 CPU対戦試作</div>
     <div class="stats" id="mode-label"></div>
-    <div class="gp-note">GP＝地政学ポイント</div>
+    <div class="gp-note">GP＝地政学視点の国力</div>
     <div class="stats">残り <span id="timer">3:00</span></div>
     <div class="header-btns">
       <button id="btn-bgm" class="small-btn" type="button">BGM: ON</button>
@@ -451,7 +458,7 @@ h1{font-size:2.4rem;margin:6px 0 2px}
     </div>
     <div id="log"></div>
     <div id="tutorial-overlay" class="hidden">
-      <div id="tutorial-gp-note" class="gp-note">GP＝地政学ポイント</div>
+      <div id="tutorial-gp-note" class="gp-note">GP＝地政学視点の国力</div>
       <button id="btn-tutorial-skip" class="small-btn" type="button">スキップ</button>
       <div id="tutorial-bottom">
         <div id="tutorial-text">
@@ -481,7 +488,7 @@ h1{font-size:2.4rem;margin:6px 0 2px}
       <button id="btn-fullscreen-setup" class="small-btn" type="button" aria-pressed="false">全画面</button>
     </div>
     <h1>タイピング地政学</h1>
-    <div class="subtitle">タイピングで世界を塗り替えろ！　<span class="gp-note">GP＝地政学ポイント</span></div>
+    <div class="subtitle">タイピングで世界を塗り替えろ！　<span class="gp-note">GP＝地政学視点の国力</span></div>
     <div id="entrance-row">
       <div class="entrance tutorial" id="tutorial-entrance">
         <span class="sel-mark">&nbsp;</span>
@@ -640,7 +647,7 @@ h1{font-size:2.4rem;margin:6px 0 2px}
         </div>
       </section>
     </div>
-    <div id="lobby-footnote">GP＝地政学ポイント。自分の名前・開始国は、自分のカードと地図から変更できます</div>
+    <div id="lobby-footnote">GP＝地政学視点の国力。自分の名前・開始国は、自分のカードと地図から変更できます</div>
     <div id="lobby-error"></div>
   </div>
 
@@ -1261,7 +1268,7 @@ const CHOKEPOINTS = {
 // ハートランド全土／リムランド全土（チュートリアルの領域説明表示用。勝利判定には使わない）
 const HEARTLAND_FULL = ['Germany','Poland','Czechia','Slovakia','Hungary','Austria','Liechtenstein','Switzerland','Slovenia','Croatia','Bosnia','Serbia','Kosovo','Montenegro','Albania','NorthMacedonia','Greece','Romania','Bulgaria','Moldova','Ukraine','Belarus','Lithuania','Latvia','Estonia','Russia','Siberia','Georgia','Armenia','Azerbaijan','Kazakhstan','Uzbekistan','Turkmenistan','Kyrgyzstan','Tajikistan','Afghanistan','Mongolia','China','NorthKorea','Nepal','Bhutan','Laos'];
 const RIMLAND_FULL = ['Iceland','UK','Ireland','Norway','Sweden','Finland','Denmark','Portugal','Spain','Andorra','France','Monaco','Belgium','Netherlands','Luxembourg','Italy','SanMarino','Vatican','Malta','Cyprus','Turkey','Syria','Lebanon','Israel','Jordan','Iraq','Iran','SaudiArabia','Yemen','Oman','UAE','Qatar','Bahrain','Kuwait','Pakistan','India','Bangladesh','SriLanka','Maldives','SouthKorea','Japan','Karafuto','Kamchatka','Taiwan','Vietnam','Cambodia','Thailand','Myanmar','Malaysia','Singapore','Brunei','Philippines','Indonesia','TimorLeste','Panama'];
-const CPU_SPEEDS = { weak: 1.2, normal: 2.2, strong: 3.5 }; // 文字/秒
+const CPU_SPEEDS = { weak: 50 / 60, normal: 2.2, strong: 3.5 }; // 文字/秒（弱50／普通132／強210打/分）
 // 勢力色系統: 色相環の類似色で各勢力5色（シーパワー青〜空色〜水色、
 // ランドパワー桃色〜赤〜橙）。緑は陣営が分かりにくいので使わない。
 // 個人の区別は色＋模様（1人目無地、2人目斜線、3人目点、4人目格子、5人目横線）。
@@ -1344,7 +1351,8 @@ function costBreakdown(country, faction, ownerId, playerId, opts) {
   if (opts && opts.expedition) parts.push('主要産業');
   return parts.join('＋');
 }
-// GP＝地政学ポイント（Geopolitical Point。GDP＋位置、等バランス。2026-12-25 v4再計算）
+// GP＝地政学視点の国力（GDP＋位置、等バランス。2026-12-25 v4再計算。
+// 定義表記は2026-12-27に「地政学視点の国力」で統一）
 // GP = 0.5×GDPスコア（100点満点） + 0.5×位置スコア（100点満点）。
 // 位置スコアは陸の媒介中心性20点＋海上中心性20点＋隣接国の数20点＋
 // チョークポイント40点（各トップ国を満点に規格化。チョークは閉鎖時の
@@ -1537,7 +1545,8 @@ function frontierOf(state, playerId) {
   });
   return [...result.values()];
 }
-// 候補3択: 近い国2つ＋ランダム1つ。数字0〜9を重複なしで割り当てる。
+// 候補3択: 近い国2つ＋ランダム1つ。数字1〜9を重複なしで割り当てる
+// （0は母国防衛専用。2026-12-27ユーザー指示）。
 // 地政学スコア（GDP＋位置）が高い国ほど出やすい（スコアの低い国も除外しない）。
 // 近い2枠は、近い順6カ国の中から「近さ×地政学スコア」の重みで選ぶ。
 // シーパワーのランダム枠は25%の確率で長距離遠征先になる（候補が遠征先で埋まらないよう1枠だけ）。
@@ -1574,7 +1583,7 @@ function generateCandidates(state, player, rng) {
   }
   const digits = [];
   while (digits.length < picked.length) {
-    const d = Math.floor(rng() * 10);
+    const d = 1 + Math.floor(rng() * 9); // 1〜9（0は母国防衛専用）
     if (!digits.includes(d)) digits.push(d);
   }
   return picked.map((p, i) => ({ countryId: p.id, digit: digits[i], seaKm: p.seaKm, expedition: p.expedition }));
@@ -1650,9 +1659,9 @@ function playerKeypointCount(state, player) {
 }
 function scoreRuleText() {
   if (G && G.mode === 'beginner') {
-    return 'GP＝地政学ポイント。初心者モードは自国GP最大化が目的で、時間切れ時に個人GP（保有する国のGP合計）が最大の人が1位です（同GPは同順位）。ΔGPは現在のGP合計−開始国のGPで、国を取れば増え、取られれば減ります（正確さは自分の分だけ別表示）';
+    return 'GP＝地政学視点の国力。初心者モードは自国GP最大化が目的で、時間切れ時に個人GP（保有する国のGP合計）が最大の人が1位です（同GPは同順位）。ΔGPは現在のGP合計−開始国のGPで、国を取れば増え、取られれば減ります（正確さは自分の分だけ別表示）';
   }
-  return `GP＝地政学ポイント。地政学モードの勝敗はリムランド20カ国のGPシェア（リムランド合計GP${KEY_TOTAL_GP}に対する獲得GP）。個人順位はリムランド獲得GP順（同値はΔGP順）。ΔGPは現在のGP合計−開始国のGPで、国を取れば増え、取られれば減ります（正確さは自分の分だけ別表示）`;
+  return `GP＝地政学視点の国力。地政学モードの勝敗はリムランド20カ国のGPシェア（リムランド合計GP${KEY_TOTAL_GP}に対する獲得GP）。個人順位はリムランド獲得GP順（同値はΔGP順）。ΔGPは現在のGP合計−開始国のGPで、国を取れば増え、取られれば減ります（正確さは自分の分だけ別表示）`;
 }
 // 制圧を確定させる。イベント配列を返す
 function capture(state, player, countryId) {
@@ -1896,7 +1905,7 @@ function romajiIsComplete(typed, keys) {
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'v2026.12.27.5';
+const APP_VERSION = 'v2026.12.27.7';
 // 世界地図の表示範囲は全画面共通。左端 x=45.5 は南米北端（コロンビア北岸）、
 // 右端 x=1045.5 は +1000 ずらしたパナマの東端に合わせる。
 const MAP_X_MIN = 45.5;
@@ -2688,7 +2697,7 @@ document.addEventListener('keydown', e => {
   if (!G || G.tutorial || !G.playing || G.finished || G.pendingAttack) return;
   if (!me().alive) return;
   // 母国が攻められている間、「0」で攻撃を中止して防衛モードに入る
-  // （候補の数字が0の場合も防衛を優先する）
+  // （候補の数字は1〜9で、0は防衛専用）
   if (e.key === '0' && homelandUnderAttack() && !(G.target && G.target.defense)) {
     e.preventDefault();
     enterDefense();
@@ -2849,7 +2858,7 @@ function showWarning(msg) {
 }
 // 各プレイヤーのタイピング速度（打/分）。自分は実測（打鍵数÷経過分）、
 // オンラインの他プレイヤーはサーバー経由で受け取った申告値、
-// オフラインCPUは設定速度（弱72／普通132／強210打/分）。不明な場合は null。
+// オフラインCPUは設定速度（弱50／普通132／強210打/分）。不明な場合は null。
 function playerTypingSpeed(p) {
   const elapsedSec = Math.max(1, G.durationMin * 60 - Math.max(0, G.timeLeft || 0));
   if (p.id === G.myId) return Math.round(G.keystrokes / (elapsedSec / 60));
@@ -3845,7 +3854,8 @@ function renderAll() {
 // ===== チュートリアル（台本固定・約2分） =====
 // マップ上の大きな指示文で「次にやること」を1つだけ示し、実際に操作してもらう。
 // 制限時間なし・失敗なし。候補と敵イベントは台本どおりに進む。
-const TUT = { active: false, stepIndex: 0, step: null, variant: 'beginner', steps: [], snapshots: [] };
+const TUT = { active: false, stepIndex: 0, step: null, variant: 'beginner', steps: [], snapshots: [],
+  effectTimers: [], effectStage: 0 };
 // 初心者モード（8コマ）: 台本 WTW-tutorial-script-v2.md（2026-12-27承認）。
 // シンプル化し、GPは「地政学視点の国力（GP）」と説明する。母国防衛も初心者で体験する。
 // 勝利条件は自国GP最大化（個人GP最大の人が1位）。陣営バーはなく積み上げ棒グラフ1行。
@@ -3884,15 +3894,33 @@ const TUT_STEPS_BEGINNER = [
 const TUT_STEPS_INTERMEDIATE = [
   { kind: 'message', instruction: 'タイピングで世界を塗り替えろ！地政学モードは、チームバトルです。',
     advisor: '参謀「簡単に地政学を学びながらゲームルールを覚えましょう」' },
+  // コマ2〜5のエフェクトはナレーションの順に段階表示する（2026-12-27採用）。
+  // effectStages の at はコマ開始からのミリ秒。読み上げOFFでも段階が分かる。
   { kind: 'message', instruction: '人口と資源が集中するユーラシア大陸を世界島と呼びます',
-    regionGlow: ['worldisland', 'heartland'],
+    effectStages: [
+      { at: 0, regionGlow: ['worldisland'] },
+      { at: 2800, regionGlow: ['worldisland', 'heartland'] },
+    ],
     advisor: '参謀「その世界島の心臓部がハートランドです」' },
   { kind: 'message', instruction: '世界島にある陸の国がランドパワー、世界島を囲む島国がシーパワーです',
-    regionGlow: ['landpower', 'seapower'],
+    effectStages: [
+      { at: 0, regionGlow: ['landpower'] },
+      { at: 2600, regionGlow: ['landpower', 'seapower'] },
+      { at: 5400, regionGlow: ['landpower'] },
+      { at: 8000, regionGlow: ['landpower', 'seapower'] },
+    ],
     advisor: '参謀「ランドパワーは大陸を進むのが得意です。シーパワーは海を渡るのが得意です」' },
-  { kind: 'message', instruction: '世界島を囲む重要地域がリムランドです', regionGlow: 'rimland',
+  { kind: 'message', instruction: '世界島を囲む重要地域がリムランドです',
+    effectStages: [
+      { at: 0, regionGlow: 'rimland' },
+      { at: 2600, regionGlow: 'rimland', rimlandArrows: true },
+    ],
     advisor: '参謀「ランドパワー陣営もシーパワー陣営も、ここをねらいます」' },
-  { kind: 'message', instruction: '陣営の勝利はリムランドシェアで決まります', gauge: true, gpCard: true,
+  { kind: 'message', instruction: '陣営の勝利はリムランドシェアで決まります', gpCard: true,
+    effectStages: [
+      { at: 0, gauge: 'faction' },
+      { at: 3200, gauge: 'players' },
+    ],
     advisor: '参謀「上のバーで情勢が分かります。個人成績はリムランド獲得GP順です」' },
   { kind: 'select', instruction: '候補3択から、中国を数字キーで選んでください', gpCard: true,
     advisor: '参謀「候補は近い国2つとランダム1つです。選んだ国は変更できません」',
@@ -3979,6 +4007,8 @@ function tutRestoreSnapshot(snap) {
   $('log').innerHTML = G.log.map(m => `<div>${m}</div>`).join('');
 }
 function tutShowStep(index, opts) {
+  tutClearEffectTimers();
+  TUT.effectStage = 0;
   TUT.stepIndex = index;
   const step = TUT.steps[index];
   TUT.step = step;
@@ -4006,6 +4036,7 @@ function tutShowStep(index, opts) {
     TUT.snapshots[index] = tutCaptureSnapshot();
   }
   tutRender();
+  tutScheduleEffectStages(step);
   // 指示文が空のステップ（ステップ3）は参謀セリフだけ読み上げる
   const narrationParts = [step.instruction,
     tutAdvisorText(step).replace(/^参謀「/, '').replace(/」$/, '')].filter(Boolean);
@@ -4060,12 +4091,11 @@ function tutRender() {
     $('btn-tutorial-online').classList.toggle('hidden', v === 'beginner');
     $('btn-tutorial-scheduled').classList.toggle('hidden', v !== 'intermediate');
   }
-  $('players').classList.toggle('tutorial-gauge-highlight', !!step.gauge);
+  // 段階エフェクト（地政学コマ2〜5）は現在の段階を適用する
+  tutApplyEffectStage(step, TUT.effectStage || 0);
   // 対象国の強調と矢印
   document.querySelectorAll('.tutorial-target').forEach(el => el.classList.remove('tutorial-target'));
   const svg = $('world-map');
-  tutRenderRegionGlow(svg, step.regionGlow);
-  tutRenderGpCard(svg, !!step.gpCard);
   KEY_RIMLAND.forEach(id => {
     const star = document.getElementById('key-star-' + id);
     if (star) star.style.fontSize = (step.highlight === id) ? '26px' : '';
@@ -4079,6 +4109,92 @@ function tutRender() {
       if (el) el.classList.add('tutorial-target');
     });
   }
+}
+// 段階エフェクト（地政学モード コマ2〜5）: ナレーションの順に、
+// 発光・矢印・強調を時間差で切り替える。戻る／スキップ／次へでは
+// tutShowStep / exitTutorial がタイマーを止め、前のコマの表示を残さない。
+function tutClearEffectTimers() {
+  (TUT.effectTimers || []).forEach(id => clearTimeout(id));
+  TUT.effectTimers = [];
+}
+function tutScheduleEffectStages(step) {
+  tutClearEffectTimers();
+  if (!step || !step.effectStages) return;
+  step.effectStages.forEach((stage, i) => {
+    if (!stage.at) return;
+    TUT.effectTimers.push(setTimeout(() => {
+      if (!TUT.active || TUT.step !== step) return;
+      TUT.effectStage = i;
+      tutApplyEffectStage(step, i);
+    }, stage.at));
+  });
+}
+function tutApplyEffectStage(step, stageIndex) {
+  const svg = $('world-map');
+  const stage = (step.effectStages && step.effectStages[stageIndex]) || {};
+  const regionGlow = stage.regionGlow !== undefined ? stage.regionGlow : step.regionGlow;
+  const gpCard = stage.gpCard !== undefined ? stage.gpCard : step.gpCard;
+  const gauge = stage.gauge !== undefined ? stage.gauge : step.gauge;
+  tutRenderRegionGlow(svg, regionGlow);
+  tutRenderGpCard(svg, !!gpCard);
+  tutRenderRimlandArrows(svg, !!stage.rimlandArrows);
+  // gauge: true=プレイヤー欄全体、'faction'=陣営バー、'players'=各国カード
+  $('players').classList.toggle('tutorial-gauge-highlight', gauge === true);
+  document.querySelectorAll('#players .faction-bar, #players .player-card')
+    .forEach(el => el.classList.remove('tutorial-highlight'));
+  if (gauge === 'faction') {
+    document.querySelectorAll('#players .faction-bar')
+      .forEach(el => el.classList.add('tutorial-highlight'));
+  } else if (gauge === 'players') {
+    document.querySelectorAll('#players .player-card')
+      .forEach(el => el.classList.add('tutorial-highlight'));
+  }
+}
+// コマ4後半: ランドパワー（赤）とシーパワー（青）がリムランドを
+// ねらう矢印。代表としてロシア→トルコ、日本→フィリピンへ向ける。
+function tutRenderRimlandArrows(svg, show) {
+  const old = document.getElementById('tutorial-rimland-arrows');
+  if (old) old.remove();
+  if (!show || !svg) return;
+  const NS = 'http://www.w3.org/2000/svg';
+  const g = document.createElementNS(NS, 'g');
+  g.setAttribute('id', 'tutorial-rimland-arrows');
+  [['land', 'Russia', 'Turkey'], ['sea', 'Japan', 'Philippines']].forEach(([faction, fromId, toId]) => {
+    const from = byId[fromId], to = byId[toId];
+    if (!from || !to) return;
+    const fx = mapDisplayX(from), fy = from.y;
+    const tx = mapDisplayX(to), ty = to.y;
+    const dx = tx - fx, dy = ty - fy;
+    const dist = Math.hypot(dx, dy);
+    if (dist < 4) return;
+    const ux = dx / dist, uy = dy / dist;
+    const sx = fx + ux * 12, sy = fy + uy * 12;
+    const tipX = tx - ux * 14, tipY = ty - uy * 14;
+    const bend = Math.min(30, dist * 0.18);
+    const cx = (sx + tipX) / 2 - uy * bend;
+    const cy = (sy + tipY) / 2 + ux * bend;
+    const path = document.createElementNS(NS, 'path');
+    path.setAttribute('d', `M${sx.toFixed(1)} ${sy.toFixed(1)} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${tipX.toFixed(1)} ${tipY.toFixed(1)}`);
+    path.setAttribute('class', `tutorial-rimland-arrow ${faction}`);
+    path.dataset.fromId = fromId;
+    path.dataset.targetId = toId;
+    g.appendChild(path);
+    const headLen = 18, headHalf = 9;
+    const ang = Math.atan2(tipY - cy, tipX - cx);
+    const bx = tipX - Math.cos(ang) * headLen, by = tipY - Math.sin(ang) * headLen;
+    const px = Math.cos(ang + Math.PI / 2) * headHalf;
+    const py = Math.sin(ang + Math.PI / 2) * headHalf;
+    const head = document.createElementNS(NS, 'polygon');
+    head.setAttribute('points',
+      `${tipX.toFixed(1)},${tipY.toFixed(1)} ${(bx + px).toFixed(1)},${(by + py).toFixed(1)} ${(bx - px).toFixed(1)},${(by - py).toFixed(1)}`);
+    head.setAttribute('class', `tutorial-rimland-arrow-head ${faction}`);
+    head.dataset.fromId = fromId;
+    head.dataset.targetId = toId;
+    g.appendChild(head);
+  });
+  const firstStar = svg.querySelector('.key-star-label');
+  if (firstStar) svg.insertBefore(g, firstStar);
+  else svg.appendChild(g);
 }
 // 発光用パスから、地図の継ぎ目で生じる細長い退化ポリゴン（横に長く縦に
 // ほぼ潰れた輪）を除く。ノルウェーのパスに北極海を横切る輪
@@ -4171,6 +4287,8 @@ function tutRenderGpCard(svg, show) {
 }
 function tutNext() { tutShowStep(TUT.stepIndex + 1); }
 function exitTutorial(next) {
+  tutClearEffectTimers();
+  TUT.effectStage = 0;
   TUT.active = false;
   TUT.step = null;
   $('tutorial-overlay').classList.add('hidden');
@@ -4181,6 +4299,10 @@ function exitTutorial(next) {
   if (regionGlow) regionGlow.remove();
   const gpCard = document.getElementById('tutorial-gp-card');
   if (gpCard) gpCard.remove();
+  const rimlandArrows = document.getElementById('tutorial-rimland-arrows');
+  if (rimlandArrows) rimlandArrows.remove();
+  document.querySelectorAll('#players .tutorial-highlight')
+    .forEach(el => el.classList.remove('tutorial-highlight'));
   G = null;
   $('warning').classList.add('hidden');
   $('spectate').classList.add('hidden');
@@ -5306,8 +5428,8 @@ function renderLobby() {
   $('btn-copy-invite').classList.toggle('hidden', scheduled);
   $('lobby-scheduled-countdown').classList.toggle('hidden', !scheduled);
   $('lobby-footnote').textContent = scheduled
-    ? 'GP＝地政学ポイント。開始時刻になると自動で始まります。開始国は地図から変更できます'
-    : 'GP＝地政学ポイント。自分の名前・開始国は、自分のカードと地図から変更できます';
+    ? 'GP＝地政学視点の国力。開始時刻になると自動で始まります。開始国は地図から変更できます'
+    : 'GP＝地政学視点の国力。自分の名前・開始国は、自分のカードと地図から変更できます';
   updateScheduledCountdowns();
   renderLobbyChat();
   // 下段左＝ランドパワー、中央＝シーパワー。陣営変更でカードは反対側へ移る
