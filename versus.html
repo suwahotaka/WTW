@@ -242,18 +242,20 @@ h1{font-size:2.4rem;margin:6px 0 2px}
 /* 入口画面上段: 左に選択中モード、右スペースに3ボタン。高さはタイトルのモード選択ボタンと同じ */
 #entrance-groups{width:100%;max-width:980px;flex:none}
 .entrance-group.hidden{display:none}
-.entrance-group{display:grid;grid-template-columns:1fr 1fr;gap:12px;height:var(--title-top-h)}
-.entrance-selected{position:relative;border:2px solid rgba(255,255,255,.35);background:rgba(0,0,0,.28);border-radius:14px;padding:10px 12px;text-align:center;display:flex;flex-direction:column;justify-content:center}
+.entrance-group{display:grid;grid-template-columns:1fr 1fr;gap:12px;height:var(--title-top-h);min-height:0}
+.entrance-selected{position:relative;border:2px solid rgba(255,255,255,.35);background:rgba(0,0,0,.28);border-radius:14px;padding:10px 12px;text-align:center;display:flex;flex-direction:column;justify-content:center;min-width:0;min-height:0;overflow:hidden}
+.entrance-selected .mode-main{font-size:clamp(1.15rem,2.8vw,1.7rem);white-space:nowrap}
+.entrance-selected .mode-sub{font-size:clamp(.66rem,1.35vw,.88rem);white-space:nowrap}
 .entrance-group.beginner .entrance-selected{border-color:#27ae60}
 .entrance-group.geopolitics .entrance-selected{border-color:#e67e22}
 .entrance-selected .sel-mark{position:absolute;top:8px;left:14px;color:var(--hl);font-size:.82rem;font-weight:bold;line-height:1.1}
-.entrance-btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;min-width:0}
-.entrance-btns button{border:2px solid rgba(255,255,255,.45);background:rgba(0,0,0,.28);color:#fff;border-radius:14px;cursor:pointer;padding:8px 6px;text-align:center;font-family:inherit;min-width:0}
+.entrance-btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;min-width:0;min-height:0}
+.entrance-btns button{border:2px solid rgba(255,255,255,.45);background:rgba(0,0,0,.28);color:#fff;border-radius:14px;cursor:pointer;padding:6px 6px;text-align:center;font-family:inherit;min-width:0;min-height:0;overflow:hidden}
 .entrance-group.beginner .entrance-btns button{border-color:#27ae60}
 .entrance-group.geopolitics .entrance-btns button{border-color:#e67e22}
 .entrance-btns button:hover{background:rgba(255,255,255,.14)}
-.entrance-btns .btn-main{display:block;font-size:clamp(.98rem,2.3vw,1.45rem);font-weight:bold;line-height:1.2}
-.entrance-btns .btn-sub{display:block;color:#bdc3c7;font-size:clamp(.64rem,1.35vw,.8rem);margin-top:2px;line-height:1.3}
+.entrance-btns .btn-main{display:block;font-size:clamp(.9rem,1.9vw,1.18rem);font-weight:bold;line-height:1.2;white-space:nowrap}
+.entrance-btns .btn-sub{display:block;color:#bdc3c7;font-size:clamp(.58rem,1.15vw,.72rem);margin-top:2px;line-height:1.25;white-space:nowrap}
 .entrance-online-wrap{position:relative;min-width:0}
 .entrance-online-wrap>button{width:100%;height:100%}
 .entrance-online-choices{display:grid;grid-template-rows:1fr 1fr;gap:6px;height:100%}
@@ -345,10 +347,14 @@ h1{font-size:2.4rem;margin:6px 0 2px}
   #setup-screen{--title-top-h:clamp(78px,13vh,96px)}
   #mode-select{gap:6px}
   #mode-select button{padding:8px 7px}
-  .entrance-group{gap:6px}
+  .entrance-group{gap:6px;grid-template-columns:1fr;grid-template-rows:auto auto;height:auto}
   .entrance-selected{padding:8px 6px}
-  .entrance-btns{gap:5px}
+  .entrance-selected .mode-main{font-size:clamp(1rem,5vw,1.35rem)}
+  .entrance-selected .mode-sub{font-size:clamp(.62rem,3vw,.8rem)}
+  .entrance-btns{gap:5px;height:78px}
   .entrance-btns button{padding:6px 3px}
+  .entrance-btns .btn-main{font-size:clamp(.82rem,4vw,1rem)}
+  .entrance-btns .btn-sub{font-size:clamp(.58rem,2.8vw,.72rem)}
   .faction-sign{width:35%;padding:5px 6px;bottom:6px}
   .faction-sign.land{left:6px}
   .faction-sign.sea{right:6px}
@@ -626,7 +632,7 @@ h1{font-size:2.4rem;margin:6px 0 2px}
           <div class="entrance-online-wrap">
             <button id="btn-online-geopolitics-main" type="button">
               <span class="btn-main">オンライン対戦</span>
-              <span class="btn-sub">定期対戦（15分ごと開始）<br>部屋対戦</span>
+              <span class="btn-sub">定期対戦<br>（15分ごと開始）<br>部屋対戦</span>
             </button>
             <div id="entrance-online-choices" class="entrance-online-choices hidden">
               <button id="btn-scheduled-entrance" class="scheduled" type="button">
@@ -2037,7 +2043,7 @@ function romajiIsComplete(typed, keys) {
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'v2026.12.27.18';
+const APP_VERSION = 'v2026.12.27.19';
 // 世界地図の表示範囲は全画面共通。左端 x=45.5 は南米北端（コロンビア北岸）、
 // 右端 x=1045.5 は +1000 ずらしたパナマの東端に合わせる。
 const MAP_X_MIN = 45.5;
