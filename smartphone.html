@@ -1076,6 +1076,20 @@ h1{font-size:2.4rem;margin:6px 0 2px}
   .prompt-col #target-hint{font-size:.92rem}
 }
 
+/* ===== スマホ版 v2026.12.27.18 入口画面のタイトル3行を削除 =====
+   ユーザー指示「この画面で、タイトル含む3行は不要」。
+   入口画面（data-view="entrance"）だけ「タイピング地政学
+   スマホ版」「タイピングで世界を塗り替えろ！ フリック
+   入力版」「GP＝地政学視点の国力」を消し、下の要素を
+   上に詰める。タイトル画面（モード選択）の3行は残す。
+   CPU準備／オンライン画面は従来どおり非表示。
+   マップの大きさは固定のまま。 */
+@media (max-width:640px) and (orientation:portrait){
+  #setup-screen[data-view="entrance"] h1,
+  #setup-screen[data-view="entrance"] .subtitle{display:none}
+  #setup-screen[data-view="entrance"]{padding-top:76px}
+}
+
 </style>
 </head>
 <body>
@@ -1955,12 +1969,23 @@ const START_COUNTRIES = {
   sea: ['Japan', 'USA', 'UK', 'India', 'Australia'],
   land: ['Russia', 'China', 'Germany', 'Kazakhstan', 'Ukraine'],
 };
-// リムランドセット（仕様書v2.5。両陣営ともリムランド20カ国のGPシェアを競う。
+// リムランドセット（仕様書v2.5。両陣営ともリムランド34カ国のGPシェアを競う。
 // 旧16カ国＋インドネシア・樺太・カムチャッカ・イタリア。ブラジル・
 // 南アフリカ・ノルウェーは地理的空白を埋める理由だけではリムランドではないため
 // 2026-12-25に除外。各国のGP自体は残る。樺太・カムチャッカは首都なしリムランド。
 // イタリアは⚓なし（チョークポイントリムランドではない））
 const KEY_RIMLAND = ['UK','Denmark','Spain','Italy','Turkey','Egypt','SaudiArabia','Yemen','Iran','India','Singapore','Vietnam','Philippines','Taiwan','SouthKorea','Japan','Panama','Indonesia','Karafuto','Kamchatka'];
+// リムランド二層化（2026-12-27ユーザー決定）: ★あり20カ国（上記KEY_RIMLAND）は
+// 地図に★を表示し、リムランドGPは国のGP＋★ポイント20。★なし14カ国は
+// 地図では明るい色のみで★なし、リムランドGPは国のGPそのまま。
+// 合計34カ国、リムランドGP合計2118（国のGP合計1718＋★ポイント400）。
+// ★あり20カ国全制圧で即時勝利。リムランド34カ国は両陣営とも国名＋首都入力
+// （樺太・カムチャッカは首都なしのため国名のみ）、再奪取は主食追加。
+const RIMLAND_PLAIN = ['France','Malaysia','Greece','Morocco','Pakistan','Oman','Algeria','Romania','Thailand','Libya','Sudan','Israel','Myanmar','Iraq'];
+const ALL_RIMLAND = [...KEY_RIMLAND, ...RIMLAND_PLAIN];
+const STAR_BONUS_GP = 20;
+function isRimland(id) { return ALL_RIMLAND.includes(id); }
+function rimlandValue(id) { return countryValue(id) + (KEY_RIMLAND.includes(id) ? STAR_BONUS_GP : 0); }
 // チョークポイントリムランド（主要海峡・運河ごとに代表国1つ）
 const CHOKEPOINTS = {
   Singapore: 'マラッカ海峡', Egypt: 'スエズ運河', Panama: 'パナマ運河',
@@ -2010,9 +2035,12 @@ function svgPatternDefs() {
 }
 // 中立国の色。海と通常の中立陸は従来どおり、中立リムランドだけ明度+20。
 const NEUTRAL_FILL = '#95a5a6';
-const NEUTRAL_KEY_FILL = '#ccd4d5';
+const NEUTRAL_KEY_FILL = '#ccd4d5'; // ★ありリムランド（最も明るい）
+const NEUTRAL_RIMLAND_FILL = '#b4c2c4'; // ★なしリムランド（通常中立より明るい）
 function neutralFill(country) {
-  return KEY_RIMLAND.includes(country.id) ? NEUTRAL_KEY_FILL : NEUTRAL_FILL;
+  if (KEY_RIMLAND.includes(country.id)) return NEUTRAL_KEY_FILL;
+  if (RIMLAND_PLAIN.includes(country.id)) return NEUTRAL_RIMLAND_FILL;
+  return NEUTRAL_FILL;
 }
 
 const byId = {};
@@ -2024,7 +2052,7 @@ function needsCapital(country, faction) {
   if (country.noCapital) return false;
   // リムランドは、シーパワーもランドパワーの妨害を受けるため首都入力が必要。
   // リムランド以外の沿岸国は従来どおりシーパワー国名のみ。
-  if (KEY_RIMLAND.includes(country.id)) return true;
+  if (isRimland(country.id)) return true;
   return faction === 'sea' ? country.type === 'land' : country.type === 'coast';
 }
 // 制圧に必要な入力フェーズ列を返す
@@ -2061,7 +2089,7 @@ function costBreakdown(country, faction, ownerId, playerId, opts) {
 // チョークポイント40点（各トップ国を満点に規格化。チョークは閉鎖時の
 // 増加距離×通行荷物金額の最大国イエメンを40点とし、×2は廃止）。リムランド点は循環になるためなし。
 // 検討資料 WTW-gp-recalculation-v4-study.md / WTW-chokepoint-cargo-value-study.md、
-// データ WTW-country-values-v4.csv（整数GP。リムランド20カ国合計1080）。
+// データ WTW-country-values-v4.csv（整数GP。★あり20カ国合計1080、リムランド34カ国リムランドGP合計2118）。
 // COUNTRY_DATA の順に、整数化したGPを2桁ずつ詰めたもの。
 const COUNTRY_VALUE_PACKED = '684721444641503824163145553126434128316235484936473676166220414929584519466412012650393741333629382226322848463922433127293031575027276529283630294231406358594337332631443633272631476225153436182373244557434929264340504920516013504033181813140575422746474230353333361421183418213731372230443627251431294125253831313441231643213835213529273149131728182201';
 const COUNTRY_VALUE = {};
@@ -2079,12 +2107,12 @@ function playerGp(state, player) {
 function factionGp(state, faction) {
   return factionPlayers(state, faction).reduce((sum, p) => sum + playerGp(state, p), 0);
 }
-// リムランド20カ国の合計GPと、陣営のリムランドGPシェア（地政学モードの勝利条件）
-const KEY_TOTAL_GP = KEY_RIMLAND.reduce((sum, id) => sum + countryValue(id), 0);
+// リムランド34カ国の合計リムランドGP（2118）と、陣営のシェア（地政学モードの勝利条件）
+const KEY_TOTAL_GP = ALL_RIMLAND.reduce((sum, id) => sum + rimlandValue(id), 0); // 2118
 function factionKeyGp(state, faction) {
   const ids = new Set(factionPlayers(state, faction).map(p => p.id));
-  return KEY_RIMLAND.filter(id => ids.has(state.owner[id]))
-    .reduce((sum, id) => sum + countryValue(id), 0);
+  return ALL_RIMLAND.filter(id => ids.has(state.owner[id]))
+    .reduce((sum, id) => sum + rimlandValue(id), 0);
 }
 function keyGpShare(state, faction) {
   return KEY_TOTAL_GP ? factionKeyGp(state, faction) / KEY_TOTAL_GP : 0;
@@ -2096,12 +2124,12 @@ function keySharePctText(state, faction) {
 function playerDeltaGp(state, player) {
   return playerGp(state, player) - (player.startCountry ? countryValue(player.startCountry) : 0);
 }
-// リムランド獲得GP: 終了時点で保有するリムランド20カ国のGP合計。
+// リムランド獲得GP: 終了時点で保有するリムランド34カ国のリムランドGP合計（★ありは+20）。
 // 開始国がリムランドの場合は開始時点で保有している分も含む（陣営シェア・
 // 定期試合ランキングと同じ数え方）。全ての成績順はこれで統一する。
 function playerRimlandGp(state, player) {
-  return KEY_RIMLAND.filter(id => state.owner[id] === player.id)
-    .reduce((sum, id) => sum + countryValue(id), 0);
+  return ALL_RIMLAND.filter(id => state.owner[id] === player.id)
+    .reduce((sum, id) => sum + rimlandValue(id), 0);
 }
 // 成績順: 地政学モードはリムランド獲得GP降順（同値はΔGP降順、次に個人GP合計降順）。
 // 初心者モードは勝利条件に合わせて獲得GP（個人GP合計）降順（同値はΔGP降順、
@@ -2269,7 +2297,7 @@ function generateCandidates(state, player, rng) {
   }
   if (picked.length < 3 && expeditions.length > 0 && rng() < 0.25) {
     // 遠征先は半分はリムランドを優先して出す。その中でも地政学スコアの高い国が出やすい
-    const keyExp = expeditions.filter(e => KEY_RIMLAND.includes(e.id));
+    const keyExp = expeditions.filter(e => isRimland(e.id));
     const pool = (keyExp.length > 0 && rng() < 0.5) ? keyExp : expeditions;
     const e = weightedPick(pool, rng, x => x.id);
     picked.push({ id: e.id, seaKm: e.seaKm, expedition: true });
@@ -2298,8 +2326,8 @@ function holdingCount(state, player, durationMin) {
   return keySetFor(player, durationMin).filter(id => state.owner[id] === player.id).length;
 }
 // ---- 勢力単位の勝敗判定 ----
-// 地政学モード: 両陣営ともリムランド20カ国のGPシェア（リムランド合計GPに
-// 対する獲得GPの割合）を競う。20すべて（シェア100%）で即時勝利、時間切れは
+// 地政学モード: 両陣営ともリムランド34カ国のGPシェア（合計2118に
+// 対する獲得GPの割合）を競う。★あり20すべてで即時勝利、時間切れは
 // シェアが多い陣営の勝利、同シェア（同GP）なら引き分け。
 // 初心者モード（2026-12-27変更）: 自国GP最大化が目的で、陣営の勝利ではない。
 // 時間切れ時に個人GP（保有国GP合計）が最大の人が1位、同GPは同順位。
@@ -2319,7 +2347,7 @@ function factionHoldingCount(state, faction, durationMin) {
   const ids = new Set(factionPlayers(state, faction).map(p => p.id));
   return keySetForFaction(faction, durationMin).filter(id => ids.has(state.owner[id])).length;
 }
-// 勢力の判定指標（地政学のみ）: リムランド20カ国の獲得GP（シェアと同順）
+// 勢力の判定指標（地政学のみ）: リムランド34カ国の獲得GP（★ポイント込み、シェアと同順）
 function factionMetric(state, faction) {
   return factionKeyGp(state, faction);
 }
@@ -2335,7 +2363,7 @@ function factionBarValues(state) {
     seaStars: factionHoldingCount(state, 'sea', state.durationMin),
     landStars: factionHoldingCount(state, 'land', state.durationMin) };
 }
-// 即時勝利した勢力があれば返す（地政学のみ、勢力合計でリムランド20カ国すべて。
+// 即時勝利した勢力があれば返す（地政学のみ、勢力合計で★ありリムランド20カ国すべて。
 // 初心者モードにはリムランド全制圧での即時勝利はない）
 function instantWinnerFaction(state) {
   if (state.mode === 'beginner') return null;
@@ -2364,7 +2392,7 @@ function scoreRuleText() {
   if (G && G.mode === 'beginner') {
     return 'GP＝地政学視点の国力。初心者モードは自国GP最大化が目的で、時間切れ時に個人GP（保有する国のGP合計）が最大の人が1位です（同GPは同順位）。ΔGPは現在のGP合計−開始国のGPで、国を取れば増え、取られれば減ります（正確さは自分の分だけ別表示）';
   }
-  return `GP＝地政学視点の国力。地政学モードの勝敗はリムランド20カ国のGPシェア（リムランド合計GP${KEY_TOTAL_GP}に対する獲得GP）。個人順位はリムランド獲得GP順（同値はΔGP順）。ΔGPは現在のGP合計−開始国のGPで、国を取れば増え、取られれば減ります（正確さは自分の分だけ別表示）`;
+  return `GP＝地政学視点の国力。地政学モードの勝敗はリムランド34カ国のGPシェア（リムランド合計GP${KEY_TOTAL_GP}に対する獲得GP。★あり20カ国は国のGP＋20、★なし14カ国は国のGPそのまま）。★あり20カ国を全部取れば即時勝利。個人順位はリムランド獲得GP順（同値はΔGP順）。ΔGPは現在のGP合計−開始国のGPで、国を取れば増え、取られれば減ります（正確さは自分の分だけ別表示）`;
 }
 // 制圧を確定させる。イベント配列を返す
 function capture(state, player, countryId) {
@@ -2468,14 +2496,14 @@ function chooseCpuTarget(state, cpu, rng) {
   const frontier = frontierOf(state, cpu.id);
   const expeditions = expeditionTargets(state, cpu); // ランドパワーは空
   if (frontier.length === 0 && expeditions.length === 0) return null;
-  const keySet = new Set(KEY_RIMLAND);
+  const keySet = new Set(ALL_RIMLAND);
   const scored = [
     ...frontier.map(f => ({ id: f.id, expedition: false })),
     ...expeditions.map(e => ({ id: e.id, expedition: true })),
   ].map(f => {
     const c = byId[f.id];
     let score = costFor(c, cpu.faction, state.owner[f.id], cpu.id, { expedition: f.expedition });
-    if (keySet.has(f.id)) score -= 4 + countryValue(f.id) * 0.08; // リムランドはGPが大きいほど優先
+    if (keySet.has(f.id)) score -= 4 + rimlandValue(f.id) * 0.08; // リムランドはリムランドGP（★ありは+20）が大きいほど優先
     score -= countryValue(f.id) * 0.06; // 地政学スコアの高い国を狙いやすく（最大で約-5）
     if (state.owner[f.id] !== null && state.owner[f.id] !== undefined) score += 3; // 奪還は後回し気味
     if (f.expedition) score += 6; // 遠征は後回し気味（リムランド遠征は例外的に選ばれやすい）
@@ -2608,7 +2636,7 @@ function romajiIsComplete(typed, keys) {
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'スマホ版 v2026.12.27.16';
+const APP_VERSION = 'スマホ版 v2026.12.27.19';
 // スマホ用マップ（2026-12-27ユーザー承認の試作8配置）:
 // 一番上に南アメリカ、右中段に北アメリカ、中央にユーラシア
 // （世界島を他の大陸が囲む構造）、一番下にオーストラリア。
@@ -2668,6 +2696,31 @@ const $ = id => document.getElementById(id);
 $('app-version').textContent = APP_VERSION;
 const setup = { mode: 'geopolitics', durationMin: 3, cpuCount: 1, cpuStrength: 'normal', faction: 'sea', startId: 'Japan' };
 let G = null; // ゲーム状態
+// ===== 差分描画キャッシュ（スマホ版 v2026.12.27.19 フリックの重さ対策） =====
+// 0.1秒ごとの全体描き直しをやめ、変わった部分だけDOMを更新する。
+// 各render関数は「前回描いた内容の署名」をここに持ち、署名が同じなら
+// DOMに触らない。見た目・ルールは従来どおり。
+const RENDER_CACHE = {
+  map: new Map(),      // countryId -> その国の表示署名
+  arrows: null,        // 攻撃矢印の署名
+  mapLabels: null,     // 攻撃中／候補ラベルの署名
+  players: null,       // 各国カード＋陣営バーの署名
+  playersVersion: 0,   // 各国カードDOMを作り直した回数（チュートリアル強調用）
+  candidates: null,    // 候補カードの署名
+  target: null,        // 入力欄の署名
+  cpuProgress: null,   // CPU進捗バーの署名
+  keyboard: null,      // フリックキーボード（次キー点灯・防衛ボタン）の署名
+  timer: null, modeLabel: null,
+  tut: null,           // チュートリアル静的表示の署名
+  tutEffect: null,     // チュートリアル段階エフェクトの署名
+};
+function resetRenderCache() {
+  RENDER_CACHE.map.clear();
+  RENDER_CACHE.arrows = RENDER_CACHE.mapLabels = RENDER_CACHE.players =
+    RENDER_CACHE.candidates = RENDER_CACHE.target = RENDER_CACHE.cpuProgress =
+    RENDER_CACHE.keyboard = RENDER_CACHE.timer = RENDER_CACHE.modeLabel =
+    RENDER_CACHE.tut = RENDER_CACHE.tutEffect = null;
+}
 
 // ===== スマホ版フリック入力 =====
 // 入力対象の読み（かな）は既存ローマ字キー keys[0] から変換する。
@@ -2835,29 +2888,41 @@ function buildFlickKeyboard() {
     const sub = def.labelSub || (def.center ? [def.left, def.up, def.right, def.down].filter(Boolean).join(' ') : '');
     btn.innerHTML = (def.label || def.center) +
       (sub ? `<span class="flick-sub">${sub}</span>` : '');
-    let startX = 0, startY = 0, pointerId = null;
+    let startX = 0, startY = 0, pointerId = null, committed = false;
+    const guide = $('flick-guide');
     btn.addEventListener('pointerdown', e => {
       e.preventDefault();
       pointerId = e.pointerId; startX = e.clientX; startY = e.clientY;
+      committed = false;
       try { btn.setPointerCapture(e.pointerId); } catch (err) {}
     });
     btn.addEventListener('pointermove', e => {
-      if (e.pointerId !== pointerId || !def.center) return;
+      if (e.pointerId !== pointerId || !def.center || committed) return;
       const dx = e.clientX - startX, dy = e.clientY - startY;
-      const guide = $('flick-guide');
-      if (Math.max(Math.abs(dx), Math.abs(dy)) < 18) { guide.style.display = 'none'; return; }
+      const dist = Math.max(Math.abs(dx), Math.abs(dy));
+      if (dist < 18) { if (guide.style.display !== 'none') guide.style.display = 'none'; return; }
       const kana = Math.abs(dx) > Math.abs(dy)
         ? (dx < 0 ? def.left : def.right) : (dy < 0 ? def.up : def.down);
-      if (!kana) { guide.style.display = 'none'; return; }
-      guide.textContent = kana;
+      if (!kana) { if (guide.style.display !== 'none') guide.style.display = 'none'; return; }
+      // 方向が決まった時点（従来の確定距離24px）で指を離す前に確定する。
+      // 距離は従来どおりなので誤入力の増え方は変えず、体感だけ速くする。
+      // タップ（中央のかな）と機能キーは従来どおり指を離したときに確定。
+      if (dist >= 24) {
+        committed = true;
+        guide.style.display = 'none';
+        flickInput(kana);
+        return;
+      }
+      if (guide.textContent !== kana) guide.textContent = kana;
       guide.style.left = e.clientX + 'px';
       guide.style.top = e.clientY + 'px';
-      guide.style.display = 'block';
+      if (guide.style.display !== 'block') guide.style.display = 'block';
     });
     const finish = e => {
       if (e.pointerId !== pointerId) return;
       pointerId = null;
-      $('flick-guide').style.display = 'none';
+      guide.style.display = 'none';
+      if (committed) { committed = false; return; } // フリックは移動中に確定済み
       const dx = e.clientX - startX, dy = e.clientY - startY;
       if (def.fn) { flickInput(def.fn === 'long' ? 'ー' : def.fn); return; }
       let kana = def.center;
@@ -2870,7 +2935,8 @@ function buildFlickKeyboard() {
     btn.addEventListener('pointerup', finish);
     btn.addEventListener('pointercancel', () => {
       pointerId = null;
-      $('flick-guide').style.display = 'none';
+      committed = false;
+      guide.style.display = 'none';
     });
     grid.appendChild(btn);
   });
@@ -2881,6 +2947,18 @@ function renderFlickKeyboard() {
   if (area) area.classList.toggle('hidden', !keyboardEnabled);
   const exp = (G && G.playing && !G.finished) ? flickExpected() : null;
   const nextToken = exp ? (exp.pending ? exp.steps[1] : exp.steps[0]) : null;
+  const canDefendNow = !!(G && G.playing && !G.finished && me() && me().alive &&
+    homelandUnderAttack() && !(G.target && G.target.defense));
+  const tutDefendNow = !!(tutIsActive() && TUT.step &&
+    TUT.step.kind === 'defense' && !(G && G.target && G.target.defense) && !TUT.defenseSucceeded);
+  const underAttackNow = !!(G && G.playing && !G.finished && me() && me().alive &&
+    homelandUnderAttack());
+  const tutUnderAttackNow = !!(tutIsActive() && TUT.step &&
+    TUT.step.kind === 'defense' && !TUT.defenseSucceeded);
+  const kbSig = [keyboardEnabled, nextToken, canDefendNow, tutDefendNow,
+    underAttackNow, tutUnderAttackNow].join('|');
+  if (RENDER_CACHE.keyboard === kbSig) return;
+  RENDER_CACHE.keyboard = kbSig;
   document.querySelectorAll('.flick-key').forEach(el => {
     let on = false;
     if (nextToken) {
@@ -2896,18 +2974,10 @@ function renderFlickKeyboard() {
   });
   const defBtn = $('btn-flick-defense');
   if (defBtn) {
-    const canDefend = !!(G && G.playing && !G.finished && me() && me().alive &&
-      homelandUnderAttack() && !(G.target && G.target.defense));
-    const tutDefend = !!(tutIsActive() && TUT.step &&
-      TUT.step.kind === 'defense' && !(G && G.target && G.target.defense) && !TUT.defenseSucceeded);
-    defBtn.disabled = !(canDefend || tutDefend);
+    defBtn.disabled = !(canDefendNow || tutDefendNow);
     // 赤くするのは母国が攻撃されている間だけ（防衛入力中を含む）。
     // 防衛成功・攻撃終了・試合終了で通常色に戻る。
-    const underAttack = !!(G && G.playing && !G.finished && me() && me().alive &&
-      homelandUnderAttack());
-    const tutUnderAttack = !!(tutIsActive() && TUT.step &&
-      TUT.step.kind === 'defense' && !TUT.defenseSucceeded);
-    defBtn.classList.toggle('alert', underAttack || tutUnderAttack);
+    defBtn.classList.toggle('alert', underAttackNow || tutUnderAttackNow);
   }
 }
 function flickInput(token) {
@@ -3778,7 +3848,7 @@ function narrateCapture(capturer, countryId, prevOwner) {
   if (!G || !capturer) return;
   const country = byId[countryId];
   if (!country) return;
-  const isKey = KEY_RIMLAND.includes(countryId);
+  const isKey = isRimland(countryId);
   if (prevOwner === G.myId && capturer.id !== G.myId) {
     narrate(`${country.name}を奪われました。`, { priority: true, key: 'lost', minIntervalMs: 4000 });
   } else if (isKey && capturer.id === G.myId) {
@@ -3929,7 +3999,7 @@ function buildTitleMap() {
     path.setAttribute('id', 'title-map-' + c.id);
     path.setAttribute('transform', mapTransformFor(c));
     path.setAttribute('class', 'title-country' + (faction ? ' title-start-country' : ''));
-    path.setAttribute('fill', faction ? TITLE_FACTION_FILL[faction] : (KEY_RIMLAND.includes(c.id) ? NEUTRAL_KEY_FILL : '#5d6d7e'));
+    path.setAttribute('fill', faction ? TITLE_FACTION_FILL[faction] : (KEY_RIMLAND.includes(c.id) ? NEUTRAL_KEY_FILL : (RIMLAND_PLAIN.includes(c.id) ? NEUTRAL_RIMLAND_FILL : '#5d6d7e')));
     if (c.id === 'Antarctica') path.style.display = 'none'; // 南極は表示しない
     if (faction) {
       const title = document.createElementNS(NS, 'title');
@@ -3948,7 +4018,7 @@ function buildTitleMap() {
     path.setAttribute('d', c.path);
     path.setAttribute('id', 'title-map-' + id + '-wrap');
     path.setAttribute('class', 'title-country title-country-wrap');
-    path.setAttribute('fill', KEY_RIMLAND.includes(id) ? NEUTRAL_KEY_FILL : '#5d6d7e');
+    path.setAttribute('fill', KEY_RIMLAND.includes(id) ? NEUTRAL_KEY_FILL : (RIMLAND_PLAIN.includes(id) ? NEUTRAL_RIMLAND_FILL : '#5d6d7e'));
     path.setAttribute('transform', mapTransformFor(c));
     path.style.display = 'none'; // 正位置は本体パス側で描画済み
     svg.appendChild(path);
@@ -4528,7 +4598,7 @@ function finishGame(winnerFaction, reason) {
   clearInterval(G.timer);
   const myFaction = me() ? me().faction : null;
   const reasonText = reason === 'keypoints_complete'
-    ? 'リムランド20カ国を勢力で全制圧（GPシェア100%）'
+    ? '★ありリムランド20カ国を勢力で全制圧'
     : reason === 'last_survivor' ? '相手陣営の全滅'
     : G.mode === 'beginner' ? '時間切れ判定（個人GP）'
     : '時間切れ判定（リムランドGPシェア）';
@@ -5015,7 +5085,7 @@ function renderResultCanvas(done) {
     {
       ctx.font = '24px sans-serif';
       ctx.fillStyle = '#ffffff';
-      ctx.fillText('★＝リムランド　⚓＝チョークポイント', 90, y + 6, 1420);
+      ctx.fillText('★＝リムランド（GP＋20）　明るい国＝★なしリムランド　⚓＝チョークポイント', 90, y + 6, 1420);
     }
     // QRは地図右側の空きスペース下部に置く（地図に重ねない）
     drawResultQr(ctx, 40, 240, W - 80, mapH);
@@ -5047,6 +5117,7 @@ function saveResultImage() {
 }
 // ---- 描画 ----
 function initMap() {
+  resetRenderCache(); // 地図DOMを作り直すので描画キャッシュも捨てる
   const svg = $('world-map');
   svg.innerHTML = svgPatternDefs();
   COUNTRY_DATA.forEach(c => {
@@ -5159,19 +5230,30 @@ function nearestOwnedCountry(player, target) {
 function renderAttackArrows() {
   const svg = $('world-map');
   if (!svg) return;
+  if (!G) {
+    const old = document.getElementById('attack-arrows');
+    if (old) old.remove();
+    RENDER_CACHE.arrows = null;
+    return;
+  }
+  const attacks = currentAttacks();
+  // 矢印の始点（最寄りの自領地）まで含めた署名が同じなら描き直さない
+  const withFrom = attacks.map(a => ({ ...a, from: nearestOwnedCountry(a.player, byId[a.targetId]) }));
+  const arrowsSig = withFrom.map(a =>
+    `${a.player.id}>${a.targetId}@${a.from ? a.from.id : '-'}${a.mine ? '!' : ''}`).join(',');
+  if (RENDER_CACHE.arrows === arrowsSig &&
+      (!attacks.length || document.getElementById('attack-arrows'))) return;
+  RENDER_CACHE.arrows = arrowsSig;
   const old = document.getElementById('attack-arrows');
   if (old) old.remove();
-  if (!G) return;
-  const attacks = currentAttacks();
   if (!attacks.length) return;
   const NS = 'http://www.w3.org/2000/svg';
   const g = document.createElementNS(NS, 'g');
   g.setAttribute('id', 'attack-arrows');
   // 他人の矢印を先に、自分の矢印を最後に描いて前面に出す
-  const ordered = [...attacks.filter(a => !a.mine), ...attacks.filter(a => a.mine)];
-  ordered.forEach(({ player, targetId, mine }) => {
+  const ordered = [...withFrom.filter(a => !a.mine), ...withFrom.filter(a => a.mine)];
+  ordered.forEach(({ player, targetId, mine, from }) => {
     const target = byId[targetId];
-    const from = nearestOwnedCountry(player, target);
     if (!from) return;
     const [tx, ty] = mapCountryPoint(target);
     const [fx, fy] = mapCountryPoint(from);
@@ -5229,21 +5311,21 @@ function renderAttackArrows() {
 }
 function renderMap() {
   if (!G) return;
-  KEY_RIMLAND.forEach(id => {
-    const star = document.getElementById('key-star-' + id);
-    if (star) star.style.display = '';
-  });
-  Object.keys(CHOKEPOINTS).forEach(id => {
-    const t = document.getElementById('choke-' + id);
-    if (t) t.style.display = '';
-  });
   const attacking = {}; // countryId -> player（攻撃中の全員分）
   currentAttacks().forEach(a => { if (!a.mine) attacking[a.targetId] = a.player; });
+  const candidateIds = (!G.target && G.candidates)
+    ? new Set(G.candidates.map(x => x.countryId)) : null;
   COUNTRY_DATA.forEach(c => {
     if (c.id === 'Antarctica') return; // 南極は表示しない
     const ownerId = G.owner[c.id];
     const isMyTarget = !!(G.target && G.target.countryId === c.id);
     const ownerPlayer = (ownerId === null || ownerId === undefined) ? null : playerById(G, ownerId);
+    // 所有者・攻撃中表示・自分の対象・候補のどれかが変わった国だけ更新する
+    const sig = [ownerId, ownerPlayer ? ownerPlayer.color + '/' + patternIdFor(ownerPlayer) : '',
+      attacking[c.id] ? attacking[c.id].faction : '', isMyTarget ? 1 : 0,
+      candidateIds && candidateIds.has(c.id) ? 1 : 0].join('|');
+    if (RENDER_CACHE.map.get(c.id) === sig) return;
+    RENDER_CACHE.map.set(c.id, sig);
     ['map-' + c.id, 'map-' + c.id + '-wrap'].forEach(elementId => {
       const el = document.getElementById(elementId);
       if (!el) return;
@@ -5253,7 +5335,7 @@ function renderMap() {
       el.style.stroke = isMyTarget ? '#ffffff'
         : (attacking[c.id] ? (attacking[c.id].faction === 'sea' ? '#2d9cdb' : '#e02626') : '');
       el.classList.toggle('my-target', isMyTarget);
-      el.classList.toggle('candidate', !G.target && G.candidates.some(x => x.countryId === c.id));
+      el.classList.toggle('candidate', !!(candidateIds && candidateIds.has(c.id)));
     });
     const patId = ownerPlayer ? patternIdFor(ownerPlayer) : null;
     ['map-' + c.id + '-pat', 'map-' + c.id + '-wrap-pat'].forEach(elementId => {
@@ -5269,6 +5351,11 @@ function renderMapTargetLabels() {
   const svg = $('world-map');
   if (!svg) return;
   const NS = 'http://www.w3.org/2000/svg';
+  const labelsSig = !G ? ''
+    : G.target ? `t:${G.target.countryId}:${G.target.defense ? 1 : 0}`
+    : 'c:' + (G.candidates || []).map(x => x.countryId + x.digit).join(',');
+  if (RENDER_CACHE.mapLabels === labelsSig) return;
+  RENDER_CACHE.mapLabels = labelsSig;
   ['my-target-label', 'candidate-map-labels'].forEach(id => {
     const old = document.getElementById(id);
     if (old) old.remove();
@@ -5322,6 +5409,12 @@ function renderMapTargetLabels() {
 function renderCandidates() {
   renderMiniKeyboard();
   const box = $('candidates');
+  const candSig = [!me().alive, G.target ? G.target.countryId + (G.target.defense ? 'd' : '') : '',
+    homelandUnderAttack(), me().startCountry,
+    (G.candidates || []).map(x => x.countryId + ':' + x.digit).join(',')].join('|');
+  if (RENDER_CACHE.candidates === candSig && box.dataset.renderSig === candSig) return;
+  RENDER_CACHE.candidates = candSig;
+  box.dataset.renderSig = candSig;
   box.innerHTML = '';
   if (!me().alive) { box.innerHTML = `<div class="hint">${escHtml(eliminatedText(me()))}観戦中…</div>`; return; }
   if (G.target) {
@@ -5346,7 +5439,7 @@ function renderCandidates() {
     div.setAttribute('role', 'button');
     div.innerHTML =
       `<span class="candidate-name">${escHtml(c.name)}</span>` +
-      `<span class="candidate-gp">GP${countryValue(c.id)}</span>`;
+      `<span class="candidate-gp">${isRimland(c.id) ? (KEY_RIMLAND.includes(c.id) ? `★GP${rimlandValue(c.id)}` : `リムランドGP${rimlandValue(c.id)}`) : `GP${countryValue(c.id)}`}</span>`;
     div.addEventListener('click', () => flickSelectCandidate(cand));
     box.appendChild(div);
   });
@@ -5354,6 +5447,13 @@ function renderCandidates() {
 function renderTarget() {
   renderMiniKeyboard();
   const phase = currentPhase();
+  const targetSig = [G.target ? G.target.countryId : '', G.phaseIndex,
+    phase ? phase.jp : '', G.typed, G.flickPending || '',
+    G.flickError || '', G.flickErrorKey || '', me().alive, G.mode,
+    G.target && G.target.defense ? 1 : 0,
+    G.target ? G.target.phases.length : 0].join('|');
+  if (RENDER_CACHE.target === targetSig) { renderCpuProgress(); return; }
+  RENDER_CACHE.target = targetSig;
   if (!G.target || !phase) {
     $('target-jp').textContent = !me().alive ? '観戦中'
       : G.mode === 'beginner' ? '攻められる国がありません' : '攻める国を選んでください';
@@ -5389,10 +5489,25 @@ function renderTarget() {
 }
 function renderCpuProgress() {
   const wrap = $('cpu-progress-wrap');
-  if (!G.target) { wrap.classList.add('hidden'); return; }
+  if (!G.target) {
+    if (RENDER_CACHE.cpuProgress !== '') {
+      RENDER_CACHE.cpuProgress = '';
+      wrap.classList.add('hidden');
+    }
+    return;
+  }
   const rival = G.players.find(p => p.isCpu && p.targetId === G.target.countryId);
-  if (!rival) { wrap.classList.add('hidden'); return; }
+  if (!rival) {
+    if (RENDER_CACHE.cpuProgress !== '') {
+      RENDER_CACHE.cpuProgress = '';
+      wrap.classList.add('hidden');
+    }
+    return;
+  }
   const pct = Math.min(100, Math.round(rival.progress / Math.max(1, rival.progressTotal) * 100));
+  const cpuSig = rival.id + '|' + pct + '|' + rival.color;
+  if (RENDER_CACHE.cpuProgress === cpuSig) return;
+  RENDER_CACHE.cpuProgress = cpuSig;
   $('cpu-progress-label').textContent = `${rival.name} も同じ国を攻撃中`;
   $('cpu-progress-bar').style.width = pct + '%';
   $('cpu-progress-bar').style.background = rival.color;
@@ -5406,6 +5521,16 @@ function playerCardGroups(cards) {
   return `<div class="players-land">${land}</div><div class="players-sea">${sea}</div>`;
 }
 function renderPlayers() {
+  // 所有国・生死・プレイヤー構成が変わったときだけカードDOMを作り直す
+  const playersSig = G.mode + '|' + G.myId + '|' +
+    G.players.map(p => [p.id, p.name, p.faction, p.startCountry, p.color,
+      p.pattern, p.alive ? 1 : 0].join(':')).join(',') + '|' +
+    COUNTRY_DATA.map(c => G.owner[c.id] ?? '').join(',');
+  if (RENDER_CACHE.players === playersSig &&
+      $('players').dataset.renderSig === playersSig) return;
+  RENDER_CACHE.players = playersSig;
+  RENDER_CACHE.playersVersion++;
+  $('players').dataset.renderSig = playersSig;
   if (G.mode === 'beginner') {
     // 初心者: 陣営バーは出さず、全員のGP積み上げ棒グラフ1行（陣営バーと同じ高さで
     // 地図の大きさは変えない）＋下の各国カードは一国一行・順位なし。
@@ -5458,10 +5583,20 @@ function renderPlayers() {
 function renderAll() {
   if (!G) return;
   const m = Math.floor(G.timeLeft / 60), s = Math.floor(G.timeLeft % 60);
-  $('timer').textContent = `${m}:${String(s).padStart(2, '0')}`;
-  $('timer').style.color = G.timeLeft <= 30 ? '#e74c3c' : '#f1c40f';
-  $('mode-label').textContent =
+  const timerText = `${m}:${String(s).padStart(2, '0')}`;
+  const timerSig = timerText + '|' + (G.timeLeft <= 30 ? 'r' : 'y');
+  // チュートリアル中は tutRender が --:-- 等を出すのでここでは触らない
+  if (!G.tutorial && RENDER_CACHE.timer !== timerSig) {
+    RENDER_CACHE.timer = timerSig;
+    $('timer').textContent = timerText;
+    $('timer').style.color = G.timeLeft <= 30 ? '#e74c3c' : '#f1c40f';
+  }
+  const modeText =
     (G.mode === 'geopolitics' ? '地政学モード' : '初心者モード') + ` ／ ${G.durationMin}分`;
+  if (!G.tutorial && RENDER_CACHE.modeLabel !== modeText) {
+    RENDER_CACHE.modeLabel = modeText;
+    $('mode-label').textContent = modeText;
+  }
   renderMap();
   renderPlayers();
   renderCpuProgress();
@@ -5532,7 +5667,7 @@ const TUT_STEPS_INTERMEDIATE = [
       { at: 0, regionGlow: 'rimland' },
       { at: 2600, regionGlow: 'rimland', rimlandArrows: true },
     ],
-    advisor: '参謀「ランドパワー陣営もシーパワー陣営も、ここをねらいます」' },
+    advisor: '参謀「ランドパワー陣営もシーパワー陣営も、ここをねらいます。リムランドは34カ国、★ありの国はGPに20ポイント上乗せされます」' },
   { kind: 'message', instruction: '陣営の勝利はリムランドシェアで決まります', gpCard: true,
     effectStages: [
       { at: 0, gauge: 'faction' },
@@ -5673,17 +5808,33 @@ function tutRender() {
   renderCandidates();
   renderTarget();
   if (step.kind === 'message' || step.kind === 'finish' || (step.kind === 'defense' && TUT.defenseSucceeded)) {
-    $('candidates').innerHTML =
+    const tutCandHtml =
         `<div class="hint">チュートリアル（${TUT_VARIANTS[TUT.variant].label}） ${TUT.stepIndex + 1} / ${TUT.steps.length}</div>`;
-    $('target-jp').textContent = 'チュートリアル';
-    $('target-hint').textContent = '';
-    $('typed').textContent = '';
+    if ($('candidates').innerHTML !== tutCandHtml) {
+      $('candidates').innerHTML = tutCandHtml;
+      delete $('candidates').dataset.renderSig;
+      RENDER_CACHE.candidates = null;
+    }
+    if ($('target-jp').textContent !== 'チュートリアル') $('target-jp').textContent = 'チュートリアル';
+    if ($('target-hint').textContent !== '') $('target-hint').textContent = '';
+    if ($('typed').textContent !== '') $('typed').textContent = '';
+    RENDER_CACHE.target = null;
     $('phase-badge').classList.add('hidden');
   }
-  $('timer').textContent = '--:--';
-  $('timer').style.color = '#f1c40f';
-  $('mode-label').textContent = `チュートリアル（${TUT_VARIANTS[TUT.variant].label}）`;
-  $('header-title').textContent = `タイピング地政学 チュートリアル（${TUT_VARIANTS[TUT.variant].label}）`;
+  if ($('timer').textContent !== '--:--') {
+    $('timer').textContent = '--:--';
+    $('timer').style.color = '#f1c40f';
+    RENDER_CACHE.timer = null;
+  }
+  const tutModeLabel = `チュートリアル（${TUT_VARIANTS[TUT.variant].label}）`;
+  if ($('mode-label').textContent !== tutModeLabel) {
+    $('mode-label').textContent = tutModeLabel;
+    RENDER_CACHE.modeLabel = null;
+  }
+  const tutHeaderTitle = `タイピング地政学 チュートリアル（${TUT_VARIANTS[TUT.variant].label}）`;
+  if ($('header-title').textContent !== tutHeaderTitle) {
+    $('header-title').textContent = tutHeaderTitle;
+  }
   const phaseInstruction = step.kind === 'defense'
     ? (TUT.defenseSucceeded ? step.successInstruction
       : step.phaseInstructions[G.target && G.target.defense ? 1 : 0])
@@ -5692,11 +5843,22 @@ function tutRender() {
     : step.phaseInstructions
     ? step.phaseInstructions[Math.min(G.phaseIndex, step.phaseInstructions.length - 1)]
     : step.instruction;
+  const advisorText = tutAdvisorText(step);
+  const tutSig = [TUT.variant, TUT.stepIndex, step.kind, phaseInstruction,
+    advisorText, TUT.defenseSucceeded, step.highlight || ''].join('|');
+  const tutStaticChanged = RENDER_CACHE.tut !== tutSig ||
+    $('tutorial-instruction').textContent !== (phaseInstruction || '') ||
+    $('tutorial-advisor').textContent !== advisorText;
+  if (!tutStaticChanged) {
+    tutApplyEffectStage(step, TUT.effectStage || 0);
+    return;
+  }
+  RENDER_CACHE.tut = tutSig;
   $('tutorial-instruction').textContent = phaseInstruction;
   // 指示文が空のステップは大きな指示文の行自体を隠し、参謀セリフだけ出す
   $('tutorial-instruction').classList.toggle('hidden', !phaseInstruction);
-  $('tutorial-advisor').textContent = tutAdvisorText(step);
-  $('tutorial-advisor').classList.toggle('hidden', !tutAdvisorText(step));
+  $('tutorial-advisor').textContent = advisorText;
+  $('tutorial-advisor').classList.toggle('hidden', !advisorText);
   $('btn-tutorial-next').classList.toggle('hidden',
     !(step.kind === 'message' || (step.kind === 'defense' && TUT.defenseSucceeded)));
   $('btn-tutorial-back').disabled = TUT.stepIndex <= 0;
@@ -5755,6 +5917,13 @@ function tutApplyEffectStage(step, stageIndex) {
   const regionGlow = stage.regionGlow !== undefined ? stage.regionGlow : step.regionGlow;
   const gpCard = stage.gpCard !== undefined ? stage.gpCard : step.gpCard;
   const gauge = stage.gauge !== undefined ? stage.gauge : step.gauge;
+  // 発光・矢印・GPカード・強調は、段階と各国カードDOMが変わったときだけ作り直す
+  const effectSig = [TUT.variant, TUT.stepIndex, stageIndex,
+    JSON.stringify(regionGlow || ''), gpCard ? 1 : 0,
+    stage.rimlandArrows ? 1 : 0, gauge || '',
+    RENDER_CACHE.playersVersion].join('|');
+  if (RENDER_CACHE.tutEffect === effectSig) return;
+  RENDER_CACHE.tutEffect = effectSig;
   tutRenderRegionGlow(svg, regionGlow);
   tutRenderGpCard(svg, !!gpCard);
   tutRenderRimlandArrows(svg, !!stage.rimlandArrows);
@@ -5923,11 +6092,14 @@ function exitTutorial(next) {
   $('result-screen').classList.add('hidden');
   $('lobby-screen').classList.add('hidden');
   $('candidates').innerHTML = '';
+  delete $('candidates').dataset.renderSig;
   $('target-jp').textContent = 'タイピング地政学';
   $('target-hint').textContent = '';
   $('typed').textContent = '';
   $('phase-badge').classList.add('hidden');
   $('players').innerHTML = '';
+  delete $('players').dataset.renderSig;
+  resetRenderCache();
   $('log').innerHTML = '';
   $('timer').textContent = '3:00';
   $('mode-label').textContent = '';
@@ -6579,6 +6751,8 @@ function onlineReportTypingStats() {
 function onlineSendAttack(countryId, expectedOwner) {
   G.pendingAttack = true;
   $('candidates').innerHTML = `<div class="hint">${byId[countryId].name} の制圧を送信中…</div>`;
+  delete $('candidates').dataset.renderSig;
+  RENDER_CACHE.candidates = null;
   onlineSend({ type: 'attack', countryId, expectedOwner: expectedOwner ?? null });
   clearTimeout(online.pendingTimer);
   online.pendingTimer = setTimeout(() => {
@@ -6647,7 +6821,7 @@ function finishOnline(state) {
   G.playing = false;
   G.pendingAttack = false;
   const result = state.result || { winners: [], draw: true, standings: [], reason: '' };
-  // 勝敗は地政学モードがリムランド20カ国のGPシェア（陣営）、初心者モードが
+  // 勝敗は地政学モードがリムランド34カ国のGPシェア（陣営）、初心者モードが
   // 個人GP最大（自国GP最大化）で判定する。サーバーresultに依存しすぎず、
   // ownersから判定を計算して表示する。サーバー側も同じ判定に合わせる
   // 必要がある（未対応サーバーでは終了タイミング・勝者がずれる）。
@@ -6686,7 +6860,7 @@ function finishOnline(state) {
   }
   const reasonMap = {
     time_up: G.mode === 'beginner' ? '時間切れ判定（個人GP）' : '時間切れ判定（リムランドGPシェア）',
-    keypoints_complete: 'リムランド20カ国を勢力で全制圧（GPシェア100%）',
+    keypoints_complete: '★ありリムランド20カ国を勢力で全制圧',
     last_survivor: '相手陣営の全滅',
   };
   const reasonText = reasonMap[result.reason] || result.reason || '';
@@ -6777,7 +6951,7 @@ function buildLobbyMap() {
     path.setAttribute('id', 'lobby-map-' + c.id);
     path.setAttribute('transform', mapTransformFor(c));
     path.setAttribute('class', 'lobby-country' + (faction ? ' lobby-start-country' : ''));
-    path.setAttribute('fill', faction ? TITLE_FACTION_FILL[faction] : (KEY_RIMLAND.includes(c.id) ? NEUTRAL_KEY_FILL : '#5d6d7e'));
+    path.setAttribute('fill', faction ? TITLE_FACTION_FILL[faction] : (KEY_RIMLAND.includes(c.id) ? NEUTRAL_KEY_FILL : (RIMLAND_PLAIN.includes(c.id) ? NEUTRAL_RIMLAND_FILL : '#5d6d7e')));
     if (c.id === 'Antarctica') path.style.display = 'none'; // 南極は表示しない
     if (faction) {
       const title = document.createElementNS(NS, 'title');
@@ -6795,7 +6969,7 @@ function buildLobbyMap() {
     path.setAttribute('d', c.path);
     path.setAttribute('id', 'lobby-map-' + id + '-wrap');
     path.setAttribute('class', 'lobby-country');
-    path.setAttribute('fill', KEY_RIMLAND.includes(id) ? NEUTRAL_KEY_FILL : '#5d6d7e');
+    path.setAttribute('fill', KEY_RIMLAND.includes(id) ? NEUTRAL_KEY_FILL : (RIMLAND_PLAIN.includes(id) ? NEUTRAL_RIMLAND_FILL : '#5d6d7e'));
     path.setAttribute('transform', mapTransformFor(c));
     path.style.display = 'none'; // 正位置は本体パス側で描画済み
     svg.appendChild(path);

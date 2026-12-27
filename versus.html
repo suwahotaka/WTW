@@ -1390,12 +1390,23 @@ const START_COUNTRIES = {
   sea: ['Japan', 'USA', 'UK', 'India', 'Australia'],
   land: ['Russia', 'China', 'Germany', 'Kazakhstan', 'Ukraine'],
 };
-// リムランドセット（仕様書v2.5。両陣営ともリムランド20カ国のGPシェアを競う。
+// リムランドセット（仕様書v2.5。両陣営ともリムランド34カ国のGPシェアを競う。
 // 旧16カ国＋インドネシア・樺太・カムチャッカ・イタリア。ブラジル・
 // 南アフリカ・ノルウェーは地理的空白を埋める理由だけではリムランドではないため
 // 2026-12-25に除外。各国のGP自体は残る。樺太・カムチャッカは首都なしリムランド。
 // イタリアは⚓なし（チョークポイントリムランドではない））
 const KEY_RIMLAND = ['UK','Denmark','Spain','Italy','Turkey','Egypt','SaudiArabia','Yemen','Iran','India','Singapore','Vietnam','Philippines','Taiwan','SouthKorea','Japan','Panama','Indonesia','Karafuto','Kamchatka'];
+// リムランド二層化（2026-12-27ユーザー決定）: ★あり20カ国（上記KEY_RIMLAND）は
+// 地図に★を表示し、リムランドGPは国のGP＋★ポイント20。★なし14カ国は
+// 地図では明るい色のみで★なし、リムランドGPは国のGPそのまま。
+// 合計34カ国、リムランドGP合計2118（国のGP合計1718＋★ポイント400）。
+// ★あり20カ国全制圧で即時勝利。リムランド34カ国は両陣営とも国名＋首都入力
+// （樺太・カムチャッカは首都なしのため国名のみ）、再奪取は主食追加。
+const RIMLAND_PLAIN = ['France','Malaysia','Greece','Morocco','Pakistan','Oman','Algeria','Romania','Thailand','Libya','Sudan','Israel','Myanmar','Iraq'];
+const ALL_RIMLAND = [...KEY_RIMLAND, ...RIMLAND_PLAIN];
+const STAR_BONUS_GP = 20;
+function isRimland(id) { return ALL_RIMLAND.includes(id); }
+function rimlandValue(id) { return countryValue(id) + (KEY_RIMLAND.includes(id) ? STAR_BONUS_GP : 0); }
 // チョークポイントリムランド（主要海峡・運河ごとに代表国1つ）
 const CHOKEPOINTS = {
   Singapore: 'マラッカ海峡', Egypt: 'スエズ運河', Panama: 'パナマ運河',
@@ -1445,9 +1456,12 @@ function svgPatternDefs() {
 }
 // 中立国の色。海と通常の中立陸は従来どおり、中立リムランドだけ明度+20。
 const NEUTRAL_FILL = '#95a5a6';
-const NEUTRAL_KEY_FILL = '#ccd4d5';
+const NEUTRAL_KEY_FILL = '#ccd4d5'; // ★ありリムランド（最も明るい）
+const NEUTRAL_RIMLAND_FILL = '#b4c2c4'; // ★なしリムランド（通常中立より明るい）
 function neutralFill(country) {
-  return KEY_RIMLAND.includes(country.id) ? NEUTRAL_KEY_FILL : NEUTRAL_FILL;
+  if (KEY_RIMLAND.includes(country.id)) return NEUTRAL_KEY_FILL;
+  if (RIMLAND_PLAIN.includes(country.id)) return NEUTRAL_RIMLAND_FILL;
+  return NEUTRAL_FILL;
 }
 
 const byId = {};
@@ -1459,7 +1473,7 @@ function needsCapital(country, faction) {
   if (country.noCapital) return false;
   // リムランドは、シーパワーもランドパワーの妨害を受けるため首都入力が必要。
   // リムランド以外の沿岸国は従来どおりシーパワー国名のみ。
-  if (KEY_RIMLAND.includes(country.id)) return true;
+  if (isRimland(country.id)) return true;
   return faction === 'sea' ? country.type === 'land' : country.type === 'coast';
 }
 // 制圧に必要な入力フェーズ列を返す
@@ -1496,7 +1510,7 @@ function costBreakdown(country, faction, ownerId, playerId, opts) {
 // チョークポイント40点（各トップ国を満点に規格化。チョークは閉鎖時の
 // 増加距離×通行荷物金額の最大国イエメンを40点とし、×2は廃止）。リムランド点は循環になるためなし。
 // 検討資料 WTW-gp-recalculation-v4-study.md / WTW-chokepoint-cargo-value-study.md、
-// データ WTW-country-values-v4.csv（整数GP。リムランド20カ国合計1080）。
+// データ WTW-country-values-v4.csv（整数GP。★あり20カ国合計1080、リムランド34カ国リムランドGP合計2118）。
 // COUNTRY_DATA の順に、整数化したGPを2桁ずつ詰めたもの。
 const COUNTRY_VALUE_PACKED = '684721444641503824163145553126434128316235484936473676166220414929584519466412012650393741333629382226322848463922433127293031575027276529283630294231406358594337332631443633272631476225153436182373244557434929264340504920516013504033181813140575422746474230353333361421183418213731372230443627251431294125253831313441231643213835213529273149131728182201';
 const COUNTRY_VALUE = {};
@@ -1514,12 +1528,12 @@ function playerGp(state, player) {
 function factionGp(state, faction) {
   return factionPlayers(state, faction).reduce((sum, p) => sum + playerGp(state, p), 0);
 }
-// リムランド20カ国の合計GPと、陣営のリムランドGPシェア（地政学モードの勝利条件）
-const KEY_TOTAL_GP = KEY_RIMLAND.reduce((sum, id) => sum + countryValue(id), 0);
+// リムランド34カ国の合計リムランドGP（2118）と、陣営のシェア（地政学モードの勝利条件）
+const KEY_TOTAL_GP = ALL_RIMLAND.reduce((sum, id) => sum + rimlandValue(id), 0); // 2118
 function factionKeyGp(state, faction) {
   const ids = new Set(factionPlayers(state, faction).map(p => p.id));
-  return KEY_RIMLAND.filter(id => ids.has(state.owner[id]))
-    .reduce((sum, id) => sum + countryValue(id), 0);
+  return ALL_RIMLAND.filter(id => ids.has(state.owner[id]))
+    .reduce((sum, id) => sum + rimlandValue(id), 0);
 }
 function keyGpShare(state, faction) {
   return KEY_TOTAL_GP ? factionKeyGp(state, faction) / KEY_TOTAL_GP : 0;
@@ -1531,12 +1545,12 @@ function keySharePctText(state, faction) {
 function playerDeltaGp(state, player) {
   return playerGp(state, player) - (player.startCountry ? countryValue(player.startCountry) : 0);
 }
-// リムランド獲得GP: 終了時点で保有するリムランド20カ国のGP合計。
+// リムランド獲得GP: 終了時点で保有するリムランド34カ国のリムランドGP合計（★ありは+20）。
 // 開始国がリムランドの場合は開始時点で保有している分も含む（陣営シェア・
 // 定期試合ランキングと同じ数え方）。全ての成績順はこれで統一する。
 function playerRimlandGp(state, player) {
-  return KEY_RIMLAND.filter(id => state.owner[id] === player.id)
-    .reduce((sum, id) => sum + countryValue(id), 0);
+  return ALL_RIMLAND.filter(id => state.owner[id] === player.id)
+    .reduce((sum, id) => sum + rimlandValue(id), 0);
 }
 // 成績順: 地政学モードはリムランド獲得GP降順（同値はΔGP降順、次に個人GP合計降順）。
 // 初心者モードは勝利条件に合わせて獲得GP（個人GP合計）降順（同値はΔGP降順、
@@ -1704,7 +1718,7 @@ function generateCandidates(state, player, rng) {
   }
   if (picked.length < 3 && expeditions.length > 0 && rng() < 0.25) {
     // 遠征先は半分はリムランドを優先して出す。その中でも地政学スコアの高い国が出やすい
-    const keyExp = expeditions.filter(e => KEY_RIMLAND.includes(e.id));
+    const keyExp = expeditions.filter(e => isRimland(e.id));
     const pool = (keyExp.length > 0 && rng() < 0.5) ? keyExp : expeditions;
     const e = weightedPick(pool, rng, x => x.id);
     picked.push({ id: e.id, seaKm: e.seaKm, expedition: true });
@@ -1733,8 +1747,8 @@ function holdingCount(state, player, durationMin) {
   return keySetFor(player, durationMin).filter(id => state.owner[id] === player.id).length;
 }
 // ---- 勢力単位の勝敗判定 ----
-// 地政学モード: 両陣営ともリムランド20カ国のGPシェア（リムランド合計GPに
-// 対する獲得GPの割合）を競う。20すべて（シェア100%）で即時勝利、時間切れは
+// 地政学モード: 両陣営ともリムランド34カ国のGPシェア（合計2118に
+// 対する獲得GPの割合）を競う。★あり20すべてで即時勝利、時間切れは
 // シェアが多い陣営の勝利、同シェア（同GP）なら引き分け。
 // 初心者モード（2026-12-27変更）: 自国GP最大化が目的で、陣営の勝利ではない。
 // 時間切れ時に個人GP（保有国GP合計）が最大の人が1位、同GPは同順位。
@@ -1754,7 +1768,7 @@ function factionHoldingCount(state, faction, durationMin) {
   const ids = new Set(factionPlayers(state, faction).map(p => p.id));
   return keySetForFaction(faction, durationMin).filter(id => ids.has(state.owner[id])).length;
 }
-// 勢力の判定指標（地政学のみ）: リムランド20カ国の獲得GP（シェアと同順）
+// 勢力の判定指標（地政学のみ）: リムランド34カ国の獲得GP（★ポイント込み、シェアと同順）
 function factionMetric(state, faction) {
   return factionKeyGp(state, faction);
 }
@@ -1770,7 +1784,7 @@ function factionBarValues(state) {
     seaStars: factionHoldingCount(state, 'sea', state.durationMin),
     landStars: factionHoldingCount(state, 'land', state.durationMin) };
 }
-// 即時勝利した勢力があれば返す（地政学のみ、勢力合計でリムランド20カ国すべて。
+// 即時勝利した勢力があれば返す（地政学のみ、勢力合計で★ありリムランド20カ国すべて。
 // 初心者モードにはリムランド全制圧での即時勝利はない）
 function instantWinnerFaction(state) {
   if (state.mode === 'beginner') return null;
@@ -1799,7 +1813,7 @@ function scoreRuleText() {
   if (G && G.mode === 'beginner') {
     return 'GP＝地政学視点の国力。初心者モードは自国GP最大化が目的で、時間切れ時に個人GP（保有する国のGP合計）が最大の人が1位です（同GPは同順位）。ΔGPは現在のGP合計−開始国のGPで、国を取れば増え、取られれば減ります（正確さは自分の分だけ別表示）';
   }
-  return `GP＝地政学視点の国力。地政学モードの勝敗はリムランド20カ国のGPシェア（リムランド合計GP${KEY_TOTAL_GP}に対する獲得GP）。個人順位はリムランド獲得GP順（同値はΔGP順）。ΔGPは現在のGP合計−開始国のGPで、国を取れば増え、取られれば減ります（正確さは自分の分だけ別表示）`;
+  return `GP＝地政学視点の国力。地政学モードの勝敗はリムランド34カ国のGPシェア（リムランド合計GP${KEY_TOTAL_GP}に対する獲得GP。★あり20カ国は国のGP＋20、★なし14カ国は国のGPそのまま）。★あり20カ国を全部取れば即時勝利。個人順位はリムランド獲得GP順（同値はΔGP順）。ΔGPは現在のGP合計−開始国のGPで、国を取れば増え、取られれば減ります（正確さは自分の分だけ別表示）`;
 }
 // 制圧を確定させる。イベント配列を返す
 function capture(state, player, countryId) {
@@ -1903,14 +1917,14 @@ function chooseCpuTarget(state, cpu, rng) {
   const frontier = frontierOf(state, cpu.id);
   const expeditions = expeditionTargets(state, cpu); // ランドパワーは空
   if (frontier.length === 0 && expeditions.length === 0) return null;
-  const keySet = new Set(KEY_RIMLAND);
+  const keySet = new Set(ALL_RIMLAND);
   const scored = [
     ...frontier.map(f => ({ id: f.id, expedition: false })),
     ...expeditions.map(e => ({ id: e.id, expedition: true })),
   ].map(f => {
     const c = byId[f.id];
     let score = costFor(c, cpu.faction, state.owner[f.id], cpu.id, { expedition: f.expedition });
-    if (keySet.has(f.id)) score -= 4 + countryValue(f.id) * 0.08; // リムランドはGPが大きいほど優先
+    if (keySet.has(f.id)) score -= 4 + rimlandValue(f.id) * 0.08; // リムランドはリムランドGP（★ありは+20）が大きいほど優先
     score -= countryValue(f.id) * 0.06; // 地政学スコアの高い国を狙いやすく（最大で約-5）
     if (state.owner[f.id] !== null && state.owner[f.id] !== undefined) score += 3; // 奪還は後回し気味
     if (f.expedition) score += 6; // 遠征は後回し気味（リムランド遠征は例外的に選ばれやすい）
@@ -2043,7 +2057,7 @@ function romajiIsComplete(typed, keys) {
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'v2026.12.27.20';
+const APP_VERSION = 'v2026.12.27.21';
 // 世界地図の表示範囲は全画面共通。左端 x=45.5 は南米北端（コロンビア北岸）、
 // 右端 x=1045.5 は +1000 ずらしたパナマの東端に合わせる。
 const MAP_X_MIN = 45.5;
@@ -2805,7 +2819,7 @@ function narrateCapture(capturer, countryId, prevOwner) {
   if (!G || !capturer) return;
   const country = byId[countryId];
   if (!country) return;
-  const isKey = KEY_RIMLAND.includes(countryId);
+  const isKey = isRimland(countryId);
   if (prevOwner === G.myId && capturer.id !== G.myId) {
     narrate(`${country.name}を奪われました。`, { priority: true, key: 'lost', minIntervalMs: 4000 });
   } else if (isKey && capturer.id === G.myId) {
@@ -2960,7 +2974,7 @@ function buildTitleMap() {
     path.setAttribute('d', c.path);
     path.setAttribute('id', 'title-map-' + c.id);
     path.setAttribute('class', 'title-country' + (faction ? ' title-start-country' : ''));
-    path.setAttribute('fill', faction ? TITLE_FACTION_FILL[faction] : (KEY_RIMLAND.includes(c.id) ? NEUTRAL_KEY_FILL : '#5d6d7e'));
+    path.setAttribute('fill', faction ? TITLE_FACTION_FILL[faction] : (KEY_RIMLAND.includes(c.id) ? NEUTRAL_KEY_FILL : (RIMLAND_PLAIN.includes(c.id) ? NEUTRAL_RIMLAND_FILL : '#5d6d7e')));
     if (faction) {
       const title = document.createElementNS(NS, 'title');
       title.textContent = c.name + 'から開始';
@@ -2978,7 +2992,7 @@ function buildTitleMap() {
     path.setAttribute('d', c.path);
     path.setAttribute('id', 'title-map-' + id + '-wrap');
     path.setAttribute('class', 'title-country title-country-wrap');
-    path.setAttribute('fill', KEY_RIMLAND.includes(id) ? NEUTRAL_KEY_FILL : '#5d6d7e');
+    path.setAttribute('fill', KEY_RIMLAND.includes(id) ? NEUTRAL_KEY_FILL : (RIMLAND_PLAIN.includes(id) ? NEUTRAL_RIMLAND_FILL : '#5d6d7e'));
     path.setAttribute('transform', 'translate(1000 0)');
     svg.appendChild(path);
   });
@@ -3617,7 +3631,7 @@ function finishGame(winnerFaction, reason) {
   clearInterval(G.timer);
   const myFaction = me() ? me().faction : null;
   const reasonText = reason === 'keypoints_complete'
-    ? 'リムランド20カ国を勢力で全制圧（GPシェア100%）'
+    ? '★ありリムランド20カ国を勢力で全制圧'
     : reason === 'last_survivor' ? '相手陣営の全滅'
     : G.mode === 'beginner' ? '時間切れ判定（個人GP）'
     : '時間切れ判定（リムランドGPシェア）';
@@ -4100,7 +4114,7 @@ function renderResultCanvas(done) {
     {
       ctx.font = '24px sans-serif';
       ctx.fillStyle = '#ffffff';
-      ctx.fillText('★＝リムランド　⚓＝チョークポイント', 90, y + 6, 1420);
+      ctx.fillText('★＝リムランド（GP＋20）　明るい国＝★なしリムランド　⚓＝チョークポイント', 90, y + 6, 1420);
     }
     drawResultQr(ctx, 40, 240, mapW, mapH);
     resultCanvasCache = canvas;
@@ -4421,7 +4435,7 @@ function renderCandidates() {
     div.className = 'candidate-card';
     div.innerHTML = `<span class="digit">${cand.digit}</span>` +
       `<span class="candidate-name">${escHtml(c.name)}</span>` +
-      `<span class="candidate-gp">GP${countryValue(c.id)}</span>`;
+      `<span class="candidate-gp">${isRimland(c.id) ? (KEY_RIMLAND.includes(c.id) ? `★GP${rimlandValue(c.id)}` : `リムランドGP${rimlandValue(c.id)}`) : `GP${countryValue(c.id)}`}</span>`;
     box.appendChild(div);
   });
 }
@@ -4586,7 +4600,7 @@ const TUT_STEPS_INTERMEDIATE = [
       { at: 0, regionGlow: 'rimland' },
       { at: 2600, regionGlow: 'rimland', rimlandArrows: true },
     ],
-    advisor: '参謀「ランドパワー陣営もシーパワー陣営も、ここをねらいます」' },
+    advisor: '参謀「ランドパワー陣営もシーパワー陣営も、ここをねらいます。リムランドは34カ国、★ありの国はGPに20ポイント上乗せされます」' },
   { kind: 'message', instruction: '陣営の勝利はリムランドシェアで決まります', gpCard: true,
     effectStages: [
       { at: 0, gauge: 'faction' },
@@ -5807,7 +5821,7 @@ function finishOnline(state) {
   G.playing = false;
   G.pendingAttack = false;
   const result = state.result || { winners: [], draw: true, standings: [], reason: '' };
-  // 勝敗は地政学モードがリムランド20カ国のGPシェア（陣営）、初心者モードが
+  // 勝敗は地政学モードがリムランド34カ国のGPシェア（陣営）、初心者モードが
   // 個人GP最大（自国GP最大化）で判定する。サーバーresultに依存しすぎず、
   // ownersから判定を計算して表示する。サーバー側も同じ判定に合わせる
   // 必要がある（未対応サーバーでは終了タイミング・勝者がずれる）。
@@ -5846,7 +5860,7 @@ function finishOnline(state) {
   }
   const reasonMap = {
     time_up: G.mode === 'beginner' ? '時間切れ判定（個人GP）' : '時間切れ判定（リムランドGPシェア）',
-    keypoints_complete: 'リムランド20カ国を勢力で全制圧（GPシェア100%）',
+    keypoints_complete: '★ありリムランド20カ国を勢力で全制圧',
     last_survivor: '相手陣営の全滅',
   };
   const reasonText = reasonMap[result.reason] || result.reason || '';
@@ -5936,7 +5950,7 @@ function buildLobbyMap() {
     path.setAttribute('d', c.path);
     path.setAttribute('id', 'lobby-map-' + c.id);
     path.setAttribute('class', 'lobby-country' + (faction ? ' lobby-start-country' : ''));
-    path.setAttribute('fill', faction ? TITLE_FACTION_FILL[faction] : (KEY_RIMLAND.includes(c.id) ? NEUTRAL_KEY_FILL : '#5d6d7e'));
+    path.setAttribute('fill', faction ? TITLE_FACTION_FILL[faction] : (KEY_RIMLAND.includes(c.id) ? NEUTRAL_KEY_FILL : (RIMLAND_PLAIN.includes(c.id) ? NEUTRAL_RIMLAND_FILL : '#5d6d7e')));
     if (faction) {
       const title = document.createElementNS(NS, 'title');
       title.textContent = c.name + 'から開始';
@@ -5953,7 +5967,7 @@ function buildLobbyMap() {
     path.setAttribute('d', c.path);
     path.setAttribute('id', 'lobby-map-' + id + '-wrap');
     path.setAttribute('class', 'lobby-country');
-    path.setAttribute('fill', KEY_RIMLAND.includes(id) ? NEUTRAL_KEY_FILL : '#5d6d7e');
+    path.setAttribute('fill', KEY_RIMLAND.includes(id) ? NEUTRAL_KEY_FILL : (RIMLAND_PLAIN.includes(id) ? NEUTRAL_RIMLAND_FILL : '#5d6d7e'));
     path.setAttribute('transform', 'translate(1000 0)');
     svg.appendChild(path);
   });
