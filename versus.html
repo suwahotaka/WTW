@@ -183,20 +183,37 @@ h1{font-size:2.4rem;margin:6px 0 2px}
 #setup-screen{overflow:hidden;justify-content:flex-start;padding:8px 12px 10px;gap:6px}
 #setup-screen h1{font-size:clamp(1.7rem,5.2vw,3rem);margin:0;line-height:1.15;text-align:center}
 #setup-screen .subtitle{font-size:clamp(.82rem,1.8vw,1rem);margin:0;line-height:1.3}
-#entrance-groups{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:980px;flex:none}
-.entrance-group{border:2px solid rgba(255,255,255,.35);background:rgba(0,0,0,.28);border-radius:14px;padding:10px 12px 12px;text-align:center}
-.entrance-group.beginner{border-color:#27ae60}
-.entrance-group.geopolitics{border-color:#e67e22}
-.entrance-group h2{margin:0;font-size:clamp(1.15rem,3vw,1.7rem);line-height:1.2}
-.entrance-group .group-sub{color:#bdc3c7;font-size:clamp(.72rem,1.6vw,.9rem);margin:2px 0 8px;line-height:1.35}
-.entrance-btns{display:flex;flex-direction:column;gap:7px}
-.entrance-btns button{border:1.5px solid rgba(255,255,255,.45);background:rgba(255,255,255,.07);color:#fff;border-radius:10px;cursor:pointer;padding:9px 8px;text-align:center;font-family:inherit}
-.entrance-btns button:hover{background:rgba(255,255,255,.16)}
-.entrance-btns .btn-main{display:block;font-size:clamp(1rem,2.4vw,1.3rem);font-weight:bold;line-height:1.2}
-.entrance-btns .btn-sub{display:block;color:#bdc3c7;font-size:clamp(.68rem,1.5vw,.84rem);margin-top:1px}
-.entrance-online-label{color:#bdc3c7;font-size:.85rem;font-weight:bold;margin-top:2px}
-.entrance-online-sub{display:grid;grid-template-columns:1fr 1fr;gap:7px}
-.entrance-btns button.scheduled{border-color:#f39c12;background:rgba(243,156,18,.16)}
+/* タイトル上段（モード選択ボタン）と入口画面上段（選択中モード＋3ボタン）の高さは共通変数でそろえる */
+#setup-screen{--title-top-h:clamp(86px,13.5vh,108px)}
+#mode-select{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:980px;flex:none}
+#mode-select button{height:var(--title-top-h);border:2px solid rgba(255,255,255,.35);background:rgba(0,0,0,.28);color:#fff;border-radius:14px;cursor:pointer;padding:10px 12px;text-align:center;font-family:inherit}
+#mode-select button:hover{background:rgba(255,255,255,.12)}
+#mode-select button.beginner{border-color:#27ae60}
+#mode-select button.geopolitics{border-color:#e67e22}
+#mode-select .mode-main,.entrance-selected .mode-main{display:block;font-size:clamp(1.3rem,3.6vw,2rem);font-weight:bold;line-height:1.2}
+#mode-select .mode-sub,.entrance-selected .mode-sub{display:block;color:#bdc3c7;font-size:clamp(.72rem,1.6vw,.92rem);margin-top:3px;line-height:1.35}
+/* 入口画面上段: 左に選択中モード、右スペースに3ボタン。高さはタイトルのモード選択ボタンと同じ */
+#entrance-groups{width:100%;max-width:980px;flex:none}
+.entrance-group.hidden{display:none}
+.entrance-group{display:grid;grid-template-columns:1fr 1fr;gap:12px;height:var(--title-top-h)}
+.entrance-selected{position:relative;border:2px solid rgba(255,255,255,.35);background:rgba(0,0,0,.28);border-radius:14px;padding:10px 12px;text-align:center;display:flex;flex-direction:column;justify-content:center}
+.entrance-group.beginner .entrance-selected{border-color:#27ae60}
+.entrance-group.geopolitics .entrance-selected{border-color:#e67e22}
+.entrance-selected .sel-mark{position:absolute;top:8px;left:14px;color:var(--hl);font-size:.82rem;font-weight:bold;line-height:1.1}
+.entrance-btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;min-width:0}
+.entrance-btns button{border:2px solid rgba(255,255,255,.45);background:rgba(0,0,0,.28);color:#fff;border-radius:14px;cursor:pointer;padding:8px 6px;text-align:center;font-family:inherit;min-width:0}
+.entrance-group.beginner .entrance-btns button{border-color:#27ae60}
+.entrance-group.geopolitics .entrance-btns button{border-color:#e67e22}
+.entrance-btns button:hover{background:rgba(255,255,255,.14)}
+.entrance-btns .btn-main{display:block;font-size:clamp(.98rem,2.3vw,1.45rem);font-weight:bold;line-height:1.2}
+.entrance-btns .btn-sub{display:block;color:#bdc3c7;font-size:clamp(.64rem,1.35vw,.8rem);margin-top:2px;line-height:1.3}
+.entrance-online-wrap{position:relative;min-width:0}
+.entrance-online-wrap>button{width:100%;height:100%}
+.entrance-online-choices{display:grid;grid-template-rows:1fr 1fr;gap:6px;height:100%}
+.entrance-online-choices.hidden{display:none}
+.entrance-online-choices button{padding:4px 4px}
+.entrance-online-choices .btn-main{font-size:clamp(.85rem,1.9vw,1.12rem)}
+.entrance-btns button.scheduled{background:rgba(243,156,18,.16)}
 .entrance-btns button.scheduled .btn-sub{color:#f9e79f;font-weight:bold}
 #title-back-bar{display:flex;align-items:center;gap:10px;width:100%;max-width:980px;flex:none}
 #title-back-bar .spacer{flex:1}
@@ -278,10 +295,13 @@ h1{font-size:2.4rem;margin:6px 0 2px}
   #setup-screen{padding:6px 8px 8px;gap:5px}
   #setup-screen h1{margin-top:24px}
   #setup-screen .corner-btns{top:6px;right:8px}
-  #entrance-groups{gap:6px}
-  .entrance-group{padding:7px 7px 8px}
+  #setup-screen{--title-top-h:clamp(78px,13vh,96px)}
+  #mode-select{gap:6px}
+  #mode-select button{padding:8px 7px}
+  .entrance-group{gap:6px}
+  .entrance-selected{padding:8px 6px}
   .entrance-btns{gap:5px}
-  .entrance-btns button{padding:6px 4px}
+  .entrance-btns button{padding:6px 3px}
   .faction-sign{width:35%;padding:5px 6px;bottom:6px}
   .faction-sign.land{left:6px}
   .faction-sign.sea{right:6px}
@@ -293,7 +313,7 @@ h1{font-size:2.4rem;margin:6px 0 2px}
 #online-panel{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:8px}
 #online-panel.hidden{display:none}
 #cpu-setup.hidden{display:none}
-#entrance-groups.hidden,#title-map-panel.hidden,#title-back-bar.hidden{display:none}
+#mode-select.hidden,#entrance-groups.hidden,#title-map-panel.hidden,#title-back-bar.hidden{display:none}
 #online-status{color:#f9e79f;min-height:1.3em;font-size:.9rem;text-align:center;max-width:640px}
 /* ロビー（案2改「上地図＋左右2陣営」）: 上は地図で国選び、下はランド／シー／部屋設定の3列。スクロールなし1画面 */
 #lobby-screen{overflow:hidden;justify-content:flex-start;align-items:stretch;padding:8px 12px 10px;gap:6px}
@@ -512,47 +532,63 @@ h1{font-size:2.4rem;margin:6px 0 2px}
     </div>
     <h1>タイピング地政学</h1>
     <div class="subtitle">タイピングで世界を塗り替えろ！　<span class="gp-note">GP＝地政学視点の国力</span></div>
-    <div id="entrance-groups">
+    <div id="mode-select">
+      <button id="btn-mode-beginner" class="beginner" type="button">
+        <span class="mode-main">初心者モード</span>
+        <span class="mode-sub">提示された国を打って、自分のGPを一番大きくする</span>
+      </button>
+      <button id="btn-mode-geopolitics" class="geopolitics" type="button">
+        <span class="mode-main">地政学モード（経験者向け）</span>
+        <span class="mode-sub">候補3択から選び、リムランドのGPシェアで勝敗が決まる</span>
+      </button>
+    </div>
+    <div id="entrance-groups" class="hidden">
       <div class="entrance-group beginner" id="entrance-beginner">
-        <h2>初心者モード</h2>
-        <div class="group-sub">提示された国を打って、自分のGPを一番大きくする</div>
+        <div class="entrance-selected">
+          <span class="sel-mark">●選択中</span>
+          <span class="mode-main">初心者モード</span>
+          <span class="mode-sub">提示された国を打って、自分のGPを一番大きくする</span>
+        </div>
         <div class="entrance-btns">
           <button id="btn-tutorial-beginner-edition" type="button">
             <span class="btn-main">チュートリアル</span>
-            <span class="btn-sub">初めての人はまずここから</span>
           </button>
           <button id="btn-cpu-beginner" type="button">
             <span class="btn-main">CPU対戦</span>
-            <span class="btn-sub">一人ですぐ対戦</span>
           </button>
           <button id="btn-online-beginner" type="button">
-            <span class="btn-main">オンライン対戦（部屋対戦）</span>
-            <span class="btn-sub">今ある部屋から最大10人</span>
+            <span class="btn-main">オンライン対戦</span>
+            <span class="btn-sub">（部屋対戦）</span>
           </button>
         </div>
       </div>
       <div class="entrance-group geopolitics" id="entrance-geopolitics">
-        <h2>地政学モード（経験者向け）</h2>
-        <div class="group-sub">候補3択から選び、リムランドのGPシェアで勝敗が決まる</div>
+        <div class="entrance-selected">
+          <span class="sel-mark">●選択中</span>
+          <span class="mode-main">地政学モード（経験者向け）</span>
+          <span class="mode-sub">候補3択から選び、リムランドのGPシェアで勝敗が決まる</span>
+        </div>
         <div class="entrance-btns">
           <button id="btn-tutorial-intermediate-edition" type="button">
             <span class="btn-main">チュートリアル</span>
-            <span class="btn-sub">地政学の用語とルールを覚える</span>
           </button>
           <button id="btn-cpu-geopolitics" type="button">
             <span class="btn-main">CPU対戦</span>
-            <span class="btn-sub">一人ですぐ対戦</span>
           </button>
-          <div class="entrance-online-label">オンライン対戦</div>
-          <div class="entrance-online-sub">
-            <button id="btn-scheduled-entrance" class="scheduled" type="button">
-              <span class="btn-main">定期対戦</span>
-              <span class="btn-sub">15分ごと開始</span>
+          <div class="entrance-online-wrap">
+            <button id="btn-online-geopolitics-main" type="button">
+              <span class="btn-main">オンライン対戦</span>
+              <span class="btn-sub">定期対戦（15分ごと開始）<br>部屋対戦</span>
             </button>
-            <button id="btn-online-geopolitics" type="button">
-              <span class="btn-main">部屋対戦</span>
-              <span class="btn-sub">今ある部屋から最大10人</span>
-            </button>
+            <div id="entrance-online-choices" class="entrance-online-choices hidden">
+              <button id="btn-scheduled-entrance" class="scheduled" type="button">
+                <span class="btn-main">定期対戦</span>
+                <span class="btn-sub">15分ごと開始</span>
+              </button>
+              <button id="btn-online-geopolitics" type="button">
+                <span class="btn-main">部屋対戦</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -1952,7 +1988,7 @@ function romajiIsComplete(typed, keys) {
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'v2026.12.27.8';
+const APP_VERSION = 'v2026.12.27.12';
 // 世界地図の表示範囲は全画面共通。左端 x=45.5 は南米北端（コロンビア北岸）、
 // 右端 x=1045.5 は +1000 ずらしたパナマの東端に合わせる。
 const MAP_X_MIN = 45.5;
@@ -1987,28 +2023,136 @@ function beep(freq, dur, type) {
   } catch (e) { /* 音が出なくても続行 */ }
 }
 // ---- BGM（WebAudioで生成するループ曲。外部音源なし）----
-// タイトル: ゆったりしたアルペジオ（Am-F-C-G）／プレイ中: 少し速い行進風（Am-Am-F-G、ベース＋アルペジオ）
+// 共通のテーマ旋律（短調: ラ・ド・ミ・ド・レ・ド・ラ・ソ／長調は明るく変奏）を
+// ページごとに編成・テンポ・調を変えて演奏する。
+// ページ切り替えでは曲を止めず、音量を下げて次の曲へつなぐ（クロスフェード）。
 // ブラウザの自動再生制限のため、最初のクリック／キー入力後に再生を始める。
 const BGM = {
   enabled: true, scene: 'title', started: false,
-  timer: null, step: 0, nextTime: 0, master: null,
+  timer: null, step: 0, nextTime: 0, master: null, noiseBuf: null,
 };
+// テーマ旋律: 2小節（8分音符16ステップ）の音程（ルートからの半音）。nullは休符。
+const BGM_THEME_MINOR = [0, null, 3, null, 7, null, 3, null, 5, null, 3, null, 0, null, -2, null];
+const BGM_THEME_MAJOR = [0, null, 4, null, 7, null, 4, null, 5, null, 4, null, 0, null, -1, null];
+const BGM_THEME_FANFARE = [0, 0, 7, null, 12, null, 7, 12, 16, null, null, null, 12, null, null, null];
+// chords: 小節ごとのコード（midi）。melodyRoot: テーマ旋律のルート。
+// lead: 旋律の楽器 / pad: コードの持続音 / staccato: 弦の刻み / bass: ベースの刻み間隔（ステップ）
+// drum: 0=なし 1=小節頭と裏 2=4分音符 3=8分音符 / clap: 手拍子
 const BGM_SONGS = {
-  title: { tempo: 76, volume: 0.20, bassType: 'sine', leadType: 'triangle',
+  // タイトル（モード選択）: 静かな期待感、ゆっくり短調、ピアノ単音＋低い弦
+  title: { tempo: 72, volume: 0.16, lead: 'piano', pad: 'strings', bass: 8, drum: 0,
+    melodyRoot: 69, melody: BGM_THEME_MINOR,
     chords: [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]] }, // Am F C G
-  play: { tempo: 116, volume: 0.21, bassType: 'triangle', leadType: 'triangle',
-    chords: [[57, 60, 64], [57, 60, 64], [53, 57, 60], [55, 59, 62]] }, // Am Am F G
+  // 初心者モード入口: 明るく軽い、中くらい長調、マリンバ＋手拍子
+  'entrance-beginner': { tempo: 96, volume: 0.17, lead: 'marimba', bass: 4, drum: 0, clap: true,
+    melodyRoot: 72, melody: BGM_THEME_MAJOR,
+    chords: [[60, 64, 67], [65, 69, 72], [67, 71, 74], [60, 64, 67]] }, // C F G C
+  // 地政学モード入口: 重く緊張感、ゆっくり短調、低い弦＋太鼓
+  'entrance-geopolitics': { tempo: 72, volume: 0.17, lead: 'strings', pad: 'strings', bass: 4, drum: 1,
+    melodyRoot: 57, melody: BGM_THEME_MINOR,
+    chords: [[57, 60, 64], [57, 60, 64], [53, 57, 60], [52, 56, 59]] }, // Am Am F E
+  // チュートリアル: 落ち着いて聞ける、ゆっくり、ピアノだけ（読み上げの邪魔をしない音量）
+  tutorial: { tempo: 66, volume: 0.08, lead: 'piano', bass: 8, drum: 0,
+    melodyRoot: 69, melody: BGM_THEME_MINOR,
+    chords: [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]] },
+  // CPU対戦の準備: そわそわする、中くらい、弦の刻み＋小さな太鼓
+  'cpu-setup': { tempo: 100, volume: 0.15, lead: 'marimba', staccato: true, bass: 4, drum: 1,
+    melodyRoot: 69, melody: BGM_THEME_MINOR,
+    chords: [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]] },
+  // 部屋ロビー: 待つ感じ、ゆっくり、ピアノ＋弦（チャットの邪魔をしない音量）
+  lobby: { tempo: 72, volume: 0.10, lead: 'piano', pad: 'strings', bass: 8, drum: 0,
+    melodyRoot: 69, melody: BGM_THEME_MINOR,
+    chords: [[57, 60, 64], [53, 57, 60], [50, 53, 57], [52, 56, 59]] }, // Am F Dm E
+  // 定期対戦の待機: カウントダウンの緊張、太鼓が入る
+  'scheduled-wait': { tempo: 92, volume: 0.15, lead: 'strings', staccato: true, bass: 4, drum: 1,
+    melodyRoot: 57, melody: BGM_THEME_MINOR,
+    chords: [[57, 60, 64], [57, 60, 64], [53, 57, 60], [52, 56, 59]] },
+  // 定期対戦の待機（開始30秒前）: 速く、太鼓の刻みを細かく
+  'scheduled-wait-final': { tempo: 116, volume: 0.17, lead: 'strings', staccato: true, bass: 2, drum: 3,
+    melodyRoot: 57, melody: BGM_THEME_MINOR,
+    chords: [[57, 60, 64], [57, 60, 64], [53, 57, 60], [52, 56, 59]] },
+  // 対戦中（初心者）: 軽快、速め長調、マリンバ＋ベース＋手拍子
+  'play-beginner': { tempo: 124, volume: 0.18, lead: 'marimba', bass: 2, drum: 0, clap: true,
+    melodyRoot: 72, melody: BGM_THEME_MAJOR,
+    chords: [[60, 64, 67], [65, 69, 72], [67, 71, 74], [60, 64, 67]] },
+  // 対戦中（地政学）: 戦場の緊張、速め短調、弦の刻み＋太鼓＋低い金管
+  'play-geopolitics': { tempo: 124, volume: 0.19, lead: 'strings', staccato: true, brass: true, bass: 2, drum: 2,
+    melodyRoot: 69, melody: BGM_THEME_MINOR,
+    chords: [[57, 60, 64], [57, 60, 64], [53, 57, 60], [55, 59, 62]] },
+  // 残り30秒: 焦り、さらに速く、太鼓を強く、半音上げる
+  'play-final': { tempo: 140, volume: 0.20, lead: 'strings', staccato: true, brass: true, bass: 2, drum: 3, transpose: 1,
+    melodyRoot: 69, melody: BGM_THEME_MINOR,
+    chords: [[57, 60, 64], [57, 60, 64], [53, 57, 60], [52, 56, 59]] },
+  // 結果（勝利）: ファンファーレ、金管＋太鼓（後半はピアノでテーマに戻る）
+  'result-win': { tempo: 112, volume: 0.20, lead: 'brass', bass: 4, drum: 1, fanfare: true,
+    melodyRoot: 72, melody: BGM_THEME_FANFARE,
+    chords: [[60, 64, 67], [65, 69, 72], [67, 71, 74], [60, 64, 67]] },
+  // 結果（敗北・引き分け）: 静かに、ゆっくり、ピアノでテーマ旋律に戻る
+  'result-lose': { tempo: 66, volume: 0.12, lead: 'piano', pad: 'strings', bass: 8, drum: 0,
+    melodyRoot: 69, melody: BGM_THEME_MINOR,
+    chords: [[57, 60, 64], [53, 57, 60], [48, 52, 55], [57, 60, 64]] },
 };
 const midiFreq = m => 440 * Math.pow(2, (m - 69) / 12);
-function bgmNote(midi, time, dur, type, vol) {
+// 楽器らしい音の合成: piano=三角波＋倍音の減衰 / strings=のこぎり波＋ローパス＋緩い立ち上がり
+// marimba=正弦波＋倍音の短い減衰 / brass=のこぎり波＋ローパス / bass=正弦波
+function bgmNote(midi, time, dur, instrument, vol) {
   const ctx = audioCtx;
-  const o = ctx.createOscillator(), g = ctx.createGain();
-  o.type = type; o.frequency.value = midiFreq(midi);
+  const g = ctx.createGain();
+  g.connect(BGM.master);
+  const mk = (type, freq, gainScale, filterFreq) => {
+    const o = ctx.createOscillator();
+    o.type = type; o.frequency.value = freq;
+    let node = o;
+    if (filterFreq) {
+      const f = ctx.createBiquadFilter();
+      f.type = 'lowpass'; f.frequency.value = filterFreq;
+      o.connect(f); node = f;
+    }
+    const og = ctx.createGain(); og.gain.value = gainScale;
+    node.connect(og); og.connect(g);
+    o.start(time); o.stop(time + dur + 0.1);
+    return o;
+  };
+  const freq = midiFreq(midi);
+  let attack = 0.02;
+  if (instrument === 'piano') { mk('triangle', freq, 1); mk('sine', freq * 2, 0.35); }
+  else if (instrument === 'marimba') { mk('sine', freq, 1); mk('sine', freq * 4, 0.18); dur = Math.min(dur, 0.45); }
+  else if (instrument === 'strings') { attack = Math.min(0.18, dur * 0.4); mk('sawtooth', freq, 0.5, 1400); mk('sawtooth', freq * 1.003, 0.35, 1200); }
+  else if (instrument === 'brass') { attack = 0.05; mk('sawtooth', freq, 0.55, 1800); mk('square', freq, 0.12, 900); }
+  else { mk('sine', freq, 1); mk('triangle', freq, 0.4); } // bass
   g.gain.setValueAtTime(0.0001, time);
-  g.gain.exponentialRampToValueAtTime(vol, time + 0.02);
+  g.gain.exponentialRampToValueAtTime(Math.max(vol, 0.0002), time + attack);
   g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
-  o.connect(g).connect(BGM.master);
-  o.start(time); o.stop(time + dur + 0.05);
+}
+// 太鼓・手拍子: ノイズと正弦波のピッチ落下で合成する
+function bgmDrum(kind, time, vol) {
+  const ctx = audioCtx;
+  if (kind === 'kick') {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(140, time);
+    o.frequency.exponentialRampToValueAtTime(45, time + 0.14);
+    g.gain.setValueAtTime(vol, time);
+    g.gain.exponentialRampToValueAtTime(0.0001, time + 0.18);
+    o.connect(g); g.connect(BGM.master);
+    o.start(time); o.stop(time + 0.22);
+    return;
+  }
+  if (!BGM.noiseBuf) {
+    BGM.noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 0.3, ctx.sampleRate);
+    const data = BGM.noiseBuf.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  }
+  const src = ctx.createBufferSource(); src.buffer = BGM.noiseBuf;
+  const f = ctx.createBiquadFilter();
+  const g = ctx.createGain();
+  if (kind === 'hat') { f.type = 'highpass'; f.frequency.value = 7000; }
+  else { f.type = 'bandpass'; f.frequency.value = 1500; f.Q.value = 0.8; } // clap
+  const dur = kind === 'hat' ? 0.05 : 0.16;
+  g.gain.setValueAtTime(vol, time);
+  g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+  src.connect(f); f.connect(g); g.connect(BGM.master);
+  src.start(time); src.stop(time + dur + 0.02);
 }
 function bgmSchedule() {
   const song = BGM_SONGS[BGM.scene];
@@ -2019,13 +2163,48 @@ function bgmSchedule() {
     const bar = Math.floor(BGM.step / 8) % song.chords.length;
     const beat = BGM.step % 8;
     const chord = song.chords[bar];
+    const tr = song.transpose || 0;
     const t = BGM.nextTime;
-    // ベース: 小節頭と裏拍にルート
-    if (beat === 0 || beat === 4) bgmNote(chord[0] - 12, t, stepDur * 3.5, song.bassType, 0.5);
-    if (BGM.scene === 'play' && beat % 2 === 0) bgmNote(chord[0] - 12, t, stepDur * 0.9, song.bassType, 0.28);
-    // アルペジオ: コードトーンを上下に
-    const arp = [0, 1, 2, 1, 0, 1, 2, 1][beat];
-    bgmNote(chord[arp] + 12, t, stepDur * 1.8, song.leadType, BGM.scene === 'play' ? 0.32 : 0.4);
+    // テーマ旋律（2小節周期。ファンファーレは後半ピアノでテーマに戻る）
+    const mel = song.melody[BGM.step % 16];
+    if (mel !== null && mel !== undefined) {
+      const inst = (song.fanfare && bar >= 2) ? 'piano' : song.lead;
+      const note = (song.fanfare && bar >= 2)
+        ? song.melodyRoot + (BGM_THEME_MAJOR[BGM.step % 16] ?? 0)
+        : song.melodyRoot + mel;
+      if (!(song.fanfare && bar >= 2 && BGM_THEME_MAJOR[BGM.step % 16] === null)) {
+        bgmNote(note + tr, t, stepDur * 1.9, inst, 0.42);
+      }
+    }
+    // 持続音（低い弦）: 小節頭にコード全体を長く
+    if (song.pad && beat === 0) {
+      chord.forEach(n => bgmNote(n - 12 + tr, t, stepDur * 8, song.pad, 0.16));
+    }
+    // 弦の刻み: コードトーンを8分音符で刻む
+    if (song.staccato) {
+      const arp = [0, 1, 2, 1, 0, 1, 2, 1][beat];
+      bgmNote(chord[arp] + tr, t, stepDur * 0.9, 'strings', 0.20);
+    }
+    // 低い金管: 小節頭と裏拍にルート
+    if (song.brass && (beat === 0 || beat === 4)) {
+      bgmNote(chord[0] - 12 + tr, t, stepDur * 3.2, 'brass', 0.30);
+    }
+    // ベース
+    if (song.bass && beat % song.bass === 0) {
+      const fifth = (beat % 8 === 4 && song.bass <= 4) ? 7 : 0;
+      bgmNote(chord[0] - 24 + fifth + tr, t, stepDur * Math.min(song.bass, 4) * 0.95, 'bass', 0.5);
+    }
+    // 太鼓・手拍子
+    if (song.drum === 1 && (beat === 0 || beat === 4)) bgmDrum('kick', t, 0.5);
+    if (song.drum === 2) {
+      if (beat % 2 === 0) bgmDrum('kick', t, 0.55);
+      if (beat === 2 || beat === 6) bgmDrum('hat', t, 0.16);
+    }
+    if (song.drum === 3) {
+      if (beat % 2 === 0) bgmDrum('kick', t, 0.65);
+      bgmDrum('hat', t, beat % 2 ? 0.10 : 0.18);
+    }
+    if (song.clap && (beat === 2 || beat === 6)) bgmDrum('clap', t, 0.22);
     BGM.step++;
     BGM.nextTime += stepDur;
   }
@@ -2036,25 +2215,36 @@ function bgmStart() {
   if (!ctx) return;
   if (!BGM.master) {
     BGM.master = ctx.createGain();
+    BGM.master.gain.value = 0;
     BGM.master.connect(ctx.destination);
   }
   const song = BGM_SONGS[BGM.scene];
   if (!song) return;
-  BGM.master.gain.setTargetAtTime(song.volume, ctx.currentTime, 0.1);
-  BGM.step = 0;
-  BGM.nextTime = ctx.currentTime + 0.05;
+  BGM.master.gain.setTargetAtTime(song.volume, ctx.currentTime, 0.25);
+  BGM.nextTime = Math.max(BGM.nextTime, ctx.currentTime + 0.05);
   BGM.started = true;
   BGM.timer = setInterval(bgmSchedule, 120);
   bgmSchedule();
 }
 function bgmStop() {
   if (BGM.timer) { clearInterval(BGM.timer); BGM.timer = null; }
-  if (BGM.master && audioCtx) BGM.master.gain.setTargetAtTime(0, audioCtx.currentTime, 0.05);
+  if (BGM.master && audioCtx) BGM.master.gain.setTargetAtTime(0, audioCtx.currentTime, 0.08);
 }
 function bgmSetScene(scene) {
+  if (!BGM_SONGS[scene]) return;
+  const changed = BGM.scene !== scene;
   BGM.scene = scene;
-  if (scene === 'result') { bgmStop(); return; } // 結果画面では止める
-  if (BGM.started && BGM.enabled) { bgmStop(); bgmStart(); }
+  document.documentElement.dataset.bgmScene = scene;
+  if (!BGM.started || !BGM.enabled) return;
+  if (!BGM.timer) { bgmStart(); return; }
+  if (!changed || !audioCtx || !BGM.master) return;
+  // 曲を止めず、音量を下げて次の曲へつなぐ（クロスフェード）。
+  // スケジューラとステップは継続するのでテーマ旋律の流れは途切れない。
+  const song = BGM_SONGS[scene];
+  const now = audioCtx.currentTime;
+  BGM.master.gain.cancelScheduledValues(now);
+  BGM.master.gain.setTargetAtTime(song.volume * 0.35, now, 0.12);
+  BGM.master.gain.setTargetAtTime(song.volume, now + 0.35, 0.25);
 }
 function bgmToggle() {
   BGM.enabled = !BGM.enabled;
@@ -2075,6 +2265,7 @@ function bgmFirstInteraction() {
 }
 document.addEventListener('pointerdown', bgmFirstInteraction);
 document.addEventListener('keydown', bgmFirstInteraction);
+document.documentElement.dataset.bgmScene = BGM.scene;
 const sfx = {
   key: () => beep(880, 0.05),
   error: () => beep(160, 0.15, 'square'),
@@ -2083,6 +2274,43 @@ const sfx = {
   warn: () => { beep(1175, 0.12, 'square'); setTimeout(() => beep(1175, 0.12, 'square'), 160); },
   win: () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, 0.25), i * 140)),
 };
+// 母国攻撃アラート音: A案の2音サイレン（880Hz/660Hzを交互に3回、サンプルより音量を抑える）。効果音なので
+// BGM OFF・読み上げOFFでも鳴る。攻撃開始時と攻撃者が増えたときだけ鳴らし、
+// 攻撃が続いている間は鳴らし続けない。防衛成功・母国陥落・攻撃終了で止まる。
+const HOMELAND_ALERT = { playing: false, timers: [], nodes: [] };
+function homelandAlertStop() {
+  HOMELAND_ALERT.timers.forEach(t => clearTimeout(t));
+  HOMELAND_ALERT.timers = [];
+  HOMELAND_ALERT.nodes.forEach(n => { try { n.stop(); } catch (e) { /* 停止済み */ } });
+  HOMELAND_ALERT.nodes = [];
+  HOMELAND_ALERT.playing = false;
+  document.documentElement.dataset.homelandAlert = 'off';
+}
+function homelandAlertPlay() {
+  homelandAlertStop();
+  HOMELAND_ALERT.playing = true;
+  document.documentElement.dataset.homelandAlert = 'on';
+  try {
+    const ctx = ensureAudio();
+    // 音が出せない環境でも状態は再生中として扱い、下のタイマーで止める
+    // 2音（880Hz→660Hz）を3回繰り返す。サンプル（ピーク約0.45）より抑えた音量
+    for (let i = 0; ctx && i < 3; i++) {
+      [880, 660].forEach((freq, j) => {
+        const t = ctx.currentTime + i * 0.36 + j * 0.18;
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'square'; o.frequency.value = freq;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.16, t + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(t); o.stop(t + 0.2);
+        HOMELAND_ALERT.nodes.push(o);
+      });
+    }
+  } catch (e) { /* 音が出なくても続行 */ }
+  HOMELAND_ALERT.timers.push(setTimeout(homelandAlertStop, 1200));
+}
+sfx.homelandAlert = homelandAlertPlay;
 
 // ---- 戦況読み上げ（chibi-tts、遅延読み込み＋Web Speechフォールバック）----
 // 資産は本体HTMLと同じ場所の chibi/ 配下に配置する想定（運営側でHTMLと一緒に配置）。
@@ -2354,6 +2582,7 @@ function narrateTimeLeft() {
     G.announced30 = true;
     narrate('残り30秒です。', { priority: true });
   }
+  if (G.timeLeft <= 30 && !G.tutorial) bgmSetScene('play-final');
 }
 
 // ---- 小さいキーボード（次に打つキーを光らせる） ----
@@ -2624,7 +2853,7 @@ function startGame() {
   $('result-screen').classList.add('hidden');
   $('warning').classList.add('hidden');
   $('spectate').classList.add('hidden');
-  bgmSetScene('play');
+  bgmSetScene(setup.mode === 'beginner' ? 'play-beginner' : 'play-geopolitics');
   initMap();
   newCandidates();
   renderAll();
@@ -2650,9 +2879,10 @@ function checkHomelandWarning() {
   const warned = G.homelandWarned || (G.homelandWarned = new Set());
   const fresh = attackers.filter(p => !warned.has(p.id));
   G.homelandWarned = new Set(attackers.map(p => p.id));
-  if (!fresh.length) return;
+  if (!attackers.length) { homelandAlertStop(); return; } // 攻撃終了・母国陥落で止める
+  if (!fresh.length) return; // 攻撃が続いている間は鳴らし続けない
   const name = byId[me().startCountry].name;
-  sfx.warn();
+  sfx.homelandAlert(); // 攻撃開始時・攻撃者が増えたときに鳴らす
   showWarning(`⚠ 母国${name}が攻められています！ 0キーで防衛`);
   narrate(`母国${name}が攻められています。0キーで防衛できます。`,
     { key: 'homeland-warn', minIntervalMs: 8000 });
@@ -2682,6 +2912,7 @@ function completeDefense() {
   const countryId = G.target.countryId;
   const attackers = repelHomelandAttackers(G, me());
   G.homelandWarned = new Set();
+  homelandAlertStop(); // 防衛成功で止める
   onlineNotifyDefenseSucceeded(countryId);
   sfx.capture();
   logMsg(`母国防衛成功！ ${attackers.length}人の攻撃を退けた`);
@@ -2992,10 +3223,10 @@ function showFactionResult(winnerFaction, reasonText, titleOverride) {
 }
 function finishGame(winnerFaction, reason) {
   if (G.finished) return;
+  homelandAlertStop();
   G.finished = true;
   G.playing = false;
   clearInterval(G.timer);
-  bgmSetScene('result');
   const myFaction = me() ? me().faction : null;
   const reasonText = reason === 'keypoints_complete'
     ? 'リムランド20カ国を勢力で全制圧（GPシェア100%）'
@@ -3007,12 +3238,14 @@ function finishGame(winnerFaction, reason) {
     const top = beginnerTopPlayers(G);
     const title = top.length === 1 ? `${displayName(top[0])}の勝利` : '引き分け';
     if (top.some(pl => pl.id === G.myId)) sfx.win(); else sfx.lose();
+    bgmSetScene(top.length === 1 && top[0].id === G.myId ? 'result-win' : 'result-lose');
     showFactionResult(null, reasonText, title);
     narrate(top.length === 1 ? `${displayName(top[0])}の勝利です。` : '引き分けです。同率1位です。',
       { priority: true });
   } else {
     if (winnerFaction && winnerFaction === myFaction) sfx.win();
     else if (winnerFaction) sfx.lose();
+    bgmSetScene(winnerFaction && winnerFaction === myFaction ? 'result-win' : 'result-lose');
     showFactionResult(winnerFaction, reasonText);
     narrate(!winnerFaction ? '引き分けです。' : `${factionLabel(winnerFaction)}の勝利です。`,
       { priority: true });
@@ -3929,7 +4162,7 @@ const TUT_STEPS_BEGINNER = [
     advisor: '参謀「防衛できるのは自分の母国だけです。先に打ち終えれば、攻撃を退けられます」',
     highlight: 'Japan',
     phaseInstructions: ['母国日本が攻められています！ 0キーで防衛', '日本と打ってください'],
-    onEnter: () => { const enemy = G.players.find(p => p.id === 1); if (enemy) enemy.targetId = 'Japan'; sfx.warn(); logMsg('母国日本が攻められています！'); } },
+    onEnter: () => { const enemy = G.players.find(p => p.id === 1); if (enemy) enemy.targetId = 'Japan'; sfx.homelandAlert(); logMsg('母国日本が攻められています！'); } },
   { kind: 'finish', instruction: '対戦は3分で終わります。まずはCPU対戦へ',
     advisor: '参謀「慣れたら地政学モード（経験者用）チュートリアルへどうぞ」' },
 ];
@@ -4022,7 +4255,7 @@ function startTutorial(variant) {
   $('warning').classList.add('hidden');
   $('spectate').classList.add('hidden');
   $('tutorial-overlay').classList.remove('hidden');
-  bgmSetScene('play');
+  bgmSetScene('tutorial');
   initMap();
   $('world-map').classList.add('tutorial-dim');
   logMsg(`チュートリアル開始（${TUT_VARIANTS[TUT.variant].label}）`);
@@ -4370,10 +4603,9 @@ function exitTutorial(next) {
   } else if (next === 'scheduled') {
     setTitleView('scheduled', 'geopolitics');
   } else {
-    setTitleView('entrance');
+    setTitleView('mode');
   }
   $('setup-screen').classList.remove('hidden');
-  bgmSetScene('title');
 }
 document.addEventListener('keydown', e => {
   if (!TUT.active || !G || !G.tutorial) return;
@@ -4580,6 +4812,14 @@ function formatClock(ms) {
 }
 function updateScheduledCountdowns() {
   const next = nextScheduledStart();
+  // 定期対戦の待機BGM: 開始30秒前から速く・細かい刻みに切り替える
+  if (BGM.scene === 'scheduled-wait' || BGM.scene === 'scheduled-wait-final') {
+    const st0 = online.state;
+    const remainMs = (st0 && st0.kind === 'scheduled' && st0.phase === 'lobby' && st0.scheduledStartAt)
+      ? st0.scheduledStartAt - (Date.now() + online.clockOffset)
+      : next - Date.now();
+    bgmSetScene(remainMs <= 30000 ? 'scheduled-wait-final' : 'scheduled-wait');
+  }
   const el = $('scheduled-countdown');
   if (el) el.textContent = `次回 ${formatClock(next)} 開始（${formatCountdown(next - Date.now())}）`;
   const lobbyEl = $('lobby-scheduled-countdown');
@@ -4871,7 +5111,7 @@ function syncOnlineState(state, event) {
     $('result-screen').classList.add('hidden');
     $('lobby-screen').classList.remove('hidden');
     $('spectate').classList.add('hidden');
-    bgmSetScene('title');
+    bgmSetScene(state.kind === 'scheduled' ? 'scheduled-wait' : 'lobby');
     if (event.kind === 'rematch_lobby') clearLobbyChat();
     if (online.pendingRoomMode && state.kind !== 'scheduled' && isOnlineHost()) {
       const wantMode = online.pendingRoomMode;
@@ -4894,7 +5134,7 @@ function syncOnlineState(state, event) {
       G.players.forEach(pl => { pl.captures = 0; });
       $('warning').classList.add('hidden');
       if (me().alive) $('spectate').classList.add('hidden'); else showSpectate();
-      bgmSetScene('play');
+      bgmSetScene(G.mode === 'beginner' ? 'play-beginner' : 'play-geopolitics');
       initMap();
       newCandidates();
       logMsg(G.mode === 'beginner' ? '対戦開始！ 提示された国を打ってください' : '対戦開始！ 数字キーで攻める国を選んでください');
@@ -5155,11 +5395,11 @@ function startOnlineTick() {
 }
 function finishOnline(state) {
   if (!G) return;
+  homelandAlertStop();
   const already = G.finished && !$('result-screen').classList.contains('hidden');
   G.finished = true;
   G.playing = false;
   G.pendingAttack = false;
-  bgmSetScene('result');
   const result = state.result || { winners: [], draw: true, standings: [], reason: '' };
   // 勝敗は地政学モードがリムランド20カ国のGPシェア（陣営）、初心者モードが
   // 個人GP最大（自国GP最大化）で判定する。サーバーresultに依存しすぎず、
@@ -5182,6 +5422,9 @@ function finishOnline(state) {
     beginnerTop = ids.map(id => playerById(G, id)).filter(Boolean);
     if (!beginnerTop.length) beginnerTop = beginnerTopPlayers(G);
   }
+  bgmSetScene(beginnerTop
+    ? (beginnerTop.length === 1 && beginnerTop[0].id === G.myId ? 'result-win' : 'result-lose')
+    : (winnerFaction && winnerFaction === myFaction ? 'result-win' : 'result-lose'));
   if (!already) {
     if (beginnerTop) {
       if (beginnerTop.some(pl => pl.id === G.myId)) sfx.win(); else sfx.lose();
@@ -5705,7 +5948,7 @@ function leaveOnline() {
   $('warning').classList.add('hidden');
   $('spectate').classList.add('hidden');
   $('setup-screen').classList.remove('hidden');
-  setTitleView('entrance');
+  setTitleView('mode');
   $('btn-rematch').disabled = false;
   $('btn-rematch').textContent = '再戦（同じ設定）';
   $('btn-setup').textContent = '設定に戻る';
@@ -5722,7 +5965,7 @@ $('btn-setup').addEventListener('click', () => {
   if (G && G.online) { leaveOnline(); return; }
   $('result-screen').classList.add('hidden');
   $('setup-screen').classList.remove('hidden');
-  setTitleView('entrance');
+  setTitleView('mode');
   bgmSetScene('title');
 });
 $('btn-bgm').addEventListener('click', bgmToggle);
@@ -5793,21 +6036,26 @@ $('btn-title').addEventListener('click', () => {
   $('spectate').classList.add('hidden');
   $('result-screen').classList.add('hidden');
   $('setup-screen').classList.remove('hidden');
-  setTitleView('entrance');
+  setTitleView('mode');
   bgmSetScene('title');
 });
 
 // ---- タイトル入口UI配線 ----
-// 入口は初心者モード／地政学モード（経験者向け）の2グループ。
+// タイトル画面は初心者モード／地政学モード（経験者向け）の選択だけ（＋地図表示）。
+// モードを選ぶとそのモードの入口（チュートリアル／CPU対戦／オンライン対戦）へ進む。
 // 初心者オンラインは部屋対戦のみ。定期対戦は地政学モード固定。
-// view: 'entrance'（入口）/ 'cpu'（開始国マップ＋設定）/ 'room'（部屋対戦）/ 'scheduled'（定期対戦）
-let titleView = 'entrance';
+// view: 'mode'（モード選択）/ 'entrance'（入口）/ 'cpu'（開始国マップ＋設定）/ 'room'（部屋対戦）/ 'scheduled'（定期対戦）
+let titleView = 'mode';
 function setTitleView(view, mode) {
   if (mode) setup.mode = mode;
   titleView = view;
   const modeLabel = setup.mode === 'beginner' ? '初心者モード' : '地政学モード（経験者向け）';
+  $('mode-select').classList.toggle('hidden', view !== 'mode');
   $('entrance-groups').classList.toggle('hidden', view !== 'entrance');
-  $('title-back-bar').classList.toggle('hidden', view === 'entrance');
+  $('entrance-beginner').classList.toggle('hidden', setup.mode !== 'beginner');
+  $('entrance-geopolitics').classList.toggle('hidden', setup.mode === 'beginner');
+  $('title-back-bar').classList.toggle('hidden', view === 'mode');
+  $('btn-title-back').textContent = view === 'entrance' ? '← モード選択に戻る' : '← 入口に戻る';
   $('title-map-panel').classList.toggle('hidden', view === 'room' || view === 'scheduled');
   $('title-map-message').classList.toggle('hidden', view !== 'cpu');
   $('cpu-setup').classList.toggle('hidden', view !== 'cpu');
@@ -5817,8 +6065,12 @@ function setTitleView(view, mode) {
   $('room-create-row').classList.toggle('hidden', view !== 'room');
   $('room-join-row').classList.toggle('hidden', view !== 'room');
   $('online-room-note').classList.toggle('hidden', view !== 'room');
+  // 入口画面に入るたび、地政学オンライン対戦は内訳表示の1ボタンに戻す
+  $('btn-online-geopolitics-main').classList.remove('hidden');
+  $('entrance-online-choices').classList.add('hidden');
   $('cpu-mode-label').textContent = modeLabel;
   $('title-view-label').textContent =
+    view === 'entrance' ? '' :
     view === 'cpu' ? modeLabel + '　CPU対戦' :
     view === 'room' ? modeLabel + '　オンライン対戦（部屋対戦）' :
     view === 'scheduled' ? '地政学モード（経験者向け）　定期対戦' : '';
@@ -5827,13 +6079,28 @@ function setTitleView(view, mode) {
   if (view === 'room') { fillRandomRoomNameIfEmpty(); startRoomListAutoRefresh(); }
   else stopRoomListAutoRefresh();
   if (view === 'scheduled') updateScheduledCountdowns();
+  // ページごとのBGM（定期対戦画面は待機の曲。30秒前判定はupdateScheduledCountdowns側）
+  bgmSetScene(
+    view === 'mode' ? 'title' :
+    view === 'entrance' ? (setup.mode === 'beginner' ? 'entrance-beginner' : 'entrance-geopolitics') :
+    view === 'cpu' ? 'cpu-setup' :
+    view === 'room' ? 'lobby' :
+    view === 'scheduled' ? 'scheduled-wait' : 'title');
+  if (view === 'scheduled') updateScheduledCountdowns();
 }
+$('btn-mode-beginner').addEventListener('click', () => setTitleView('entrance', 'beginner'));
+$('btn-mode-geopolitics').addEventListener('click', () => setTitleView('entrance', 'geopolitics'));
 $('btn-cpu-beginner').addEventListener('click', () => setTitleView('cpu', 'beginner'));
 $('btn-cpu-geopolitics').addEventListener('click', () => setTitleView('cpu', 'geopolitics'));
 $('btn-online-beginner').addEventListener('click', () => setTitleView('room', 'beginner'));
 $('btn-online-geopolitics').addEventListener('click', () => setTitleView('room', 'geopolitics'));
 $('btn-scheduled-entrance').addEventListener('click', () => setTitleView('scheduled', 'geopolitics'));
-$('btn-title-back').addEventListener('click', () => setTitleView('entrance'));
+// 地政学オンライン対戦: 内訳表示の1ボタンを押すと同じスペースで定期対戦／部屋対戦の2ボタンに切り替える
+$('btn-online-geopolitics-main').addEventListener('click', () => {
+  $('btn-online-geopolitics-main').classList.add('hidden');
+  $('entrance-online-choices').classList.remove('hidden');
+});
+$('btn-title-back').addEventListener('click', () => setTitleView(titleView === 'entrance' ? 'mode' : 'entrance'));
 fillRandomRoomNameIfEmpty();
 $('btn-create-room').addEventListener('click', createRoom);
 $('btn-join-scheduled').addEventListener('click', joinScheduled);
