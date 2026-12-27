@@ -2043,7 +2043,7 @@ function romajiIsComplete(typed, keys) {
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'v2026.12.27.19';
+const APP_VERSION = 'v2026.12.27.20';
 // 世界地図の表示範囲は全画面共通。左端 x=45.5 は南米北端（コロンビア北岸）、
 // 右端 x=1045.5 は +1000 ずらしたパナマの東端に合わせる。
 const MAP_X_MIN = 45.5;
@@ -2095,13 +2095,8 @@ const BGM = {
 // drumPattern: {kick,snare,hat,clap,timpani} 鳴らすステップ(0-7)。なければ drum/clap の従来パターン
 // harmony: 旋律に重ねる音程（半音）/ brassBeats: 低い金管を鳴らすステップ
 const BGM_SONGS = {
-  // タイトル（モード選択）: 静かな期待感。ピアノのモチーフにベルのアルペジオ、9thコードで浮遊感
-  title: { tempo: 72, volume: 0.2, lead: 'piano', pad: 'strings', bass: 8, drum: 0,
-    melodyRoot: 69,
-    melody: [0,null,3,null,7,null,3,null, 5,null,3,null,0,null,-2,null,
-             0,null,3,null,10,null,7,null, 5,null,3,null,0,null,null,null],
-    arp: { inst: 'bell', pattern: [null,null,2,null,null,null,1,null], octave: 12 },
-    chords: [[57,60,64,71],[53,57,60,64],[48,52,55,59],[55,59,62,64]] }, // Am9 Fmaj7 Cmaj7 G6
+  // タイトル（モード選択）: レガシー版 title（テンポ60、パッド＋ランダムベル）
+  title: { tempo: 60, volume: 0.2, legacy: 'title' },
   // 初心者モード入口: 明るく軽い。マリンバの跳ねる旋律＋手拍子、ベースは歩く
   'entrance-beginner': { tempo: 96, volume: 0.2, lead: 'marimba', drum: 0, clap: true,
     melodyRoot: 72,
@@ -2158,32 +2153,12 @@ const BGM_SONGS = {
     bassLine: [0,0,null,0,0,0,null,7],
     drumPattern: { kick: [0,2,4,6], hat: [0,1,2,3,4,5,6,7], snare: [4] },
     chords: [[57,60,64],[57,60,64],[53,57,60],[52,56,59]] }, // Am Am F E
-  // 対戦中（初心者）: 軽快。マリンバの駆け上がる旋律＋手拍子、ベースは跳ねる
-  'play-beginner': { tempo: 126, volume: 0.2, lead: 'marimba', harmony: 4, drum: 0, clap: true,
-    melodyRoot: 72,
-    melody: [0,4,7,12,null,7,4,null, 9,7,4,7,null,4,2,null,
-             0,4,7,12,null,14,12,9, 7,4,2,4,0,null,null,null],
-    bassLine: [0,null,12,null,7,null,12,null],
-    drumPattern: { kick: [0,4], clap: [2,6], hat: [0,2,4,6] },
-    chords: [[60,64,67],[55,59,62],[57,60,64],[53,57,60]] }, // C G Am F
-  // 対戦中（地政学）: 戦場の緊張。行進のリズム（スネア）＋金管＋弦の刻み、短調の行進曲
-  'play-geopolitics': { tempo: 124, volume: 0.2, lead: 'brass', staccato: true,
-    staccatoPattern: [0,1,2,1,0,1,2,1], brassBeats: [0,3,4,6],
-    melodyRoot: 69,
-    melody: [0,null,0,3,null,7,null,3, 5,null,3,null,0,null,-2,null,
-             0,null,0,3,null,10,null,7, 5,null,7,null,12,null,null,null],
-    bassLine: [0,null,7,null,0,null,7,10],
-    drumPattern: { kick: [0,4], snare: [2,6], hat: [0,2,4,6] },
-    chords: [[62,65,69],[62,65,69],[58,62,65],[57,61,64]] }, // Dm Dm Bb A
-  // 残り30秒: 焦り。半音上げ、連打旋律＋ティンパニ＋細かい太鼓
-  'play-final': { tempo: 142, volume: 0.2, lead: 'strings', staccato: true, transpose: 1,
-    staccatoPattern: [2,2,1,1,2,2,1,1], brassBeats: [0,4],
-    melodyRoot: 69,
-    melody: [12,12,10,10,7,7,10,10, 12,12,10,10,7,5,3,5,
-             12,12,10,10,7,7,10,10, 12,null,12,null,12,12,12,null],
-    bassLine: [0,0,0,0,0,0,7,7],
-    drumPattern: { kick: [0,2,4,6], hat: [0,1,2,3,4,5,6,7], snare: [2,6], timpani: [0] },
-    chords: [[57,60,64],[57,60,64],[53,57,60],[52,56,59]] }, // Am Am F E（半音上げ）
+  // 対戦中（初心者）: レガシー版 normal（テンポ110）
+  'play-beginner': { tempo: 110, volume: 0.2, legacy: 'normal' },
+  // 対戦中（地政学）: レガシー版 normal（テンポ110、初心者と共通）
+  'play-geopolitics': { tempo: 110, volume: 0.2, legacy: 'normal' },
+  // 残り30秒: レガシー版 hurry（テンポ160、残り30秒で切替）
+  'play-final': { tempo: 160, volume: 0.2, legacy: 'hurry' },
   // 結果（勝利）: ファンファーレ。金管の合図からピアノの長調テーマへ
   'result-win': { tempo: 112, volume: 0.2, lead: 'brass', fanfare: true,
     melodyRoot: 72,
@@ -2280,9 +2255,132 @@ function bgmDrum(kind, time, vol) {
   src.connect(f); f.connect(g); g.connect(BGM.master);
   src.start(time); src.stop(time + dur + 0.02);
 }
+
+// ---- レガシー版（旧・世界タイピング戦争 v2.4）BGM ----
+// 出典: v2.4から無変更で引き継がれた v2.5試作単一HTML
+// (~/workspace/proactivity/wtp-improved/WTW-v2.5-prototype-single.html) の SoundFX。
+// title=テンポ60のパッド＋ランダムベル / normal=テンポ110の4つ打ち＋裏打ちベース＋
+// コード刻み＋アルペジオ / hurry=テンポ160の高速ドラム＋半音ベース＋警告音シーケンス。
+// 16分音符刻み・周波数・楽器・ゲイン比はレガシー版どおり。出力はBGM.master（音量0.2）を
+// 通すため、ゲインはレガシー版の絶対値になるよう5倍（=1/0.2）して渡す。
+function bgmLegacyPad(time, freqs, dur) {
+  const ctx = audioCtx, g = ctx.createGain();
+  g.connect(BGM.master);
+  g.gain.setValueAtTime(0, time);
+  g.gain.linearRampToValueAtTime(0.1 * 5, time + 1);
+  g.gain.exponentialRampToValueAtTime(0.001 * 5, time + dur);
+  freqs.forEach(f => {
+    const o = ctx.createOscillator();
+    o.type = 'sawtooth'; o.frequency.value = f;
+    o.connect(g); o.start(time); o.stop(time + dur);
+  });
+}
+function bgmLegacyKick(time) {
+  const ctx = audioCtx, o = ctx.createOscillator(), g = ctx.createGain();
+  o.frequency.setValueAtTime(150, time);
+  o.frequency.exponentialRampToValueAtTime(0.01, time + 0.5);
+  g.gain.setValueAtTime(0.3 * 5, time);
+  g.gain.exponentialRampToValueAtTime(0.001 * 5, time + 0.5);
+  o.connect(g); g.connect(BGM.master);
+  o.start(time); o.stop(time + 0.5);
+}
+function bgmLegacyBass(time, freq) {
+  const ctx = audioCtx, o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = 'square'; o.frequency.setValueAtTime(freq, time);
+  g.gain.setValueAtTime(0.1 * 5, time);
+  g.gain.exponentialRampToValueAtTime(0.001 * 5, time + 0.3);
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'lowpass'; filter.frequency.value = 600;
+  o.connect(filter); filter.connect(g); g.connect(BGM.master);
+  o.start(time); o.stop(time + 0.3);
+}
+function bgmLegacyChord(time, freqs, dur) {
+  const ctx = audioCtx, g = ctx.createGain();
+  g.gain.setValueAtTime(0.05 * 5, time);
+  g.gain.exponentialRampToValueAtTime(0.001 * 5, time + dur);
+  g.connect(BGM.master);
+  freqs.forEach(f => {
+    const o = ctx.createOscillator();
+    o.type = 'triangle'; o.frequency.value = f;
+    o.connect(g); o.start(time); o.stop(time + dur);
+  });
+}
+function bgmLegacyLead(time, freq, type) {
+  const ctx = audioCtx, o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type || 'sine'; o.frequency.setValueAtTime(freq, time);
+  g.gain.setValueAtTime(0.05 * 5, time);
+  g.gain.exponentialRampToValueAtTime(0.001 * 5, time + 0.2);
+  o.connect(g); g.connect(BGM.master);
+  o.start(time); o.stop(time + 0.2);
+}
+function bgmLegacyBell(time, freq) {
+  const ctx = audioCtx, g = ctx.createGain();
+  const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = freq;
+  const o2 = ctx.createOscillator(); o2.type = 'sine'; o2.frequency.value = freq * 2.5;
+  g.gain.setValueAtTime(0, time);
+  g.gain.linearRampToValueAtTime(0.1 * 5, time + 0.05);
+  g.gain.exponentialRampToValueAtTime(0.001 * 5, time + 1.5);
+  o.connect(g); o2.connect(g); g.connect(BGM.master);
+  o.start(time); o2.start(time); o.stop(time + 1.5); o2.stop(time + 1.5);
+}
+function bgmLegacyNoise(time) {
+  const ctx = audioCtx;
+  if (!BGM.noiseBuf) {
+    BGM.noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 0.3, ctx.sampleRate);
+    const data = BGM.noiseBuf.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  }
+  const src = ctx.createBufferSource(); src.buffer = BGM.noiseBuf;
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'highpass'; filter.frequency.value = 5000;
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.05 * 5, time);
+  g.gain.exponentialRampToValueAtTime(0.001 * 5, time + 0.05);
+  src.connect(filter); filter.connect(g); g.connect(BGM.master);
+  src.start(time); src.stop(time + 0.1);
+}
+// レガシー版 playBeat と同じ演奏（beatは16分音符の通し番号）
+function bgmLegacyBeat(time, beat, type) {
+  const bar16 = beat % 16;
+  const bar32 = beat % 32;
+  if (type === 'title') {
+    if (bar32 === 0) bgmLegacyPad(time, [110, 164.8, 196], 4); // Am7
+    if (bar32 === 16) bgmLegacyPad(time, [87.3, 130.8, 174.6], 4); // Fmaj7
+    if (Math.random() < 0.2) {
+      const notes = [523, 659, 784, 1046];
+      bgmLegacyBell(time, notes[Math.floor(Math.random() * notes.length)]);
+    }
+  } else if (type === 'normal') {
+    if (bar16 % 4 === 0) bgmLegacyKick(time);
+    const bassNote = (bar32 < 16) ? 110 : 146.8; // A -> D
+    if (bar16 === 2 || bar16 === 10 || bar16 === 14) bgmLegacyBass(time, bassNote);
+    if (bar16 % 2 === 0) {
+      const chord = (bar32 < 16) ? [440, 523, 659] : [587, 739, 880]; // Am -> D
+      bgmLegacyChord(time, chord, 0.1);
+    }
+    const arp = [523, 659, 784, 880];
+    if (beat % 2 === 0) bgmLegacyLead(time, arp[(beat / 2) % 4]);
+  } else if (type === 'hurry') {
+    if (bar16 % 2 === 0) bgmLegacyKick(time);
+    if (bar16 % 2 !== 0) bgmLegacyNoise(time);
+    const pNotes = [110, 116, 110, 103]; // A -> Bb -> A -> G#
+    if (bar16 % 4 === 0) bgmLegacyBass(time, pNotes[Math.floor(bar16 / 4)]);
+    if (bar16 % 2 === 0) bgmLegacyLead(time, (beat % 8 === 0) ? 880 : 830, 'sawtooth');
+  }
+}
+function bgmScheduleLegacy(song) {
+  const stepDur = 60 / song.tempo / 4; // 16分音符（レガシー版どおり）
+  if (BGM.nextTime < audioCtx.currentTime) BGM.nextTime = audioCtx.currentTime + 0.05;
+  while (BGM.nextTime < audioCtx.currentTime + 0.35) {
+    bgmLegacyBeat(BGM.nextTime, BGM.step, song.legacy);
+    BGM.step++;
+    BGM.nextTime += stepDur;
+  }
+}
 function bgmSchedule() {
   const song = BGM_SONGS[BGM.scene];
   if (!song || !audioCtx) return;
+  if (song.legacy) { bgmScheduleLegacy(song); return; }
   const stepDur = 60 / song.tempo / 2; // 8分音符
   if (BGM.nextTime < audioCtx.currentTime) BGM.nextTime = audioCtx.currentTime + 0.05;
   while (BGM.nextTime < audioCtx.currentTime + 0.35) {
@@ -2379,6 +2477,7 @@ function bgmSetScene(scene) {
   if (!BGM_SONGS[scene]) return;
   const changed = BGM.scene !== scene;
   BGM.scene = scene;
+  if (changed && BGM_SONGS[scene].legacy) BGM.step = 0; // レガシー版は曲頭から
   document.documentElement.dataset.bgmScene = scene;
   if (!BGM.started || !BGM.enabled) return;
   if (!BGM.timer) { bgmStart(); return; }
