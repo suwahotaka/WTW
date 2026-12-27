@@ -1187,6 +1187,39 @@ body.native-kb-open #native-input-area{
   }
 }
 
+
+/* ===== スマホ版 v2026.12.27.22 スマホKB入力欄を常時表示 =====
+   実機で入力欄と母国防衛ボタンが見えず入力できなかったため、
+   スマホKB方式では入力欄＋母国防衛ボタンを画面下部に固定し、
+   常に見える位置に置く。キーボード表示中はその直上に移る。 */
+#game-container.input-native #native-input-area{
+  position:fixed;left:0;right:0;bottom:0;z-index:120;
+  visibility:visible;pointer-events:auto;
+}
+body.native-kb-open #native-input-area{bottom:var(--native-kb-height,0px)}
+#native-input{pointer-events:auto;touch-action:manipulation}
+#btn-native-defense{flex:0 0 104px;pointer-events:auto;touch-action:manipulation}
+#game-container:has(.overlay:not(.hidden)) #native-input-area{visibility:hidden}
+
+/* 母国防衛ボタンは3つの選択カードの上（両入力方式共通） */
+#btn-defense-common{
+  position:absolute;left:6px;right:6px;bottom:66px;z-index:56;height:38px;
+  border-radius:10px;border:1px solid rgba(255,255,255,.35);
+  background:rgba(10,18,26,.72);color:#fff;font-size:1rem;font-weight:bold;
+  cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;
+}
+#btn-defense-common:disabled{color:#aebfd0}
+#btn-defense-common.alert{background:#c0392b;border:2px solid #e74c3c;color:#fff;animation:blink .5s infinite alternate}
+@media (max-width:640px) and (orientation:portrait){
+  /* 選択カード(下14px)の上に母国防衛、その上にお題、さらに上に陣営バー */
+  #control{bottom:110px}
+  #players .faction-bar,#players .gp-onerow{bottom:192px}
+  #game-container.input-native #control{top:6px;bottom:auto}
+  #game-container.input-native #players .faction-bar,
+  #game-container.input-native #players .gp-onerow{bottom:110px}
+  #map-area:has(#tutorial-overlay:not(.hidden)) #control{bottom:110px}
+  #game-container.input-native:has(#tutorial-overlay:not(.hidden)) #control{top:138px;bottom:auto}
+}
 </style>
 </head>
 <body>
@@ -1209,6 +1242,7 @@ body.native-kb-open #native-input-area{
   <div id="map-area"><svg id="world-map" viewBox="0 0 730 1140" preserveAspectRatio="xMidYMid meet"></svg>
     <div id="mini-keyboard" aria-label="次に打つキーを示す小さいキーボード"></div>
     <div id="candidates"></div>
+    <button id="btn-defense-common" type="button">母国防衛</button>
     <div id="control">
       <div><span id="phase-badge" class="hidden"></span></div>
       <div class="input-row">
@@ -1255,7 +1289,7 @@ body.native-kb-open #native-input-area{
         autocorrect="off" spellcheck="false" enterkeyhint="done"
         placeholder="ここをタップしてスマホのキーボードで入力"
         aria-label="スマホのキーボードで入力">
-      <button id="btn-native-defense" type="button">母国防衛</button>
+      <button id="btn-native-defense" type="button" class="hidden">母国防衛</button>
     </div>
   </div>
   <div id="flick-guide"></div>
@@ -2742,7 +2776,7 @@ function romajiIsComplete(typed, keys) {
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'スマホ版 v2026.12.27.21';
+const APP_VERSION = 'スマホ版 v2026.12.27.22';
 // スマホ用マップ（2026-12-27ユーザー承認の試作8配置）:
 // 一番上に南アメリカ、右中段に北アメリカ、中央にユーラシア
 // （世界島を他の大陸が囲む構造）、一番下にオーストラリア。
@@ -2903,7 +2937,7 @@ const FLICK_KEYS = [
   { fn:'convert', label:'゛゜', labelSub:'大⇔小' },
   { center:'わ', left:'を', up:'ん', right:'ー', down:'' },
   { fn:'long', label:'ー' },
-  { fn:'defense', label:'母国防衛' },
+  { fn:'noop', label:'' },
 ];
 const DAKUTEN_OF = {'か':'が','き':'ぎ','く':'ぐ','け':'げ','こ':'ご','さ':'ざ','し':'じ','す':'ず','せ':'ぜ','そ':'ぞ',
   'た':'だ','ち':'ぢ','つ':'づ','て':'で','と':'ど','は':'ば','ひ':'び','ふ':'ぶ','へ':'べ','ほ':'ぼ','う':'ゔ'};
@@ -3095,6 +3129,12 @@ function renderFlickKeyboard() {
     // 赤くするのは母国が攻撃されている間だけ（防衛入力中を含む）。
     // 防衛成功・攻撃終了・試合終了で通常色に戻る。
     defBtn.classList.toggle('alert', underAttackNow || tutUnderAttackNow);
+  }
+  const commonDefBtn = $('btn-defense-common');
+  if (commonDefBtn) {
+    commonDefBtn.disabled = !(canDefendNow || tutDefendNow);
+    commonDefBtn.classList.toggle('alert', underAttackNow || tutUnderAttackNow);
+    commonDefBtn.style.display = (G && G.playing && !G.finished) || tutIsActive() ? '' : 'none';
   }
   const nativeDefBtn = $('btn-native-defense');
   if (nativeDefBtn) {
@@ -4104,10 +4144,8 @@ function focusNativeInput() {
   if (!input) return;
   // 候補選択中はキーボードを開かず、候補カードを見せる。
   // お題が出ているとき・防衛できるときだけ開く。
-  const hasTarget = !!(G && G.target);
-  const tutTyping = !!(tutIsActive() && TUT.step &&
-    ['type', 'defense', 'selectType'].includes(TUT.step.kind) && G && G.target);
-  if (!hasTarget && !tutTyping) return;
+  input.removeAttribute('readonly');
+  input.disabled = false;
   // 候補カード／切替ボタンのタップ直後に同期で開く（遅らせると
   // ブラウザがキーボード表示を許可しない場合がある）
   try { input.focus({ preventScroll: true }); } catch (e) { input.focus(); }
@@ -4192,8 +4230,15 @@ function nativeCompositionDiff(data) {
   input.addEventListener('keydown', e => {
     if (e.key === 'Enter') { e.preventDefault(); input.blur(); }
   });
+  ['pointerdown','click','touchend'].forEach(evName =>
+    input.addEventListener(evName, () => focusNativeInput()));
   const defBtn = $('btn-native-defense');
   if (defBtn) defBtn.addEventListener('click', () => {
+    flickInput('defense');
+    focusNativeInput();
+  });
+  const commonDefBtn = $('btn-defense-common');
+  if (commonDefBtn) commonDefBtn.addEventListener('click', () => {
     flickInput('defense');
     focusNativeInput();
   });
