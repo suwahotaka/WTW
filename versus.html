@@ -1988,7 +1988,7 @@ function romajiIsComplete(typed, keys) {
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'v2026.12.27.12';
+const APP_VERSION = 'v2026.12.27.15';
 // 世界地図の表示範囲は全画面共通。左端 x=45.5 は南米北端（コロンビア北岸）、
 // 右端 x=1045.5 は +1000 ずらしたパナマの東端に合わせる。
 const MAP_X_MIN = 45.5;
@@ -2040,55 +2040,55 @@ const BGM_THEME_FANFARE = [0, 0, 7, null, 12, null, 7, 12, 16, null, null, null,
 // drum: 0=なし 1=小節頭と裏 2=4分音符 3=8分音符 / clap: 手拍子
 const BGM_SONGS = {
   // タイトル（モード選択）: 静かな期待感、ゆっくり短調、ピアノ単音＋低い弦
-  title: { tempo: 72, volume: 0.16, lead: 'piano', pad: 'strings', bass: 8, drum: 0,
+  title: { tempo: 72, volume: 0.2, lead: 'piano', pad: 'strings', bass: 8, drum: 0,
     melodyRoot: 69, melody: BGM_THEME_MINOR,
     chords: [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]] }, // Am F C G
   // 初心者モード入口: 明るく軽い、中くらい長調、マリンバ＋手拍子
-  'entrance-beginner': { tempo: 96, volume: 0.17, lead: 'marimba', bass: 4, drum: 0, clap: true,
+  'entrance-beginner': { tempo: 96, volume: 0.2, lead: 'marimba', bass: 4, drum: 0, clap: true,
     melodyRoot: 72, melody: BGM_THEME_MAJOR,
     chords: [[60, 64, 67], [65, 69, 72], [67, 71, 74], [60, 64, 67]] }, // C F G C
   // 地政学モード入口: 重く緊張感、ゆっくり短調、低い弦＋太鼓
-  'entrance-geopolitics': { tempo: 72, volume: 0.17, lead: 'strings', pad: 'strings', bass: 4, drum: 1,
+  'entrance-geopolitics': { tempo: 72, volume: 0.2, lead: 'strings', pad: 'strings', bass: 4, drum: 1,
     melodyRoot: 57, melody: BGM_THEME_MINOR,
     chords: [[57, 60, 64], [57, 60, 64], [53, 57, 60], [52, 56, 59]] }, // Am Am F E
   // チュートリアル: 落ち着いて聞ける、ゆっくり、ピアノだけ（読み上げの邪魔をしない音量）
-  tutorial: { tempo: 66, volume: 0.08, lead: 'piano', bass: 8, drum: 0,
+  tutorial: { tempo: 66, volume: 0.2, lead: 'piano', bass: 8, drum: 0,
     melodyRoot: 69, melody: BGM_THEME_MINOR,
     chords: [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]] },
   // CPU対戦の準備: そわそわする、中くらい、弦の刻み＋小さな太鼓
-  'cpu-setup': { tempo: 100, volume: 0.15, lead: 'marimba', staccato: true, bass: 4, drum: 1,
+  'cpu-setup': { tempo: 100, volume: 0.2, lead: 'marimba', staccato: true, bass: 4, drum: 1,
     melodyRoot: 69, melody: BGM_THEME_MINOR,
     chords: [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]] },
   // 部屋ロビー: 待つ感じ、ゆっくり、ピアノ＋弦（チャットの邪魔をしない音量）
-  lobby: { tempo: 72, volume: 0.10, lead: 'piano', pad: 'strings', bass: 8, drum: 0,
+  lobby: { tempo: 72, volume: 0.2, lead: 'piano', pad: 'strings', bass: 8, drum: 0,
     melodyRoot: 69, melody: BGM_THEME_MINOR,
     chords: [[57, 60, 64], [53, 57, 60], [50, 53, 57], [52, 56, 59]] }, // Am F Dm E
   // 定期対戦の待機: カウントダウンの緊張、太鼓が入る
-  'scheduled-wait': { tempo: 92, volume: 0.15, lead: 'strings', staccato: true, bass: 4, drum: 1,
+  'scheduled-wait': { tempo: 92, volume: 0.2, lead: 'strings', staccato: true, bass: 4, drum: 1,
     melodyRoot: 57, melody: BGM_THEME_MINOR,
     chords: [[57, 60, 64], [57, 60, 64], [53, 57, 60], [52, 56, 59]] },
   // 定期対戦の待機（開始30秒前）: 速く、太鼓の刻みを細かく
-  'scheduled-wait-final': { tempo: 116, volume: 0.17, lead: 'strings', staccato: true, bass: 2, drum: 3,
+  'scheduled-wait-final': { tempo: 116, volume: 0.2, lead: 'strings', staccato: true, bass: 2, drum: 3,
     melodyRoot: 57, melody: BGM_THEME_MINOR,
     chords: [[57, 60, 64], [57, 60, 64], [53, 57, 60], [52, 56, 59]] },
   // 対戦中（初心者）: 軽快、速め長調、マリンバ＋ベース＋手拍子
-  'play-beginner': { tempo: 124, volume: 0.18, lead: 'marimba', bass: 2, drum: 0, clap: true,
+  'play-beginner': { tempo: 124, volume: 0.2, lead: 'marimba', bass: 2, drum: 0, clap: true,
     melodyRoot: 72, melody: BGM_THEME_MAJOR,
     chords: [[60, 64, 67], [65, 69, 72], [67, 71, 74], [60, 64, 67]] },
   // 対戦中（地政学）: 戦場の緊張、速め短調、弦の刻み＋太鼓＋低い金管
-  'play-geopolitics': { tempo: 124, volume: 0.19, lead: 'strings', staccato: true, brass: true, bass: 2, drum: 2,
+  'play-geopolitics': { tempo: 124, volume: 0.2, lead: 'strings', staccato: true, brass: true, bass: 2, drum: 2,
     melodyRoot: 69, melody: BGM_THEME_MINOR,
     chords: [[57, 60, 64], [57, 60, 64], [53, 57, 60], [55, 59, 62]] },
   // 残り30秒: 焦り、さらに速く、太鼓を強く、半音上げる
-  'play-final': { tempo: 140, volume: 0.20, lead: 'strings', staccato: true, brass: true, bass: 2, drum: 3, transpose: 1,
+  'play-final': { tempo: 140, volume: 0.2, lead: 'strings', staccato: true, brass: true, bass: 2, drum: 3, transpose: 1,
     melodyRoot: 69, melody: BGM_THEME_MINOR,
     chords: [[57, 60, 64], [57, 60, 64], [53, 57, 60], [52, 56, 59]] },
   // 結果（勝利）: ファンファーレ、金管＋太鼓（後半はピアノでテーマに戻る）
-  'result-win': { tempo: 112, volume: 0.20, lead: 'brass', bass: 4, drum: 1, fanfare: true,
+  'result-win': { tempo: 112, volume: 0.2, lead: 'brass', bass: 4, drum: 1, fanfare: true,
     melodyRoot: 72, melody: BGM_THEME_FANFARE,
     chords: [[60, 64, 67], [65, 69, 72], [67, 71, 74], [60, 64, 67]] },
   // 結果（敗北・引き分け）: 静かに、ゆっくり、ピアノでテーマ旋律に戻る
-  'result-lose': { tempo: 66, volume: 0.12, lead: 'piano', pad: 'strings', bass: 8, drum: 0,
+  'result-lose': { tempo: 66, volume: 0.2, lead: 'piano', pad: 'strings', bass: 8, drum: 0,
     melodyRoot: 69, melody: BGM_THEME_MINOR,
     chords: [[57, 60, 64], [53, 57, 60], [48, 52, 55], [57, 60, 64]] },
 };
@@ -2274,7 +2274,7 @@ const sfx = {
   warn: () => { beep(1175, 0.12, 'square'); setTimeout(() => beep(1175, 0.12, 'square'), 160); },
   win: () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, 0.25), i * 140)),
 };
-// 母国攻撃アラート音: A案の2音サイレン（880Hz/660Hzを交互に3回、サンプルより音量を抑える）。効果音なので
+// 母国攻撃アラート音: A案の2音サイレン（880Hz/660Hzを交互に3回、ゲイン0.2）。効果音なので
 // BGM OFF・読み上げOFFでも鳴る。攻撃開始時と攻撃者が増えたときだけ鳴らし、
 // 攻撃が続いている間は鳴らし続けない。防衛成功・母国陥落・攻撃終了で止まる。
 const HOMELAND_ALERT = { playing: false, timers: [], nodes: [] };
@@ -2293,14 +2293,14 @@ function homelandAlertPlay() {
   try {
     const ctx = ensureAudio();
     // 音が出せない環境でも状態は再生中として扱い、下のタイマーで止める
-    // 2音（880Hz→660Hz）を3回繰り返す。サンプル（ピーク約0.45）より抑えた音量
+    // 2音（880Hz→660Hz）を3回繰り返す。ゲイン0.2（BGMと同じ）
     for (let i = 0; ctx && i < 3; i++) {
       [880, 660].forEach((freq, j) => {
         const t = ctx.currentTime + i * 0.36 + j * 0.18;
         const o = ctx.createOscillator(), g = ctx.createGain();
         o.type = 'square'; o.frequency.value = freq;
         g.gain.setValueAtTime(0.0001, t);
-        g.gain.exponentialRampToValueAtTime(0.16, t + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.2, t + 0.015);
         g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
         o.connect(g); g.connect(ctx.destination);
         o.start(t); o.stop(t + 0.2);
@@ -4134,7 +4134,7 @@ function renderAll() {
 // マップ上の大きな指示文で「次にやること」を1つだけ示し、実際に操作してもらう。
 // 制限時間なし・失敗なし。候補と敵イベントは台本どおりに進む。
 const TUT = { active: false, stepIndex: 0, step: null, variant: 'beginner', steps: [], snapshots: [],
-  effectTimers: [], effectStage: 0 };
+  effectTimers: [], effectStage: 0, defenseSucceeded: false };
 // 初心者モード（8コマ）: 台本 WTW-tutorial-script-v2.md（2026-12-27承認）。
 // シンプル化し、GPは「地政学視点の国力（GP）」と説明する。母国防衛も初心者で体験する。
 // 勝利条件は自国GP最大化（個人GP最大の人が1位）。陣営バーはなく積み上げ棒グラフ1行。
@@ -4162,6 +4162,7 @@ const TUT_STEPS_BEGINNER = [
     advisor: '参謀「防衛できるのは自分の母国だけです。先に打ち終えれば、攻撃を退けられます」',
     highlight: 'Japan',
     phaseInstructions: ['母国日本が攻められています！ 0キーで防衛', '日本と打ってください'],
+    successInstruction: '日本を防衛しました。',
     onEnter: () => { const enemy = G.players.find(p => p.id === 1); if (enemy) enemy.targetId = 'Japan'; sfx.homelandAlert(); logMsg('母国日本が攻められています！'); } },
   { kind: 'finish', instruction: '対戦は3分で終わります。まずはCPU対戦へ',
     advisor: '参謀「慣れたら地政学モード（経験者用）チュートリアルへどうぞ」' },
@@ -4288,6 +4289,7 @@ function tutRestoreSnapshot(snap) {
 function tutShowStep(index, opts) {
   tutClearEffectTimers();
   TUT.effectStage = 0;
+  TUT.defenseSucceeded = false;
   TUT.stepIndex = index;
   const step = TUT.steps[index];
   TUT.step = step;
@@ -4333,7 +4335,7 @@ function tutRender() {
   renderMiniKeyboard();
   renderCandidates();
   renderTarget();
-  if (step.kind === 'message' || step.kind === 'finish') {
+  if (step.kind === 'message' || step.kind === 'finish' || (step.kind === 'defense' && TUT.defenseSucceeded)) {
     $('candidates').innerHTML =
         `<div class="hint">チュートリアル（${TUT_VARIANTS[TUT.variant].label}） ${TUT.stepIndex + 1} / ${TUT.steps.length}</div>`;
     $('target-jp').textContent = 'チュートリアル';
@@ -4346,7 +4348,8 @@ function tutRender() {
   $('mode-label').textContent = `チュートリアル（${TUT_VARIANTS[TUT.variant].label}）`;
   $('header-title').textContent = `タイピング地政学 チュートリアル（${TUT_VARIANTS[TUT.variant].label}）`;
   const phaseInstruction = step.kind === 'defense'
-    ? step.phaseInstructions[G.target && G.target.defense ? 1 : 0]
+    ? (TUT.defenseSucceeded ? step.successInstruction
+      : step.phaseInstructions[G.target && G.target.defense ? 1 : 0])
     : step.kind === 'selectType'
     ? step.phaseInstructions[G.target ? Math.min(G.phaseIndex + 1, step.phaseInstructions.length - 1) : 0]
     : step.phaseInstructions
@@ -4357,7 +4360,8 @@ function tutRender() {
   $('tutorial-instruction').classList.toggle('hidden', !phaseInstruction);
   $('tutorial-advisor').textContent = tutAdvisorText(step);
   $('tutorial-advisor').classList.toggle('hidden', !tutAdvisorText(step));
-  $('btn-tutorial-next').classList.toggle('hidden', step.kind !== 'message');
+  $('btn-tutorial-next').classList.toggle('hidden',
+    !(step.kind === 'message' || (step.kind === 'defense' && TUT.defenseSucceeded)));
   $('btn-tutorial-back').disabled = TUT.stepIndex <= 0;
   $('tutorial-finish-btns').classList.toggle('hidden', step.kind !== 'finish');
   if (step.kind === 'finish') {
@@ -4568,6 +4572,7 @@ function tutNext() { tutShowStep(TUT.stepIndex + 1); }
 function exitTutorial(next) {
   tutClearEffectTimers();
   TUT.effectStage = 0;
+  TUT.defenseSucceeded = false;
   TUT.active = false;
   TUT.step = null;
   $('tutorial-overlay').classList.add('hidden');
@@ -4612,8 +4617,10 @@ document.addEventListener('keydown', e => {
   if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
   const step = TUT.step;
   if (!step) return;
-  if (step.kind === 'message' || step.kind === 'finish') {
-    if (step.kind === 'message' && (e.key === 'Enter' || e.key === ' ')) {
+  if (step.kind === 'message' || step.kind === 'finish' ||
+      (step.kind === 'defense' && TUT.defenseSucceeded)) {
+    if ((step.kind === 'message' || step.kind === 'defense') &&
+        (e.key === 'Enter' || e.key === ' ')) {
       e.preventDefault();
       tutNext();
     }
@@ -4696,11 +4703,16 @@ document.addEventListener('keydown', e => {
     }
     const countryId = G.target.countryId;
     if (step.kind === 'defense') {
+      // 防衛成功フェーズ: 「日本を防衛しました。」を表示し、次へで進む
+      // （自動で即次コマへ行かない。2026-12-27ユーザー指示）
       const enemy = G.players.find(p => p.id === 1);
       if (enemy) enemy.targetId = null;
+      G.target = null; G.typed = ''; G.phaseIndex = 0; G.candidates = [];
+      TUT.defenseSucceeded = true;
       sfx.capture();
       logMsg('母国防衛成功！');
-      tutNext();
+      tutRender();
+      narrate(step.successInstruction, { priority: true });
       return;
     }
     G.owner[countryId] = G.myId;
