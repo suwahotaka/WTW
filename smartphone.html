@@ -1090,6 +1090,48 @@ h1{font-size:2.4rem;margin:6px 0 2px}
   #setup-screen[data-view="entrance"]{padding-top:76px}
 }
 
+/* ===== スマホ版 v2026.12.27.20 入口画面の全ボタンを1画面に =====
+   ユーザー指示「配置が悪くて部屋に入るがみえません」。
+   ボタン列の高さ62pxに対して中身（オンライン対戦の内訳4行、
+   定期対戦／部屋対戦の2段ボタン）が71〜99pxあり、ボタンが
+   地図の下に潜っていた。ボタン列を96pxに広げ、各ボタンを
+   列の高さいっぱいに収める。定期対戦／部屋対戦は各45pxで
+   両方見える。マップの大きさは固定のまま（390×844で
+   374×584px、地図下端820pxで1画面に収まる）。
+   初心者モード入口も同じ高さにそろえる。 */
+@media (max-width:640px) and (orientation:portrait){
+  #setup-screen[data-view="entrance"] .entrance-btns{height:96px}
+  #setup-screen[data-view="entrance"] .entrance-btns>button,
+  #setup-screen[data-view="entrance"] .entrance-online-wrap{
+    height:100%;min-height:0;
+  }
+  #setup-screen[data-view="entrance"] .entrance-btns button{
+    min-height:0;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;
+  }
+  #setup-screen[data-view="entrance"] .entrance-online-choices{
+    height:100%;grid-template-rows:minmax(0,1fr) minmax(0,1fr);
+  }
+  #setup-screen[data-view="entrance"] .entrance-online-choices button{
+    height:100%;padding:2px 3px;
+  }
+  /* 結果画面: 保存画像（縦長）の下に説明文とボタン列が
+     押し出され、「タイトルに戻る」が画面外（390×844で
+     上端889px）にあった。画像を残りの高さに縮め、
+     ボタン列を画面下端に常時表示する。 */
+  #result-screen{height:100dvh;max-height:100dvh;overflow:hidden}
+  #result-title,#result-reason,#result-score-note,
+  #result-ranking-note{flex:none}
+  #result-image{
+    flex:1 1 0;min-height:0;width:100%;max-height:none;
+    object-fit:contain;
+  }
+  #result-actions{
+    flex:none;position:relative;z-index:2;
+    padding-bottom:calc(5px + env(safe-area-inset-bottom));
+  }
+}
+
 </style>
 </head>
 <body>
@@ -2636,7 +2678,7 @@ function romajiIsComplete(typed, keys) {
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'スマホ版 v2026.12.27.19';
+const APP_VERSION = 'スマホ版 v2026.12.27.20';
 // スマホ用マップ（2026-12-27ユーザー承認の試作8配置）:
 // 一番上に南アメリカ、右中段に北アメリカ、中央にユーラシア
 // （世界島を他の大陸が囲む構造）、一番下にオーストラリア。
