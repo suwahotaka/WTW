@@ -576,6 +576,7 @@ h1{font-size:2.4rem;margin:6px 0 2px}
       <button id="btn-keyboard-setup" class="small-btn" type="button" aria-pressed="true">キーボード: ON</button>
       <button id="btn-bgm-setup" class="small-btn" type="button">BGM: ON</button>
       <button id="btn-fullscreen-setup" class="small-btn" type="button" aria-pressed="false">全画面</button>
+      <button id="btn-title-setup" class="small-btn hidden" type="button">タイトルに戻る</button>
     </div>
     <h1>タイピング地政学</h1>
     <div class="subtitle">タイピングで世界を塗り替えろ！　<span class="gp-note">GP＝地政学視点の国力</span></div>
@@ -733,7 +734,7 @@ h1{font-size:2.4rem;margin:6px 0 2px}
       <input id="invite-link" class="text-input" readonly aria-label="招待リンク（Blogger経由）">
       <button id="btn-copy-invite" class="small-btn" type="button">招待リンクをコピー</button>
       <button id="btn-fullscreen-lobby" class="small-btn" type="button" aria-pressed="false">全画面</button>
-      <button id="btn-lobby-leave" class="small-btn" type="button">退出</button>
+      <button id="btn-lobby-leave" class="small-btn" type="button">タイトルに戻る（退出）</button>
     </div>
     <div id="lobby-map-panel">
       <svg id="lobby-map" viewBox="45.5 -2 1000 437" preserveAspectRatio="xMidYMid meet" role="group" aria-label="開始国を選ぶ世界地図"></svg>
@@ -792,7 +793,7 @@ h1{font-size:2.4rem;margin:6px 0 2px}
     <div id="result-actions">
       <button id="btn-save-image" class="big-btn">結果を画像で保存</button>
       <button id="btn-rematch" class="big-btn sub">再戦（同じ設定）</button>
-      <button id="btn-setup" class="big-btn sub">設定に戻る</button>
+      <button id="btn-setup" class="big-btn sub">タイトルに戻る</button>
       <button id="btn-result-ranking" class="big-btn sub hidden">ランキング</button>
     </div>
   </div>
@@ -2036,7 +2037,7 @@ function romajiIsComplete(typed, keys) {
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'v2026.12.27.17';
+const APP_VERSION = 'v2026.12.27.18';
 // 世界地図の表示範囲は全画面共通。左端 x=45.5 は南米北端（コロンビア北岸）、
 // 右端 x=1045.5 は +1000 ずらしたパナマの東端に合わせる。
 const MAP_X_MIN = 45.5;
@@ -3497,7 +3498,7 @@ function showFactionResult(winnerFaction, reasonText, titleOverride) {
   $('btn-save-image').disabled = false;
   $('btn-rematch').textContent = '再戦（同じ設定）';
   $('btn-rematch').disabled = false;
-  $('btn-setup').textContent = '設定に戻る';
+  $('btn-setup').textContent = 'タイトルに戻る';
   G.resultReason = reasonText;
   G.winnerFaction = winnerFaction;
   if (!G.resultFinishedAt) G.resultFinishedAt = Date.now();
@@ -6252,7 +6253,7 @@ function leaveOnline() {
   setTitleView('mode');
   $('btn-rematch').disabled = false;
   $('btn-rematch').textContent = '再戦（同じ設定）';
-  $('btn-setup').textContent = '設定に戻る';
+  $('btn-setup').textContent = 'タイトルに戻る';
   bgmSetScene('title');
 }
 
@@ -6358,8 +6359,9 @@ function setTitleView(view, mode) {
   $('entrance-groups').classList.toggle('hidden', view !== 'entrance');
   $('entrance-beginner').classList.toggle('hidden', setup.mode !== 'beginner');
   $('entrance-geopolitics').classList.toggle('hidden', setup.mode === 'beginner');
-  $('title-back-bar').classList.toggle('hidden', view === 'mode');
-  $('btn-title-back').textContent = view === 'entrance' ? '← モード選択に戻る' : '← 入口に戻る';
+  $('title-back-bar').classList.toggle('hidden', view === 'mode' || view === 'entrance');
+  $('btn-title-setup').classList.toggle('hidden', view === 'mode');
+  $('btn-title-back').textContent = '← 入口に戻る';
   $('title-map-panel').classList.toggle('hidden', view === 'room' || view === 'scheduled');
   $('title-map-message').classList.toggle('hidden', view !== 'cpu');
   $('cpu-setup').classList.toggle('hidden', view !== 'cpu');
@@ -6404,7 +6406,8 @@ $('btn-online-geopolitics-main').addEventListener('click', () => {
   $('btn-online-geopolitics-main').classList.add('hidden');
   $('entrance-online-choices').classList.remove('hidden');
 });
-$('btn-title-back').addEventListener('click', () => setTitleView(titleView === 'entrance' ? 'mode' : 'entrance'));
+$('btn-title-back').addEventListener('click', () => setTitleView('entrance'));
+$('btn-title-setup').addEventListener('click', () => setTitleView('mode'));
 fillRandomRoomNameIfEmpty();
 $('btn-create-room').addEventListener('click', createRoom);
 $('btn-join-scheduled').addEventListener('click', joinScheduled);
