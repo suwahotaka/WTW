@@ -3158,7 +3158,7 @@ function romajiIsComplete(typed, keys) {
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'スマホ版 v2026.12.27.27';
+const APP_VERSION = 'スマホ版 v2026.12.27.28';
 // スマホ用マップ（2026-12-27ユーザー承認の試作8配置）:
 // 一番上に南アメリカ、右中段に北アメリカ、中央にユーラシア
 // （世界島を他の大陸が囲む構造）、一番下にオーストラリア。
@@ -4593,67 +4593,238 @@ function normalizeNativeText(text) {
     return ch;
   }).join('');
 }
-function nativeFeedText(text) {
-  if (!text) return;
+// 変換候補・予測変換の文字列を、お題のかなに直せる場合だけ返す。
+// 例: 台北→たいぺい、タイペイ→たいぺい、台ぺい→たいぺい。
+// 台北市（余分な文字）や北だけ（読みが決まらない）は null で進めない。
+function nativeKanaEquivalent(text) {
   const phase = (G && G.target) ? currentPhase() : null;
-  const kana = phase ? kanaForPhase(phase) : '';
+  if (!phase || !text) return null;
+  const kana = kanaForPhase(phase);
   const normalized = normalizeNativeText(text);
-  // 漢字変換で確定したお題そのもの（例: 台湾・東京）は残りを全部判定
-  if (phase && (text === phase.jp || normalized === normalizeNativeText(phase.jp))) {
-    const rest = kana.slice(G.typed.length);
-    [...rest].forEach(ch => flickInput(ch));
-    return;
+  const jp = normalizeNativeText(phase.jp);
+  if (normalized === kana || normalized === jp) return kana;
+  if (/^[ぁ-んゔー]+$/.test(normalized)) return normalized;
+  // 先頭が漢字などに変換され、残りがかな（台ぺい）
+  const lead = normalized.match(/^[^ぁ-んゔー]+/);
+  if (lead && jp.startsWith(lead[0]) && lead[0].length < jp.length) {
+    const rest = normalized.slice(lead[0].length);
+    if (rest && /^[ぁ-んゔー]+$/.test(rest)) {
+      const positions = [];
+      for (let i = 1; i + rest.length <= kana.length; i++) {
+        if (kana.startsWith(rest, i)) positions.push(i);
+      }
+      if (positions.length === 1) {
+        return kana.slice(0, positions[0] + rest.length);
+      }
+    }
+    return null;
   }
-  [...normalized].forEach(ch => {
-    if (/^[ぁ-んゔー]$/.test(ch)) flickInput(ch);
-    // 漢字などは、変換途中のかなで判定済みのため数えない。
-    // お題と一致する確定は上で処理済み。
-  });
-}
-let nativeComposing = false;
-let nativePrevComposition = '';
-function nativeCompositionDiff(data) {
-  const prev = nativePrevComposition;
-  if (data === prev) return;
-  if (data.startsWith(prev)) {
-    nativeFeedText(data.slice(prev.length));
-  } else if (prev.startsWith(data)) {
-    // 変換途中の削除: 消えたかなの分だけ戻す
-    const removed = [...prev.slice(data.length)]
-      .filter(ch => /^[ぁ-んゔーァ-ヶ]$/.test(ch)).length;
-    for (let i = 0; i < removed; i++) flickInput('backspace');
-  } else if ([...data].length === 1 && [...prev].length === 1) {
-    // へ→ぺ、こ→ご のような置き換え
-    nativeFeedText(data);
-  } else {
-    // たいわん→台湾 のような変換確定。かなで判定済みなら数え直さない。
-    const phase = (G && G.target) ? currentPhase() : null;
-    if (phase && data === phase.jp && G.typed.length < kanaForPhase(phase).length) {
-      nativeFeedText(data);
+  // かなの後に漢字などが付いた形（たい台北・たい北）
+  const trail = normalized.match(/[^ぁ-んゔー]+$/);
+  if (trail) {
+    const head = normalized.slice(0, normalized.length - trail[0].length);
+    if (head && /^[ぁ-んゔー]+$/.test(head) && kana.startsWith(head) &&
+        (trail[0] === jp || (jp.endsWith(trail[0]) && trail[0].length < jp.length))) {
+      return kana;
     }
   }
-  nativePrevComposition = data;
+  return null;
+}
+function nativeFeedKanaEquivalent(equivalent, alreadyCountedLength) {
+  if (!equivalent || !G || !G.target) return;
+  if (!equivalent.startsWith(G.typed)) return;
+  const rest = equivalent.slice(G.typed.length);
+  const keystrokesBefore = G.keystrokes;
+  [...rest].forEach(ch => flickInput(ch));
+  // 変換途中のかなで既に数えた分は、候補選択で数え直さない。
+  // 例: たいぺ（へ→ぺ含め4打）→台北 は、残りの「い」1打だけ増える。
+  if (typeof alreadyCountedLength === 'number' && G) {
+    const fresh = Math.max(0, equivalent.length - alreadyCountedLength);
+    G.keystrokes = keystrokesBefore + Math.min(fresh, [...rest].length);
+  }
+}
+function nativeFeedText(text) {
+  if (!text) return;
+  const normalized = normalizeNativeText(text);
+  if (/^[ぁ-んゔー]+$/.test(normalized)) {
+    [...normalized].forEach(ch => flickInput(ch));
+    return;
+  }
+  const equivalent = nativeKanaEquivalent(text);
+  if (equivalent) nativeFeedKanaEquivalent(equivalent);
+  // お題と一致しない漢字など（台北市など）は進めない。
+}
+// ===== 変換中文字列と判定の同期 =====
+// スマホのキーボードでは、濁点・半濁点・小書きは「へ→ぺ」「い→ぃ」
+// のように変換中の文字が置き換わって届く。増えた文字だけを判定すると
+// 2文字目以降で止まるため、変換中文字列の共通部分より後ろを
+// いったん戻してから判定し直す。削除・誤入力の修正・予測変換の
+// 置き換えでも、入力欄と判定がずれない。
+// 打鍵数・誤入力数は戻さない（実際に打った分は数える）。ただし
+// 候補選択で同じかなを判定し直す分は数え直さない。
+let nativeComposing = false;
+let nativeCompState = null;
+function nativeIdentity() {
+  if (!G) return 'none';
+  const tut = (typeof TUT !== 'undefined' && TUT.active)
+    ? `tut${TUT.variant}:${TUT.stepIndex}:` : '';
+  if (!G.target) return tut + 'notarget';
+  return tut + G.target.countryId + ':' + G.phaseIndex + ':' +
+    (G.target.defense ? 'defense' : 'attack');
+}
+function nativeSnapshot() {
+  return {
+    game: G, identity: nativeIdentity(),
+    typed: G ? G.typed : '', flickPending: G ? (G.flickPending || '') : '',
+    flickError: G ? (G.flickError || '') : '',
+    flickErrorKey: G ? (G.flickErrorKey || '') : '',
+  };
+}
+function nativeRestoreSnapshot(snap) {
+  if (!snap || snap.game !== G || snap.identity !== nativeIdentity()) return false;
+  G.typed = snap.typed;
+  G.flickPending = snap.flickPending;
+  G.flickError = snap.flickError;
+  G.flickErrorKey = snap.flickErrorKey;
+  return true;
+}
+function nativeCompReset() {
+  nativeCompState = {
+    game: G, consumed: '', prev: '', units: [],
+    maxTyped: G ? G.typed.length : 0,
+  };
+}
+// 変換中文字列を判定単位に分ける。かなは1文字ずつ、漢字などを含む
+// まとまり（台北・台ぺい・台北市）は1単位として扱う。
+function nativeSegments(effective) {
+  if (!effective) return [];
+  if (/^[ぁ-んゔー]+$/.test(effective)) return [...effective];
+  if (!/^[ぁ-んゔー]/.test(effective)) return [effective];
+  const segments = [];
+  let i = 0;
+  while (i < effective.length) {
+    if (/[ぁ-んゔー]/.test(effective[i])) {
+      segments.push(effective[i]);
+      i++;
+    } else {
+      let j = i;
+      while (j < effective.length && !/[ぁ-んゔー]/.test(effective[j])) j++;
+      segments.push(effective.slice(i, j));
+      i = j;
+    }
+  }
+  return segments;
+}
+function nativeRenderAfterSync() {
+  if (!G) return;
+  try {
+    if (tutIsActive() && G.tutorial) { tutRender(); return; }
+    if (G.playing && !G.finished) { renderTarget(); renderFlickKeyboard(); }
+  } catch (e) { /* 描画失敗で入力を止めない */ }
+}
+function nativeCompositionDiff(rawData) {
+  const data = normalizeNativeText(rawData || '');
+  if (!nativeCompState) nativeCompReset();
+  const state = nativeCompState;
+  if (data === state.prev) return;
+  // 対戦対象が外から変わった（候補タップ・母国防衛など）場合は、
+  // それまでの変換中文字列を確定済みとして扱い、続きだけを判定する。
+  if (state.game !== G ||
+      (state.units.length && state.units[0].before.identity !== nativeIdentity())) {
+    if (!data.startsWith(state.prev)) {
+      state.consumed = data; state.prev = data; state.units = [];
+      state.game = G; state.maxTyped = G ? G.typed.length : 0;
+      return;
+    }
+    state.consumed = state.prev;
+    state.units = [];
+    state.game = G;
+    state.maxTyped = G ? G.typed.length : 0;
+  }
+  // フェーズ完了済みの部分（consumed）が置き換わった・消えた場合は
+  // 判定し直さない。例: たいぺいで制圧後に候補「台北」が届く。
+  if (state.consumed && !data.startsWith(state.consumed)) {
+    state.consumed = data; state.prev = data; state.units = [];
+    state.maxTyped = G ? G.typed.length : 0;
+    return;
+  }
+  const effective = data.slice(state.consumed.length);
+  const segments = nativeSegments(effective);
+  let common = 0;
+  while (common < state.units.length && common < segments.length &&
+         state.units[common].text === segments[common]) common++;
+  if (common < state.units.length) {
+    // 共通部分より後ろを戻す（へ→ぺ、削除、誤入力の修正、候補置換）。
+    if (!nativeRestoreSnapshot(state.units[common].before)) {
+      state.consumed = data; state.prev = data; state.units = [];
+      state.maxTyped = G ? G.typed.length : 0;
+      return;
+    }
+    state.units = state.units.slice(0, common);
+  }
+  let offset = segments.slice(0, common).join('').length;
+  for (let i = common; i < segments.length; i++) {
+    const segment = segments[i];
+    const before = nativeSnapshot();
+    const identityBefore = nativeIdentity();
+    if (/^[ぁ-んゔー]$/.test(segment)) {
+      flickInput(segment);
+    } else {
+      const equivalent = nativeKanaEquivalent(segment) ||
+        (segment === effective ? nativeKanaEquivalent(effective) : null);
+      if (equivalent) nativeFeedKanaEquivalent(equivalent, state.maxTyped);
+      // 一致しない候補（台北市など）は進めない。
+    }
+    offset += segment.length;
+    if (nativeIdentity() !== identityBefore || !G || G.finished) {
+      // フェーズ完了・制圧・防衛成功。ここまでは確定済みとして、
+      // 続きの文字は次のフェーズとして判定する。
+      state.consumed = data.slice(0, state.consumed.length + offset);
+      state.units = [];
+      state.maxTyped = G ? G.typed.length : 0;
+      // 残りの単位は次のフェーズ用に作り直すため、再帰で続きを処理する。
+      const restData = data;
+      state.prev = state.consumed;
+      if (restData.length > state.consumed.length) {
+        nativeCompositionDiff(restData);
+      } else {
+        state.prev = restData;
+      }
+      nativeRenderAfterSync();
+      return;
+    }
+    state.units.push({ text: segment, before });
+    if (G) state.maxTyped = Math.max(state.maxTyped, G.typed.length);
+  }
+  state.prev = data;
+  nativeRenderAfterSync();
 }
 (function wireNativeInput() {
   const input = $('native-input');
   if (!input) return;
   input.addEventListener('compositionstart', () => {
     nativeComposing = true;
-    nativePrevComposition = '';
+    nativeCompReset();
   });
   input.addEventListener('compositionupdate', e => {
-    nativeCompositionDiff(e.data || input.value || '');
+    nativeCompositionDiff(e.data != null ? e.data : (input.value || ''));
   });
   input.addEventListener('compositionend', e => {
-    const data = e.data || '';
-    if (data) nativeCompositionDiff(data);
+    // 確定文字列が変換中と同じでも、置き換え分を含めて同期する。
+    // 候補選択で確定した場合もここで判定する。
+    nativeCompositionDiff(e.data != null ? e.data : (input.value || ''));
     nativeComposing = false;
-    nativePrevComposition = '';
+    nativeCompState = null;
     input.value = '';
   });
   input.addEventListener('input', e => {
-    if (nativeComposing || e.isComposing) return;
-    if (e.inputType === 'deleteContentBackward') {
+    if (nativeComposing || e.isComposing) {
+      // 変換中イベントが input だけで届くキーボードでも同期する。
+      // compositionupdate と同じ文字列なら二重に判定しない。
+      nativeCompositionDiff(input.value || '');
+      return;
+    }
+    if (e.inputType && e.inputType.startsWith('delete')) {
       flickInput('backspace');
       input.value = '';
       return;
@@ -4663,7 +4834,10 @@ function nativeCompositionDiff(data) {
     input.value = '';
   });
   input.addEventListener('keydown', e => {
-    if (e.key === 'Enter') { e.preventDefault(); input.blur(); }
+    // 変換中のエンターはキーボードの確定に任せ、入力欄を閉じない。
+    if (e.key === 'Enter' && !nativeComposing && !e.isComposing && e.keyCode !== 229) {
+      e.preventDefault(); input.blur();
+    }
   });
   ['pointerdown','click','touchend'].forEach(evName =>
     input.addEventListener(evName, () => focusNativeInput()));
