@@ -2056,7 +2056,7 @@ function romajiIsComplete(typed, keys) {
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'v2026.12.28.5';
+const APP_VERSION = 'v2026.12.28.6';
 // 世界地図の表示範囲は全画面共通。左端 x=45.5 は南米北端（コロンビア北岸）、
 // 右端 x=1045.5 は +1000 ずらしたパナマの東端に合わせる。
 const MAP_X_MIN = 45.5;
@@ -5432,6 +5432,17 @@ function handleOnlineMessage(msg) {
     return;
   }
   if (msg.type === 'error') {
+    if (msg.code === 'kicked') {
+      // ホストに追放された。自動再接続で入り直さないよう切断して入口に戻る。
+      // 再参加は妨げられていないので、部屋コードは残して入り直せるようにする。
+      const code = online.code;
+      const mode = (online.state && online.state.settings && online.state.settings.mode) || setup.mode;
+      leaveOnline();
+      setTitleView('room', mode);
+      if (code) $('room-code-input').value = code;
+      onlineStatus(msg.message || 'ホストにより部屋から退出させられました。再参加できます。');
+      return;
+    }
     if (msg.code === 'password_required' || msg.code === 'password_incorrect') {
       online.intentionalClose = true;
       if (online.ws) { try { online.ws.close(); } catch (e) {} online.ws = null; }
@@ -6072,6 +6083,12 @@ function lobbyCardHtml(p, state, host) {
       `<button id="btn-lobby-name" class="small-btn" type="button">変更</button>`
     : `<span class="lobby-card-name">${escHtml(p.name)}</span>`;
   const strength = online.cpuStrengthById[p.id];
+  // ホストの追放ボタン: 部屋ロビーの人間参加者のみ（切断中のまま残った参加者への対応）。
+  // 定期試合はホスト不在のため出さない。旧サーバーでは capabilities が無いので出さない。
+  const kickHtml = (host && !p.isCpu && !mine && state.kind !== 'scheduled'
+      && state.capabilities && state.capabilities.hostKick)
+    ? ` <button class="small-btn" data-kick-player="${escHtml(p.id)}" type="button" title="この参加者を部屋から退出させる（再参加はできます）">追放</button>`
+    : '';
   const cpuHtml = !p.isCpu ? ''
     : host
       ? ` <button class="small-btn" data-cpu-strength-cycle="${escHtml(p.id)}" type="button" title="クリックで強さを変更">CPU・強さ：${CPU_STRENGTH_LABEL[strength || online.cpuStrength]}</button>` +
@@ -6082,7 +6099,7 @@ function lobbyCardHtml(p, state, host) {
     `<span class="lobby-ready ${ready ? 'ok' : 'wait'}">${ready ? '準備OK' : '準備中…'}</span></div>` +
     `<div class="lobby-card-sub">開始国：${byId[p.startCountry] ? byId[p.startCountry].name : escHtml(p.startCountry)}` +
     `${p.id === state.hostId ? '（ホスト）' : ''}${cpuHtml}` +
-    `${!p.connected && !p.isCpu ? ' 切断中' : ''}</div></div>`;
+    `${!p.connected && !p.isCpu ? ' 切断中' : ''}${kickHtml}</div></div>`;
 }
 function lobbyEmptyHtml(faction, host) {
   if (online.state && online.state.kind === 'scheduled') {
@@ -6173,6 +6190,14 @@ function renderLobby() {
     b.addEventListener('click', () => {
       delete online.cpuStrengthById[b.dataset.removeCpu];
       onlineSend({ type: 'remove_cpu', playerId: b.dataset.removeCpu });
+    });
+  });
+  document.querySelectorAll('[data-kick-player]').forEach(b => {
+    b.addEventListener('click', () => {
+      const target = playerById(G, b.dataset.kickPlayer);
+      const name = target ? target.name : '参加者';
+      if (!confirm(`「${name}」を部屋から退出させますか？（再参加はできます）`)) return;
+      onlineSend({ type: 'kick_player', playerId: b.dataset.kickPlayer });
     });
   });
   document.querySelectorAll('[data-cpu-strength-cycle]').forEach(b => {
