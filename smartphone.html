@@ -2063,6 +2063,17 @@ body.native-kb-open #game-container.input-native:not(.wide-play) #native-input-a
    中立色（灰色、リムランドは明るい灰色、白い★はそのまま）
    にする。開始国ラベルは従来どおり。対戦中・ロビー・
    チュートリアルの所有色表示は従来どおり。 */
+
+/* ===== スマホ版 v2026.12.28.18 タイトル画面の陣営説明をマップ一番下に =====
+   ユーザー指示「スマホのタイトル画面で、ランドパワーと
+   シーパワーの説明をマップ一番下に移動」。タイトル
+   （モード選択）画面では陣営説明カードをマップ上部では
+   なくマップ一番下の左右に置く。入口・CPU対戦設定・
+   オンライン入口の配置は従来どおり。 */
+@media (max-width:640px) and (orientation:portrait){
+  #setup-screen[data-view="mode"] .faction-sign,
+  #setup-screen:not([data-view]) .faction-sign{top:auto;bottom:6px;width:46%}
+}
 </style>
 </head>
 <body>
@@ -3616,7 +3627,7 @@ function romajiIsComplete(typed, keys) {
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'スマホ版 v2026.12.28.15';
+const APP_VERSION = 'スマホ版 v2026.12.28.18';
 // スマホ用マップ（2026-12-27ユーザー承認の試作8配置）:
 // 一番上に南アメリカ、右中段に北アメリカ、中央にユーラシア
 // （世界島を他の大陸が囲む構造）、一番下にオーストラリア。
@@ -4119,31 +4130,38 @@ const BGM = {
 // harmony: 旋律に重ねる音程（半音）/ brassBeats: 低い金管を鳴らすステップ
 const BGM_SONGS = {
   // タイトル（モード選択）: レガシー版 title（テンポ60、パッド＋ランダムベル）
-  title: { tempo: 60, volume: 0.2, legacy: 'title' },
-  // 初心者モード入口: 明るく軽い。マリンバの跳ねる旋律＋手拍子、ベースは歩く
-  'entrance-beginner': { tempo: 96, volume: 0.2, lead: 'marimba', drum: 0, clap: true,
+  title: { tempo: 60, volume: 0.4, legacy: 'title' },
+  // 初心者モード入口: 採用曲2-C プラックドライブ（テンポ122、D→Bm→G→A）
+  // 弦の刻み＋プラック＋4つ打ち。速く、対戦への期待感
+  'entrance-beginner': { tempo: 122, volume: 0.4, lead: 'pluck', staccato: true,
+    staccatoPattern: [0, 1, 2, 1, 0, 1, 2, 1],
+    melodyRoot: 74,
+    melody: [0,null,4,7,9,null,7,4, 2,null,4,7,4,null,2,null,
+             -7,null,-3,0,2,null,4,null, 7,4,2,0,-3,null,0,null],
+    bassLine: [0,0,null,7,0,null,7,null],
+    drumPattern: { kick: [0,2,4,6], snare: [2,6], hat: [1,3,5,7] },
+    chords: [[62,66,69],[59,62,66],[55,59,62],[57,61,64]] }, // D Bm G A
+
+  // 地政学モード入口: 採用曲3-C 弦オスティナート（テンポ88、Cm→Ab→Eb→G）
+  // 弦の刻みが追い立てる。緊張感と推進力
+  'entrance-geopolitics': { tempo: 88, volume: 0.4, lead: 'strings', harmony: 7,
+    staccato: true, staccatoPattern: [0, 1, 2, 1, 0, 1, 2, 1], brassBeats: [0],
     melodyRoot: 72,
-    melody: [0,null,4,7,null,4,null,null, 9,null,7,4,null,2,null,null,
-             0,null,4,7,null,9,null,7, 4,null,2,null,0,null,null,null],
-    bassLine: [0,null,7,null,0,null,7,null],
-    chords: [[60,64,67],[57,60,64],[53,57,60],[55,59,62]] }, // C Am F G
-  // 地政学モード入口: 重く緊張感。低い弦のうなり＋ティンパニ＋金管の合図、半音の不穏さ
-  'entrance-geopolitics': { tempo: 68, volume: 0.2, lead: 'strings', pad: 'choir', bass: 4,
-    melodyRoot: 57,
-    melody: [0,null,null,0,null,1,null,null, 0,null,null,-2,null,0,null,null,
-             3,null,null,1,null,0,null,null, -2,null,null,null,0,null,null,null],
-    brassBeats: [0,6],
-    drumPattern: { timpani: [0,6], kick: [0] },
-    chords: [[57,60,64],[57,60,64],[58,62,65],[52,56,59]] }, // Am Am Bb E
+    melody: [0,null,3,0,7,null,3,null, 8,null,7,3,0,null,-4,null,
+             3,null,7,10,7,null,3,null, 11,null,7,2,0,null,null,null],
+    bassLine: [0,null,0,7,0,null,7,null],
+    drumPattern: { kick: [0,4], hat: [0,2,4,6], timpani: [0,6] },
+    chords: [[60,63,67],[56,60,63],[51,55,58],[55,59,62]] }, // Cm Ab Eb G
+
   // チュートリアル: 落ち着いて聞ける。ピアノだけ、下降するアルペジオ、長調寄りで穏やか
-  tutorial: { tempo: 66, volume: 0.2, lead: 'piano', bass: 8, drum: 0,
+  tutorial: { tempo: 66, volume: 0.4, lead: 'piano', bass: 8, drum: 0,
     melodyRoot: 72,
     melody: [7,null,4,null,0,null,4,null, 5,null,4,null,2,null,null,null,
              7,null,4,null,0,null,-1,null, 0,null,null,null,null,null,null,null],
     arp: { inst: 'piano', pattern: [2,null,1,null,0,null,1,null], octave: 0 },
     chords: [[60,64,67],[57,60,64],[62,65,69],[55,59,62]] }, // C Am Dm G
   // CPU対戦の準備: そわそわする。プラックのシンコペーション＋小さな太鼓
-  'cpu-setup': { tempo: 104, volume: 0.2, lead: 'pluck', staccato: true,
+  'cpu-setup': { tempo: 104, volume: 0.4, lead: 'pluck', staccato: true,
     staccatoPattern: [0,2,1,2,0,2,1,2],
     melodyRoot: 69,
     melody: [0,null,0,3,null,7,null,3, 5,null,5,3,null,0,null,null,
@@ -4151,15 +4169,18 @@ const BGM_SONGS = {
     bassLine: [0,null,null,7,null,0,null,null],
     drumPattern: { kick: [0,4], hat: [2,6] },
     chords: [[62,65,69],[58,62,65],[53,57,60],[57,61,64]] }, // Dm Bb F A
-  // 部屋ロビー: 待つ感じ。フルートの浮遊する旋律＋合唱パッド、7thコード
-  lobby: { tempo: 72, volume: 0.2, lead: 'flute', pad: 'choir', bass: 8, drum: 0,
+  // 部屋ロビー: 採用曲6-B 弦楽四重奏（既存代替案サンプルから再現、Am→F→C→G）
+  // 弦の旋律＋内声アルペジオ＋チェロ風ベース。待つ時間を穏やかに
+  lobby: { tempo: 72, volume: 0.4, lead: 'strings', harmony: -5, pad: 'strings',
     melodyRoot: 69,
-    melody: [12,null,null,10,null,7,null,null, 9,null,null,7,null,5,null,null,
-             7,null,null,5,null,3,null,null, 0,null,null,null,null,null,null,null],
-    arp: { inst: 'bell', pattern: [null,0,null,null,null,2,null,null], octave: 12 },
-    chords: [[53,57,60,64],[52,55,59,62],[50,53,57,60],[48,52,55,59]] }, // Fmaj7 Em7 Dm7 Cmaj7
+    melody: [0,null,3,null,7,null,3,null, 8,null,7,null,3,null,0,null,
+             3,null,7,null,10,null,7,null, 10,null,7,null,5,null,3,null],
+    arp: { inst: 'strings', pattern: [0,null,1,null,2,null,1,null], octave: 0 },
+    bassLine: [0,null,null,null,7,null,null,null],
+    chords: [[57,60,64],[53,57,60],[48,52,55],[55,59,62]] }, // Am F C G
+
   // 定期対戦の待機: カウントダウンの緊張。弦のオスティナート＋時計のようなハット
-  'scheduled-wait': { tempo: 92, volume: 0.2, lead: 'strings', staccato: true,
+  'scheduled-wait': { tempo: 92, volume: 0.4, lead: 'strings', staccato: true,
     staccatoPattern: [0,0,1,1,2,2,1,1],
     melodyRoot: 69,
     melody: [0,null,0,null,3,null,3,null, 5,null,5,null,7,null,7,null,
@@ -4168,7 +4189,7 @@ const BGM_SONGS = {
     drumPattern: { kick: [0,4], hat: [0,2,4,6] },
     chords: [[57,60,64],[55,59,62],[53,57,60],[52,56,59]] }, // Am G F E
   // 定期対戦の待機（開始30秒前）: 速く、太鼓の刻みを細かく、旋律は連打で焦らせる
-  'scheduled-wait-final': { tempo: 118, volume: 0.2, lead: 'strings', staccato: true,
+  'scheduled-wait-final': { tempo: 118, volume: 0.4, lead: 'strings', staccato: true,
     staccatoPattern: [2,1,2,1,2,1,2,1], brassBeats: [0,4],
     melodyRoot: 69,
     melody: [0,0,3,3,7,7,3,3, 5,5,3,3,0,0,-2,-2,
@@ -4177,21 +4198,24 @@ const BGM_SONGS = {
     drumPattern: { kick: [0,2,4,6], hat: [0,1,2,3,4,5,6,7], snare: [4] },
     chords: [[57,60,64],[57,60,64],[53,57,60],[52,56,59]] }, // Am Am F E
   // 対戦中（初心者）: レガシー版 normal（テンポ110）
-  'play-beginner': { tempo: 110, volume: 0.2, legacy: 'normal' },
+  'play-beginner': { tempo: 110, volume: 0.4, legacy: 'normal' },
   // 対戦中（地政学）: レガシー版 normal（テンポ110、初心者と共通）
-  'play-geopolitics': { tempo: 110, volume: 0.2, legacy: 'normal' },
+  'play-geopolitics': { tempo: 110, volume: 0.4, legacy: 'normal' },
   // 残り30秒: レガシー版 hurry（テンポ160、残り30秒で切替）
-  'play-final': { tempo: 160, volume: 0.2, legacy: 'hurry' },
-  // 結果（勝利）: ファンファーレ。金管の合図からピアノの長調テーマへ
-  'result-win': { tempo: 112, volume: 0.2, lead: 'brass', fanfare: true,
+  'play-final': { tempo: 160, volume: 0.4, legacy: 'hurry' },
+  // 結果（勝利）: 採用曲12-B マーチ（既存代替案サンプルから再現、C→G→C→F）
+  // 金管の行進旋律＋弦の刻み＋スネア。勝ちを祝う行進
+  'result-win': { tempo: 120, volume: 0.4, lead: 'brass', harmony: -5,
+    staccato: true, staccatoPattern: [0,1,2,1,0,1,2,1],
     melodyRoot: 72,
-    melody: [0,0,7,null,12,null,7,12, 16,null,12,null,19,null,null,null,
-             12,null,9,null,7,null,9,null, 12,null,null,null,null,null,null,null],
+    melody: [0,null,4,null,7,null,4,null, 2,null,7,null,9,null,7,null,
+             5,null,4,null,2,null,0,null, 4,null,7,null,11,null,12,null],
     bassLine: [0,null,7,null,0,null,7,null],
-    drumPattern: { kick: [0,4], snare: [2,6], timpani: [0] },
-    chords: [[60,64,67],[65,69,72],[67,71,74],[60,64,67]] }, // C F G C
+    drumPattern: { kick: [0,4], snare: [2,6], hat: [0,2,4,6], timpani: [0] },
+    chords: [[60,64,67],[55,59,62],[60,64,67],[53,57,60]] }, // C G C F
+
   // 結果（敗北・引き分け）: 静かに。ピアノの下降旋律＋合唱パッドでテーマに戻る
-  'result-lose': { tempo: 64, volume: 0.2, lead: 'piano', pad: 'choir', bass: 8, drum: 0,
+  'result-lose': { tempo: 64, volume: 0.4, lead: 'piano', pad: 'choir', bass: 8, drum: 0,
     melodyRoot: 69,
     melody: [7,null,null,5,null,null,3,null, 0,null,null,-2,null,null,0,null,
              3,null,null,0,null,null,-5,null, 0,null,null,null,null,null,null,null],
@@ -4284,8 +4308,8 @@ function bgmDrum(kind, time, vol) {
 // (~/workspace/proactivity/wtp-improved/WTW-v2.5-prototype-single.html) の SoundFX。
 // title=テンポ60のパッド＋ランダムベル / normal=テンポ110の4つ打ち＋裏打ちベース＋
 // コード刻み＋アルペジオ / hurry=テンポ160の高速ドラム＋半音ベース＋警告音シーケンス。
-// 16分音符刻み・周波数・楽器・ゲイン比はレガシー版どおり。出力はBGM.master（音量0.2）を
-// 通すため、ゲインはレガシー版の絶対値になるよう5倍（=1/0.2）して渡す。
+// 16分音符刻み・周波数・楽器・ゲイン比はレガシー版どおり。出力はBGM.master（音量0.4）を
+// 通す。ゲインは5倍して渡すため、音量0.2時代（レガシー版の絶対値）の2倍になる。
 function bgmLegacyPad(time, freqs, dur) {
   const ctx = audioCtx, g = ctx.createGain();
   g.connect(BGM.master);
@@ -4541,7 +4565,7 @@ const sfx = {
   warn: () => { beep(1175, 0.12, 'square'); setTimeout(() => beep(1175, 0.12, 'square'), 160); },
   win: () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, 0.25), i * 140)),
 };
-// 母国攻撃アラート音: A案の2音サイレン（880Hz/660Hzを交互に3回、ゲイン0.2）。効果音なので
+// 母国攻撃アラート音: A案の2音サイレン（880Hz/660Hzを交互に3回、ゲイン0.5）。効果音なので
 // BGM OFF・読み上げOFFでも鳴る。攻撃開始時と攻撃者が増えたときだけ鳴らし、
 // 攻撃が続いている間は鳴らし続けない。防衛成功・母国陥落・攻撃終了で止まる。
 const HOMELAND_ALERT = { playing: false, timers: [], nodes: [] };
@@ -4560,14 +4584,14 @@ function homelandAlertPlay() {
   try {
     const ctx = ensureAudio();
     // 音が出せない環境でも状態は再生中として扱い、下のタイマーで止める
-    // 2音（880Hz→660Hz）を3回繰り返す。ゲイン0.2（BGMと同じ）
+    // 2音（880Hz→660Hz）を3回繰り返す。ゲイン0.5（BGM音量0.4とは別）
     for (let i = 0; ctx && i < 3; i++) {
       [880, 660].forEach((freq, j) => {
         const t = ctx.currentTime + i * 0.36 + j * 0.18;
         const o = ctx.createOscillator(), g = ctx.createGain();
         o.type = 'square'; o.frequency.value = freq;
         g.gain.setValueAtTime(0.0001, t);
-        g.gain.exponentialRampToValueAtTime(0.2, t + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.5, t + 0.015);
         g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
         o.connect(g); g.connect(ctx.destination);
         o.start(t); o.stop(t + 0.2);
