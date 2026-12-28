@@ -29,7 +29,7 @@ function lobbyCardHtml(p, state, host) {
 function lobbyEmptyHtml(faction, host) {
   if (online.state && online.state.kind === 'scheduled') {
     return `<div class="lobby-empty"><div class="lobby-empty-main">空き枠</div>` +
-      `<div class="lobby-empty-note">参加者を待っています。開始時に両陣営同人数（最低3対3）になるようCPUが自動補充されます</div></div>`;
+      `<div class="lobby-empty-note">参加者を待っています。${online.state.settings && online.state.settings.mode === 'beginner' ? '開始時に最低6人になるようCPUが自動補充されます' : '開始時に両陣営同人数（最低3対3）になるようCPUが自動補充されます'}</div></div>`;
   }
   const total = G.players.length;
   const factionCount = G.players.filter(p => p.faction === faction).length;
@@ -79,14 +79,21 @@ function renderLobby() {
   const cpuCount = G.players.filter(p => p.isCpu).length;
   $('lobby-count').textContent = `人間 ${humanCount}人／CPU ${cpuCount}体（最大${MAX_PLAYERS}人）`;
   const scheduled = state.kind === 'scheduled';
-  document.querySelector('#lobby-top h1').textContent = scheduled ? '定期試合ロビー' : 'ロビー';
+  document.querySelector('#lobby-top h1').textContent = scheduled ? `定期試合ロビー（${modeShortLabel(state.settings.mode)}）` : 'ロビー';
   $('lobby-code-wrap').classList.toggle('hidden', scheduled);
   $('invite-link').classList.toggle('hidden', scheduled);
   $('btn-copy-invite').classList.toggle('hidden', scheduled);
   $('lobby-scheduled-countdown').classList.toggle('hidden', !scheduled);
-  $('lobby-footnote').textContent = scheduled
-    ? 'GP＝地政学視点の国力。開始時刻になると自動で始まります。開始国は地図から変更できます'
-    : 'GP＝地政学視点の国力。自分の名前・開始国は、自分のカードと地図から変更できます';
+  $('lobby-footnote').textContent = state.settings.mode === 'beginner'
+    ? (scheduled ? '国を取り合って、国力1位を目指せ！ 開始時刻になると自動で始まります。開始国は地図から変更できます'
+                 : '国を取り合って、国力1位を目指せ！ 自分の名前・開始国は、自分のカードと地図から変更できます')
+    : (scheduled ? 'GP＝地政学視点の国力。開始時刻になると自動で始まります。開始国は地図から変更できます'
+                 : 'GP＝地政学視点の国力。自分の名前・開始国は、自分のカードと地図から変更できます');
+  // 通常モード（個人戦）は暗号通信を出さない
+  const teamPane = $('lobby-chat-team');
+  if (teamPane) teamPane.classList.toggle('hidden', state.settings.mode === 'beginner');
+  const chatBox = $('lobby-chat');
+  if (chatBox) chatBox.style.gridTemplateColumns = state.settings.mode === 'beginner' ? '1fr' : '';
   updateScheduledCountdowns();
   renderLobbyChat();
   // 下段左＝ランドパワー、中央＝シーパワー。陣営変更でカードは反対側へ移る
@@ -172,13 +179,13 @@ function renderLobby() {
   });
   // 右側: 部屋設定（形式・モード・制限時間）。定期試合は固定＋待機案内
   if (scheduled) {
-    $('lobby-settings-title').textContent = '定期試合（地政学・3分固定）';
+    $('lobby-settings-title').textContent = `定期試合（${modeShortLabel(state.settings.mode)}・3分固定）`;
     // 広告枠の差し込み口: H5ゲーム広告が承認されたら、この待機案内の位置に
     // 任意リワード広告（「広告を見て待つ」）等を置く想定。現時点は案内表示のみ。
     $('lobby-settings').innerHTML =
       `<div class="scheduled-waiting">開始まで待機中<br>` +
       `<span id="scheduled-waiting-countdown"></span><br>` +
-      `<span class="note">両陣営同人数（最低3対3）になるようCPUが補充され、開始国はGPが均等に近づくよう選ばれます。<br>` +
+      `<span class="note">${state.settings.mode === 'beginner' ? '最低6人になるようCPUが補充されます。' : '両陣営同人数（最低3対3）になるようCPUが補充され、開始国はGPが均等に近づくよう選ばれます。'}<br>` +
       `開始後の途中参加はできません。</span></div>`;
     $('lobby-action-row').classList.add('hidden');
     updateLobbyMap();
@@ -193,7 +200,7 @@ function renderLobby() {
     `<button data-setting="${key}" data-v="${v}" class="${String(current) === String(v) ? 'sel' : ''}" ${host ? '' : 'disabled'} type="button">${label}</button>`).join('') + `</div>`;
   $('lobby-settings').innerHTML =
     `<div class="lobby-setting-row"><span class="label">形式</span>${seg('format', [['duel', '1対1'], ['ffa', '2〜10人']], st.format)}</div>` +
-    `<div class="lobby-setting-row"><span class="label">モード</span>${seg('mode', [['beginner', '初心者'], ['geopolitics', '地政学']], st.mode)}</div>` +
+    `<div class="lobby-setting-row"><span class="label">モード</span>${seg('mode', [['beginner', '通常'], ['geopolitics', '地政学']], st.mode)}</div>` +
     `<div class="lobby-setting-row"><span class="label">時間</span>${seg('durationSec', [[60, '1分'], [180, '3分'], [900, '15分']], st.durationSec)}</div>`;
   document.querySelectorAll('[data-setting]').forEach(b => {
     b.addEventListener('click', () => {

@@ -41,7 +41,7 @@ const BGM = {
 const BGM_SONGS = {
   // タイトル（モード選択）: レガシー版 title（テンポ60、パッド＋ランダムベル）
   title: { tempo: 60, volume: 0.4, legacy: 'title' },
-  // 初心者モード入口: 採用曲2-C プラックドライブ（テンポ122、D→Bm→G→A）
+  // 通常モード入口: 採用曲2-C プラックドライブ（テンポ122、D→Bm→G→A）
   // 弦の刻み＋プラック＋4つ打ち。速く、対戦への期待感
   'entrance-beginner': { tempo: 122, volume: 0.4, lead: 'pluck', staccato: true,
     staccatoPattern: [0, 1, 2, 1, 0, 1, 2, 1],
@@ -107,9 +107,9 @@ const BGM_SONGS = {
     bassLine: [0,0,null,0,0,0,null,7],
     drumPattern: { kick: [0,2,4,6], hat: [0,1,2,3,4,5,6,7], snare: [4] },
     chords: [[57,60,64],[57,60,64],[53,57,60],[52,56,59]] }, // Am Am F E
-  // 対戦中（初心者）: レガシー版 normal（テンポ110）
+  // 対戦中（通常）: レガシー版 normal（テンポ110）
   'play-beginner': { tempo: 110, volume: 0.4, legacy: 'normal' },
-  // 対戦中（地政学）: レガシー版 normal（テンポ110、初心者と共通）
+  // 対戦中（地政学）: レガシー版 normal（テンポ110、通常と共通）
   'play-geopolitics': { tempo: 110, volume: 0.4, legacy: 'normal' },
   // 残り30秒: レガシー版 hurry（テンポ160、残り30秒で切替）
   'play-final': { tempo: 160, volume: 0.4, legacy: 'hurry' },
@@ -724,7 +724,7 @@ function factionSummaryLine(state) {
   if (state.mode === 'beginner') {
     const top = beginnerTopPlayers(state);
     return top.length === 1
-      ? `1位 ${displayName(top[0])} GP${playerGp(state, top[0])}`
+      ? `1位 ${displayName(top[0])} 国力${playerGp(state, top[0])}`
       : `1位タイ ${top.map(pl => displayName(pl)).join('・')}`;
   }
   return `リムランドGP${factionKeyGp(state, 'sea')}（${keySharePctText(state, 'sea')}）${starsText(factionHoldingCount(state, 'sea', state.durationMin))}` +
@@ -733,13 +733,13 @@ function factionSummaryLine(state) {
 function narrateAdvantage() {
   if (!G || !G.playing) return;
   if (G.mode === 'beginner') {
-    // 初心者は陣営の優勢ではなく、個人1位の交代を読み上げる
+    // 通常モードは陣営の優勢ではなく、個人1位の交代を読み上げる
     const top = beginnerTopPlayers(G);
     const leader = top.length === 1 ? top[0] : null;
     if (G.leaderId === undefined) { G.leaderId = leader ? leader.id : null; return; }
     if (leader && leader.id !== G.leaderId) {
       G.leaderId = leader.id;
-      narrate(`${displayName(leader)}が1位になりました。GPは${playerGp(G, leader)}です。`,
+      narrate(`${displayName(leader)}が1位になりました。国力は${playerGp(G, leader)}です。`,
         { key: 'leader', minIntervalMs: 15000 });
     } else if (leader) {
       G.leaderId = leader.id;

@@ -74,7 +74,7 @@ function inviteText(code, roomName) {
   if (name) return `タイピング地政学 部屋名：${name} で対戦しよう ${INVITE_PAGE_URL} （今ある部屋の一覧から選んでください）`;
   return `タイピング地政学 部屋コード ${code || ''} で対戦しよう ${INVITE_PAGE_URL} （今ある部屋の一覧から選んでください）`;
 }
-// ===== 定期試合（15分ごと・地政学3分固定） =====
+// ===== 定期試合（15分ごと・両モード3分固定・別スロット） =====
 // 次スロットは毎時0/15/30/45分。サーバーがスロット部屋を用意し、
 // 開始時刻に自動開始する（両陣営同人数・最低3対3になるようCPUが補充され、
 // CPUの開始国は両陣営の開始国GP合計の差が最小になる組み合わせが選ばれる）。
@@ -114,11 +114,17 @@ function updateScheduledCountdowns() {
   }
 }
 setInterval(updateScheduledCountdowns, 1000);
-async function joinScheduled() {
+async function joinScheduled(mode) {
+  const scheduledMode = mode || setup.mode || 'geopolitics';
+  online.scheduledMode = scheduledMode;
   const name = $('online-name').value.trim() || 'プレイヤー';
   onlineStatus('定期試合の部屋に接続しています…');
   try {
-    const res = await fetch(ONLINE_BASE + '/scheduled', { method: 'POST' });
+    const res = await fetch(ONLINE_BASE + '/scheduled', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mode: scheduledMode }),
+    });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const data = await res.json();
     online.scheduledStartsAt = data.startsAt;
@@ -167,7 +173,7 @@ function connectRoom(code, name, password) {
 }
 // ---- 今ある部屋一覧 ----
 function roomModeLabel(mode) {
-  return mode === 'beginner' ? '初心者' : mode === 'geopolitics' ? '地政学' : (mode || '');
+  return mode === 'beginner' ? '通常' : mode === 'geopolitics' ? '地政学' : (mode || '');
 }
 function renderRoomList(rooms) {
   const box = $('room-list');
@@ -330,7 +336,7 @@ function handleOnlineMessage(msg) {
       online.code = null; online.state = null;
       $('setup-screen').classList.remove('hidden');
       $('lobby-screen').classList.add('hidden');
-      setTitleView('scheduled', 'geopolitics');
+      setTitleView('scheduled', setup.mode);
       onlineStatus(msg.message || '参加できませんでした。');
       return;
     }
@@ -430,11 +436,11 @@ function syncOnlineState(state, event) {
       bgmSetScene(G.mode === 'beginner' ? 'play-beginner' : 'play-geopolitics');
       initMap();
       newCandidates();
-      logMsg(G.mode === 'beginner' ? '対戦開始！ 提示された国を打ってください' : (window.WTW_CANDIDATE_SELECT_LOG || '対戦開始！ 数字キーで攻める国を選んでください'));
+      logMsg(window.WTW_CANDIDATE_SELECT_LOG || '対戦開始！ 数字キーで攻める国を選んでください');
       trackEvent('match_start', { mode: G.mode, match_type: state.kind || 'room' });
       setAnalyticsScreen('match', { mode: G.mode, match_type: state.kind || 'room' });
       narrateAdvantage();
-      narrate('対戦開始。シーパワー対ランドパワーです。', { priority: true });
+      narrate(G.mode === 'beginner' ? '対戦開始。国力1位を目指してください。' : '対戦開始。シーパワー対ランドパワーです。', { priority: true });
     }
     handleOnlineEvent(event);
     checkHomelandWarning();
@@ -474,7 +480,7 @@ function handleOnlineEvent(event) {
         sfx.lose();
         logMsg(`防衛失敗…母国${byId[event.countryId].name}を失った`);
         narrate(`母国${byId[event.countryId].name}を失いました。`, { priority: true });
-      } else if (capturer && capturer.faction === me().faction) {
+      } else if (G.mode !== 'beginner' && capturer && capturer.faction === me().faction) {
         logMsg(`仲間の ${capturer.name} が ${byId[event.countryId].name} を制圧。選び直し`);
       } else {
         sfx.lose();
@@ -514,7 +520,7 @@ function handleAttackFailed(msg) {
   const cname = byId[msg.countryId] ? byId[msg.countryId].name : msg.countryId;
   if (msg.reason === 'taken') {
     const owner = playerById(G, msg.owner);
-    if (owner && owner.faction === me().faction) {
+    if (G.mode !== 'beginner' && owner && owner.faction === me().faction) {
       logMsg(`仲間が先に ${cname} を制圧。選び直し`);
     } else {
       sfx.lose();
@@ -700,7 +706,7 @@ function finishOnline(state) {
   G.playing = false;
   G.pendingAttack = false;
   const result = state.result || { winners: [], draw: true, standings: [], reason: '' };
-  // 勝敗は地政学モードがリムランド34カ国のGPシェア（陣営）、初心者モードが
+  // 勝敗は地政学モードがリムランド34カ国のGPシェア（陣営）、通常モードが
   // 個人GP最大（自国GP最大化）で判定する。サーバーresultに依存しすぎず、
   // ownersから判定を計算して表示する。サーバー側も同じ判定に合わせる
   // 必要がある（未対応サーバーでは終了タイミング・勝者がずれる）。
@@ -714,7 +720,7 @@ function finishOnline(state) {
     winnerFaction = instantWinnerFaction(G) || winnerFaction;
   }
   const myFaction = me() ? me().faction : null;
-  // 初心者は個人1位（サーバーの winnerPlayerIds があればそれを正とし、なければ owners から計算）
+  // 通常モードは個人1位（サーバーの winnerPlayerIds があればそれを正とし、なければ owners から計算）
   let beginnerTop = null;
   if (G.mode === 'beginner') {
     const ids = Array.isArray(result.winnerPlayerIds) ? result.winnerPlayerIds : [];
@@ -738,9 +744,9 @@ function finishOnline(state) {
     }
   }
   const reasonMap = {
-    time_up: G.mode === 'beginner' ? '時間切れ判定（個人GP）' : '時間切れ判定（リムランドGPシェア）',
+    time_up: G.mode === 'beginner' ? '時間切れ判定（国力）' : '時間切れ判定（リムランドGPシェア）',
     keypoints_complete: '★ありリムランド20カ国を勢力で全制圧',
-    last_survivor: '相手陣営の全滅',
+    last_survivor: G.mode === 'beginner' ? '生き残り1人' : '相手陣営の全滅',
   };
   const reasonText = reasonMap[result.reason] || result.reason || '';
   // サーバーstandingsのタイピング速度・精度を取り込む（結果画面の各プレイヤー表示用）
@@ -756,7 +762,7 @@ function finishOnline(state) {
     showFactionResult(winnerFaction, reasonText);
   }
   const rematchBtn = $('btn-rematch');
-  if (state.kind === 'scheduled') { rematchBtn.textContent = '次の定期試合はタイトルから参加'; rematchBtn.disabled = true; $('result-ranking-note').classList.remove('hidden'); $('btn-result-ranking').classList.remove('hidden'); }
+  if (state.kind === 'scheduled') { rematchBtn.textContent = '次の定期試合はタイトルから参加'; rematchBtn.disabled = true; const rn = $('result-ranking-note'); rn.innerHTML = (G.mode === 'beginner' ? 'この定期試合の国力上位3人は' : 'この定期試合のリムランド獲得GP上位3人は') + '<a href="https://geopoliticaltyping.blogspot.com/p/ranking.html" target="_top" rel="noopener">ランキング掲示板</a>に載ります（過去24回分）。'; rn.classList.remove('hidden'); $('btn-result-ranking').classList.remove('hidden'); }
   else if (isOnlineHost()) { rematchBtn.textContent = '再戦（ロビーに戻る）'; rematchBtn.disabled = false; }
   else { rematchBtn.textContent = 'ホストの再戦待ち'; rematchBtn.disabled = true; }
   $('btn-setup').textContent = 'タイトル（退出）';

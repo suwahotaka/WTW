@@ -12,6 +12,7 @@ function handleLobbyChatMessage(msg) {
 }
 function sendLobbyChat(channel) {
   if (!lobbyChatSupported()) return;
+  if (channel === 'team' && online.state && online.state.settings && online.state.settings.mode === 'beginner') return;
   const input = $('lobby-chat-input-' + channel);
   const text = [...input.value.trim()].slice(0, 100).join('');
   if (!text) return;
@@ -151,8 +152,8 @@ $('btn-title').addEventListener('click', () => {
 });
 
 // ---- タイトル入口UI配線 ----
-// タイトル画面は初心者モード／地政学モード（経験者向け）の選択だけ（＋地図表示）。
+// タイトル画面は通常モード（個人戦）／地政学モード（チーム戦）の選択だけ（＋地図表示）。
 // モードを選ぶとそのモードの入口（チュートリアル／CPU対戦／オンライン対戦）へ進む。
-// 初心者オンラインは部屋対戦のみ。定期対戦は地政学モード固定。
+// 定期対戦は両モード別スロット。
 // view: 'mode'（モード選択）/ 'entrance'（入口）/ 'cpu'（開始国マップ＋設定）/ 'room'（部屋対戦）/ 'scheduled'（定期対戦）
 let titleView = 'mode';

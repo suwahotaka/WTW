@@ -28,7 +28,7 @@ html:-webkit-full-screen #game-container{width:100vw;max-width:none;height:100dv
 .faction-bar-label.sea{left:0}.faction-bar-label.land{right:0}
 .faction-stars{letter-spacing:1px;font-size:1.05rem;line-height:1}
 .faction-stars.many{font-size:.78rem;letter-spacing:-2px}
-/* 初心者モード: 陣営バーの代わりに全員のGP積み上げ棒グラフ1行（陣営バーと同じ高さ） */
+/* 通常モード: 陣営バーの代わりに全員のGP積み上げ棒グラフ1行（陣営バーと同じ高さ） */
 .gp-onerow{position:relative;flex:1 1 100%;height:24px;border-radius:5px;overflow:hidden;background:rgba(255,255,255,.12);display:flex;font-weight:bold}
 .gp-onerow-seg{position:relative;height:100%;min-width:0;border-right:1px solid rgba(44,62,80,.75);display:flex;align-items:center;justify-content:center;transition:flex-grow .3s}
 .gp-onerow-seg:last-child{border-right:none}
@@ -189,6 +189,9 @@ svg{width:100%;height:100%;display:block}
 #candidates .hint{font-size:1.05rem;background:rgba(10,18,26,.65);border-radius:10px;padding:10px 14px}
 .candidate-name{font-weight:bold}
 .candidate-gp{margin-left:auto;color:var(--hl);font-weight:bold;white-space:nowrap}
+.candidate-card.rimland-star{border-color:#f1c40f;box-shadow:0 0 0 2px rgba(241,196,15,.55),0 0 14px rgba(241,196,15,.45)}
+.candidate-card.rimland-plain{border-color:#7fd0ff;box-shadow:0 0 0 1px rgba(127,208,255,.5)}
+.candidate-expedition{display:block;color:#f9e79f;font-size:.78em;font-weight:bold;white-space:nowrap}
 .digit{display:inline-block;background:var(--hl);color:#2c3e50;font-weight:bold;border-radius:6px;padding:1px 9px;margin-right:4px}
 .hint{color:#bdc3c7;align-self:center}
 #phase-badge{display:inline-block;background:#e67e22;color:#fff;padding:2px 10px;border-radius:4px;font-size:.9rem;margin-bottom:4px}
@@ -233,11 +236,13 @@ h1{font-size:2.4rem;margin:6px 0 2px}
 #setup-screen .subtitle{font-size:clamp(.82rem,1.8vw,1rem);margin:0;line-height:1.3}
 /* タイトル上段（モード選択ボタン）と入口画面上段（選択中モード＋3ボタン）の高さは共通変数でそろえる */
 #setup-screen{--title-top-h:clamp(86px,13.5vh,108px)}
-#mode-select{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:980px;flex:none}
+#mode-select{display:grid;grid-template-columns:1.65fr .9fr;gap:12px;width:100%;max-width:980px;flex:none}
 #mode-select button{height:var(--title-top-h);border:2px solid rgba(255,255,255,.35);background:rgba(0,0,0,.28);color:#fff;border-radius:14px;cursor:pointer;padding:10px 12px;text-align:center;font-family:inherit}
 #mode-select button:hover{background:rgba(255,255,255,.12)}
 #mode-select button.beginner{border-color:#27ae60}
-#mode-select button.geopolitics{border-color:#e67e22}
+#mode-select button.geopolitics{border-color:#e67e22;opacity:.82}
+#mode-select button.beginner .mode-main{font-size:clamp(1.6rem,4.4vw,2.5rem)}
+#mode-select button.geopolitics .mode-main{font-size:clamp(1rem,2.6vw,1.45rem)}
 #mode-select .mode-main,.entrance-selected .mode-main{display:block;font-size:clamp(1.3rem,3.6vw,2rem);font-weight:bold;line-height:1.2}
 #mode-select .mode-sub,.entrance-selected .mode-sub{display:block;color:#bdc3c7;font-size:clamp(.72rem,1.6vw,.92rem);margin-top:3px;line-height:1.35}
 /* 入口画面上段: 左に選択中モード、右スペースに3ボタン。高さはタイトルのモード選択ボタンと同じ */
@@ -353,6 +358,9 @@ h1{font-size:2.4rem;margin:6px 0 2px}
   #setup-screen{--title-top-h:clamp(78px,13vh,96px)}
   #mode-select{gap:6px}
   #mode-select button{padding:8px 7px}
+  #mode-select button.beginner .mode-main{font-size:clamp(1.05rem,5.4vw,1.35rem);white-space:nowrap}
+  #mode-select button.geopolitics .mode-main{font-size:clamp(.78rem,3.8vw,1rem);white-space:nowrap}
+  #mode-select .mode-sub{font-size:clamp(.6rem,2.9vw,.78rem)}
   .entrance-group{gap:6px;grid-template-columns:1fr;grid-template-rows:auto auto;height:auto}
   .entrance-selected{padding:8px 6px}
   .entrance-selected .mode-main{font-size:clamp(1rem,5vw,1.35rem)}
@@ -519,7 +527,7 @@ h1{font-size:2.4rem;margin:6px 0 2px}
 .tutorial-rimland-arrow.sea{stroke:#2d9cdb;filter:drop-shadow(0 0 5px rgba(52,152,219,.95))}
 .tutorial-rimland-arrow-head.land{fill:#e02626}
 .tutorial-rimland-arrow-head.sea{fill:#2d9cdb}
-/* GP定義カード: 初心者モードでGPが出るコマ（1・4）に大西洋上へ出す */
+/* GP定義カード: 通常モードでGPが出るコマ（1・4）に大西洋上へ出す */
 #tutorial-gp-card{pointer-events:none}
 #tutorial-gp-card rect{fill:rgba(10,18,26,.88);stroke:var(--hl);stroke-width:2.5;filter:drop-shadow(0 0 7px rgba(241,196,15,.75))}
 #tutorial-gp-card text{fill:#f9e79f;font-size:17.5px;font-weight:bold;text-anchor:middle}
@@ -784,10 +792,11 @@ h1{font-size:2.4rem;margin:6px 0 2px}
   #setup-screen h1{margin-top:42px;font-size:1.28rem}
   #setup-screen .corner-btns{max-width:60vw}
   #setup-screen .subtitle{font-size:.74rem;line-height:1.35}
-  #mode-select{grid-template-columns:1fr 1fr;gap:6px;width:var(--sp-map-w)}
-  #mode-select button{min-height:74px;padding:7px 6px}
-  #mode-select .mode-main{font-size:1.02rem}
-  #mode-select .mode-sub{font-size:.66rem;line-height:1.3}
+  #mode-select{grid-template-columns:1.45fr 1fr;gap:6px;width:var(--sp-map-w)}
+  #mode-select button{min-height:74px;padding:7px 6px;overflow:hidden}
+  #mode-select button.beginner .mode-main{font-size:1.08rem;white-space:nowrap}
+  #mode-select button.geopolitics .mode-main{font-size:.8rem;white-space:nowrap}
+  #mode-select .mode-sub{font-size:.64rem;line-height:1.3}
   #entrance-groups{width:var(--sp-map-w)}
   .entrance-selected{padding:5px 8px}
   .entrance-selected .mode-main{font-size:1.05rem}
@@ -1065,7 +1074,7 @@ h1{font-size:2.4rem;margin:6px 0 2px}
    列の高さいっぱいに収める。定期対戦／部屋対戦は各45pxで
    両方見える。マップの大きさは固定のまま（390×844で
    374×584px、地図下端820pxで1画面に収まる）。
-   初心者モード入口も同じ高さにそろえる。 */
+   通常モード入口も同じ高さにそろえる。 */
 @media (max-width:640px) and (orientation:portrait){
   #setup-screen[data-view="entrance"] .entrance-btns{height:96px}
   #setup-screen[data-view="entrance"] .entrance-btns>button,
@@ -1323,7 +1332,7 @@ body.native-kb-open #game-container.input-native:not(.wide-play) #native-input-a
    マップをPC版と同じ横長マップ（ユーラシア中央・左端南米北部・
    右端パナマ、比率不変）にする。下半分はスマホのキーボードで
    埋まる前提で、上半分に選択カード3枚・メッセージ（お題）・
-   横長マップ・陣営バー（初心者はGP積み上げバー）・入力欄を
+   横長マップ・陣営バー（通常モードはGP積み上げバー）・入力欄を
    縦に並べる。選択カードとお題・打った文字は別の行なので
    重ならない。母国防衛はマップ右下（太平洋上）に小さく半透明、
    母国攻撃時だけ赤く点滅する。各国カードはマップ上端の左右
@@ -1484,7 +1493,7 @@ body.native-kb-open #game-container.input-native:not(.wide-play) #native-input-a
    だめですか？」「入力欄をマップ下に移して実装してください」。
    スマホKB方式・縦持ち・対戦中（チュートリアル中を除く）だけ、
    入力欄をキーボード直上への固定から外し、マップの下・陣営バー
-   （初心者はGP積み上げバー）のすぐ下に通常配置する。入力中の
+   （通常モードはGP積み上げバー）のすぐ下に通常配置する。入力中の
    文字はこの欄にそのまま見える。下半分がスマホのキーボードで
    埋まっても、選択カード・メッセージ・マップ・母国防衛・バー・
    入力欄はすべて上半分に収まる。フリック方式・チュートリアル・
@@ -1513,7 +1522,7 @@ body.native-kb-open #game-container.input-native:not(.wide-play) #native-input-a
    smartphone-samples/08-play-pc-map-top-mock.png）。
    スマホKB方式・縦持ち・対戦中（チュートリアル中を除く）だけ、
    配置を上から マップ（母国防衛はマップ右下）→ 陣営バー
-   （初心者はGP積み上げバー）→ 3択カード → 国名表示部
+   （通常モードはGP積み上げバー）→ 3択カード → 国名表示部
    （メッセージ）→ 入力中ボックス（スマホキーボードのすぐ上）
    に変える。v2026.12.27.25 の「選択カード→メッセージ→マップ」
    の順を入れ替えるだけで、各要素の大きさ・マップ（PC版と同じ
@@ -1604,12 +1613,12 @@ body.native-kb-open #game-container.input-native:not(.wide-play) #native-input-a
 /* ===== スマホ版 v2026.12.28.2 チュートリアルもスマホKB方式の対戦配置に =====
    ユーザー指示「スマホ版のチュートリアルがスマホキーボード対応
    してないです。対戦時にあわせてなおせますか？」。
-   スマホKB方式・縦持ちのチュートリアル（初心者8コマ・地政学
+   スマホKB方式・縦持ちのチュートリアル（通常8コマ・地政学
    10コマ）も対戦時と同じ配置にする（下の回転マップのブロックで
    地図とボタン配置を採用イメージに合わせる）: スキップ／戻る／
    次へと入力方式切替の1行 → マップ最上段（90度回転マップ、
    母国防衛は地図右上、各国カードは海の隙間）→ 陣営バー／
-   初心者GPバー → 説明帯（指示文・参謀文）→ 選択カードと
+   通常GPバー → 説明帯（指示文・参謀文）→ 選択カードと
    国名表示の1行（40px）→ 入力欄（36px）。説明帯の分だけ
    地図をわずかに小さくし（幅366px）、下半分がスマホキーボードで
    埋まっても（採用イメージのキーボード上端452px）選択カード・
@@ -1729,7 +1738,7 @@ body.native-kb-open #game-container.input-native:not(.wide-play) #native-input-a
    採用してください」（採用イメージ
    smartphone-samples/08-play-rotated-map-mock.png）。
    スマホKB方式・縦持ちのチュートリアルとすべての対戦（CPU・
-   オンライン・定期試合、初心者・地政学）で、スマホ用マップを
+   オンライン・定期試合、通常・地政学）で、スマホ用マップを
    90度回転した横長マップ（viewBox="0 6 1140 691"、390px幅で
    378×229px、地図下余白なし・上陸地切れなし）を使う。各国
    カードは海の隙間へ（ランドパワー=地図左下、シーパワー=地図
@@ -1861,7 +1870,7 @@ body.native-kb-open #game-container.input-native:not(.wide-play) #native-input-a
 /* ===== スマホ版 v2026.12.28.3 各国カードを入力ボックスの下に =====
    ユーザー指示「各国カードは入力ボックスの下にしてください」。
    スマホKB方式・縦持ちのチュートリアルとすべての対戦
-   （CPU・オンライン・定期試合、初心者・地政学）で、各国カードを
+   （CPU・オンライン・定期試合、通常・地政学）で、各国カードを
    地図の海の隙間（ランド左下・シー右上、v2026.12.28.2）から
    入力ボックス（入力エリア）のすぐ下へ移動する。ランドパワー
    左列・シーパワー右列の2列で、幅は画面の半分ずつ（390px幅で
@@ -1869,7 +1878,7 @@ body.native-kb-open #game-container.input-native:not(.wide-play) #native-input-a
    （--wide-cards-top、measureWidePlayMap）から決めるため、
    警告表示やチュートリアルの説明帯の長さで上下しても入力欄の
    すぐ下に付く。チュートリアル完了コマでは完了ボタン列の下に
-   置く。母国防衛は地図右上のまま、陣営バー／初心者GPバーは
+   置く。母国防衛は地図右上のまま、陣営バー／通常GPバーは
    地図の下のまま、地図の大きさ・比率も変えない。
    キーボード表示中は入力欄の下がスマホのキーボードで埋まる
    前提のため、各国カードはキーボードに隠れる（対戦時390×844で
@@ -1914,7 +1923,7 @@ body.native-kb-open #game-container.input-native:not(.wide-play) #native-input-a
    ボタン（他の画面と同じ #btn-fullscreen）を出す。フリック方式は
    従来どおりヘッダーに全画面ボタンがある。「次へ」は残り幅
    いっぱいに広げず、スキップ／戻ると同じくらいの小さなボタンに
-   する（両方式・初心者／地政学とも）。完了コマのボタン列は
+   する（両方式・通常／地政学とも）。完了コマのボタン列は
    変えない。対戦画面・PC版・サーバーは変えない。 */
 @media (max-width:640px) and (orientation:portrait){
   /* スマホKB: 全画面ボタンだけは隠さない（v2026.12.28.2 の
@@ -1984,17 +1993,17 @@ body.native-kb-open #game-container.input-native:not(.wide-play) #native-input-a
 
 /* ===== スマホ版 v2026.12.28.8 CPU対戦設定を三段に =====
    ユーザー指示「時間 CPU数 強さ は三段にしてください。
-   時間の横の初心者モードも重複なので削除」。
-   初心者・地政学とも、時間／CPU数／強さを1段ずつ並べる。 */
+   時間の横の通常モードも重複なので削除」。
+   通常・地政学とも、時間／CPU数／強さを1段ずつ並べる。 */
 #title-settings{flex-direction:column;align-items:center;gap:6px}
 #title-settings .setup-setting-row{display:flex;align-items:center;justify-content:center;gap:6px;width:100%}
 #title-settings .setup-setting-row>.label{flex:0 0 3.2em;text-align:right}
 
 /* ===== スマホ版 v2026.12.28.10 部屋対戦入口も90度回転マップ =====
-   ユーザー指示「初心者オンライン対戦の部屋対戦のマップを
+   ユーザー指示「通常オンライン対戦の部屋対戦のマップを
    スマホKB用の地図にして」。ロビー本体は v2026.12.28.6 で
    回転マップ化済みだったが、部屋対戦の入口画面
-   （部屋一覧・部屋作成・部屋コード参加。初心者・地政学とも
+   （部屋一覧・部屋作成・部屋コード参加。通常・地政学とも
    同じ画面）のマップが縦向きのまま残っていたため、
    対戦／チュートリアル／ロビーと同じ90度回転マップ
    （viewBox="0 6 1140 691"）にする。タイトル／入口／
@@ -2135,7 +2144,7 @@ gtag('config', 'G-0C0CQDSMHV', { send_page_view: false });
         <button id="btn-tutorial-back" class="big-btn sub" type="button">戻る</button>
         <button id="btn-tutorial-next" class="big-btn hidden" type="button">次へ</button>
         <div id="tutorial-finish-btns" class="hidden">
-          <button id="btn-tutorial-beginner" class="big-btn" type="button">初心者モードで対戦</button>
+          <button id="btn-tutorial-beginner" class="big-btn" type="button">通常モードで対戦</button>
           <button id="btn-tutorial-geopolitics" class="big-btn" type="button">地政学モードで対戦</button>
           <button id="btn-tutorial-online" class="big-btn sub" type="button">オンライン対戦</button>
           <button id="btn-tutorial-scheduled" class="big-btn sub" type="button">定期試合</button>
@@ -2168,20 +2177,20 @@ gtag('config', 'G-0C0CQDSMHV', { send_page_view: false });
     <div class="subtitle">タイピングで世界を塗り替えろ！ <span class="gp-note">GP＝地政学視点の国力</span></div>
     <div id="mode-select">
       <button id="btn-mode-beginner" class="beginner" type="button">
-        <span class="mode-main">初心者モード</span>
-        <span class="mode-sub">提示された国を打って、自分のGPを一番大きくする</span>
+        <span class="mode-main">通常モード（個人戦）</span>
+        <span class="mode-sub">国を取り合って、国力1位を目指せ！</span>
       </button>
       <button id="btn-mode-geopolitics" class="geopolitics" type="button">
-        <span class="mode-main">地政学モード（経験者向け）</span>
-        <span class="mode-sub">候補3択から選び、リムランドのGPシェアで勝敗が決まる</span>
+        <span class="mode-main">地政学モード（チーム戦）</span>
+        <span class="mode-sub">2陣営に分かれ、リムランドを制圧せよ！</span>
       </button>
     </div>
     <div id="entrance-groups" class="hidden">
       <div class="entrance-group beginner" id="entrance-beginner">
         <div class="entrance-selected">
           <span class="sel-mark">●選択中</span>
-          <span class="mode-main">初心者モード</span>
-          <span class="mode-sub">提示された国を打って、自分のGPを一番大きくする</span>
+          <span class="mode-main">通常モード（個人戦）</span>
+          <span class="mode-sub">国を取り合って、国力1位を目指せ！</span>
         </div>
         <div class="entrance-btns">
           <button id="btn-tutorial-beginner-edition" type="button">
@@ -2190,17 +2199,28 @@ gtag('config', 'G-0C0CQDSMHV', { send_page_view: false });
           <button id="btn-cpu-beginner" type="button">
             <span class="btn-main">CPU対戦</span>
           </button>
-          <button id="btn-online-beginner" type="button">
-            <span class="btn-main">オンライン対戦</span>
-            <span class="btn-sub">（部屋対戦）</span>
-          </button>
+          <div class="entrance-online-wrap">
+            <button id="btn-online-beginner-main" type="button">
+              <span class="btn-main">オンライン対戦</span>
+              <span class="btn-sub">定期対戦<br>（15分ごと開始）<br>部屋対戦</span>
+            </button>
+            <div id="entrance-online-choices-beginner" class="entrance-online-choices hidden">
+              <button id="btn-scheduled-entrance-beginner" class="scheduled" type="button">
+                <span class="btn-main">定期対戦</span>
+                <span class="btn-sub">15分ごと開始</span>
+              </button>
+              <button id="btn-online-beginner" type="button">
+                <span class="btn-main">部屋対戦</span>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
       <div class="entrance-group geopolitics" id="entrance-geopolitics">
         <div class="entrance-selected">
           <span class="sel-mark">●選択中</span>
-          <span class="mode-main">地政学モード（経験者向け）</span>
-          <span class="mode-sub">候補3択から選び、リムランドのGPシェアで勝敗が決まる</span>
+          <span class="mode-main">地政学モード（チーム戦）</span>
+          <span class="mode-sub">2陣営に分かれ、リムランドを制圧せよ！</span>
         </div>
         <div class="entrance-btns">
           <button id="btn-tutorial-intermediate-edition" type="button">
@@ -2236,7 +2256,7 @@ gtag('config', 'G-0C0CQDSMHV', { send_page_view: false });
       <div class="faction-sign land">
         <div class="sign-name">ランドパワー（大陸国家）</div>
         <div class="sign-strong">大陸を進むのが得意</div>
-        <div class="sign-countries"><span class="sign-country">ロシア</span>・<span class="sign-country">中原</span>・<span class="sign-country">ドイツ</span><br><span class="sign-country">カザフスタン</span>・<span class="sign-country">ウクライナ</span></div>
+        <div class="sign-countries"><span class="sign-country">ロシア</span>・<span class="sign-country">中国</span>・<span class="sign-country">ドイツ</span><br><span class="sign-country">カザフスタン</span>・<span class="sign-country">ウクライナ</span></div>
       </div>
       <div class="faction-sign sea">
         <div class="sign-name">シーパワー（海洋国家）</div>
@@ -2253,8 +2273,8 @@ gtag('config', 'G-0C0CQDSMHV', { send_page_view: false });
         <span class="scheduled-title">定期試合</span>
         <span id="scheduled-countdown">次回開始を確認中…</span>
         <button id="btn-join-scheduled" class="big-btn" type="button">定期試合に参加</button>
-        <span class="note">15分ごと開始・地政学3分・両陣営同人数（最低3対3）になるようCPU補充</span>
-        <a id="ranking-board-link" class="note" href="https://geopoliticaltyping.blogspot.com/p/ranking.html" target="_top" rel="noopener">ランキング掲示板（リムランド獲得GP上位3か国・過去24回分）</a>
+        <span class="note" id="scheduled-note">15分ごと開始・3分固定</span>
+        <a id="ranking-board-link" class="note" href="https://geopoliticaltyping.blogspot.com/p/ranking.html" target="_top" rel="noopener">ランキング掲示板（過去24回分）</a>
       </div>
       <div id="room-list-box">
         <div id="room-list-head"><span>今ある部屋（参加待ち）</span><span class="spacer"></span><button id="btn-refresh-rooms" class="small-btn" type="button">更新</button></div>
@@ -2282,7 +2302,7 @@ gtag('config', 'G-0C0CQDSMHV', { send_page_view: false });
         <div class="seg" id="seg-time">
           <button data-v="1" type="button" title="試作用">1分</button>
           <button data-v="3" class="sel" type="button">3分</button>
-          <button data-v="15" type="button" title="長時間（地政学モードはリムランドGPシェア、初心者モードは個人GPで判定）">15分</button>
+          <button data-v="15" type="button" title="長時間（地政学モードはリムランドGPシェア、通常モードは国力で判定）">15分</button>
         </div></div>
         <div class="setup-setting-row"><span class="label">CPU数</span>
         <div class="seg" id="seg-cpu">
@@ -2394,13 +2414,13 @@ window.WTW_TTS_LABEL_PREFIX = '読み: ';
 window.WTW_CANDIDATE_SELECT_LOG = '対戦開始！ 候補カードをタップして攻める国を選んでください';
 window.WTW_ON_ONLINE_ATTACK = () => { delete document.getElementById('candidates').dataset.renderSig; };
 </script>
-<script src="shared/analytics.js?v=2026.12.29.4"></script>
-<script src="shared/data.js?v=2026.12.29.4"></script>
-<script src="shared/core.js?v=2026.12.29.4"></script>
+<script src="shared/analytics.js?v=2026.12.29.5"></script>
+<script src="shared/data.js?v=2026.12.29.5"></script>
+<script src="shared/core.js?v=2026.12.29.5"></script>
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'スマホ版 v2026.12.29.4';
+const APP_VERSION = 'スマホ版 v2026.12.29.5';
 // スマホ用マップ（2026-12-27ユーザー承認の試作8配置）:
 // 一番上に南アメリカ、右中段に北アメリカ、中央にユーラシア
 // （世界島を他の大陸が囲む構造）、一番下にオーストラリア。
@@ -2415,7 +2435,7 @@ const MAP_VIEWBOX = `${MAP_VIEW_X} ${MAP_VIEW_Y} ${MAP_VIEW_W} ${MAP_VIEW_H}`;
 // スマホKB方式のマップ（スマホ版 v2026.12.28.2 で採用イメージ
 // smartphone-samples/08-play-rotated-map-mock.png に差し替え）。
 // スマホKB方式・縦持ちでは、チュートリアルとすべての対戦
-// （CPU・オンライン・定期試合、初心者・地政学）で、スマホ用
+// （CPU・オンライン・定期試合、通常・地政学）で、スマホ用
 // マップ（縦長 730×1140）を90度回転（反時計回り）した横長
 // マップを使う。スマホ用マップ座標 (x,y) は回転後 (y, 730-x)
 // になり、全体は 1140×730。上下の海の余白を切り落として
@@ -2862,7 +2882,7 @@ function tapSelectCandidate(cand) {
 }
 
 </script>
-<script src="shared/audio.js?v=2026.12.29.4"></script>
+<script src="shared/audio.js?v=2026.12.29.5"></script>
 <script>// 入力方式はスマホのキーボードのみ（スマホ版 v2026.12.28.6 で
 // 自作フリックキーボードと切替ボタンを廃止）。保存済み設定が
 // フリック（'flick'／'on'）でもスマホKBで開き、保存値も
@@ -3464,7 +3484,7 @@ segWire('seg-strength', 'cpuStrength');
 const TITLE_START_LABEL_POS = {
   UK: [403, 398], Germany: [478, 455], Russia: [512, 530],
   Ukraine: [292, 504], Kazakhstan: [512, 592],
-  India: [242, 671], Chuugen: [448, 702], Japan: [578, 757],
+  India: [242, 671], China: [417, 736], Japan: [578, 757],
   Australia: [345, 1010], USA: [566, 282],
 };
 const TITLE_FACTION_FILL = { sea: '#2450d8', land: '#e02626' };
@@ -3645,9 +3665,9 @@ function startGame() {
   initMap();
   newCandidates();
   renderAll();
-  logMsg(G.mode === 'beginner' ? '対戦開始！ 提示された国を打ってください' : '対戦開始！ 候補カードをタップして攻める国を選んでください');
+  logMsg('対戦開始！ 候補カードをタップして攻める国を選んでください');
   narrateAdvantage();
-  narrate('対戦開始。シーパワー対ランドパワーです。', { priority: true });
+  narrate(G.mode === 'beginner' ? '対戦開始。国力1位を目指してください。' : '対戦開始。シーパワー対ランドパワーです。', { priority: true });
   G.timer = setInterval(tick, 100);
 }
 function me() { return playerById(G, G.myId); }
@@ -3723,18 +3743,6 @@ function newCandidates() {
   G.typed = ''; G.kanaPending = '';
   G.phaseIndex = 0;
   if (!me().alive) { G.candidates = []; renderCandidates(); renderTarget(); return; }
-  if (G.mode === 'beginner') {
-    G.candidates = [];
-    const countryId = chooseRandomTarget(G, me());
-    if (countryId) {
-      selectCandidate({ countryId });
-    } else {
-      renderCandidates();
-      renderTarget();
-      renderMap();
-    }
-    return;
-  }
   G.candidates = generateCandidates(G, me());
   renderCandidates();
   renderTarget();
@@ -3783,9 +3791,14 @@ function handleEvents(events) {
       finishGame(ev.faction, 'keypoints_complete');
     }
     if (ev.type === 'eliminated' && !G.finished) {
-      const aliveFactions = ['sea', 'land'].filter(f =>
-        factionPlayers(G, f).some(pl => pl.alive));
-      if (aliveFactions.length === 1) finishGame(aliveFactions[0], 'last_survivor');
+      if (G.mode === 'beginner') {
+        const alivePlayers = G.players.filter(pl => pl.alive);
+        if (alivePlayers.length <= 1) finishGame(null, 'last_survivor');
+      } else {
+        const aliveFactions = ['sea', 'land'].filter(f =>
+          factionPlayers(G, f).some(pl => pl.alive));
+        if (aliveFactions.length === 1) finishGame(aliveFactions[0], 'last_survivor');
+      }
     }
   }
 }
@@ -3835,7 +3848,7 @@ function tick() {
             sfx.lose();
             logMsg(`防衛失敗…母国${byId[ev.countryId].name}を失った`);
             narrate(`母国${byId[ev.countryId].name}を失いました。`, { priority: true });
-          } else if (cpu.faction === me().faction) {
+          } else if (G.mode !== 'beginner' && cpu.faction === me().faction) {
             logMsg(`仲間の ${cpu.name} が ${byId[ev.countryId].name} を制圧。選び直し`);
           } else {
             sfx.lose();
@@ -3954,7 +3967,7 @@ function treemapLayout(items, aspect) {
 // 精度と速度は各プレイヤーのΔGPのとなりに「（98%, 178打/分）」形式。
 // タイルが小さくて見えないプレイヤーと、ΔGPが0以下で面積比例の
 // タイルを持てないプレイヤーの情報は、マップ右下に表示する。
-// 初心者モードは陣営バー・陣営区切りなしで、帯は個人1位表示にする。
+// 通常モードは陣営バー・陣営区切りなしで、帯は個人1位表示にする。
 // 結果保存画像（renderResultCanvas）は従来どおりで変更しない。
 function resultScreenHtml(title) {
   const sorted = sortedResultPlayers(G);
@@ -3975,12 +3988,12 @@ function resultScreenHtml(title) {
     const factors = [1, .78, 1.22, .62, 1.42, .88, 1.1];
     const countryTiles = treemapLayout(countries, 1.6).map((c, i) => {
       const showName = c.w >= 16 && c.h >= 20;
-      return `<div class="result-country-tile${patternClassFor(pl)}" title="${escHtml(c.name)} GP${c.value}" ` +
+      return `<div class="result-country-tile${patternClassFor(pl)}" title="${escHtml(c.name)} ${valueLabel(G.mode)}${c.value}" ` +
         `style="left:${c.x}%;top:${c.y}%;width:${c.w}%;height:${c.h}%;background-color:${shadeHex(pl.color, factors[i % factors.length])}">` +
         (showName ? `<span class="result-country-name">${escHtml(c.name)}</span>` : '') + `</div>`;
     }).join('');
     const label = `<div class="result-player-label"><div class="rpl-name">${info.rank} ${escHtml(displayName(pl))}${pl.isCpu ? ' CPU' : ''}</div>` +
-      `<div class="rpl-delta">${deltaGpText(info.delta)} ${accuracySpeedText(pl)}</div></div>`;
+      `<div class="rpl-delta">${deltaValueText(G.mode, info.delta)} ${accuracySpeedText(pl)}</div></div>`;
     return { countryTiles, label };
   };
   const playerTile = (info, rect) => {
@@ -3990,7 +4003,7 @@ function resultScreenHtml(title) {
     const labeled = rect.w >= 8.5 && rect.h >= 26;
     if (!labeled) hiddenInfos.push(info);
     return `<div class="result-player-tile${pl.id === G.myId ? ' mine' : ''}" ` +
-      `title="${escHtml(displayName(pl))} ${deltaGpText(info.delta)} ${accuracySpeedText(pl)}" ` +
+      `title="${escHtml(displayName(pl))} ${deltaValueText(G.mode, info.delta)} ${accuracySpeedText(pl)}" ` +
       `style="left:${rect.x}%;top:${rect.y}%;width:${rect.w}%;height:${rect.h}%;background-color:${pl.color}">` +
       countryTiles + (labeled ? label : '') + `</div>`;
   };
@@ -3998,7 +4011,7 @@ function resultScreenHtml(title) {
   const positive = infos.filter(i => i.delta > 0);
   infos.filter(i => i.delta <= 0).forEach(i => hiddenInfos.push(i));
   if (G.mode === 'beginner') {
-    // 初心者: 陣営区切りなし。全員を1つのツリーマップに並べる
+    // 通常モード: 陣営区切りなし。全員を1つのツリーマップに並べる
     treemapInner = treemapLayout(
       positive.map(i => ({ value: i.delta, info: i })), 4.2)
       .map(r => playerTile(r.info, r)).join('');
@@ -4021,19 +4034,19 @@ function resultScreenHtml(title) {
     }).join('');
   }
   if (!positive.length) {
-    treemapInner = `<div class="result-faction-name" style="position:static;background:none">ΔGPプラスのプレイヤーがいません</div>`;
+    treemapInner = `<div class="result-faction-name" style="position:static;background:none">${G.mode === 'beginner' ? '差分プラスのプレイヤーがいません' : 'ΔGPプラスのプレイヤーがいません'}</div>`;
   }
   // 帯（マップ中央の半透明横帯）
   const d = new Date(G.resultFinishedAt || Date.now());
   const pad = n => String(n).padStart(2, '0');
   const dateText = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
-  const modeLabel = G.mode === 'beginner' ? '初心者モード' : '地政学モード';
+  const modeLabelText = modeLabel(G.mode);
   let bandRight, bandSub;
   if (G.mode === 'beginner') {
     const top = beginnerTopPlayers(G);
     bandSub = top.length === 1
-      ? `個人GP最大が1位（${escHtml(displayName(top[0]))} GP${playerGp(G, top[0])}）`
-      : '個人GP最大が1位（同GPは同順位）';
+      ? `国力最大が1位（${escHtml(displayName(top[0]))} 国力${playerGp(G, top[0])}）`
+      : '国力最大が1位（同点は同順位）';
     bandRight = beginnerBarHtml(G, '');
   } else {
     const bar = factionBarValues(G);
@@ -4048,7 +4061,7 @@ function resultScreenHtml(title) {
       `<div class="faction-bar-label land"><span class="${starClass(bar.landStars)}">${starsText(bar.landStars)}</span></div></div>`;
   }
   const band = `<div class="result-band">` +
-    `<div class="result-band-left"><div class="result-band-mode">${modeLabel}・${G.durationMin}分</div>` +
+    `<div class="result-band-left"><div class="result-band-mode">${modeLabelText}・${G.durationMin}分</div>` +
     `<div class="result-band-meta">${dateText}　${APP_VERSION}</div></div>` +
     `<div class="result-band-center"><div class="result-band-title">${escHtml(title)}</div>` +
     `<div class="result-band-sub">${bandSub}</div></div>` +
@@ -4057,12 +4070,12 @@ function resultScreenHtml(title) {
     ? `<div class="result-hidden-players">` + hiddenInfos
         .sort((a, b) => a.rank - b.rank)
         .map(i => `<div><span class="dot${patternClassFor(i.player)}" style="background-color:${i.player.color}"></span>` +
-          `${i.rank} ${escHtml(displayName(i.player))}${i.player.isCpu ? ' CPU' : ''}　${deltaGpText(i.delta)} ${accuracySpeedText(i.player)}</div>`)
+          `${i.rank} ${escHtml(displayName(i.player))}${i.player.isCpu ? ' CPU' : ''}　${deltaValueText(G.mode, i.delta)} ${accuracySpeedText(i.player)}</div>`)
         .join('') + `</div>`
     : '';
   const mapSvg = buildResultSvg().replace('<svg ', '<svg preserveAspectRatio="xMidYMid slice" ');
   return `<div class="result-map-wrap">${mapSvg}${band}${hiddenBox}</div>` +
-    `<div class="result-treemap" role="img" aria-label="ΔGP面積比例ツリーマップ">${treemapInner}</div>`;
+    `<div class="result-treemap" role="img" aria-label="差分面積比例ツリーマップ">${treemapInner}</div>`;
 }
 function resultRowsHtml(title) {
   return resultScreenHtml(title || G.resultTitle || '結果');
@@ -4108,11 +4121,11 @@ function finishGame(winnerFaction, reason) {
   const myFaction = me() ? me().faction : null;
   const reasonText = reason === 'keypoints_complete'
     ? '★ありリムランド20カ国を勢力で全制圧'
-    : reason === 'last_survivor' ? '相手陣営の全滅'
-    : G.mode === 'beginner' ? '時間切れ判定（個人GP）'
+    : reason === 'last_survivor' ? (G.mode === 'beginner' ? '生き残り1人' : '相手陣営の全滅')
+    : G.mode === 'beginner' ? '時間切れ判定（国力）'
     : '時間切れ判定（リムランドGPシェア）';
   if (G.mode === 'beginner') {
-    // 初心者は陣営の勝利ではなく、個人GP最大の人が1位（同GPは同順位で引き分け）
+    // 通常モードは陣営の勝利ではなく、個人GP最大の人が1位（同GPは同順位で引き分け）
     const top = beginnerTopPlayers(G);
     const title = top.length === 1 ? `${displayName(top[0])}の勝利` : '引き分け';
     if (top.some(pl => pl.id === G.myId)) sfx.win(); else sfx.lose();
@@ -4355,7 +4368,7 @@ function renderResultCanvas(done) {
   // スマホ用マップは縦長（730×1140）。結果画面でも他画面と
   // 同じ大きさで見えるよう、保存画像の中で地図を横幅いっぱいに置く。
   // 結果画面はこの保存画像そのものを表示する。
-  const W = 1600, H = 3098 + Math.max(0, G.players.length - 4) * 56 - (G.mode === 'beginner' ? 28 : 0); // 陣営バー2段（初心者は1行）＋10人分が収まる高さ
+  const W = 1600, H = 3098 + Math.max(0, G.players.length - 4) * 56 - (G.mode === 'beginner' ? 28 : 0); // 陣営バー2段（通常モードは1行）＋10人分が収まる高さ
   const canvas = document.createElement('canvas');
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext && canvas.getContext('2d');
@@ -4382,8 +4395,8 @@ function renderResultCanvas(done) {
   ctx.fillText(G.resultTitle || '結果', W / 2, 132);
   ctx.font = '28px sans-serif';
   ctx.fillStyle = '#ecf0f1';
-  const modeLabel = G.mode === 'geopolitics' ? '地政学モード' : '初心者モード';
-  ctx.fillText(`${modeLabel} ／ ${G.durationMin}分 ／ ${G.resultReason || ''}`, W / 2, 178);
+  const modeLabelText = modeLabel(G.mode);
+  ctx.fillText(`${modeLabelText} ／ ${G.durationMin}分 ／ ${G.resultReason || ''}`, W / 2, 178);
   const accuracy = G.keystrokes ? Math.round((1 - G.errors / G.keystrokes) * 100) : 100;
   ctx.font = '26px sans-serif';
   ctx.fillStyle = '#bdc3c7';
@@ -4398,9 +4411,9 @@ function renderResultCanvas(done) {
     ctx.fillRect(40, 240, W - 80, mapH);
     ctx.drawImage(img, (W - mapW) / 2, 240, mapW, mapH);
     // 上段のバー（地政学は陣営バー＝リムランドGPシェア＋★で残りは中立分、
-    // 初心者は全員のGP積み上げ棒グラフ1行で陣営バーなし）
+    // 通常モードは全員のGP積み上げ棒グラフ1行で陣営バーなし）
     // ＋プレイヤーごとの横棒グラフ。結果画面と同じ考え方で、成績順はモード別
-    // （地政学はリムランド獲得GP順、初心者は獲得GP順）。
+    // （地政学はリムランド獲得GP順、通常モードは獲得GP順）。
     // 並びは「国名 → GP絶対値 → ★リムランド獲得GP
     // → 棒グラフ → ΔGP数値 → タイピング速度」。
     // QRはマップ右下へ移したので、下段は横幅いっぱいに使う。
@@ -4522,7 +4535,7 @@ function renderResultCanvas(done) {
     ctx.font = '23px sans-serif';
     ctx.fillStyle = '#95a5a6';
     ctx.textAlign = 'right';
-    ctx.fillText('棒の長さ＝個人GP（攻略した国のGP積み上げ）', contentX + contentW, y);
+    ctx.fillText(G.mode === 'beginner' ? '棒の長さ＝国力（攻略した国の国力の積み上げ）' : '棒の長さ＝個人GP（攻略した国のGP積み上げ）', contentX + contentW, y);
     ctx.textAlign = 'left';
     y += 22;
     const sortedPlayers = sortedResultPlayers(G);
@@ -4555,7 +4568,7 @@ function renderResultCanvas(done) {
       }
       ctx.font = 'bold 30px sans-serif';
       ctx.fillStyle = mine ? '#f1c40f' : '#ecf0f1';
-      ctx.fillText(`GP${playerGp(G, pl)}`, contentX + 370, baseY, 130);
+      ctx.fillText(`${valueLabel(G.mode)}${playerGp(G, pl)}`, contentX + 370, baseY, 130);
       ctx.fillStyle = mine ? '#f1c40f' : '#7fd0ff';
       ctx.fillText(`★GP${playerRimlandGp(G, pl)}`, contentX + 505, baseY, 140);
       const barX = contentX + 655, barW = 405;
@@ -4579,7 +4592,7 @@ function renderResultCanvas(done) {
       }
       ctx.font = 'bold 30px sans-serif';
       ctx.fillStyle = delta < 0 ? '#ff6b5e' : (mine ? '#f1c40f' : '#ecf0f1');
-      ctx.fillText(deltaGpText(delta), barX + barW + 24, baseY, 160);
+      ctx.fillText(deltaValueText(G.mode, delta), barX + barW + 24, baseY, 160);
       ctx.font = '26px sans-serif';
       ctx.fillStyle = '#bdc3c7';
       ctx.fillText(typingSpeedText(pl), barX + barW + 196, baseY, 180);
@@ -4594,7 +4607,7 @@ function renderResultCanvas(done) {
     {
       ctx.font = '24px sans-serif';
       ctx.fillStyle = '#ffffff';
-      ctx.fillText('★＝リムランド（GP＋20）　明るい国＝★なしリムランド　⚓＝チョークポイント', 90, y + 6, 1420);
+      ctx.fillText(G.mode === 'beginner' ? '★＝リムランド　明るい国＝★なしリムランド　⚓＝チョークポイント' : '★＝リムランド（GP＋20）　明るい国＝★なしリムランド　⚓＝チョークポイント', 90, y + 6, 1420);
     }
     // QRは地図右側の空きスペース下部に置く（地図に重ねない）
     drawResultQr(ctx, 40, 240, W - 80, mapH);
@@ -4889,7 +4902,7 @@ function renderMapTargetLabels() {
     const [cpx, cpy] = mapCountryPoint(c, playMapWide);
     let x = Math.max(view.x + 4, Math.min(view.x + view.w - w - 4, cpx - w / 2));
     // 回転マップ右上は母国防衛ボタンがあるため、
-    // 右上域の国（日本・韓国・中原など）のラベルはその左へ逃がす
+    // 右上域の国（日本・韓国・中国など）のラベルはその左へ逃がす
     if (playMapWide && cpx > 620 && cpy < 520) {
       x = Math.max(view.x + 4, Math.min(x, 620 - w));
     }
@@ -4965,12 +4978,15 @@ function renderCandidates() {
   G.candidates.forEach(cand => {
     const c = byId[cand.countryId];
     const div = document.createElement('div');
-    div.className = 'candidate-card';
+    div.className = 'candidate-card' + (G.mode !== 'beginner' && KEY_RIMLAND.includes(c.id) ? ' rimland-star' : G.mode !== 'beginner' && RIMLAND_PLAIN.includes(c.id) ? ' rimland-plain' : '');
     div.dataset.countryId = cand.countryId;
     div.setAttribute('role', 'button');
+    const candValue = G.mode === 'beginner' ? `国力 ${countryValue(c.id)}`
+      : isRimland(c.id) ? (KEY_RIMLAND.includes(c.id) ? `★GP${rimlandValue(c.id)}` : `リムランドGP${rimlandValue(c.id)}`) : `GP${countryValue(c.id)}`;
+    const candExp = cand.expedition ? `<span class="candidate-expedition">⚓遠征 海路約${(cand.seaKm || 0).toLocaleString()}km</span>` : '';
     div.innerHTML =
-      `<span class="candidate-name">${escHtml(c.name)}</span>` +
-      `<span class="candidate-gp">${isRimland(c.id) ? (KEY_RIMLAND.includes(c.id) ? `★GP${rimlandValue(c.id)}` : `リムランドGP${rimlandValue(c.id)}`) : `GP${countryValue(c.id)}`}</span>`;
+      `<span class="candidate-name">${escHtml(c.name)}${candExp}</span>` +
+      `<span class="candidate-gp">${candValue}</span>`;
     div.addEventListener('click', () => tapSelectCandidate(cand));
     box.appendChild(div);
   });
@@ -4991,8 +5007,8 @@ function renderTarget() {
     if (inputMode === 'native' && nativeInput &&
         document.activeElement === nativeInput) nativeInput.blur();
     $('target-jp').textContent = !me().alive ? '観戦中'
-      : G.mode === 'beginner' ? '攻められる国がありません' : '攻める国を選んでください';
-    $('target-hint').textContent = me().alive && G.mode !== 'beginner' ? '候補カードをタップ' : '';
+      : G.candidates.length ? '攻める国を選んでください' : '攻められる国がありません';
+    $('target-hint').textContent = me().alive && G.candidates.length ? '候補カードをタップ' : '';
     $('typed').textContent = '';
     $('phase-badge').classList.add('hidden');
     $('cpu-progress-wrap').classList.add('hidden');
@@ -5018,7 +5034,7 @@ function renderTarget() {
   const badge = $('phase-badge');
   badge.textContent = phase.label + 'を入力' +
     `（${G.phaseIndex + 1}/${G.target.phases.length}）` +
-    (G.mode === 'beginner' && !G.target.defense ? `／${c.name} GP${countryValue(c.id)}` : '');
+    (G.mode === 'beginner' && !G.target.defense ? `／${c.name} 国力${countryValue(c.id)}` : '');
   badge.classList.remove('hidden');
   renderCpuProgress();
 }
@@ -5067,7 +5083,7 @@ function renderPlayers() {
   RENDER_CACHE.playersVersion++;
   $('players').dataset.renderSig = playersSig;
   if (G.mode === 'beginner') {
-    // 初心者: 陣営バーは出さず、全員のGP積み上げ棒グラフ1行（陣営バーと同じ高さで
+    // 通常モード: 陣営バーは出さず、全員のGP積み上げ棒グラフ1行（陣営バーと同じ高さで
     // 地図の大きさは変えない）＋下の各国カードは一国一行・順位なし。
     // カードはGP降順、自国カードは黄色枠。1位までの差は出さない。
     $('players').classList.toggle('many', G.players.length > 4);
@@ -5079,7 +5095,7 @@ function renderPlayers() {
         `<span class="dot${patternClassFor(p)}" style="background-color:${p.color}"></span>` +
         `<b>${escHtml(displayName(p))}</b>` +
         `${p.alive ? '' : '<span>（脱落）</span>'}` +
-        `<span class="player-gp">GP${gp}</span></div>` };
+        `<span class="player-gp">国力${gp}</span></div>` };
     });
     $('players').innerHTML = beginnerBarHtml(G) + playerCardGroups(beginnerCards);
     return;
@@ -5128,7 +5144,7 @@ function renderAll() {
     $('timer').style.color = G.timeLeft <= 30 ? '#e74c3c' : '#f1c40f';
   }
   const modeText =
-    (G.mode === 'geopolitics' ? '地政学モード' : '初心者モード') + ` ／ ${G.durationMin}分`;
+    modeLabel(G.mode) + ` ／ ${G.durationMin}分`;
   if (!G.tutorial && RENDER_CACHE.modeLabel !== modeText) {
     RENDER_CACHE.modeLabel = modeText;
     $('mode-label').textContent = modeText;
@@ -5143,29 +5159,32 @@ function renderAll() {
 // 制限時間なし・失敗なし。候補と敵イベントは台本どおりに進む。
 const TUT = { active: false, stepIndex: 0, step: null, variant: 'beginner', steps: [], snapshots: [],
   effectTimers: [], effectStage: 0, defenseSucceeded: false };
-// 初心者モード（8コマ）: 台本 WTW-tutorial-script-v2.md（2026-12-27承認）。
-// シンプル化し、GPは「地政学視点の国力（GP）」と説明する。母国防衛も初心者で体験する。
-// 勝利条件は自国GP最大化（個人GP最大の人が1位）。陣営バーはなく積み上げ棒グラフ1行。
+// 通常モード（個人戦）（9コマ）: 台本 WTW-tutorial-script-v2.md（2026-12-29改訂）。
+// 3択体験・完全個人戦（仲間なし）・国力表記。GP定義カードは出さない。
 const TUT_STEPS_BEGINNER = [
-  { kind: 'message', instruction: 'すべてがタイピングで決まる世界へようこそ', gpCard: true,
-    advisor: '参謀「画面に出る国を打って、地政学視点の国力（GP）を一番大きくしましょう」' },
+  { kind: 'message', instruction: '国を取り合って、国力1位を目指せ！',
+    advisor: '参謀「国を取るほど国力が増えます。時間切れのとき、国力が一番大きい人が1位です」' },
   { kind: 'message', instruction: '今回、あなたの国は日本です', highlight: 'Japan',
-    advisor: '参謀「水色が仲間のアメリカです。仲間の国は奪えません」' },
-  { kind: 'type', instruction: '海を越えて韓国を打ってください',
-    advisor: '参謀「表示されたかなをフリックで打ってください。白い★の国は、首都も必要です」',
+    advisor: '参謀「仲間はいません。全員がライバルで、誰の国でも奪えます」' },
+  { kind: 'select', instruction: '攻める国を3つから選んでください',
+    advisor: '参謀「近い国2つと、どこか1つです。⚓遠征は遠い国で、主要産業も必要です。選んだ国は変更できません」',
     highlight: 'SouthKorea', targetId: 'SouthKorea',
-    phaseInstructions: ['海を越えて韓国を打ってください', '首都も打ってください'] },
-  { kind: 'message', instruction: '制圧しました！ GPが増えました', highlight: 'SouthKorea', gauge: true, gpCard: true,
-    advisor: '参謀「棒グラフの黄色い枠があなたです。ベスト3も把握できます」' },
-  { kind: 'type', instruction: '次は内陸国モンゴルを打ってください',
+    candidates: [{ countryId: 'SouthKorea', digit: 3 }, { countryId: 'Mongolia', digit: 5 }, { countryId: 'Indonesia', digit: 8, expedition: true, seaKm: 4600 }] },
+  { kind: 'type', instruction: '韓国を打ってください',
+    advisor: '参謀「表示されたかなを打ってください。白い★の国は、首都も必要です」',
+    highlight: 'SouthKorea', targetId: 'SouthKorea',
+    phaseInstructions: ['韓国を打ってください', '首都も打ってください'] },
+  { kind: 'message', instruction: '制圧しました！ 国力が増えました', highlight: 'SouthKorea', gauge: true,
+    advisor: '参謀「上の棒グラフの黄色い枠があなたです。1〜3位の名前も出ます」' },
+  { kind: 'type', instruction: '次は内陸国モンゴルです',
     advisor: '参謀「日本のような島国は内陸が苦手なので、首都も打つ必要があります」',
     highlight: 'Mongolia', targetId: 'Mongolia',
-    phaseInstructions: ['次は内陸国モンゴルを打ってください', '首都も打ってください'] },
-  { kind: 'type', instruction: '敵にフィリピンを奪われました！ とりかえしましょう',
-    advisor: '参謀「敵から国を取り返すときは、主食も打ちます。フィリピンの主食は米です」',
+    phaseInstructions: ['次は内陸国モンゴルです', '首都も打ってください'] },
+  { kind: 'type', instruction: 'ライバルにフィリピンを奪われました！ とりかえしましょう',
+    advisor: '参謀「取られた国を取り返すときは、主食も打ちます。フィリピンの主食は米です」',
     highlight: 'Philippines', targetId: 'Philippines',
-    phaseInstructions: ['敵にフィリピンを奪われました！ とりかえしましょう', '首都も打ってください', '主食も打ってください'],
-    onEnter: () => { G.owner.Philippines = 1; sfx.warn(); setTimeout(() => sfx.lose(), 250); logMsg('ランドパワーがフィリピンを制圧'); } },
+    phaseInstructions: ['ライバルにフィリピンを奪われました！ とりかえしましょう', '首都も打ってください', '主食も打ってください'],
+    onEnter: () => { G.owner.Philippines = 1; sfx.warn(); setTimeout(() => sfx.lose(), 250); logMsg('ライバルがフィリピンを制圧'); } },
   { kind: 'defense', instruction: '母国日本が攻められています！ 防衛ボタンで防衛',
     advisor: '参謀「防衛できるのは自分の母国だけです。先に打ち終えれば、攻撃を退けられます」',
     highlight: 'Japan',
@@ -5173,17 +5192,13 @@ const TUT_STEPS_BEGINNER = [
     successInstruction: '日本を防衛しました。',
     onEnter: () => { const enemy = G.players.find(p => p.id === 1); if (enemy) enemy.targetId = 'Japan'; sfx.homelandAlert(); logMsg('母国日本が攻められています！'); } },
   { kind: 'finish', instruction: '対戦は3分で終わります。まずはCPU対戦へ',
-    advisor: '参謀「慣れたら地政学モード（経験者用）チュートリアルへどうぞ」' },
+    advisor: '参謀「チームで戦いたくなったら、地政学モード（チーム戦）へどうぞ。定期試合は15分ごとに始まります」' },
 ];
-// 地政学モード（経験者用）（10コマ）: 台本 WTW-tutorial-script-v2.md（2026-12-27承認）。
-// 初心者モードを終えた人向けで、簡単な地政学を学びながらチームバトルの
-// ルールを覚える。母国防衛は初心者モード コマ7にあるためこちらにはなく、
-// マージナルシーとGP説明コマも削除済み。勝利条件はリムランドGPシェア。
+// 地政学モード（チーム戦）（10コマ）: 台本 WTW-tutorial-script-v2.md（2026-12-29改訂）。
+// 母国防衛・3択操作・主食は通常モードで覚えている前提で繰り返さない。
 const TUT_STEPS_INTERMEDIATE = [
-  { kind: 'message', instruction: 'タイピングで世界を塗り替えろ。地政学モードは、チームバトルです。',
-    advisor: '参謀「簡単に地政学を学びながらゲームルールを覚えましょう」' },
-  // コマ2〜5のエフェクトはナレーションの順に段階表示する（2026-12-27採用）。
-  // effectStages の at はコマ開始からのミリ秒。読み上げOFFでも段階が分かる。
+  { kind: 'message', instruction: '2陣営に分かれ、リムランドを制圧せよ！',
+    advisor: '参謀「地政学モードはチームバトルです。簡単に地政学を学びながらゲームルールを覚えましょう」' },
   { kind: 'message', instruction: '人口と資源が集中するユーラシア大陸を世界島と呼びます',
     effectStages: [
       { at: 0, regionGlow: ['worldisland'] },
@@ -5210,42 +5225,42 @@ const TUT_STEPS_INTERMEDIATE = [
       { at: 3200, gauge: 'players' },
     ],
     advisor: '参謀「上のバーで情勢が分かります。個人成績はリムランド獲得GP順です」' },
-  { kind: 'select', instruction: '候補3択から、中原をタップして選んでください', gpCard: true,
-    advisor: '参謀「候補は近い国2つとランダム1つです。選んだ国は変更できません」',
-    highlight: 'Chuugen', targetId: 'Chuugen',
-    candidates: [{ countryId: 'Chuugen', digit: 3 }, { countryId: 'Taiwan', digit: 5 }, { countryId: 'EastSiberia', digit: 8 }] },
-  { kind: 'type', instruction: '中原と打ってください',
-    advisor: '参謀「沿岸の中原はシーパワーなら国名だけです。ランドパワーは沿岸が苦手で首都も必要です。首都なしの樺太・カムチャッカは★でも国名のみです」',
-    highlight: 'Chuugen', targetId: 'Chuugen',
-    phaseInstructions: ['中原と打ってください'] },
+  { kind: 'select', instruction: '候補3択から、中国をタップして選んでください', gpCard: true,
+    advisor: '参謀「金枠と★はリムランドです。水色枠もリムランドで、こちらは上乗せなしです」',
+    highlight: 'China', targetId: 'China',
+    candidates: [{ countryId: 'China', digit: 3 }, { countryId: 'Taiwan', digit: 5 }, { countryId: 'Siberia', digit: 8 }] },
+  { kind: 'type', instruction: '中国と打ってください',
+    advisor: '参謀「沿岸の中国はシーパワーなら国名だけです。ランドパワーは沿岸が苦手で首都も必要です。首都なしの樺太・カムチャッカは★でも国名のみです」',
+    highlight: 'China', targetId: 'China',
+    phaseInstructions: ['中国と打ってください'] },
   { kind: 'selectType', instruction: '遠いインドネシアへ遠征しましょう → 国名 → 首都 → 主要産業', expedition: true,
-    advisor: '参謀「シーパワーは海路800km超へ遠征できます。中継国を取ると近くなります」',
+    advisor: '参謀「シーパワーは海路800km超へ遠征できます。候補カードの⚓遠征に海路の距離が出ます。中継国を取ると近くなります」',
     highlight: 'Indonesia', targetId: 'Indonesia',
-    candidates: [{ countryId: 'Indonesia', digit: 7 }, { countryId: 'NorthKorea', digit: 2 }, { countryId: 'EastSiberia', digit: 8 }],
+    candidates: [{ countryId: 'Indonesia', digit: 7, expedition: true, seaKm: 4600 }, { countryId: 'NorthKorea', digit: 2 }, { countryId: 'Siberia', digit: 8 }],
     phaseInstructions: ['遠いインドネシアへ遠征しましょう', '国名を打ってください', '首都も打ってください', '主要産業も打ってください'] },
   { kind: 'message', instruction: 'オンライン対人対戦がアツい！', gauge: true,
-    advisor: '参謀「部屋を作るか、部屋一覧から参加できます。定期試合は15分ごとに始まり、ベスト3はランキングに載ります」' },
+    advisor: '参謀「部屋を作るか、部屋一覧から参加できます。定期試合は通常モードと地政学モードの両方が15分ごとに始まり、ベスト3はランキングに載ります」' },
   { kind: 'finish', instruction: '準備は整いました。剥き出しの地政学を体感せよ',
-    advisor: '参謀「地政学モード、オンライン対戦、定期試合へどうぞ」' },
+    advisor: '参謀「地政学モード（チーム戦）、オンライン対戦、定期試合へどうぞ」' },
 ];
 const TUT_VARIANTS = {
-  beginner: { label: '初心者モード', mode: 'beginner', steps: TUT_STEPS_BEGINNER },
-  intermediate: { label: '地政学モード（経験者用）', mode: 'geopolitics', steps: TUT_STEPS_INTERMEDIATE },
+  beginner: { label: '通常モード（個人戦）', mode: 'beginner', steps: TUT_STEPS_BEGINNER },
+  intermediate: { label: '地政学モード（チーム戦）', mode: 'geopolitics', steps: TUT_STEPS_INTERMEDIATE },
 };
 function startTutorial(variant) {
   const owner = {};
   COUNTRY_DATA.forEach(c => { owner[c.id] = null; });
   owner.Japan = 0;
-  owner.USA = 2; owner.Philippines = 2; // 仲間アメリカ（空色・斜線）。フィリピンは奪還イベントの対象
-  owner.Russia = 1; owner.WestSiberia = 1; owner.EastSiberia = 1; owner.Germany = 1; // 敵ランドパワー（赤）
-  // 中原は初心者モードでは敵（赤い中原）。地政学モード（経験者用）では沿岸国を国名のみで取る練習のため中立にする
-  owner.Chuugen = variant === 'intermediate' ? null : 1;
+  owner.USA = 2; owner.Philippines = 2; // アメリカ（空色・斜線）。通常モードではライバル。フィリピンは奪還イベントの対象
+  owner.Russia = 1; owner.Siberia = 1; owner.Germany = 1; // 敵ランドパワー（赤）
+  // 中国は通常モードではライバル（赤い中国）。地政学モード（チーム戦）では沿岸国を国名のみで取る練習のため中立にする
+  owner.China = variant === 'intermediate' ? null : 1;
   G = {
     mode: (TUT_VARIANTS[variant] || TUT_VARIANTS.beginner).mode, durationMin: 3, tutorial: true, online: false, myId: 0,
     players: [
       { id: 0, name: 'あなた', faction: 'sea', startCountry: 'Japan', color: factionColor('sea', 0), pattern: 0, isCpu: false, alive: true, targetId: null, progress: 0, captures: 0 },
       { id: 1, name: 'ランドパワー', faction: 'land', startCountry: 'Russia', color: factionColor('land', 0), pattern: 0, isCpu: true, alive: true, targetId: null, progress: 0, progressTotal: 1, captures: 0 },
-      { id: 2, name: 'アメリカ（仲間）', faction: 'sea', startCountry: 'USA', color: factionColor('sea', 1), pattern: 1, isCpu: true, alive: true, targetId: null, progress: 0, progressTotal: 1, captures: 0 },
+      { id: 2, name: 'アメリカ', faction: 'sea', startCountry: 'USA', color: factionColor('sea', 1), pattern: 1, isCpu: true, alive: true, targetId: null, progress: 0, progressTotal: 1, captures: 0 },
     ],
     owner, timeLeft: 180, playing: true, finished: false,
     candidates: [], target: null, typed: '', phaseIndex: 0,
@@ -5276,7 +5291,7 @@ function startTutorial(variant) {
 }
 function tutAdvisorText(step) {
   const text = typeof step.advisor === 'function' ? step.advisor() : (step.advisor || '');
-  return text.replace('表示されたかなをフリックで打ってください',
+  return text.replace('表示されたかなを打ってください',
       '表示されたかなをスマホのキーボードで打ってください');
 }
 // 「戻る」用に、各コマ開始時点（onEnter・対象設定後＝画面に出た状態）の
@@ -5369,7 +5384,7 @@ function tutRender() {
     // スマホKB方式の1行化では候補行の進捗ヒントが隠れるため、
     // 国名表示行に進捗を出す（フリック方式は従来どおり）
     const tutTargetJp = playMapWide
-      ? `${TUT.variant === 'beginner' ? '初心者' : '地政学'}チュートリアル ${TUT.stepIndex + 1} / ${TUT.steps.length}`
+      ? `${TUT.variant === 'beginner' ? '通常モード' : '地政学'}チュートリアル ${TUT.stepIndex + 1} / ${TUT.steps.length}`
       : 'チュートリアル';
     if ($('target-jp').textContent !== tutTargetJp) $('target-jp').textContent = tutTargetJp;
     if ($('target-hint').textContent !== '') $('target-hint').textContent = '';
@@ -5383,7 +5398,7 @@ function tutRender() {
     const homelandName = byId[me().startCountry].name;
     const defenseJp = `母国${homelandName}が攻められています`;
     if ($('target-jp').textContent !== defenseJp) $('target-jp').textContent = defenseJp;
-    const defenseHint = 'マップ右下の母国防衛ボタンをタップ';
+    const defenseHint = 'マップ右上の母国防衛ボタンをタップ';
     if ($('target-hint').textContent !== defenseHint) $('target-hint').textContent = defenseHint;
     if ($('typed').textContent !== '') $('typed').textContent = '';
     RENDER_CACHE.target = null;
@@ -5432,14 +5447,14 @@ function tutRender() {
   $('btn-tutorial-back').disabled = TUT.stepIndex <= 0;
   $('tutorial-finish-btns').classList.toggle('hidden', step.kind !== 'finish');
   if (step.kind === 'finish') {
-    // 完了ボタンの顔ぶれはチュートリアルごと（初心者モード=CPU対戦（初心者モード）、
-    // 地政学モード（経験者用）=地政学モード/オンライン/定期試合）
+    // 完了ボタンの顔ぶれはチュートリアルごと（通常モード=CPU対戦（通常モード）、
+    // 地政学モード（チーム戦）=地政学モード/オンライン/定期試合）
     const v = TUT.variant;
     $('btn-tutorial-beginner').classList.toggle('hidden', v === 'intermediate');
-    $('btn-tutorial-beginner').textContent = v === 'beginner' ? 'CPU対戦（初心者モード）' : '初心者モードで対戦';
+    $('btn-tutorial-beginner').textContent = v === 'beginner' ? 'CPU対戦（通常モード）' : '通常モードで対戦';
     $('btn-tutorial-geopolitics').classList.toggle('hidden', v === 'beginner');
     $('btn-tutorial-online').classList.toggle('hidden', v === 'beginner');
-    $('btn-tutorial-scheduled').classList.toggle('hidden', v !== 'intermediate');
+    $('btn-tutorial-scheduled').classList.remove('hidden');
   }
   // 段階エフェクト（地政学コマ2〜5）は現在の段階を適用する
   tutApplyEffectStage(step, TUT.effectStage || 0);
@@ -5616,8 +5631,8 @@ function tutRenderRegionGlow(svg, kind) {
   if (firstStar) svg.insertBefore(wrap, firstStar);
   else svg.appendChild(wrap);
 }
-// GP定義カード「GP＝地政学視点の国力」: GPが出るコマ（初心者モード
-// コマ1・コマ4、地政学モード（経験者用）コマ5・コマ6）だけ強調表示
+// GP定義カード「GP＝地政学視点の国力」: GPが出るコマ（通常モード
+// コマ1・コマ4、地政学モード（チーム戦）コマ5・コマ6）だけ強調表示
 // する。スマホ用マップでは左側の空き海域（地図座標 x4〜304、
 // y430〜494）、回転マップでは右下の海の隙間（x590〜1060、y575〜659）。
 function tutRenderGpCard(svg, show) {
@@ -5697,7 +5712,7 @@ function exitTutorial(next) {
   } else if (next === 'online') {
     setTitleView('room', 'geopolitics');
   } else if (next === 'scheduled') {
-    setTitleView('scheduled', 'geopolitics');
+    setTitleView('scheduled', TUT.variant === 'beginner' ? 'beginner' : 'geopolitics');
   } else {
     setTitleView('mode');
   }
@@ -5726,14 +5741,14 @@ $('btn-tutorial-scheduled').addEventListener('click', () => exitTutorial('schedu
 $('btn-tutorial-title').addEventListener('click', () => exitTutorial());
 
 </script>
-<script src="shared/online.js?v=2026.12.29.4"></script>
+<script src="shared/online.js?v=2026.12.29.5"></script>
 <script>// ロビーの開始国ラベル位置（90度回転マップ座標）。
 // タイトル画面の縦向きラベル位置 (x,y) を回転した (y, 730-x) を
 // 基本に、ユーラシア中央の混み合うラベルだけ少しずらす。
 const LOBBY_ROT_LABEL_POS = {
   UK: [360, 300], Germany: [430, 215], Russia: [545, 150],
   Ukraine: [470, 430], Kazakhstan: [650, 215],
-  India: [640, 500], Chuugen: [705, 285], Japan: [820, 150],
+  India: [640, 500], China: [740, 320], Japan: [820, 150],
   Australia: [990, 385], USA: [340, 90],
 };
 function buildLobbyMap() {
@@ -5869,7 +5884,7 @@ function updateLobbyMap() {
     `開始国を地図で選んでください（あなた：${byId[my.startCountry] ? byId[my.startCountry].name : my.startCountry} ●）`;
 }
 </script>
-<script src="shared/lobby.js?v=2026.12.29.4"></script>
+<script src="shared/lobby.js?v=2026.12.29.5"></script>
 <script>// ===== ロビーチャット（暗号通信＝自陣専用／ホットライン＝全体用） =====
 // ロビー中のみ。サーバーが state.capabilities.chat で対応を示したときだけ表示・送信する。
 // 暗号通信はサーバー側で同陣営の人間にだけ配られる（敵には届かない）。履歴は保存しない。
@@ -5924,7 +5939,7 @@ function renderLobbyChat() {
   });
 }
 </script>
-<script src="shared/ui-common.js?v=2026.12.29.4"></script>
+<script src="shared/ui-common.js?v=2026.12.29.5"></script>
 <script>function syncTitleMapWide(wide) {
   $('setup-screen').classList.toggle('rot-map', !!wide);
   if (!!wide !== titleMapWide) { titleMapWide = !!wide; buildTitleMap(); }
@@ -5935,7 +5950,7 @@ function setTitleView(view, mode) {
   if (mode && view === 'entrance') trackEvent('mode_select', { mode: mode });
   setAnalyticsScreen('title_' + view, { mode: setup.mode });
   $('setup-screen').dataset.view = view;
-  const modeLabel = setup.mode === 'beginner' ? '初心者モード' : '地政学モード（経験者向け）';
+  const modeLabelText = modeLabel(setup.mode);
   $('mode-select').classList.toggle('hidden', view !== 'mode');
   $('entrance-groups').classList.toggle('hidden', view !== 'entrance');
   $('entrance-beginner').classList.toggle('hidden', setup.mode !== 'beginner');
@@ -5957,11 +5972,22 @@ function setTitleView(view, mode) {
   // 入口画面に入るたび、地政学オンライン対戦は内訳表示の1ボタンに戻す
   $('btn-online-geopolitics-main').classList.remove('hidden');
   $('entrance-online-choices').classList.add('hidden');
+  $('btn-online-beginner-main').classList.remove('hidden');
+  $('entrance-online-choices-beginner').classList.add('hidden');
+  // 定期試合ボックスはモード別表示
+  document.querySelector('#scheduled-box .scheduled-title').textContent = `${modeShortLabel(setup.mode)}定期試合`;
+  $('btn-join-scheduled').textContent = `${modeShortLabel(setup.mode)}定期試合に参加`;
+  $('scheduled-note').textContent = setup.mode === 'beginner'
+    ? '15分ごと開始・通常3分・最低6人になるようCPU補充'
+    : '15分ごと開始・地政学3分・両陣営同人数（最低3対3）になるようCPU補充';
+  $('ranking-board-link').textContent = setup.mode === 'beginner'
+    ? 'ランキング掲示板（通常モード国力上位3人・過去24回分）'
+    : 'ランキング掲示板（地政学モード リムランド獲得GP上位3人・過去24回分）';
   $('title-view-label').textContent =
     view === 'entrance' ? '' :
-    view === 'cpu' ? modeLabel + '　CPU対戦' :
-    view === 'room' ? modeLabel + '　オンライン対戦（部屋対戦）' :
-    view === 'scheduled' ? '地政学モード（経験者向け）　定期対戦' : '';
+    view === 'cpu' ? modeLabelText + '　CPU対戦' :
+    view === 'room' ? modeLabelText + '　オンライン対戦（部屋対戦）' :
+    view === 'scheduled' ? modeLabelText + '　定期対戦' : '';
   $('header-title').textContent =
     (view === 'room' || view === 'scheduled') ? 'タイピング地政学 オンライン対戦' : 'タイピング地政学 CPU対戦試作';
   if (view === 'room') { fillRandomRoomNameIfEmpty(); startRoomListAutoRefresh(); }
@@ -5983,6 +6009,11 @@ $('btn-cpu-geopolitics').addEventListener('click', () => setTitleView('cpu', 'ge
 $('btn-online-beginner').addEventListener('click', () => setTitleView('room', 'beginner'));
 $('btn-online-geopolitics').addEventListener('click', () => setTitleView('room', 'geopolitics'));
 $('btn-scheduled-entrance').addEventListener('click', () => setTitleView('scheduled', 'geopolitics'));
+$('btn-scheduled-entrance-beginner').addEventListener('click', () => setTitleView('scheduled', 'beginner'));
+$('btn-online-beginner-main').addEventListener('click', () => {
+  $('btn-online-beginner-main').classList.add('hidden');
+  $('entrance-online-choices-beginner').classList.remove('hidden');
+});
 // 地政学オンライン対戦: 内訳表示の1ボタンを押すと同じスペースで定期対戦／部屋対戦の2ボタンに切り替える
 $('btn-online-geopolitics-main').addEventListener('click', () => {
   $('btn-online-geopolitics-main').classList.add('hidden');
