@@ -1170,19 +1170,19 @@ body.native-kb-open #native-input-area{
 }
 @media (max-width:640px) and (orientation:portrait){
   /* スマホKB方式: お題はマップ上部（キーボードに隠れない） */
-  #game-container.input-native #control{
+  #game-container.input-native:not(.wide-play) #control{
     top:6px;bottom:auto;height:76px;
   }
-  #game-container.input-native .players-land,
-  #game-container.input-native .players-sea{top:88px}
-  #game-container.input-native #players .faction-bar,
-  #game-container.input-native #players .gp-onerow{bottom:71px}
+  #game-container.input-native:not(.wide-play) .players-land,
+  #game-container.input-native:not(.wide-play) .players-sea{top:88px}
+  #game-container.input-native:not(.wide-play) #players .faction-bar,
+  #game-container.input-native:not(.wide-play) #players .gp-onerow{bottom:71px}
   /* チュートリアル: 文字の帯の下にお題を置く */
-  #game-container.input-native:has(#tutorial-overlay:not(.hidden)) #control{
+  #game-container.input-native:not(.wide-play):has(#tutorial-overlay:not(.hidden)) #control{
     top:138px;bottom:auto;
   }
-  #game-container.input-native:has(#tutorial-overlay:not(.hidden)) .players-land,
-  #game-container.input-native:has(#tutorial-overlay:not(.hidden)) .players-sea{
+  #game-container.input-native:not(.wide-play):has(#tutorial-overlay:not(.hidden)) .players-land,
+  #game-container.input-native:not(.wide-play):has(#tutorial-overlay:not(.hidden)) .players-sea{
     top:220px;
   }
 }
@@ -1192,7 +1192,7 @@ body.native-kb-open #native-input-area{
    実機で入力欄と母国防衛ボタンが見えず入力できなかったため、
    スマホKB方式では入力欄＋母国防衛ボタンを画面下部に固定し、
    常に見える位置に置く。キーボード表示中はその直上に移る。 */
-#game-container.input-native #native-input-area{
+#game-container.input-native:not(.wide-play) #native-input-area{
   position:fixed;left:0;right:0;bottom:0;z-index:120;
   visibility:visible;pointer-events:auto;
 }
@@ -1214,11 +1214,11 @@ body.native-kb-open #native-input-area{bottom:var(--native-kb-height,0px)}
   /* 選択カード(下14px)の上に母国防衛、その上にお題、さらに上に陣営バー */
   #control{bottom:110px}
   #players .faction-bar,#players .gp-onerow{bottom:192px}
-  #game-container.input-native #control{top:6px;bottom:auto}
-  #game-container.input-native #players .faction-bar,
-  #game-container.input-native #players .gp-onerow{bottom:110px}
+  #game-container.input-native:not(.wide-play) #control{top:6px;bottom:auto}
+  #game-container.input-native:not(.wide-play) #players .faction-bar,
+  #game-container.input-native:not(.wide-play) #players .gp-onerow{bottom:110px}
   #map-area:has(#tutorial-overlay:not(.hidden)) #control{bottom:110px}
-  #game-container.input-native:has(#tutorial-overlay:not(.hidden)) #control{top:138px;bottom:auto}
+  #game-container.input-native:not(.wide-play):has(#tutorial-overlay:not(.hidden)) #control{top:138px;bottom:auto}
 }
 
 /* ===== スマホ版 v2026.12.27.23 ロビーチャットをマップ上に流す =====
@@ -1278,70 +1278,70 @@ body.native-kb-open #native-input-area{bottom:var(--native-kb-height,0px)}
    固定のまま。 */
 @media (max-width:640px) and (orientation:portrait){
   /* 選択カード3枚: マップ最上段に横並び、背景は半透明 */
-  #game-container.input-native:not(:has(#tutorial-overlay:not(.hidden))) #candidates{
+  #game-container.input-native:not(.wide-play):not(:has(#tutorial-overlay:not(.hidden))) #candidates{
     left:6px;right:6px;top:6px;bottom:auto;width:auto;
     flex-direction:row;gap:6px;z-index:55;
   }
-  #game-container.input-native:not(:has(#tutorial-overlay:not(.hidden))) .candidate-card{
+  #game-container.input-native:not(.wide-play):not(:has(#tutorial-overlay:not(.hidden))) .candidate-card{
     background:rgba(10,18,26,.55);
   }
-  #game-container.input-native:not(:has(#tutorial-overlay:not(.hidden))) #candidates .hint{
+  #game-container.input-native:not(.wide-play):not(:has(#tutorial-overlay:not(.hidden))) #candidates .hint{
     background:rgba(10,18,26,.55);
     display:flex;align-items:center;justify-content:center;
     min-height:48px;padding:5px 8px;font-size:.85rem;line-height:1.3;
   }
   /* 母国防衛: 選択カードの下、左端に小さく、背景は半透明。
      母国が攻撃されている間だけ赤く点滅（従来どおり） */
-  #game-container.input-native:not(:has(#tutorial-overlay:not(.hidden))) #btn-defense-common{
+  #game-container.input-native:not(.wide-play):not(:has(#tutorial-overlay:not(.hidden))) #btn-defense-common{
     left:6px;right:auto;top:66px;bottom:auto;
     width:104px;height:32px;padding:0;
     border-radius:999px;font-size:.88rem;
     background:rgba(10,18,26,.55);z-index:56;
   }
-  #game-container.input-native:not(:has(#tutorial-overlay:not(.hidden))) #btn-defense-common.alert{
+  #game-container.input-native:not(.wide-play):not(:has(#tutorial-overlay:not(.hidden))) #btn-defense-common.alert{
     background:#c0392b;border:2px solid #e74c3c;color:#fff;
     animation:blink .5s infinite alternate;
   }
   /* お題: 母国防衛の右（キーボードに隠れない上部）。
      幅が狭いので、お題文は折り返し可、打った文字は
      右側に固定幅で置き、文字が切れないようにする */
-  #game-container.input-native:not(:has(#tutorial-overlay:not(.hidden))) #control{
+  #game-container.input-native:not(.wide-play):not(:has(#tutorial-overlay:not(.hidden))) #control{
     left:116px;right:6px;top:66px;bottom:auto;
     width:auto;height:82px;z-index:54;text-align:left;
   }
-  #game-container.input-native:not(:has(#tutorial-overlay:not(.hidden))) .input-row{
+  #game-container.input-native:not(.wide-play):not(:has(#tutorial-overlay:not(.hidden))) .input-row{
     justify-content:flex-start;gap:6px;
   }
-  #game-container.input-native:not(:has(#tutorial-overlay:not(.hidden))) .prompt-col{
+  #game-container.input-native:not(.wide-play):not(:has(#tutorial-overlay:not(.hidden))) .prompt-col{
     flex:1 1 auto;min-width:0;
   }
-  #game-container.input-native:not(:has(#tutorial-overlay:not(.hidden))) #target-jp{
+  #game-container.input-native:not(.wide-play):not(:has(#tutorial-overlay:not(.hidden))) #target-jp{
     font-size:1rem;line-height:1.15;
     white-space:normal;overflow:visible;text-overflow:clip;
   }
-  #game-container.input-native:not(:has(#tutorial-overlay:not(.hidden))) #target-hint{
+  #game-container.input-native:not(.wide-play):not(:has(#tutorial-overlay:not(.hidden))) #target-hint{
     font-size:.85rem;letter-spacing:1px;
   }
-  #game-container.input-native:not(:has(#tutorial-overlay:not(.hidden))) #typed{
+  #game-container.input-native:not(.wide-play):not(:has(#tutorial-overlay:not(.hidden))) #typed{
     flex:0 1 88px;min-width:64px;font-size:1.05rem;
   }
   /* 各国カードはお題の下へ逃がす。陣営バーの位置は変えない */
-  #game-container.input-native:not(:has(#tutorial-overlay:not(.hidden))) .players-land,
-  #game-container.input-native:not(:has(#tutorial-overlay:not(.hidden))) .players-sea{
+  #game-container.input-native:not(.wide-play):not(:has(#tutorial-overlay:not(.hidden))) .players-land,
+  #game-container.input-native:not(.wide-play):not(:has(#tutorial-overlay:not(.hidden))) .players-sea{
     top:153px;
   }
   /* 警告・観戦表示は各国カードと重ならない位置へ */
-  #game-container.input-native:not(:has(#tutorial-overlay:not(.hidden))) #warning,
-  #game-container.input-native:not(:has(#tutorial-overlay:not(.hidden))) #spectate{
+  #game-container.input-native:not(.wide-play):not(:has(#tutorial-overlay:not(.hidden))) #warning,
+  #game-container.input-native:not(.wide-play):not(:has(#tutorial-overlay:not(.hidden))) #spectate{
     top:332px;
   }
 }
 /* キーボード表示中は入力欄をキーボードのすぐ上へ。
-   v2026.12.27.22 の bottom:0（#game-container.input-native
+   v2026.12.27.22 の bottom:0（#game-container.input-native:not(.wide-play)
    #native-input-area）の方が詳細度が高く、従来の
    body.native-kb-open の指定が効いていなかったため、
    詳細度を上げて上書きする（入力欄がキーボードに隠れない） */
-body.native-kb-open #game-container.input-native #native-input-area{
+body.native-kb-open #game-container.input-native:not(.wide-play) #native-input-area{
   bottom:var(--native-kb-height,0px);
 }
 /* ===== スマホ版 v2026.12.27.25 スマホKB方式の対戦マップをPC版と同じ横長に =====
@@ -1364,152 +1364,152 @@ body.native-kb-open #game-container.input-native #native-input-area{
    フリック方式・チュートリアル・タイトル／入口／ロビー／結果の
    マップと配置は従来のスマホ版のまま変えない。 */
 @media (max-width:640px) and (orientation:portrait){
-  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) header{padding:3px 6px}
-  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) .stats{font-size:.95rem}
-  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #timer{font-size:1.15rem}
-  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) .small-btn{padding:3px 5px;font-size:.68rem}
-  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) .header-btns{gap:3px}
-  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #warning,
-  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #spectate{
+  #game-container.wide-play header{padding:3px 6px}
+  #game-container.wide-play .stats{font-size:.95rem}
+  #game-container.wide-play #timer{font-size:1.15rem}
+  #game-container.wide-play .small-btn{padding:3px 5px;font-size:.68rem}
+  #game-container.wide-play .header-btns{gap:3px}
+  #game-container.wide-play #warning,
+  #game-container.wide-play #spectate{
     position:static;width:calc(100vw - 12px);margin:4px auto 0;
     border-radius:8px;padding:4px 6px;font-size:.85rem;
   }
   /* カード・メッセージ・マップを縦に並べる（重ねない） */
-  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #map-area{
+  #game-container.wide-play #map-area{
     width:calc(100vw - 12px);height:auto;flex:none;margin:4px auto 0;
     display:flex;flex-direction:column;gap:5px;
     background:transparent;border:none;border-radius:0;overflow:visible;
   }
-  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #candidates{
+  #game-container.wide-play #candidates{
     position:static;order:1;left:auto;right:auto;top:auto;bottom:auto;
     width:auto;height:52px;flex:none;flex-direction:row;gap:6px;z-index:auto;
   }
-  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) .candidate-card{
+  #game-container.wide-play .candidate-card{
     flex:1 1 0;min-width:0;min-height:0;height:52px;
     flex-direction:column;gap:1px;padding:5px 3px;
     font-size:1rem;text-align:center;justify-content:center;
     background:rgba(10,18,26,.78);
   }
-  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #candidates .hint{
+  #game-container.wide-play #candidates .hint{
     flex:1 1 0;min-width:0;height:52px;padding:5px 8px;
     display:flex;align-items:center;justify-content:center;
     text-align:center;font-size:.88rem;line-height:1.3;
     background:rgba(10,18,26,.78);border-radius:12px;
   }
   /* メッセージ（お題ボックス）は横幅いっぱい。打った文字は右側 */
-  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #control{
+  #game-container.wide-play #control{
     position:relative;order:2;left:auto;right:auto;top:auto;bottom:auto;
     transform:none;width:auto;height:64px;flex:none;overflow:hidden;
     padding:5px 10px;text-align:left;z-index:auto;
     display:flex;align-items:center;gap:8px;
     background:rgba(10,18,26,.78);
   }
-  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #phase-badge{
+  #game-container.wide-play #phase-badge{
     font-size:.7rem;line-height:1.25;padding:3px 6px;margin:0;
     max-width:82px;text-align:center;
   }
-  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) .input-row{
+  #game-container.wide-play .input-row{
     flex:1 1 auto;min-width:0;justify-content:space-between;gap:8px;
   }
-  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) .prompt-col{flex:1 1 auto;min-width:0}
-  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #target-jp{
+  #game-container.wide-play .prompt-col{flex:1 1 auto;min-width:0}
+  #game-container.wide-play #target-jp{
     font-size:1.08rem;line-height:1.2;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   }
-  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #target-hint{
+  #game-container.wide-play #target-hint{
     font-size:.9rem;letter-spacing:1px;min-height:1.15em;line-height:1.15;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   }
-  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #typed{
+  #game-container.wide-play #typed{
     flex:0 1 118px;min-width:76px;max-width:118px;
     font-size:1.08rem;min-height:1.2em;line-height:1.2;padding:2px 8px;
   }
   /* 相手CPUの進捗はメッセージ下端の細いバーだけ出す */
-  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #cpu-progress-wrap{
+  #game-container.wide-play #cpu-progress-wrap{
     position:absolute;left:0;right:0;bottom:0;margin:0;max-width:none;
   }
-  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #cpu-progress-label{display:none}
-  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #cpu-progress-track{height:5px;border-radius:0}
+  #game-container.wide-play #cpu-progress-label{display:none}
+  #game-container.wide-play #cpu-progress-track{height:5px;border-radius:0}
   /* PC版と同じ横長マップ（比率 1000:437 を変えない） */
-  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #world-map{
+  #game-container.wide-play #world-map{
     order:3;width:100%;height:auto;aspect-ratio:1000/437;flex:none;
     background:var(--mapbg);border-radius:10px;
   }
   /* 母国防衛: マップ右下（太平洋上）に小さく半透明 */
-  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #btn-defense-common{
+  #game-container.wide-play #btn-defense-common{
     left:auto;right:8px;top:auto;bottom:8px;
     width:104px;height:34px;padding:0;
     border-radius:999px;font-size:.9rem;
     background:rgba(10,18,26,.55);z-index:56;
   }
-  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #btn-defense-common.alert{
+  #game-container.wide-play #btn-defense-common.alert{
     background:#c0392b;border:2px solid #e74c3c;color:#fff;
     animation:blink .5s infinite alternate;
   }
   /* 陣営バー／GP積み上げバーはマップの下に横幅いっぱい */
-  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #players{
+  #game-container.wide-play #players{
     position:static;width:calc(100vw - 12px);height:auto;
     margin:5px auto 0;padding:0;overflow:visible;
     display:block;background:transparent;z-index:auto;
   }
-  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #players .faction-bar,
-  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #players .gp-onerow{
+  #game-container.wide-play #players .faction-bar,
+  #game-container.wide-play #players .gp-onerow{
     position:relative;left:auto;right:auto;bottom:auto;
     width:100%;height:22px;opacity:1;align-self:auto;
   }
-  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #players .faction-bar-label{
+  #game-container.wide-play #players .faction-bar-label{
     gap:5px;padding:0 8px;font-size:.72rem;
   }
-  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #players .faction-stars{
+  #game-container.wide-play #players .faction-stars{
     font-size:.68rem;letter-spacing:-1px;
   }
   /* 各国カードはマップ上端の左右に小さく（人数が多くても
      マップの高さの中に収め、母国防衛には重ねない） */
-  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) .players-land,
-  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) .players-sea{
-    position:absolute;top:calc(var(--pc-map-top,300px) + 5px);bottom:auto;
-    width:136px;max-height:calc(var(--pc-map-h,165px) - 48px);
+  #game-container.wide-play .players-land,
+  #game-container.wide-play .players-sea{
+    position:absolute;top:calc(var(--wide-map-top,300px) + 5px);bottom:auto;
+    width:136px;max-height:calc(var(--wide-map-h,165px) - 48px);
     overflow:hidden;z-index:46;
     display:flex;flex-direction:column;gap:2px;
     padding:3px;background:rgba(10,18,26,.45);border-radius:9px;
   }
-  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) .players-land{
-    left:calc(var(--pc-map-left,6px) + 5px);right:auto;
+  #game-container.wide-play .players-land{
+    left:calc(var(--wide-map-left,6px) + 5px);right:auto;
   }
-  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) .players-sea{
-    right:calc(100vw - var(--pc-map-right,384px) + 5px);left:auto;
+  #game-container.wide-play .players-sea{
+    right:calc(100vw - var(--wide-map-right,384px) + 5px);left:auto;
   }
-  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #players .player-card{
+  #game-container.wide-play #players .player-card{
     flex:none;width:100%;min-width:0;min-height:0;height:19px;
     padding:1px 5px;font-size:.64rem;line-height:1.15;
     background:rgba(255,255,255,.05);
     display:flex;align-items:center;gap:4px;
   }
-  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #players .player-card.oneline{min-height:19px}
-  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #players .player-name-row,
-  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #players .player-card>b{
+  #game-container.wide-play #players .player-card.oneline{min-height:19px}
+  #game-container.wide-play #players .player-name-row,
+  #game-container.wide-play #players .player-card>b{
     flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
   }
-  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #players .player-gp-row{margin:0;flex:none}
-  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #players .gp-stack{display:none}
-  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #players .player-dgp{display:none}
-  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #players .cpu-mark{font-size:.5rem;padding:0 3px}
-  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #players .dot{width:9px;height:9px;margin-right:3px;flex:none}
+  #game-container.wide-play #players .player-gp-row{margin:0;flex:none}
+  #game-container.wide-play #players .gp-stack{display:none}
+  #game-container.wide-play #players .player-dgp{display:none}
+  #game-container.wide-play #players .cpu-mark{font-size:.5rem;padding:0 3px}
+  #game-container.wide-play #players .dot{width:9px;height:9px;margin-right:3px;flex:none}
   /* 入力欄は横幅いっぱい（キーボード表示中はその直上） */
-  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #native-input-area{padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
-  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #native-input-row{max-width:none}
-  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #native-input{height:48px}
+  #game-container.wide-play #native-input-area{padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+  #game-container.wide-play #native-input-row{max-width:none}
+  #game-container.wide-play #native-input{height:48px}
 }
 /* 横長マップでは縮小率に合わせて★・⚓・ラベル・国境線を太くする
    （PC版相当の見え方。候補の数字バッジも出す） */
-#world-map.pc-wide .country{stroke-width:1.4}
-#world-map.pc-wide .country.candidate{stroke-width:3.2}
-#world-map.pc-wide .country.my-target{stroke-width:5}
-#world-map.pc-wide .key-star-label{font-size:27px;stroke-width:1.4}
-#world-map.pc-wide .choke-label{font-size:21px;stroke-width:1.2}
-#world-map.pc-wide .candidate-map-badge{display:block;stroke-width:2.2}
-#world-map.pc-wide .candidate-map-digit{display:block;font-size:22px}
-#world-map.pc-wide .my-target-label-text{font-size:28px}
+#world-map.rot-wide .country{stroke-width:1.4}
+#world-map.rot-wide .country.candidate{stroke-width:3.2}
+#world-map.rot-wide .country.my-target{stroke-width:5}
+#world-map.rot-wide .key-star-label{font-size:27px;stroke-width:1.4}
+#world-map.rot-wide .choke-label{font-size:21px;stroke-width:1.2}
+#world-map.rot-wide .candidate-map-badge{display:block;stroke-width:2.2}
+#world-map.rot-wide .candidate-map-digit{display:block;font-size:22px}
+#world-map.rot-wide .my-target-label-text{font-size:28px}
 
 /* ===== スマホ版 v2026.12.27.26 入力欄をマップ下（バーの下）に =====
    ユーザー指示「ここをうってください　というテキスト入力部分を
@@ -1523,20 +1523,20 @@ body.native-kb-open #game-container.input-native #native-input-area{
    入力欄はすべて上半分に収まる。フリック方式・チュートリアル・
    横向きは従来どおり。 */
 @media (max-width:640px) and (orientation:portrait){
-  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #native-input-area,
-  body.native-kb-open #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #native-input-area{
+  #game-container.wide-play #native-input-area,
+  body.native-kb-open #game-container.wide-play #native-input-area{
     position:static;left:auto;right:auto;bottom:auto;
     width:calc(100vw - 12px);margin:5px auto 0;flex:none;
     padding:6px;border:1px solid #34495e;border-radius:10px;
     background:rgba(10,18,26,.78);
   }
-  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #native-input{
+  #game-container.wide-play #native-input{
     height:48px;
   }
   /* 入力中の文字は入力欄で見えるため、メッセージ部分の
      「打った文字」表示は出さない（お題とかな表示は残す。
      フリック方式の打った文字表示は変えない） */
-  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #typed{
+  #game-container.wide-play #typed{
     display:none;
   }
 }
@@ -1559,40 +1559,388 @@ body.native-kb-open #game-container.input-native #native-input-area{
    実装は #map-area を display:contents にして中身を
    #game-container の flex 並びに参加させ、order で並べ替える
    （DOMは動かさないのでフリック方式の絶対配置はそのまま）。
-   母国防衛はマップの実位置（--pc-map-*）から右下に置く。 */
+   母国防衛はマップの実位置（--wide-map-*）から右下に置く。 */
 @media (max-width:640px) and (orientation:portrait){
-  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #map-area{
+  #game-container.wide-play #map-area{
     display:contents;
   }
-  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) header{order:1}
-  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #warning,
-  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #spectate{order:2}
+  #game-container.wide-play header{order:1}
+  #game-container.wide-play #warning,
+  #game-container.wide-play #spectate{order:2}
   /* マップ最上段（PC版と同じ横長、比率 1000:437 を変えない） */
-  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #world-map{
+  #game-container.wide-play #world-map{
     order:3;width:calc(100vw - 12px);margin:4px auto 0;flex:none;
   }
   /* マップ下に陣営バー／GP積み上げバー */
-  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #players{order:4}
+  #game-container.wide-play #players{order:4}
   /* スマホキーボードのすぐ上に 3択カード → 国名表示部 → 入力中ボックス */
-  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #candidates{
+  #game-container.wide-play #candidates{
     order:5;width:calc(100vw - 12px);margin:5px auto 0;flex:none;
   }
-  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #control{
+  #game-container.wide-play #control{
     order:6;width:calc(100vw - 12px);margin:5px auto 0;flex:none;
   }
-  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #native-input-area,
-  body.native-kb-open #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #native-input-area{
+  #game-container.wide-play #native-input-area,
+  body.native-kb-open #game-container.wide-play #native-input-area{
     order:7;
   }
-  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #flick-area{order:8}
+  #game-container.wide-play #flick-area{order:8}
   /* 母国防衛: マップ右下（太平洋上）に小さく半透明。
      #map-area が display:contents のため、位置はマップの
-     実位置（--pc-map-top / --pc-map-h / --pc-map-right）から
+     実位置（--wide-map-top / --wide-map-h / --wide-map-right）から
      計算する。母国攻撃時だけ赤く点滅（従来どおり） */
-  #game-container.wide-play:not(:has(#tutorial-overlay:not(.hidden))) #btn-defense-common{
+  #game-container.wide-play #btn-defense-common{
     left:auto;bottom:auto;
-    top:calc(var(--pc-map-top,64px) + var(--pc-map-h,165px) - 42px);
-    right:calc(100vw - var(--pc-map-right,384px) + 8px);
+    top:calc(var(--wide-map-top,64px) + var(--wide-map-h,165px) - 42px);
+    right:calc(100vw - var(--wide-map-right,384px) + 8px);
+  }
+}
+
+/* ===== スマホ版 v2026.12.28.1 選択カード行と国名表示行を1行に =====
+   ユーザー指示「選択カード行と、国名表示行は同時に使うことは
+   ないので一行にまとめたいです」。
+   スマホKB方式・縦持ち・対戦中（チュートリアル中を除く）だけ、
+   選択カード行（#candidates）と国名表示行（#control）を同じ
+   行位置（高さ72px）に重ね、候補選択中は選択カード、入力中は
+   国名表示だけを見せる。両方が別行で同時に出ることはない。
+   空いた分（カード52px＋間隔5px）は、1行を72pxに高くして
+   カードを押しやすくし（52px→72px）、入力欄を48px→64pxに
+   高くし、残りはスマホキーボード上の余白にする。マップは
+   横幅いっぱいに近いため比率（1000:437）を変えずに大きくは
+   せず、大きさも変えない。上半分に収める配置は維持する。
+   フリック入力モード・チュートリアル・横向きは変えない。 */
+@media (max-width:640px) and (orientation:portrait){
+  #game-container.wide-play #candidates{
+    height:72px;
+  }
+  #game-container.wide-play .candidate-card,
+  #game-container.wide-play #candidates .hint{
+    height:72px;
+  }
+  /* 国名表示行を選択カード行と同じ位置に重ねる */
+  #game-container.wide-play #control{
+    height:72px;margin-top:-72px;
+  }
+  /* 候補カードがある間（候補選択中）は国名表示を隠し、
+     ない間（入力中・防衛中・観戦中など）は選択カード行を隠す */
+  #game-container.wide-play:has(#candidates .candidate-card) #control{
+    visibility:hidden;
+  }
+  #game-container.wide-play:not(:has(#candidates .candidate-card)) #candidates{
+    visibility:hidden;
+  }
+  /* 空いた分で入力欄を高くする */
+  #game-container.wide-play #native-input{
+    height:64px;
+  }
+}
+
+/* ===== スマホ版 v2026.12.28.2 チュートリアルもスマホKB方式の対戦配置に =====
+   ユーザー指示「スマホ版のチュートリアルがスマホキーボード対応
+   してないです。対戦時にあわせてなおせますか？」。
+   スマホKB方式・縦持ちのチュートリアル（初心者8コマ・地政学
+   10コマ）も対戦時と同じ配置にする（下の回転マップのブロックで
+   地図とボタン配置を採用イメージに合わせる）: スキップ／戻る／
+   次へと入力方式切替の1行 → マップ最上段（90度回転マップ、
+   母国防衛は地図右上、各国カードは海の隙間）→ 陣営バー／
+   初心者GPバー → 説明帯（指示文・参謀文）→ 選択カードと
+   国名表示の1行（40px）→ 入力欄（36px）。説明帯の分だけ
+   地図をわずかに小さくし（幅366px）、下半分がスマホキーボードで
+   埋まっても（採用イメージのキーボード上端452px）選択カード・
+   国名表示・入力欄・説明帯・操作ボタンがすべてキーボードより
+   上に収まるようにする。フリック入力モードのチュートリアルは
+   配置・判定とも変えない（このブロックは wide-play のときだけ
+   効く。wide-play はスマホKB方式・縦持ちの対戦／チュートリアル
+   中だけ付く）。横向きも従来どおり。 */
+@media (max-width:640px) and (orientation:portrait){
+  /* ヘッダーはボタン1行に詰める（モード表示・タイマーは
+     説明帯と国名表示行の進捗表示で分かるため隠す） */
+  #game-container.wide-play.input-native:has(#tutorial-overlay:not(.hidden)) header{
+    order:1;flex-wrap:nowrap;padding:3px 6px;gap:4px;
+  }
+  #game-container.wide-play.input-native:has(#tutorial-overlay:not(.hidden)) #mode-label,
+  #game-container.wide-play.input-native:has(#tutorial-overlay:not(.hidden)) header .stats:has(#timer){
+    display:none;
+  }
+  #game-container.wide-play.input-native:has(#tutorial-overlay:not(.hidden)) .header-btns{
+    order:0;flex:1 1 auto;justify-content:space-between;gap:4px;
+  }
+  /* 説明帯と操作ボタンはオーバーレイをほどいて縦並びに参加させる */
+  #game-container.wide-play.input-native:has(#tutorial-overlay:not(.hidden)) #tutorial-overlay{
+    display:contents;
+  }
+  #game-container.wide-play.input-native:has(#tutorial-overlay:not(.hidden)) #tutorial-gp-note{
+    display:none;
+  }
+  #game-container.wide-play.input-native:has(#tutorial-overlay:not(.hidden)) #world-map{
+    order:3;margin-top:3px;
+  }
+  #game-container.wide-play.input-native:has(#tutorial-overlay:not(.hidden)) #players{
+    order:4;margin-top:4px;
+  }
+  #game-container.wide-play.input-native:has(#tutorial-overlay:not(.hidden)) #players .faction-bar,
+  #game-container.wide-play.input-native:has(#tutorial-overlay:not(.hidden)) #players .gp-onerow{
+    position:relative;left:auto;right:auto;bottom:auto;
+  }
+  /* 各国カードは対戦時と同じくマップ上端の左右 */
+  #game-container.wide-play.input-native:has(#tutorial-overlay:not(.hidden)) .players-land,
+  #game-container.wide-play.input-native:has(#tutorial-overlay:not(.hidden)) .players-sea{
+    top:calc(var(--wide-map-top,64px) + 5px);bottom:auto;
+  }
+  /* 説明帯: 陣営バーの下、選択カード／国名表示の1行の上。
+     どの要素とも重ねない */
+  #game-container.wide-play.input-native:has(#tutorial-overlay:not(.hidden)) #tutorial-text{
+    order:5;flex:none;width:calc(100vw - 12px);height:auto;min-height:0;
+    margin:4px auto 0;padding:5px 9px;justify-content:center;
+  }
+  #game-container.wide-play.input-native:has(#tutorial-overlay:not(.hidden)) #tutorial-instruction{
+    font-size:.95rem;line-height:1.28;
+  }
+  #game-container.wide-play.input-native:has(#tutorial-overlay:not(.hidden)) #tutorial-advisor{
+    margin-top:3px;font-size:.76rem;line-height:1.32;padding:3px 7px;
+  }
+  /* 選択カードと国名表示の1行（対戦時と同じ切替、高さだけ詰める） */
+  #game-container.wide-play.input-native:has(#tutorial-overlay:not(.hidden)) #candidates{
+    order:6;position:static;left:auto;right:auto;top:auto;bottom:auto;
+    width:calc(100vw - 12px);height:54px;margin:4px auto 0;
+  }
+  #game-container.wide-play.input-native:has(#tutorial-overlay:not(.hidden)) .candidate-card,
+  #game-container.wide-play.input-native:has(#tutorial-overlay:not(.hidden)) #candidates .hint{
+    height:54px;min-height:0;
+  }
+  #game-container.wide-play.input-native:has(#tutorial-overlay:not(.hidden)) #control{
+    order:7;position:relative;left:auto;right:auto;top:auto;bottom:auto;
+    width:calc(100vw - 12px);height:54px;margin:-54px auto 0;
+  }
+  /* 入力欄はキーボードのすぐ上（通常配置のまま） */
+  #game-container.wide-play.input-native:has(#tutorial-overlay:not(.hidden)) #native-input-area,
+  body.native-kb-open #game-container.wide-play.input-native:has(#tutorial-overlay:not(.hidden)) #native-input-area{
+    order:8;position:static;left:auto;right:auto;bottom:auto;
+    width:calc(100vw - 12px);margin:4px auto 0;padding:5px;
+  }
+  #game-container.wide-play.input-native:has(#tutorial-overlay:not(.hidden)) #native-input{
+    height:44px;
+  }
+  /* スキップ／戻る／次へは入力欄の下の1行（キーボードより上） */
+  #game-container.wide-play.input-native:has(#tutorial-overlay:not(.hidden)) #tutorial-bottom{
+    order:9;flex:none;width:calc(100vw - 12px);margin:4px auto 0;
+    flex-wrap:nowrap;gap:6px;min-height:0;align-items:stretch;
+  }
+  #game-container.wide-play.input-native:has(#tutorial-overlay:not(.hidden)) #btn-tutorial-skip,
+  #game-container.wide-play.input-native:has(#tutorial-overlay:not(.hidden)) #btn-tutorial-back,
+  #game-container.wide-play.input-native:has(#tutorial-overlay:not(.hidden)) #btn-tutorial-next{
+    min-height:36px;padding:5px 10px;
+  }
+  #game-container.wide-play.input-native:has(#tutorial-overlay:not(.hidden)) #btn-tutorial-back{
+    flex:0 0 76px;min-width:0;margin:0 0 0 auto;
+  }
+  #game-container.wide-play.input-native:has(#tutorial-overlay:not(.hidden)) #btn-tutorial-next{
+    flex:1 1 auto;min-width:0;margin:0;
+  }
+  /* 完了コマのボタンは折り返して全部見せる（キーボードは閉じている） */
+  #game-container.wide-play.input-native:has(#tutorial-overlay:not(.hidden)) #tutorial-bottom:has(#tutorial-finish-btns:not(.hidden)){
+    flex-wrap:wrap;
+  }
+  #game-container.wide-play.input-native:has(#tutorial-overlay:not(.hidden)) #tutorial-finish-btns{
+    flex:1 1 100%;justify-content:center;gap:6px;
+  }
+  #game-container.wide-play.input-native:has(#tutorial-overlay:not(.hidden)) #tutorial-finish-btns .big-btn{
+    flex:1 1 44%;min-height:42px;padding:7px 4px;font-size:.85rem;
+  }
+  #game-container.wide-play.input-native:has(#tutorial-overlay:not(.hidden)) #flick-area{
+    order:10;
+  }
+  #game-container.wide-play.input-native:has(#tutorial-overlay:not(.hidden)) #log{
+    display:none;
+  }
+}
+/* 回転マップではチュートリアルの発光・矢印・強調も縮小率に合わせて太くする */
+#world-map.rot-wide .tutorial-region-glow path{stroke-width:7}
+#world-map.rot-wide .tutorial-rimland-arrow{stroke-width:9}
+#world-map.rot-wide .country.tutorial-target{stroke-width:6}
+
+/* ===== スマホ版 v2026.12.28.2 スマホKBのマップを90度回転マップに =====
+   ユーザー追加指示「スマホ版のスマホKBのマップはこれを採用して
+   ください。各国カードは隙間に移動してください」「スマホ版KB
+   選択時はチュートリアルやすべての対戦でこのマップやボタン配置を
+   採用してください」（採用イメージ
+   smartphone-samples/08-play-rotated-map-mock.png）。
+   スマホKB方式・縦持ちのチュートリアルとすべての対戦（CPU・
+   オンライン・定期試合、初心者・地政学）で、スマホ用マップを
+   90度回転した横長マップ（viewBox="0 6 1140 691"、390px幅で
+   378×229px、地図下余白なし・上陸地切れなし）を使う。各国
+   カードは海の隙間へ（ランドパワー=地図左下、シーパワー=地図
+   右上の母国防衛の下）、母国防衛は地図右上。表示ボックス行
+   （選択カード／国名表示の1行）は40px、入力行は36pxまで低く
+   する。フリック方式・PC版・タイトル／入口／ロビー／結果の
+   マップは変えない。 */
+@media (max-width:640px) and (orientation:portrait){
+  /* 90度回転マップ（比率 1140:691） */
+  #game-container.wide-play #world-map{
+    aspect-ratio:1140/691;
+  }
+  /* 各国カードは海の隙間へ: ランドパワーは地図左下、
+     シーパワーは地図右上（母国防衛の下）。10人（5対5）でも
+     地図の高さの中に収める */
+  #game-container.wide-play .players-land,
+  #game-container.wide-play .players-sea{
+    width:146px;max-height:calc(var(--wide-map-h,229px) - 64px);
+  }
+  #game-container.wide-play .players-land{
+    top:auto;
+    bottom:calc(100dvh - var(--wide-map-top,64px) - var(--wide-map-h,229px) + 5px);
+    left:calc(var(--wide-map-left,6px) + 8px);right:auto;
+  }
+  #game-container.wide-play .players-sea{
+    top:calc(var(--wide-map-top,64px) + 45px);bottom:auto;
+    right:calc(100vw - var(--wide-map-right,384px) + 8px);left:auto;
+  }
+  /* 母国防衛は地図右上 */
+  #game-container.wide-play #btn-defense-common{
+    left:auto;bottom:auto;
+    top:calc(var(--wide-map-top,64px) + 6px);
+    right:calc(100vw - var(--wide-map-right,384px) + 8px);
+    width:138px;height:34px;
+  }
+  /* 表示ボックス行は40pxまで低くする（選択カード／国名表示の1行） */
+  #game-container.wide-play #candidates{
+    height:40px;
+  }
+  #game-container.wide-play .candidate-card,
+  #game-container.wide-play #candidates .hint{
+    height:40px;padding:2px 3px;font-size:.98rem;line-height:1.1;
+  }
+  #game-container.wide-play .candidate-gp{font-size:.78rem}
+  #game-container.wide-play #control{
+    height:40px;margin-top:-40px;padding:3px 10px;
+  }
+  #game-container.wide-play #target-jp{font-size:1.02rem;line-height:1.15}
+  #game-container.wide-play #target-hint{font-size:.85rem;line-height:1.12}
+  #game-container.wide-play #phase-badge{font-size:.65rem;padding:2px 5px}
+  /* 入力行は36pxまで低くする */
+  #game-container.wide-play #native-input-area,
+  body.native-kb-open #game-container.wide-play #native-input-area{
+    padding:4px;
+  }
+  #game-container.wide-play #native-input{
+    height:36px;font-size:1.1rem;
+  }
+
+  /* --- チュートリアル: 説明帯の分だけ地図をわずかに小さくし、
+     スキップ／戻る／次へは最上段の1行（入力方式切替の右）に置く。
+     ヘッダーの他のボタン（BGM・読み上げ・全画面・タイトルに戻る）は
+     チュートリアル中だけ隠す（スキップで戻れる）。完了コマの
+     ボタンは入力欄の下に折り返して全部見せる --- */
+  #game-container.wide-play.input-native:has(#tutorial-overlay:not(.hidden)) header{
+    height:32px;padding:2px 6px;
+  }
+  #game-container.wide-play.input-native:has(#tutorial-overlay:not(.hidden)) .header-btns{
+    flex:0 0 auto;justify-content:flex-start;
+  }
+  #game-container.wide-play.input-native:has(#tutorial-overlay:not(.hidden)) .header-btns button:not(#btn-keyboard){
+    display:none;
+  }
+  #game-container.wide-play.input-native:has(#tutorial-overlay:not(.hidden)) #tutorial-bottom{
+    position:absolute;top:2px;right:6px;left:104px;width:auto;
+    margin:0;z-index:70;
+  }
+  #game-container.wide-play.input-native:has(#tutorial-overlay:not(.hidden)) #btn-tutorial-skip,
+  #game-container.wide-play.input-native:has(#tutorial-overlay:not(.hidden)) #btn-tutorial-back,
+  #game-container.wide-play.input-native:has(#tutorial-overlay:not(.hidden)) #btn-tutorial-next{
+    min-height:28px;padding:3px 8px;
+  }
+  #game-container.wide-play.input-native:has(#tutorial-overlay:not(.hidden)) #tutorial-bottom:has(#tutorial-finish-btns:not(.hidden)){
+    position:static;order:9;width:calc(100vw - 12px);
+    margin:4px auto 0;flex-wrap:wrap;
+  }
+  #game-container.wide-play.input-native:has(#tutorial-overlay:not(.hidden)) #world-map{
+    width:calc(100vw - 24px);margin:3px auto 0;
+  }
+  #game-container.wide-play.input-native:has(#tutorial-overlay:not(.hidden)) #players{
+    margin-top:3px;
+  }
+  /* 各国カードは対戦時と同じ海の隙間（左下／右上） */
+  #game-container.wide-play.input-native:has(#tutorial-overlay:not(.hidden)) .players-land{
+    top:auto;
+    bottom:calc(100dvh - var(--wide-map-top,39px) - var(--wide-map-h,225px) + 5px);
+  }
+  #game-container.wide-play.input-native:has(#tutorial-overlay:not(.hidden)) .players-sea{
+    top:calc(var(--wide-map-top,39px) + 45px);bottom:auto;
+  }
+  #game-container.wide-play.input-native:has(#tutorial-overlay:not(.hidden)) #tutorial-text{
+    margin:3px auto 0;padding:3px 8px;
+  }
+  #game-container.wide-play.input-native:has(#tutorial-overlay:not(.hidden)) #tutorial-instruction{
+    font-size:.88rem;line-height:1.2;
+  }
+  #game-container.wide-play.input-native:has(#tutorial-overlay:not(.hidden)) #tutorial-advisor{
+    margin-top:2px;font-size:.71rem;line-height:1.24;padding:2px 6px;
+  }
+  #game-container.wide-play.input-native:has(#tutorial-overlay:not(.hidden)) #candidates{
+    height:40px;margin:3px auto 0;
+  }
+  #game-container.wide-play.input-native:has(#tutorial-overlay:not(.hidden)) .candidate-card,
+  #game-container.wide-play.input-native:has(#tutorial-overlay:not(.hidden)) #candidates .hint{
+    height:40px;
+  }
+  #game-container.wide-play.input-native:has(#tutorial-overlay:not(.hidden)) #control{
+    height:40px;margin:-40px auto 0;
+  }
+  #game-container.wide-play.input-native:has(#tutorial-overlay:not(.hidden)) #native-input-area,
+  body.native-kb-open #game-container.wide-play.input-native:has(#tutorial-overlay:not(.hidden)) #native-input-area{
+    margin:3px auto 0;padding:4px;
+  }
+  #game-container.wide-play.input-native:has(#tutorial-overlay:not(.hidden)) #native-input{
+    height:36px;
+  }
+}
+
+/* ===== スマホ版 v2026.12.28.3 各国カードを入力ボックスの下に =====
+   ユーザー指示「各国カードは入力ボックスの下にしてください」。
+   スマホKB方式・縦持ちのチュートリアルとすべての対戦
+   （CPU・オンライン・定期試合、初心者・地政学）で、各国カードを
+   地図の海の隙間（ランド左下・シー右上、v2026.12.28.2）から
+   入力ボックス（入力エリア）のすぐ下へ移動する。ランドパワー
+   左列・シーパワー右列の2列で、幅は画面の半分ずつ（390px幅で
+   各186px）、1枚19pxのまま。置き場所は入力エリア下端の実測
+   （--wide-cards-top、measureWidePlayMap）から決めるため、
+   警告表示やチュートリアルの説明帯の長さで上下しても入力欄の
+   すぐ下に付く。チュートリアル完了コマでは完了ボタン列の下に
+   置く。母国防衛は地図右上のまま、陣営バー／初心者GPバーは
+   地図の下のまま、地図の大きさ・比率も変えない。
+   キーボード表示中は入力欄の下がスマホのキーボードで埋まる
+   前提のため、各国カードはキーボードに隠れる（対戦時390×844で
+   入力エリア下端413px・カード上端418px、採用イメージの
+   キーボード上端452pxでは3対3でも下部が隠れ、チュートリアル
+   ではほぼ全部隠れる）。候補選択中・説明コマなどキーボードが
+   閉じている間は入力欄の下に見える。フリック方式の各国カード
+   配置は変えない（このブロックは wide-play のときだけ効く）。 */
+@media (max-width:640px) and (orientation:portrait){
+  #game-container.wide-play .players-land,
+  #game-container.wide-play .players-sea{
+    position:absolute;
+    top:var(--wide-cards-top,418px);bottom:auto;
+    width:calc((100vw - 18px) / 2);max-height:none;overflow:visible;
+    background:rgba(10,18,26,.62);z-index:46;
+  }
+  #game-container.wide-play .players-land{left:6px;right:auto}
+  #game-container.wide-play .players-sea{right:6px;left:auto}
+  #game-container.wide-play .players-land:empty,
+  #game-container.wide-play .players-sea:empty{display:none}
+  /* 幅が広くなった分、文字を少し大きくする（高さ19pxは維持） */
+  #game-container.wide-play #players .player-card{font-size:.72rem}
+  /* チュートリアルも同じく入力ボックスの下（完了コマは
+     完了ボタン列の下。--wide-cards-top 側で調整する） */
+  #game-container.wide-play.input-native:has(#tutorial-overlay:not(.hidden)) .players-land,
+  #game-container.wide-play.input-native:has(#tutorial-overlay:not(.hidden)) .players-sea{
+    top:var(--wide-cards-top,418px);bottom:auto;
+    width:calc((100vw - 18px) / 2);max-height:none;
+  }
+  #game-container.wide-play.input-native:has(#tutorial-overlay:not(.hidden)) .players-land{
+    left:6px;right:auto;
+  }
+  #game-container.wide-play.input-native:has(#tutorial-overlay:not(.hidden)) .players-sea{
+    right:6px;left:auto;
   }
 }
 
@@ -3158,7 +3506,7 @@ function romajiIsComplete(typed, keys) {
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'スマホ版 v2026.12.27.28';
+const APP_VERSION = 'スマホ版 v2026.12.28.3';
 // スマホ用マップ（2026-12-27ユーザー承認の試作8配置）:
 // 一番上に南アメリカ、右中段に北アメリカ、中央にユーラシア
 // （世界島を他の大陸が囲む構造）、一番下にオーストラリア。
@@ -3170,22 +3518,31 @@ const MAP_VIEW_Y = 0;
 const MAP_VIEW_W = 730;
 const MAP_VIEW_H = 1140; // オーストラリア下端(y=1127)の下の海だけトリミング
 const MAP_VIEWBOX = `${MAP_VIEW_X} ${MAP_VIEW_Y} ${MAP_VIEW_W} ${MAP_VIEW_H}`;
-// PC版と同じ横長マップ（スマホ版 v2026.12.27.25）。
-// スマホKB方式・縦持ち・対戦中（チュートリアル中を除く）だけ
-// 対戦マップをPC版と同じ切り出し（ユーラシア中央・左端南米北部・
-// 右端パナマ）にする。フリック方式・チュートリアル・タイトル／
-// 入口／ロビー／結果は従来のスマホ用縦長マップのまま。
-const PC_MAP_VIEWBOX = '45.5 -2 1000 437';
-const PC_MAP_VIEW = { x: 45.5, y: -2, w: 1000, h: 437 };
+// スマホKB方式のマップ（スマホ版 v2026.12.28.2 で採用イメージ
+// smartphone-samples/08-play-rotated-map-mock.png に差し替え）。
+// スマホKB方式・縦持ちでは、チュートリアルとすべての対戦
+// （CPU・オンライン・定期試合、初心者・地政学）で、スマホ用
+// マップ（縦長 730×1140）を90度回転（反時計回り）した横長
+// マップを使う。スマホ用マップ座標 (x,y) は回転後 (y, 730-x)
+// になり、全体は 1140×730。上下の海の余白を切り落として
+// viewBox は 1140×691（390px幅で地図 378×229px、採用イメージ
+// どおり下余白なし・上の陸地は切れない）。各国カードは
+// スマホ版 v2026.12.28.3 で入力ボックスの下へ移動した
+// （ランドパワー=左、シーパワー=右の2列）。母国防衛は
+// 地図右上のまま。フリック方式・PC版・タイトル／入口／ロビー／結果の
+// マップは変えない。v2026.12.27.25〜v2026.12.28.1 のPC版と
+// 同じ横長マップは廃止した。
+const ROT_MAP_VIEWBOX = '0 6 1140 691';
+const ROT_MAP_VIEW = { x: 0, y: 6, w: 1140, h: 691 };
 let playMapWide = false;
 function shouldWidePlayMap() {
   return typeof inputMode !== 'undefined' && inputMode === 'native' &&
-    !!G && !!G.playing && !G.tutorial &&
-    !(typeof tutIsActive === 'function' && tutIsActive()) &&
+    !!G && !!G.playing &&
     window.matchMedia('(max-width: 640px) and (orientation: portrait)').matches;
 }
-// 各国カードを横長マップ上端の左右に置くため、マップの実位置を
-// CSS変数に渡す（ヘッダーや警告表示で上下してもずれない）。
+// 母国防衛を地図右上に、各国カードを入力ボックスの下に置くため、
+// マップと入力エリアの実位置をCSS変数に渡す（ヘッダーや警告表示、
+// チュートリアルの説明帯の長さで上下してもずれない）。
 function measureWidePlayMap() {
   const container = $('game-container');
   const svg = $('world-map');
@@ -3193,10 +3550,25 @@ function measureWidePlayMap() {
   const c = container.getBoundingClientRect();
   const r = svg.getBoundingClientRect();
   if (!r.width || !r.height) return;
-  container.style.setProperty('--pc-map-top', (r.top - c.top) + 'px');
-  container.style.setProperty('--pc-map-left', (r.left - c.left) + 'px');
-  container.style.setProperty('--pc-map-right', (r.right - c.left) + 'px');
-  container.style.setProperty('--pc-map-h', r.height + 'px');
+  container.style.setProperty('--wide-map-top', (r.top - c.top) + 'px');
+  container.style.setProperty('--wide-map-left', (r.left - c.left) + 'px');
+  container.style.setProperty('--wide-map-right', (r.right - c.left) + 'px');
+  container.style.setProperty('--wide-map-h', r.height + 'px');
+  // 各国カード（スマホ版 v2026.12.28.3）: 入力エリアの下端の
+  // すぐ下。チュートリアル完了コマでは完了ボタン列が入力欄の
+  // 下に出るため、その下端より下に置いて重ねない。
+  const inputArea = $('native-input-area');
+  if (inputArea) {
+    let cardsTop = inputArea.getBoundingClientRect().bottom - c.top + 5;
+    const finishBtns = $('tutorial-finish-btns');
+    const tutBottom = $('tutorial-bottom');
+    if (finishBtns && tutBottom &&
+        !finishBtns.classList.contains('hidden')) {
+      const fb = tutBottom.getBoundingClientRect();
+      if (fb.height) cardsTop = Math.max(cardsTop, fb.bottom - c.top + 5);
+    }
+    container.style.setProperty('--wide-cards-top', cardsTop + 'px');
+  }
 }
 // 入力方式・画面向き・対戦開始／終了でマップと配置を切り替える。
 // 切り替わったときだけ地図DOMを作り直して再描画する。
@@ -3244,12 +3616,14 @@ function mapDisplayX(country) {
   return MAP_WRAP_IDS.includes(country.id) ? country.x + 1000 : country.x;
 }
 // 国のパスに適用するSVG transform（キューバ・パナマは+1000した位置が正位置）
+// wide（スマホKB方式）はスマホ用マップ全体を90度回転（反時計回り）する:
+// (x,y) -> (y, 730-x) は translate(0 730) rotate(-90)。
 function mapTransformFor(country, wide) {
-  if (wide) return ''; // PC版マップは元座標のまま（変換なし）
   const t = MAP_GROUP_TRANSFORMS[mapGroupOf(country)];
   const wrap = MAP_WRAP_IDS.includes(country.id) ? ' translate(1000 0)' : '';
-  return `translate(${t.dx} ${t.dy}) rotate(${t.angle}) scale(${t.scale}) ` +
+  const sp = `translate(${t.dx} ${t.dy}) rotate(${t.angle}) scale(${t.scale}) ` +
     `translate(${-t.cx} ${-t.cy})${wrap}`;
+  return wide ? `translate(0 730) rotate(-90) ${sp}` : sp;
 }
 // 元地図座標 → スマホ用マップ座標（国の大陸グループの変換を適用）
 function mapPoint(x, y, country) {
@@ -3262,9 +3636,12 @@ function mapPoint(x, y, country) {
   ];
 }
 function mapCountryPoint(country, wide) {
-  if (wide) return [mapDisplayX(country), country.y]; // PC版マップは元座標（南極も表示）
-  if (country.id === 'Antarctica') return [365, 1105]; // 南極は非表示。ラベル用に下部中央
-  return mapPoint(mapDisplayX(country), country.y, country);
+  if (country.id === 'Antarctica') {
+    // 南極はスマホ用マップでも回転マップでも非表示。ラベル用座標だけ返す
+    return wide ? [1105, 365] : [365, 1105];
+  }
+  const [x, y] = mapPoint(mapDisplayX(country), country.y, country);
+  return wide ? [y, 730 - x] : [x, y]; // 回転マップは90度回転（反時計回り）
 }
 const $ = id => document.getElementById(id);
 $('app-version').textContent = APP_VERSION;
@@ -3590,9 +3967,13 @@ function flickInput(token) {
   if (G.phaseIndex < G.target.phases.length - 1) {
     G.phaseIndex++;
     G.typed = ''; G.flickPending = '';
+    // フェーズ正解: スマホKBの入力ボックスを空にする（フリックは不変）
+    requestNativeInputClear();
     renderTarget();
     return;
   }
+  // 最終フェーズ完了（制圧・母国防衛成功・オンライン送信）でも空にする
+  requestNativeInputClear();
   if (G.target.defense) { completeDefense(); return; }
   const countryId = G.target.countryId;
   if (isAllyOwner(G, me(), G.owner[countryId])) {
@@ -3623,6 +4004,9 @@ function tutFlickInput(token) {
     G.target = { countryId: c.id, expectedOwner: G.myId, defense: true, expedition: false,
       phases: [{ kind: 'defense', label: '防衛', jp: c.name, keys: c.keys }] };
     G.candidates = []; G.phaseIndex = 0; G.typed = ''; G.flickPending = '';
+    // 防衛開始でも入力ボックスを空にする（対戦時の enterDefense と同じ。
+    // フリック方式では何もしない）
+    requestNativeInputClear();
     sfx.key();
     logMsg(`母国${c.name}の防衛に入った！ 国名を打って守り切れ`);
     tutRender();
@@ -3637,6 +4021,7 @@ function tutFlickInput(token) {
     if (G.phaseIndex < G.target.phases.length - 1) {
       G.phaseIndex++;
       G.typed = ''; G.flickPending = '';
+      requestNativeInputClear();
       tutRender();
       const phaseOffset = step.kind === 'selectType' ? 1 : 0;
       const nextInstruction = step.phaseInstructions
@@ -3646,6 +4031,7 @@ function tutFlickInput(token) {
       return;
     }
     const countryId = G.target.countryId;
+    requestNativeInputClear();
     if (step.kind === 'defense') {
       const enemy = G.players.find(p => p.id === 1);
       if (enemy) enemy.targetId = null;
@@ -3666,6 +4052,8 @@ function tutFlickInput(token) {
 }
 function flickSelectCandidate(cand) {
   ensureAudio();
+  // 選択カードを選ぶと入力ボックスが消える従来の使いやすさを明示的に維持する
+  requestNativeInputClear();
   if (tutIsActive() && G && G.tutorial) {
     const step = TUT.step;
     if (!step || !(step.kind === 'select' || (step.kind === 'selectType' && !G.target))) return;
@@ -4554,7 +4942,12 @@ function setInputMode(mode, focus) {
   if (typeof tutIsActive === 'function' && tutIsActive()) tutRender();
   const input = $('native-input');
   if (inputMode === 'native') {
-    if (focus !== false) focusNativeInput();
+    // チュートリアルの説明・候補選択コマではキーボードを開かない
+    // （入力コマで切り替えたときだけ開く。対戦中は従来どおり）
+    const tutWaiting = typeof tutIsActive === 'function' && tutIsActive() &&
+      !(G && G.target);
+    if (focus !== false && !tutWaiting) focusNativeInput();
+    else if (tutWaiting && input) input.blur();
   } else if (input) {
     input.blur();
     document.body.classList.remove('native-kb-open');
@@ -4643,16 +5036,191 @@ function nativeFeedKanaEquivalent(equivalent, alreadyCountedLength) {
     G.keystrokes = keystrokesBefore + Math.min(fresh, [...rest].length);
   }
 }
+// ===== フェーズ正解時に入力ボックスを消す（スマホ版 v2026.12.28.1） =====
+// ユーザー指示「いらくとうった時点で正解したら一度入力ボックスを
+// 消せませんか？いまだと、バグダッドうとときにものこってます。
+// 今選択カード選ぶと入力ボックスは消えるのは使いやすいです。」
+// 変換中（composition）のまま国名が正解して首都フェーズへ進んでも、
+// 入力ボックスには変換中の「いらく」が残り、続けて打つと
+// 「いらくば」のように前フェーズの文字が残っていた。
+// フェーズ正解・母国防衛成功・制圧完了・選択カード選択の時点で
+// 入力ボックスを空にし、composition状態と同期用内部状態を
+// リセットする。IME側に変換中文字列が残っていて遅れて
+// compositionupdate / compositionend / input で古い文字が届いても、
+// 消した接頭辞（nativeStalePrefix）を取り除いてから判定するので、
+// 古い文字が復活したり次のフェーズを汚したりしない。
+// 続きの文字（例: いらくば の「ば」）は次のフェーズ分として判定し、
+// 入力ボックスにはその分だけを表示する。
+// フリック入力モードでは何もしない（従来どおり）。
+let nativeComposing = false;
+let nativeCompState = null;
+let nativeStalePrefix = ''; // 消した変換中文字列（遅れて届いたら取り除く）
+let nativeClearedRest = ''; // stalePrefix の後ろで判定済みの有効文字列
+let nativeClearSeq = 0;     // クリア要求の通し番号
+let nativeClearDoneSeq = 0; // 確定済みのクリア要求の通し番号
+let nativeSyncDepth = 0;    // 変換同期・直接入力の処理中かどうか
+function nativeInputEl() { return $('native-input'); }
+// 入力ボックスの表示から、消した接頭辞を除いた有効文字列
+function nativeEffectiveBoxText() {
+  const input = nativeInputEl();
+  let cur = normalizeNativeText(input ? (input.value || '') : '');
+  if (nativeStalePrefix && cur.startsWith(nativeStalePrefix)) {
+    cur = cur.slice(nativeStalePrefix.length);
+  }
+  return cur;
+}
+// 即時クリア（候補選択・防衛開始・外部イベントなど、同期処理の外から）
+function clearNativeInputBox() {
+  if (inputMode !== 'native') return;
+  let cur = nativeEffectiveBoxText();
+  if (!cur && nativeCompState && nativeCompState.prev) cur = nativeCompState.prev;
+  if (!cur && nativeClearedRest) cur = nativeClearedRest;
+  if (nativeCompState && nativeCompState.prev &&
+      nativeCompState.prev.length > cur.length &&
+      nativeCompState.prev.startsWith(cur)) {
+    cur = nativeCompState.prev;
+  }
+  nativeStalePrefix += cur;
+  nativeClearedRest = '';
+  nativeCompState = null;
+  nativeComposing = false;
+  nativeClearDoneSeq = nativeClearSeq;
+  const input = nativeInputEl();
+  if (input) input.value = '';
+}
+// クリア要求。変換同期・直接入力の処理中は、処理の終わりに
+// 次フェーズ分を残して確定する（同じイベント内で空になる）。
+function requestNativeInputClear() {
+  if (inputMode !== 'native') return;
+  nativeClearSeq++;
+  if (nativeSyncDepth === 0) clearNativeInputBox();
+}
+// フェーズ完了分の確定: 完了分を stalePrefix に移し、
+// 次フェーズ分（rest）だけを入力ボックスと同期状態に残す。
+function nativeFinalizePhaseClear(consumedEffective, restEffective, state, seq) {
+  nativeStalePrefix += consumedEffective;
+  nativeClearedRest = restEffective;
+  if (state) {
+    state.game = G;
+    state.consumed = '';
+    state.prev = restEffective;
+    nativeCompState = state;
+  } else {
+    nativeCompState = null;
+  }
+  nativeComposing = false;
+  nativeClearDoneSeq = Math.max(nativeClearDoneSeq, seq);
+  const input = nativeInputEl();
+  if (input) input.value = restEffective;
+}
+// 続きを使わないクリアの確定（オンライン制圧送信中・試合終了など）:
+// 有効文字列全体を stalePrefix に移し、入力ボックスを空にする。
+function nativeFinalizeDiscardClear(effectiveData) {
+  let cur = effectiveData || '';
+  const boxCur = nativeEffectiveBoxText();
+  if (boxCur.length > cur.length) cur = boxCur;
+  if (nativeCompState && nativeCompState.prev &&
+      nativeCompState.prev.length > cur.length) {
+    cur = nativeCompState.prev;
+  }
+  if (nativeClearedRest && !cur.startsWith(nativeClearedRest)) {
+    cur = nativeClearedRest + cur;
+  }
+  nativeStalePrefix += cur;
+  nativeClearedRest = '';
+  nativeCompState = null;
+  nativeComposing = false;
+  nativeClearDoneSeq = nativeClearSeq;
+  const input = nativeInputEl();
+  if (input) input.value = '';
+}
+// 遅れて届いた変換中文字列から、消した接頭辞を取り除く。
+function nativeStripStalePrefix(data) {
+  if (!nativeStalePrefix) return data;
+  if (data.startsWith(nativeStalePrefix)) {
+    return data.slice(nativeStalePrefix.length);
+  }
+  if (nativeStalePrefix.startsWith(data)) {
+    // 消した部分まで削除が戻った／古い文字列の途中までが届いた。
+    // 有効文字列は空として扱い、完了済みフェーズは戻さない。
+    return '';
+  }
+  // 候補変換で全体が置き換わった／新しい入力。ガードは外す。
+  nativeStalePrefix = '';
+  nativeClearedRest = '';
+  return data;
+}
 function nativeFeedText(text) {
   if (!text) return;
   const normalized = normalizeNativeText(text);
-  if (/^[ぁ-んゔー]+$/.test(normalized)) {
-    [...normalized].forEach(ch => flickInput(ch));
+  const clearedRestBefore = nativeClearedRest || '';
+  const snapshots = [];
+  let split = 0;    // 最後にフェーズが完了した位置（normalized 内）
+  let splitSeq = 0; // その時点のクリア要求番号
+  nativeSyncDepth++;
+  try {
+    if (/^[ぁ-んゔー]+$/.test(normalized)) {
+      [...normalized].forEach((ch, i) => {
+        snapshots.push(nativeSnapshot());
+        const identityBefore = nativeIdentity();
+        flickInput(ch);
+        if (nativeIdentity() !== identityBefore) {
+          split = i + 1;
+          splitSeq = nativeClearSeq;
+        }
+      });
+    } else {
+      const equivalent = nativeKanaEquivalent(text);
+      if (equivalent) {
+        const identityBefore = nativeIdentity();
+        nativeFeedKanaEquivalent(equivalent);
+        if (nativeIdentity() !== identityBefore) {
+          split = normalized.length;
+          splitSeq = nativeClearSeq;
+        }
+      }
+      // お題と一致しない漢字など（台北市など）は進めない。
+    }
+  } finally {
+    nativeSyncDepth--;
+  }
+  if (nativeClearDoneSeq < nativeClearSeq) {
+    if (split > 0 && nativeClearSeq === splitSeq) {
+      const rest = normalized.slice(split);
+      const units = [...rest].map((ch, i) => ({
+        text: ch, before: snapshots[split + i],
+      })).filter(u => u.before);
+      const state = {
+        game: G, consumed: '', prev: rest, units,
+        maxTyped: G ? G.typed.length : 0,
+      };
+      nativeFinalizePhaseClear(
+        clearedRestBefore + normalized.slice(0, split), rest, state,
+        nativeClearSeq);
+    } else {
+      nativeFinalizeDiscardClear(clearedRestBefore + normalized);
+    }
     return;
   }
-  const equivalent = nativeKanaEquivalent(text);
-  if (equivalent) nativeFeedKanaEquivalent(equivalent);
-  // お題と一致しない漢字など（台北市など）は進めない。
+  // フェーズ完了なし: 入力ボックスは空にし、消した接頭辞がある場合は
+  // 判定済みの有効文字列を更新して、遅れた旧文字列と区別できるようにする。
+  const input = nativeInputEl();
+  if (input) input.value = '';
+  if (nativeStalePrefix) {
+    nativeClearedRest = clearedRestBefore + normalized;
+    const newUnits = [...normalized].map((ch, i) => ({
+      text: ch, before: snapshots[i],
+    })).filter(u => u.before);
+    if (nativeCompState) {
+      nativeCompState.prev = nativeClearedRest;
+      nativeCompState.units = nativeCompState.units.concat(newUnits);
+    } else {
+      nativeCompState = {
+        game: G, consumed: '', prev: nativeClearedRest, units: newUnits,
+        maxTyped: G ? G.typed.length : 0,
+      };
+    }
+  }
 }
 // ===== 変換中文字列と判定の同期 =====
 // スマホのキーボードでは、濁点・半濁点・小書きは「へ→ぺ」「い→ぃ」
@@ -4662,8 +5230,6 @@ function nativeFeedText(text) {
 // 置き換えでも、入力欄と判定がずれない。
 // 打鍵数・誤入力数は戻さない（実際に打った分は数える）。ただし
 // 候補選択で同じかなを判定し直す分は数え直さない。
-let nativeComposing = false;
-let nativeCompState = null;
 function nativeIdentity() {
   if (!G) return 'none';
   const tut = (typeof TUT !== 'undefined' && TUT.active)
@@ -4690,7 +5256,7 @@ function nativeRestoreSnapshot(snap) {
 }
 function nativeCompReset() {
   nativeCompState = {
-    game: G, consumed: '', prev: '', units: [],
+    game: G, consumed: '', prev: nativeClearedRest || '', units: [],
     maxTyped: G ? G.typed.length : 0,
   };
 }
@@ -4723,7 +5289,38 @@ function nativeRenderAfterSync() {
   } catch (e) { /* 描画失敗で入力を止めない */ }
 }
 function nativeCompositionDiff(rawData) {
-  const data = normalizeNativeText(rawData || '');
+  const raw = normalizeNativeText(rawData || '');
+  // オンライン制圧送信中は、続きを打っても判定せず入力ボックスを空に保つ。
+  if (G && G.pendingAttack && nativeStalePrefix &&
+      raw.startsWith(nativeStalePrefix)) {
+    nativeStalePrefix = raw;
+    nativeClearedRest = '';
+    nativeCompState = null;
+    nativeComposing = false;
+    const input = nativeInputEl();
+    if (input) input.value = '';
+    return;
+  }
+  const data = nativeStripStalePrefix(raw);
+  nativeSyncDepth++;
+  try {
+    nativeCompositionDiffInner(data);
+  } finally {
+    nativeSyncDepth--;
+    if (nativeSyncDepth === 0 && nativeClearDoneSeq < nativeClearSeq) {
+      nativeFinalizeDiscardClear(data);
+    }
+  }
+  // 消した接頭辞がある間は、入力ボックスに有効文字列だけを表示する
+  // （IMEが古い文字を復活させても前フェーズ分は見せない）。
+  if (nativeStalePrefix) {
+    const input = nativeInputEl();
+    if (input && nativeClearDoneSeq >= nativeClearSeq) {
+      input.value = nativeClearedRest || '';
+    }
+  }
+}
+function nativeCompositionDiffInner(data) {
   if (!nativeCompState) nativeCompReset();
   const state = nativeCompState;
   if (data === state.prev) return;
@@ -4779,16 +5376,26 @@ function nativeCompositionDiff(rawData) {
     if (nativeIdentity() !== identityBefore || !G || G.finished) {
       // フェーズ完了・制圧・防衛成功。ここまでは確定済みとして、
       // 続きの文字は次のフェーズとして判定する。
+      const mySeq = nativeClearSeq;
+      const doneBefore = nativeClearDoneSeq;
       state.consumed = data.slice(0, state.consumed.length + offset);
+      const consumedEffective = state.consumed;
       state.units = [];
       state.maxTyped = G ? G.typed.length : 0;
       // 残りの単位は次のフェーズ用に作り直すため、再帰で続きを処理する。
       const restData = data;
       state.prev = state.consumed;
       if (restData.length > state.consumed.length) {
-        nativeCompositionDiff(restData);
+        nativeCompositionDiffInner(restData);
       } else {
         state.prev = restData;
+      }
+      if (nativeClearDoneSeq === doneBefore) {
+        // 内側でさらにフェーズ完了して確定済みの場合はそちらを優先する。
+        // それ以外は、ここで入力ボックスを空にする（続き分だけ残す）。
+        nativeFinalizePhaseClear(
+          consumedEffective, data.slice(consumedEffective.length), state,
+          Math.max(mySeq, doneBefore));
       }
       nativeRenderAfterSync();
       return;
@@ -4797,45 +5404,87 @@ function nativeCompositionDiff(rawData) {
     if (G) state.maxTyped = Math.max(state.maxTyped, G.typed.length);
   }
   state.prev = data;
+  if (nativeStalePrefix) nativeClearedRest = data;
   nativeRenderAfterSync();
 }
 (function wireNativeInput() {
   const input = $('native-input');
   if (!input) return;
   input.addEventListener('compositionstart', () => {
+    // 新しい変換の開始。消した接頭辞のガードと同期状態をリセットする。
     nativeComposing = true;
+    nativeStalePrefix = '';
+    nativeClearedRest = '';
     nativeCompReset();
   });
   input.addEventListener('compositionupdate', e => {
+    nativeComposing = true;
     nativeCompositionDiff(e.data != null ? e.data : (input.value || ''));
   });
   input.addEventListener('compositionend', e => {
     // 確定文字列が変換中と同じでも、置き換え分を含めて同期する。
     // 候補選択で確定した場合もここで判定する。
+    // フェーズ正解で消した分が遅れて届いても、接頭辞を取り除くため
+    // 古い文字は復活せず、次のフェーズも汚れない。
     nativeCompositionDiff(e.data != null ? e.data : (input.value || ''));
     nativeComposing = false;
-    nativeCompState = null;
     input.value = '';
+    if (!(nativeStalePrefix && nativeCompState && nativeCompState.prev)) {
+      nativeCompState = null;
+    }
+    // nativeStalePrefix は次の compositionstart まで残し、
+    // 遅れた input の旧文字列を弾く。
   });
   input.addEventListener('input', e => {
     if (nativeComposing || e.isComposing) {
       // 変換中イベントが input だけで届くキーボードでも同期する。
       // compositionupdate と同じ文字列なら二重に判定しない。
+      nativeComposing = true;
       nativeCompositionDiff(input.value || '');
       return;
     }
     if (e.inputType && e.inputType.startsWith('delete')) {
       flickInput('backspace');
       input.value = '';
+      if (nativeClearedRest) nativeClearedRest = nativeClearedRest.slice(0, -1);
+      if (nativeCompState) {
+        nativeCompState.prev = nativeCompState.prev.slice(0, -1);
+        nativeCompState.units.pop();
+      }
       return;
     }
-    const data = e.data || input.value || '';
-    if (data) nativeFeedText(data);
-    input.value = '';
+    const raw = e.data || input.value || '';
+    if (nativeStalePrefix &&
+        (raw.startsWith(nativeStalePrefix) ||
+         nativeStalePrefix.startsWith(raw))) {
+      const effective = nativeStripStalePrefix(normalizeNativeText(raw));
+      if (!effective || effective === nativeClearedRest ||
+          (nativeCompState && effective === nativeCompState.prev)) {
+        // 遅れた旧文字列・判定済みの続き。復活させず誤判定もしない。
+        input.value = '';
+        return;
+      }
+      if (nativeClearedRest && effective.startsWith(nativeClearedRest)) {
+        nativeFeedText(effective.slice(nativeClearedRest.length));
+        return;
+      }
+      nativeCompositionDiff(raw);
+      input.value = '';
+      return;
+    }
+    if (raw) nativeFeedText(raw);
+    else input.value = '';
   });
   input.addEventListener('keydown', e => {
     // 変換中のエンターはキーボードの確定に任せ、入力欄を閉じない。
-    if (e.key === 'Enter' && !nativeComposing && !e.isComposing && e.keyCode !== 229) {
+    // フェーズ正解で消した直後のエンター（旧変換の確定）でも、
+    // 次フェーズの入力待ちなら閉じない。
+    if (e.key === 'Enter' && !nativeComposing && !e.isComposing &&
+        e.keyCode !== 229) {
+      if (nativeStalePrefix && G && G.target) {
+        e.preventDefault();
+        return;
+      }
       e.preventDefault(); input.blur();
     }
   });
@@ -5103,6 +5752,7 @@ function enterDefense() {
   G.candidates = [];
   G.phaseIndex = 0;
   G.typed = ''; G.flickPending = '';
+  requestNativeInputClear();
   onlineNotifyDefenseStarted(c.id);
   logMsg(`母国${c.name}の防衛に入った！ 国名を打って守り切れ`);
   narrate(`母国${c.name}の防衛に入りました。`, { priority: true });
@@ -5113,6 +5763,7 @@ function enterDefense() {
 }
 // 防衛成功: その時点で母国を攻撃している全ての攻撃を退け、候補選択に戻る
 function completeDefense() {
+  requestNativeInputClear();
   const countryId = G.target.countryId;
   const attackers = repelHomelandAttackers(G, me());
   G.homelandWarned = new Set();
@@ -5131,6 +5782,7 @@ function logMsg(msg) {
 }
 // ---- 候補と入力 ----
 function newCandidates() {
+  requestNativeInputClear();
   if (G.target && !G.target.defense) onlineNotifyAttackEnded(G.target.countryId, 'reselect');
   G.target = null;
   G.typed = ''; G.flickPending = '';
@@ -5153,6 +5805,7 @@ function newCandidates() {
   renderTarget();
 }
 function selectCandidate(cand) {
+  requestNativeInputClear();
   const country = byId[cand.countryId];
   const info = attackInfo(G, me(), cand.countryId);
   G.target = {
@@ -5510,6 +6163,7 @@ function showFactionResult(winnerFaction, reasonText, titleOverride) {
 }
 function finishGame(winnerFaction, reason) {
   if (G.finished) return;
+  requestNativeInputClear();
   homelandAlertStop();
   G.finished = true;
   G.playing = false;
@@ -6037,13 +6691,13 @@ function saveResultImage() {
 function initMap() {
   resetRenderCache(); // 地図DOMを作り直すので描画キャッシュも捨てる
   const svg = $('world-map');
-  // スマホKB方式の対戦中だけPC版と同じ横長マップにする
+  // スマホKB方式の対戦中・チュートリアル中だけ90度回転マップにする
   const wide = shouldWidePlayMap();
   playMapWide = wide;
   const container = $('game-container');
   if (container) container.classList.toggle('wide-play', wide);
-  svg.setAttribute('viewBox', wide ? PC_MAP_VIEWBOX : MAP_VIEWBOX);
-  svg.classList.toggle('pc-wide', wide);
+  svg.setAttribute('viewBox', wide ? ROT_MAP_VIEWBOX : MAP_VIEWBOX);
+  svg.classList.toggle('rot-wide', wide);
   svg.innerHTML = svgPatternDefs();
   COUNTRY_DATA.forEach(c => {
     const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
@@ -6051,7 +6705,7 @@ function initMap() {
     path.setAttribute('class', 'country');
     path.setAttribute('id', 'map-' + c.id);
     path.setAttribute('transform', mapTransformFor(c, wide));
-    if (c.id === 'Antarctica' && !wide) path.style.display = 'none'; // 南極はスマホ用マップでは非表示（PC版マップでは表示）
+    if (c.id === 'Antarctica') path.style.display = 'none'; // 南極はスマホ用マップ・回転マップとも非表示
     const title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
     title.textContent = c.name + (CHOKEPOINTS[c.id] ? `（⚓${CHOKEPOINTS[c.id]}）` : '');
     path.appendChild(title);
@@ -6063,7 +6717,7 @@ function initMap() {
     pat.setAttribute('transform', mapTransformFor(c, wide));
     pat.setAttribute('fill', 'none');
     pat.setAttribute('pointer-events', 'none');
-    if (c.id === 'Antarctica' && !wide) pat.style.display = 'none';
+    if (c.id === 'Antarctica') pat.style.display = 'none';
     svg.appendChild(pat);
     if (MAP_WRAP_IDS.includes(c.id)) {
       const wrap = document.createElementNS('http://www.w3.org/2000/svg', 'path');
@@ -6071,10 +6725,9 @@ function initMap() {
       wrap.setAttribute('class', 'country country-wrap');
       wrap.setAttribute('id', 'map-' + c.id + '-wrap');
       wrap.dataset.countryId = c.id;
-      // PC版マップでは右端（+1000）が正位置なので表示する。
-      // スマホ用マップでは本体パス側が正位置のため隠す。
-      wrap.setAttribute('transform', wide ? 'translate(1000 0)' : mapTransformFor(c));
-      wrap.style.display = wide ? '' : 'none';
+      // 本体パス側が正位置のため複製は隠す（スマホ用・回転マップ共通）
+      wrap.setAttribute('transform', mapTransformFor(c, wide));
+      wrap.style.display = 'none';
       svg.appendChild(wrap);
       const wrapPat = document.createElementNS('http://www.w3.org/2000/svg', 'path');
       wrapPat.setAttribute('d', c.path);
@@ -6082,8 +6735,8 @@ function initMap() {
       wrapPat.setAttribute('id', 'map-' + c.id + '-wrap-pat');
       wrapPat.setAttribute('fill', 'none');
       wrapPat.setAttribute('pointer-events', 'none');
-      wrapPat.setAttribute('transform', wide ? 'translate(1000 0)' : mapTransformFor(c));
-      wrapPat.style.display = wide ? '' : 'none';
+      wrapPat.setAttribute('transform', mapTransformFor(c, wide));
+      wrapPat.style.display = 'none';
       svg.appendChild(wrapPat);
     }
   });
@@ -6292,12 +6945,17 @@ function renderMapTargetLabels() {
   if (G.target && byId[G.target.countryId]) {
     const c = byId[G.target.countryId];
     const label = G.target.defense ? `防衛中：${c.name}` : `攻撃中：${c.name}`;
-    const view = playMapWide ? PC_MAP_VIEW
+    const view = playMapWide ? ROT_MAP_VIEW
       : { x: MAP_VIEW_X, y: MAP_VIEW_Y, w: MAP_VIEW_W, h: MAP_VIEW_H };
     const w = playMapWide ? label.length * 30 + 36 : label.length * 16 + 20;
     const h = playMapWide ? 48 : 26;
     const [cpx, cpy] = mapCountryPoint(c, playMapWide);
-    const x = Math.max(view.x + 4, Math.min(view.x + view.w - w - 4, cpx - w / 2));
+    let x = Math.max(view.x + 4, Math.min(view.x + view.w - w - 4, cpx - w / 2));
+    // 回転マップ右上は母国防衛ボタンがあるため、
+    // 右上域の国（日本・韓国・中国など）のラベルはその左へ逃がす
+    if (playMapWide && cpx > 620 && cpy < 520) {
+      x = Math.max(view.x + 4, Math.min(x, 620 - w));
+    }
     const y = cpy - (playMapWide ? 82 : 44) >= view.y + 4
       ? cpy - (playMapWide ? 82 : 44)
       : Math.min(view.y + view.h - h - 4, cpy + (playMapWide ? 34 : 18));
@@ -6326,7 +6984,7 @@ function renderMapTargetLabels() {
       const c = byId[cand.countryId];
       if (!c) return;
       const [cpx, cpy] = mapCountryPoint(c, playMapWide);
-      const viewY = playMapWide ? PC_MAP_VIEW.y : MAP_VIEW_Y;
+      const viewY = playMapWide ? ROT_MAP_VIEW.y : MAP_VIEW_Y;
       const cy = Math.max(viewY + (playMapWide ? 24 : 14),
         cpy - (playMapWide ? 30 : 16));
       const circle = document.createElementNS(NS, 'circle');
@@ -6670,6 +7328,8 @@ function startTutorial(variant) {
   $('spectate').classList.add('hidden');
   $('tutorial-overlay').classList.remove('hidden');
   bgmSetScene('tutorial');
+  // 前の画面の入力が残らないよう入力ボックスを空にする（スマホKB方式のみ）
+  requestNativeInputClear();
   initMap();
   $('world-map').classList.add('tutorial-dim');
   logMsg(`チュートリアル開始（${TUT_VARIANTS[TUT.variant].label}）`);
@@ -6734,6 +7394,14 @@ function tutShowStep(index, opts) {
     TUT.snapshots[index] = tutCaptureSnapshot();
   }
   tutRender();
+  // スマホKB方式: 入力コマでは入力欄にフォーカスしてキーボードを開き、
+  // 説明・候補選択・防衛ボタン待ち・完了コマでは閉じてカードと
+  // 操作ボタンを見せる（対戦時の候補選択待ちと同じ考え方）。
+  // 候補タップ・母国防衛ボタンタップでもフォーカスする（既存）。
+  if (inputMode === 'native') {
+    if (G.target) focusNativeInput();
+    else { const input = $('native-input'); if (input) input.blur(); }
+  }
   tutScheduleEffectStages(step);
   // 指示文が空のステップ（ステップ3）は参謀セリフだけ読み上げる
   const narrationParts = [step.instruction,
@@ -6760,8 +7428,25 @@ function tutRender() {
       delete $('candidates').dataset.renderSig;
       RENDER_CACHE.candidates = null;
     }
-    if ($('target-jp').textContent !== 'チュートリアル') $('target-jp').textContent = 'チュートリアル';
+    // スマホKB方式の1行化では候補行の進捗ヒントが隠れるため、
+    // 国名表示行に進捗を出す（フリック方式は従来どおり）
+    const tutTargetJp = playMapWide
+      ? `${TUT.variant === 'beginner' ? '初心者' : '地政学'}チュートリアル ${TUT.stepIndex + 1} / ${TUT.steps.length}`
+      : 'チュートリアル';
+    if ($('target-jp').textContent !== tutTargetJp) $('target-jp').textContent = tutTargetJp;
     if ($('target-hint').textContent !== '') $('target-hint').textContent = '';
+    if ($('typed').textContent !== '') $('typed').textContent = '';
+    RENDER_CACHE.target = null;
+    $('phase-badge').classList.add('hidden');
+  } else if (playMapWide && step.kind === 'defense' &&
+      !(G.target && G.target.defense) && !TUT.defenseSucceeded) {
+    // 母国防衛ボタン待ち: 1行化で候補行の警告ヒントが隠れるため、
+    // 国名表示行に防衛ボタンの案内を出す（フリック方式は従来どおり）
+    const homelandName = byId[me().startCountry].name;
+    const defenseJp = `母国${homelandName}が攻められています`;
+    if ($('target-jp').textContent !== defenseJp) $('target-jp').textContent = defenseJp;
+    const defenseHint = 'マップ右下の母国防衛ボタンをタップ';
+    if ($('target-hint').textContent !== defenseHint) $('target-hint').textContent = defenseHint;
     if ($('typed').textContent !== '') $('typed').textContent = '';
     RENDER_CACHE.target = null;
     $('phase-badge').classList.add('hidden');
@@ -6825,7 +7510,7 @@ function tutRender() {
   const svg = $('world-map');
   KEY_RIMLAND.forEach(id => {
     const star = document.getElementById('key-star-' + id);
-    if (star) star.style.fontSize = (step.highlight === id) ? '26px' : '';
+    if (star) star.style.fontSize = (step.highlight === id) ? (playMapWide ? '40px' : '26px') : '';
   });
   if (step.highlight && byId[step.highlight]) {
     // 台本の演出「○○を強調」はタイピング中（G.targetあり）も適用する。
@@ -6836,6 +7521,9 @@ function tutRender() {
       if (el) el.classList.add('tutorial-target');
     });
   }
+  // 説明帯・完了ボタンで入力欄の位置が変わるため、各国カードの
+  // 置き場所（入力ボックスの下）を測り直す
+  if (playMapWide) measureWidePlayMap();
 }
 // 段階エフェクト（地政学モード コマ2〜5）: ナレーションの順に、
 // 発光・矢印・強調を時間差で切り替える。戻る／スキップ／次へでは
@@ -6866,7 +7554,7 @@ function tutApplyEffectStage(step, stageIndex) {
   const effectSig = [TUT.variant, TUT.stepIndex, stageIndex,
     JSON.stringify(regionGlow || ''), gpCard ? 1 : 0,
     stage.rimlandArrows ? 1 : 0, gauge || '',
-    RENDER_CACHE.playersVersion].join('|');
+    playMapWide ? 'wide' : 'sp', RENDER_CACHE.playersVersion].join('|');
   if (RENDER_CACHE.tutEffect === effectSig) return;
   RENDER_CACHE.tutEffect = effectSig;
   tutRenderRegionGlow(svg, regionGlow);
@@ -6896,15 +7584,17 @@ function tutRenderRimlandArrows(svg, show) {
   [['land', 'Russia', 'Turkey'], ['sea', 'Japan', 'Philippines']].forEach(([faction, fromId, toId]) => {
     const from = byId[fromId], to = byId[toId];
     if (!from || !to) return;
-    const [fx, fy] = mapCountryPoint(from);
-    const [tx, ty] = mapCountryPoint(to);
+    const [fx, fy] = mapCountryPoint(from, playMapWide);
+    const [tx, ty] = mapCountryPoint(to, playMapWide);
     const dx = tx - fx, dy = ty - fy;
     const dist = Math.hypot(dx, dy);
     if (dist < 4) return;
     const ux = dx / dist, uy = dy / dist;
-    const sx = fx + ux * 12, sy = fy + uy * 12;
-    const tipX = tx - ux * 14, tipY = ty - uy * 14;
-    const bend = Math.min(30, dist * 0.18);
+    // 横長マップは縮小率が大きいため、矢印の寸法も地図座標で大きくする
+    const k = playMapWide ? 1.9 : 1;
+    const sx = fx + ux * 12 * k, sy = fy + uy * 12 * k;
+    const tipX = tx - ux * 14 * k, tipY = ty - uy * 14 * k;
+    const bend = Math.min(30 * k, dist * 0.18);
     const cx = (sx + tipX) / 2 - uy * bend;
     const cy = (sy + tipY) / 2 + ux * bend;
     const path = document.createElementNS(NS, 'path');
@@ -6913,7 +7603,7 @@ function tutRenderRimlandArrows(svg, show) {
     path.dataset.fromId = fromId;
     path.dataset.targetId = toId;
     g.appendChild(path);
-    const headLen = 18, headHalf = 9;
+    const headLen = 18 * k, headHalf = 9 * k;
     const ang = Math.atan2(tipY - cy, tipX - cx);
     const bx = tipX - Math.cos(ang) * headLen, by = tipY - Math.sin(ang) * headLen;
     const px = Math.cos(ang + Math.PI / 2) * headHalf;
@@ -6978,9 +7668,8 @@ function tutRenderRegionGlow(svg, kind) {
       path.setAttribute('fill', 'none');
       path.setAttribute('class', 'tutorial-region-glow-path');
       path.dataset.countryId = id;
-      path.setAttribute('transform', mapTransformFor(byId[id]));
+      path.setAttribute('transform', mapTransformFor(byId[id], playMapWide));
       g.appendChild(path);
-      // キューバ・パナマは本体パスが正位置に描かれるため複製は不要
     });
     wrap.appendChild(g);
   });
@@ -6990,9 +7679,9 @@ function tutRenderRegionGlow(svg, kind) {
   else svg.appendChild(wrap);
 }
 // GP定義カード「GP＝地政学視点の国力」: GPが出るコマ（初心者モード
-// コマ1・コマ4、地政学モード（経験者用）コマ5・コマ6）だけ、スマホ用
-// マップ左側の空き海域（地図座標 x4〜304、y430〜494）に強調表示する。
-// 対戦UI（入力欄・プレイヤー情報）の重なりを避ける位置。
+// コマ1・コマ4、地政学モード（経験者用）コマ5・コマ6）だけ強調表示
+// する。スマホ用マップでは左側の空き海域（地図座標 x4〜304、
+// y430〜494）、回転マップでは右下の海の隙間（x590〜1060、y575〜659）。
 function tutRenderGpCard(svg, show) {
   const old = document.getElementById('tutorial-gp-card');
   if (old) old.remove();
@@ -7001,13 +7690,26 @@ function tutRenderGpCard(svg, show) {
   const g = document.createElementNS(NS, 'g');
   g.setAttribute('id', 'tutorial-gp-card');
   const rect = document.createElementNS(NS, 'rect');
-  rect.setAttribute('x', 4); rect.setAttribute('y', 430);
-  rect.setAttribute('width', 300); rect.setAttribute('height', 64);
-  rect.setAttribute('rx', 10);
+  if (playMapWide) {
+    // 回転マップでは右下の海の隙間（母国防衛のある右上・各国カードの
+    // 左下／右上とは重ねない）
+    rect.setAttribute('x', 590); rect.setAttribute('y', 575);
+    rect.setAttribute('width', 470); rect.setAttribute('height', 84);
+    rect.setAttribute('rx', 14);
+  } else {
+    rect.setAttribute('x', 4); rect.setAttribute('y', 430);
+    rect.setAttribute('width', 300); rect.setAttribute('height', 64);
+    rect.setAttribute('rx', 10);
+  }
   g.appendChild(rect);
   const text = document.createElementNS(NS, 'text');
-  text.setAttribute('x', 154); text.setAttribute('y', 472);
-  text.setAttribute('style', 'font-size:24px');
+  if (playMapWide) {
+    text.setAttribute('x', 825); text.setAttribute('y', 630);
+    text.setAttribute('style', 'font-size:37px');
+  } else {
+    text.setAttribute('x', 154); text.setAttribute('y', 472);
+    text.setAttribute('style', 'font-size:24px');
+  }
   text.textContent = 'GP＝地政学視点の国力';
   g.appendChild(text);
   svg.appendChild(g);
@@ -7031,7 +7733,12 @@ function exitTutorial(next) {
   if (rimlandArrows) rimlandArrows.remove();
   document.querySelectorAll('#players .tutorial-highlight')
     .forEach(el => el.classList.remove('tutorial-highlight'));
+  // 入力ボックスを空にしてキーボードを閉じ、横長マップ配置を外す
+  requestNativeInputClear();
+  const nativeInput = $('native-input');
+  if (nativeInput) nativeInput.blur();
   G = null;
+  syncPlayMapLayout();
   $('warning').classList.add('hidden');
   $('spectate').classList.add('hidden');
   $('result-screen').classList.add('hidden');
