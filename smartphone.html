@@ -1944,6 +1944,42 @@ body.native-kb-open #game-container.input-native:not(.wide-play) #native-input-a
   }
 }
 
+/* ===== スマホ版 v2026.12.28.4 チュートリアルに全画面ボタン・次へを小さく =====
+   ユーザー指示「スマホチュートリアルに全画面ボタンがないです。
+   次へがでかすぎ」。スマホKB方式のチュートリアルではヘッダーの
+   全画面ボタンまで隠していたため、入力方式切替の隣に全画面
+   ボタン（他の画面と同じ #btn-fullscreen）を出す。フリック方式は
+   従来どおりヘッダーに全画面ボタンがある。「次へ」は残り幅
+   いっぱいに広げず、スキップ／戻ると同じくらいの小さなボタンに
+   する（両方式・初心者／地政学とも）。完了コマのボタン列は
+   変えない。対戦画面・PC版・サーバーは変えない。 */
+@media (max-width:640px) and (orientation:portrait){
+  /* スマホKB: 全画面ボタンだけは隠さない（v2026.12.28.2 の
+     ヘッダーボタン非表示を全画面ボタンについてだけ打ち消す） */
+  #game-container.wide-play.input-native:has(#tutorial-overlay:not(.hidden)) .header-btns button#btn-fullscreen:not(.hidden){
+    display:inline-block;
+  }
+  /* 入力方式切替＋全画面の分だけ、スキップ／戻る／次へを右へ寄せる */
+  #game-container.wide-play.input-native:has(#tutorial-overlay:not(.hidden)) #tutorial-bottom:not(:has(#tutorial-finish-btns:not(.hidden))){
+    left:170px;
+  }
+  /* 次へは戻ると同じ幅の小さなボタンに（両方式） */
+  #game-container:has(#tutorial-overlay:not(.hidden)) #btn-tutorial-next{
+    flex:0 0 76px;min-width:0;
+  }
+  #game-container.wide-play.input-native:has(#tutorial-overlay:not(.hidden)) #btn-tutorial-back,
+  #game-container.wide-play.input-native:has(#tutorial-overlay:not(.hidden)) #btn-tutorial-next{
+    flex:0 0 64px;
+  }
+  /* スキップ／戻る／次へは右寄せで並べる（フリック方式） */
+  #game-container:not(.wide-play):has(#tutorial-overlay:not(.hidden)) #tutorial-bottom{
+    justify-content:flex-end;
+  }
+  #game-container:not(.wide-play):has(#tutorial-overlay:not(.hidden)) #btn-tutorial-back{
+    flex:0 0 76px;margin:0;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -3506,7 +3542,7 @@ function romajiIsComplete(typed, keys) {
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'スマホ版 v2026.12.28.3';
+const APP_VERSION = 'スマホ版 v2026.12.28.4';
 // スマホ用マップ（2026-12-27ユーザー承認の試作8配置）:
 // 一番上に南アメリカ、右中段に北アメリカ、中央にユーラシア
 // （世界島を他の大陸が囲む構造）、一番下にオーストラリア。
