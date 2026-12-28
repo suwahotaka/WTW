@@ -2057,7 +2057,7 @@ function romajiIsComplete(typed, keys) {
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'v2026.12.28.2';
+const APP_VERSION = 'v2026.12.28.3';
 // 世界地図の表示範囲は全画面共通。左端 x=45.5 は南米北端（コロンビア北岸）、
 // 右端 x=1045.5 は +1000 ずらしたパナマの東端に合わせる。
 const MAP_X_MIN = 45.5;
@@ -4577,7 +4577,7 @@ const TUT_STEPS_BEGINNER = [
 // ルールを覚える。母国防衛は初心者モード コマ7にあるためこちらにはなく、
 // マージナルシーとGP説明コマも削除済み。勝利条件はリムランドGPシェア。
 const TUT_STEPS_INTERMEDIATE = [
-  { kind: 'message', instruction: 'タイピングで世界を塗り替えろ！地政学モードは、チームバトルです。',
+  { kind: 'message', instruction: 'タイピングで世界を塗り替えろ。地政学モードは、チームバトルです。',
     advisor: '参謀「簡単に地政学を学びながらゲームルールを覚えましょう」' },
   // コマ2〜5のエフェクトはナレーションの順に段階表示する（2026-12-27採用）。
   // effectStages の at はコマ開始からのミリ秒。読み上げOFFでも段階が分かる。
@@ -4622,7 +4622,7 @@ const TUT_STEPS_INTERMEDIATE = [
     phaseInstructions: ['遠いインドネシアへ遠征しましょう', '国名を打ってください', '首都も打ってください', '主要産業も打ってください'] },
   { kind: 'message', instruction: 'オンライン対人対戦がアツい！', gauge: true,
     advisor: '参謀「部屋を作るか、部屋一覧から参加できます。定期試合は15分ごとに始まり、ベスト3はランキングに載ります」' },
-  { kind: 'finish', instruction: '準備は整いました。剥き出しの地政学を体感せよ！',
+  { kind: 'finish', instruction: '準備は整いました。剥き出しの地政学を体感せよ',
     advisor: '参謀「地政学モード、オンライン対戦、定期試合へどうぞ」' },
 ];
 const TUT_VARIANTS = {

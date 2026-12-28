@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>タイピング地政学 スマホ版（フリック入力）</title>
+<title>タイピング地政学 スマホ版（スマホキーボード入力）</title>
 <style>
 :root{--sea:#3498db;--land:#e74c3c;--bg:#2c3e50;--mapbg:#1a252f;--text:#ecf0f1;--hl:#f1c40f}
 *{box-sizing:border-box}
@@ -528,18 +528,6 @@ h1{font-size:2.4rem;margin:6px 0 2px}
 #candidates{pointer-events:auto}
 .candidate-card{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .candidate-card:active{filter:brightness(1.5)}
-#flick-area{flex:none;background:#223140;border-top:2px solid #34495e;padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:60}
-#flick-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:560px;margin:0 auto}
-.flick-key{position:relative;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.10);color:#fff;border-radius:10px;min-height:52px;font-size:1.35rem;font-weight:bold;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;padding:2px}
-.flick-key:active{background:rgba(241,196,15,.45)}
-.flick-key .flick-sub{position:absolute;left:0;right:0;bottom:2px;font-size:.58rem;font-weight:normal;color:#aebfd0;letter-spacing:.18em;pointer-events:none}
-.flick-key.next{background:var(--hl);color:#2c3e50;box-shadow:0 0 0 2px #fff,0 0 12px rgba(241,196,15,.95)}
-.flick-key.next .flick-sub{color:#2c3e50}
-.flick-key.fn{font-size:1.05rem;background:rgba(255,255,255,.06)}
-#btn-flick-defense{background:#922b21;border:2px solid #e74c3c;color:#fff;font-size:1.02rem}
-#btn-flick-defense:disabled{opacity:.38}
-#btn-flick-defense.alert{background:#c0392b;animation:blink .5s infinite alternate}
-#flick-guide{position:fixed;z-index:300;pointer-events:none;background:rgba(10,18,26,.92);border:2px solid var(--hl);border-radius:12px;padding:8px 18px;font-size:2rem;font-weight:bold;color:#fff;transform:translate(-50%,-130%);display:none}
 @media (orientation:portrait){
   header{padding:4px 6px;gap:4px;flex-wrap:wrap}
   #header-title{display:none}
@@ -577,11 +565,8 @@ h1{font-size:2.4rem;margin:6px 0 2px}
   .result-map-wrap{height:min(46dvh,62vw)}
   #result-actions{flex-wrap:wrap}
   #result-actions .big-btn{flex:1 1 30%;padding:10px 4px}
-  .flick-key{min-height:50px}
 }
 @media (orientation:landscape) and (max-height:560px){
-  #flick-area{position:absolute;right:6px;bottom:6px;width:min(340px,42vw);border:1px solid rgba(255,255,255,.25);border-radius:12px;background:rgba(20,32,44,.88)}
-  .flick-key{min-height:38px;font-size:1.1rem}
   #candidates{right:auto;left:8px;top:8px;bottom:auto;width:min(300px,34vw)}
   #control{bottom:8px;width:min(420px,40vw)}
   #players{max-height:86px;overflow:hidden}
@@ -591,15 +576,11 @@ h1{font-size:2.4rem;margin:6px 0 2px}
 /* ===== スマホ版 v2026.12.27.2 文字重なり修正 ===== */
 .overlay{background:#2c3e50}
 #result-screen{background:#1a252f}
-#game-container:has(.overlay:not(.hidden)) #flick-area{visibility:hidden}
 .subtitle .gp-note{margin-left:.6em}
 .gp-onerow-seg{overflow:hidden}
 .gp-onerow-name{max-width:100%;box-sizing:border-box}
 #map-area:has(#tutorial-overlay:not(.hidden)) #log{display:none}
 #tutorial-gp-note{z-index:2}
-.flick-key{padding:2px 2px 15px;line-height:1.15}
-.flick-key .flick-sub{bottom:3px;line-height:1}
-#btn-flick-defense:disabled{opacity:1;color:#ffe9e6;background:#7b241c;border-color:#e74c3c}
 @media (max-width:640px){
   html,body{overflow-x:hidden}
   #game-container{width:100%}
@@ -710,11 +691,6 @@ h1{font-size:2.4rem;margin:6px 0 2px}
   .result-hidden-players{right:6px;bottom:6px;font-size:.75rem;max-width:96%}
   #result-actions{flex-wrap:wrap;gap:5px;padding:5px}
   #result-actions .big-btn{flex:1 1 28%;font-size:.82rem;padding:10px 4px;white-space:normal}
-  #flick-area{padding:5px 6px calc(8px + env(safe-area-inset-bottom))}
-  #flick-grid{gap:5px}
-  .flick-key{min-height:54px;font-size:1.25rem;padding-bottom:16px}
-  .flick-key.fn{font-size:.95rem}
-  .flick-key .flick-sub{font-size:.55rem;letter-spacing:.12em}
 }
 
 @media (max-width:640px){
@@ -775,7 +751,6 @@ h1{font-size:2.4rem;margin:6px 0 2px}
   /* ロビーは縦スクロール可。縦長マップの開始国ラベルが読める高さにする */
   #lobby-map-panel{height:430px;min-height:430px}
   /* 縦長マップを大きく見せるため、対戦画面の上下UIを圧縮する */
-  .flick-key{min-height:46px}
   .candidate-card{min-height:44px;padding:5px 3px}
   #control{padding:2px 8px 4px}
   #target-jp{font-size:1.12rem}
@@ -870,7 +845,6 @@ h1{font-size:2.4rem;margin:6px 0 2px}
   }
   .candidate-gp{margin-left:auto;font-size:.82rem}
   #log{display:none}
-  .flick-key{min-height:43px}
   /* チュートリアル: 指示文は右下の海側、候補は左側に置く */
   #tutorial-overlay{inset:auto;right:6px;bottom:6px;width:216px;padding:0}
   #tutorial-bottom{flex-wrap:wrap;gap:6px;min-height:0}
@@ -991,15 +965,7 @@ h1{font-size:2.4rem;margin:6px 0 2px}
    Gboardの機能キー位置（↩・◀▶・記号・あa1・空白）は
    ゲームでは使わないため、薄い無効キーとして置く。
    長音ーは最下段4番目（Gboardの句読点キーの位置）。 */
-#flick-grid{grid-template-columns:repeat(5,1fr)}
-.flick-key.noop{opacity:.4;cursor:default}
-.flick-key.noop:active{background:rgba(255,255,255,.06)}
-.flick-key.convert{font-size:1.35rem}
-#btn-flick-defense{font-size:.92rem}
 @media (max-width:640px){
-  .flick-key.fn{font-size:.88rem}
-  .flick-key.convert{font-size:1.3rem}
-  #btn-flick-defense{font-size:.85rem}
 }
 
 /* ===== スマホ版 v2026.12.27.13 チュートリアルの文字を最上段に横幅いっぱい =====
@@ -1044,9 +1010,6 @@ h1{font-size:2.4rem;margin:6px 0 2px}
    赤くするようにしてください」。通常時は他のキーと同じ色にし、
    母国が攻撃されている間（防衛入力中を含む）だけ赤く点滅させる。
    防衛成功・攻撃終了・試合終了で通常色に戻る。 */
-#btn-flick-defense{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.28);color:#fff}
-#btn-flick-defense:disabled{opacity:1;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.28);color:#aebfd0}
-#btn-flick-defense.alert,#btn-flick-defense:disabled.alert{background:#c0392b;border:2px solid #e74c3c;color:#fff;animation:blink .5s infinite alternate}
 
 /* ===== スマホ版 v2026.12.27.15 打った文字をお題の横に表示 =====
    ユーザー指示「自分の打った文字が見えないので、横に表示して」。
@@ -1584,7 +1547,6 @@ body.native-kb-open #game-container.input-native:not(.wide-play) #native-input-a
   body.native-kb-open #game-container.wide-play #native-input-area{
     order:7;
   }
-  #game-container.wide-play #flick-area{order:8}
   /* 母国防衛: マップ右下（太平洋上）に小さく半透明。
      #map-area が display:contents のため、位置はマップの
      実位置（--wide-map-top / --wide-map-h / --wide-map-right）から
@@ -1747,9 +1709,6 @@ body.native-kb-open #game-container.input-native:not(.wide-play) #native-input-a
   #game-container.wide-play.input-native:has(#tutorial-overlay:not(.hidden)) #tutorial-finish-btns .big-btn{
     flex:1 1 44%;min-height:42px;padding:7px 4px;font-size:.85rem;
   }
-  #game-container.wide-play.input-native:has(#tutorial-overlay:not(.hidden)) #flick-area{
-    order:10;
-  }
   #game-container.wide-play.input-native:has(#tutorial-overlay:not(.hidden)) #log{
     display:none;
   }
@@ -1837,7 +1796,7 @@ body.native-kb-open #game-container.input-native:not(.wide-play) #native-input-a
   #game-container.wide-play.input-native:has(#tutorial-overlay:not(.hidden)) .header-btns{
     flex:0 0 auto;justify-content:flex-start;
   }
-  #game-container.wide-play.input-native:has(#tutorial-overlay:not(.hidden)) .header-btns button:not(#btn-keyboard){
+  #game-container.wide-play.input-native:has(#tutorial-overlay:not(.hidden)) .header-btns button:not(#btn-fullscreen){
     display:none;
   }
   #game-container.wide-play.input-native:has(#tutorial-overlay:not(.hidden)) #tutorial-bottom{
@@ -1961,7 +1920,7 @@ body.native-kb-open #game-container.input-native:not(.wide-play) #native-input-a
   }
   /* 入力方式切替＋全画面の分だけ、スキップ／戻る／次へを右へ寄せる */
   #game-container.wide-play.input-native:has(#tutorial-overlay:not(.hidden)) #tutorial-bottom:not(:has(#tutorial-finish-btns:not(.hidden))){
-    left:170px;
+    left:84px;
   }
   /* 次へは戻ると同じ幅の小さなボタンに（両方式） */
   #game-container:has(#tutorial-overlay:not(.hidden)) #btn-tutorial-next{
@@ -1980,6 +1939,44 @@ body.native-kb-open #game-container.input-native:not(.wide-play) #native-input-a
   }
 }
 
+
+/* ===== スマホ版 v2026.12.28.6 ロビーも90度回転マップ・フリック廃止 =====
+   ユーザー指示「定期試合ロビー、部屋対戦ロビーのマップも、
+   スマホKB用のマップに統一してください。自作のフリック
+   キーボードは廃止してください」。
+   - ロビー（定期試合・部屋対戦とも同じ #lobby-screen）の
+     マップを、対戦／チュートリアルと同じ90度回転マップ
+     （viewBox="0 6 1140 691"）に統一する。開始国ラベルは
+     回転後の座標に置き、文字は水平・大きさは従来の画面上の
+     大きさに合わせる（27px）。タイトル／入口／結果の
+     マップは従来どおり縦向き（730×1140）のまま。
+   - ロビーチャットのマップ上表示は回転後の大陸位置に
+     合わせる: 回転マップでは南アメリカは左側（地図の
+     左端〜左寄り、上下は中央付近）、インドネシアは
+     右寄り（上下は中央付近）になるため、ホットラインは
+     南米側の左上・暗号通信はインドネシア側の右下寄りに
+     置く（左右で対象大陸が分かり、上下にずらして
+     2つの表示が重ならない）。各3件・背景なし・白文字は
+     従来どおり。
+     入力欄はマップ下に左右2つ残す。
+   - 自作フリックキーボードと入力方式切替ボタンは廃止し、
+     入力はスマホのキーボードのみにする。保存済み設定が
+     フリックでもスマホKBで開く。 */
+#lobby-map-panel{
+  width:100%;height:auto;min-height:0;aspect-ratio:1140/691;flex:none;margin:0 auto;
+}
+.lobby-start-label rect{stroke-width:2.5}
+.lobby-start-label text{font-size:27px}
+.lobby-chat-overlay{max-width:50%}
+#lobby-chat-overlay-hotline{top:6%;left:10px;right:auto;text-align:left}
+#lobby-chat-overlay-team{top:48%;left:auto;right:10px;text-align:right}
+@media (max-width:640px) and (orientation:portrait){
+  /* 縦向き固定マップ寸法（v2026.12.27.6）よりロビーだけ回転マップ寸法を優先 */
+  #lobby-map-panel{width:100%;height:auto;min-height:0;aspect-ratio:1140/691}
+  .lobby-chat-overlay{max-width:50%;font-size:.74rem;line-height:1.4}
+  .lobby-chat-overlay .lobby-chat-head{font-size:.74rem}
+  .lobby-chat-overlay .chat-country{font-size:.74rem}
+}
 </style>
 </head>
 <body>
@@ -1991,7 +1988,6 @@ body.native-kb-open #game-container.input-native:not(.wide-play) #native-input-a
     <div class="stats">残り <span id="timer">3:00</span></div>
     <div class="header-btns">
       <button id="btn-bgm" class="small-btn" type="button">BGM: ON</button>
-      <button id="btn-keyboard" class="small-btn" type="button" aria-pressed="true">入力: フリック</button>
       <button id="btn-tts" class="small-btn" type="button">読み上げ: ON</button>
       <button id="btn-fullscreen" class="small-btn" type="button" aria-pressed="false">全画面</button>
       <button id="btn-title" class="small-btn" type="button">タイトルに戻る</button>
@@ -2000,7 +1996,6 @@ body.native-kb-open #game-container.input-native:not(.wide-play) #native-input-a
   <div id="warning" class="hidden"></div>
   <div id="spectate" class="hidden">滅亡しました。結果が出るまで観戦中です</div>
   <div id="map-area"><svg id="world-map" viewBox="0 0 730 1140" preserveAspectRatio="xMidYMid meet"></svg>
-    <div id="mini-keyboard" aria-label="次に打つキーを示す小さいキーボード"></div>
     <div id="candidates"></div>
     <button id="btn-defense-common" type="button">母国防衛</button>
     <div id="control">
@@ -2040,10 +2035,7 @@ body.native-kb-open #game-container.input-native:not(.wide-play) #native-input-a
   </div>
   <div id="players"></div>
 
-  <div id="flick-area" aria-label="フリック入力キーボード">
-    <div id="flick-grid"></div>
-  </div>
-  <div id="native-input-area" class="hidden" aria-label="スマホのキーボード入力">
+  <div id="native-input-area" aria-label="スマホのキーボード入力">
     <div id="native-input-row">
       <input id="native-input" type="text" autocomplete="off" autocapitalize="off"
         autocorrect="off" spellcheck="false" enterkeyhint="done"
@@ -2052,19 +2044,17 @@ body.native-kb-open #game-container.input-native:not(.wide-play) #native-input-a
       <button id="btn-native-defense" type="button" class="hidden">母国防衛</button>
     </div>
   </div>
-  <div id="flick-guide"></div>
 
   <div id="setup-screen" class="overlay">
     <div id="app-version" aria-label="バージョン"></div>
     <div class="corner-btns">
       <button id="btn-tts-setup" class="small-btn" type="button">読み上げ: ON</button>
-      <button id="btn-keyboard-setup" class="small-btn" type="button" aria-pressed="true">入力: フリック</button>
       <button id="btn-bgm-setup" class="small-btn" type="button">BGM: ON</button>
       <button id="btn-fullscreen-setup" class="small-btn" type="button" aria-pressed="false">全画面</button>
       <button id="btn-title-setup" class="small-btn hidden" type="button">タイトルに戻る</button>
     </div>
     <h1>タイピング地政学 <span style="font-size:.45em;color:var(--hl)">スマホ版</span></h1>
-    <div class="subtitle">タイピングで世界を塗り替えろ！　フリック入力版 <span class="gp-note">GP＝地政学視点の国力</span></div>
+    <div class="subtitle">タイピングで世界を塗り替えろ！　スマホキーボード版 <span class="gp-note">GP＝地政学視点の国力</span></div>
     <div id="mode-select">
       <button id="btn-mode-beginner" class="beginner" type="button">
         <span class="mode-main">初心者モード</span>
@@ -2222,7 +2212,7 @@ body.native-kb-open #game-container.input-native:not(.wide-play) #native-input-a
       <button id="btn-lobby-leave" class="small-btn" type="button">タイトルに戻る（退出）</button>
     </div>
     <div id="lobby-map-panel">
-      <svg id="lobby-map" viewBox="0 0 730 1140" preserveAspectRatio="xMidYMid meet" role="group" aria-label="開始国を選ぶ世界地図"></svg>
+      <svg id="lobby-map" viewBox="0 6 1140 691" preserveAspectRatio="xMidYMid meet" role="group" aria-label="開始国を選ぶ世界地図"></svg>
       <div id="lobby-map-message">開始国を地図で選んでください</div>
       <div class="lobby-chat-overlay hidden" id="lobby-chat-overlay-hotline">
         <div class="lobby-chat-head">ホットライン</div>
@@ -3542,7 +3532,7 @@ function romajiIsComplete(typed, keys) {
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'スマホ版 v2026.12.28.4';
+const APP_VERSION = 'スマホ版 v2026.12.28.6';
 // スマホ用マップ（2026-12-27ユーザー承認の試作8配置）:
 // 一番上に南アメリカ、右中段に北アメリカ、中央にユーラシア
 // （世界島を他の大陸が囲む構造）、一番下にオーストラリア。
@@ -3565,15 +3555,16 @@ const MAP_VIEWBOX = `${MAP_VIEW_X} ${MAP_VIEW_Y} ${MAP_VIEW_W} ${MAP_VIEW_H}`;
 // どおり下余白なし・上の陸地は切れない）。各国カードは
 // スマホ版 v2026.12.28.3 で入力ボックスの下へ移動した
 // （ランドパワー=左、シーパワー=右の2列）。母国防衛は
-// 地図右上のまま。フリック方式・PC版・タイトル／入口／ロビー／結果の
-// マップは変えない。v2026.12.27.25〜v2026.12.28.1 のPC版と
+// 地図右上のまま。スマホ版 v2026.12.28.6 でロビー（定期試合・
+// 部屋対戦）も同じ回転マップに統一した。タイトル／入口／結果の
+// マップは従来どおり縦向き。v2026.12.27.25〜v2026.12.28.1 のPC版と
 // 同じ横長マップは廃止した。
 const ROT_MAP_VIEWBOX = '0 6 1140 691';
 const ROT_MAP_VIEW = { x: 0, y: 6, w: 1140, h: 691 };
 let playMapWide = false;
 function shouldWidePlayMap() {
-  return typeof inputMode !== 'undefined' && inputMode === 'native' &&
-    !!G && !!G.playing &&
+  // 入力はスマホのキーボードのみ（v2026.12.28.6 でフリック廃止）
+  return !!G && !!G.playing &&
     window.matchMedia('(max-width: 640px) and (orientation: portrait)').matches;
 }
 // 母国防衛を地図右上に、各国カードを入力ボックスの下に置くため、
@@ -3696,7 +3687,7 @@ const RENDER_CACHE = {
   candidates: null,    // 候補カードの署名
   target: null,        // 入力欄の署名
   cpuProgress: null,   // CPU進捗バーの署名
-  keyboard: null,      // フリックキーボード（次キー点灯・防衛ボタン）の署名
+  keyboard: null,      // 入力欄・防衛ボタンの署名
   timer: null, modeLabel: null,
   tut: null,           // チュートリアル静的表示の署名
   tutEffect: null,     // チュートリアル段階エフェクトの署名
@@ -3709,10 +3700,12 @@ function resetRenderCache() {
     RENDER_CACHE.tut = RENDER_CACHE.tutEffect = null;
 }
 
-// ===== スマホ版フリック入力 =====
-// 入力対象の読み（かな）は既存ローマ字キー keys[0] から変換する。
-// 例外読みは KANA_OVERRIDES で上書きする。判定は1文字ずつ:
-// 濁点・半濁点・小文字は「下地のかな→変換キー」の2フリックで1文字になる。
+// ===== スマホ版かな入力判定 =====
+// 入力はスマホのキーボードのみ（v2026.12.28.6 で自作フリック
+// キーボードを廃止）。入力対象の読み（かな）は既存ローマ字キー
+// keys[0] から変換する。例外読みは KANA_OVERRIDES で上書きする。
+// 判定は1文字ずつ。濁点・半濁点・小文字は完成形1文字で届く
+// 場合と「下地のかな→変換」の置き換えで届く場合の両方を受ける。
 const KANA_OVERRIDES = {
   'uerinton':'うぇりんとん','tokyo':'とうきょう','pyonyan':'ぴょんやん',
   'chuoafurika':'ちゅうおうあふりか','kinyu-u':'きんゆう','sen-i':'せんい',
@@ -3759,33 +3752,6 @@ function romajiToKana(key) {
 }
 function kanaForPhase(phase) { return phase ? romajiToKana(phase.keys[0]) : ''; }
 function tutIsActive() { try { return !!TUT.active; } catch (e) { return false; } }
-// フリックキー定義: center=タップ、left/up/right/down=フリック方向
-// 配置は普通のフリック入力（Gboard）にそろえた5列×4段。
-// かなキーは2〜4列目、変換キー（濁点・半濁点・小書き）は
-// 最下段の左から2番目、⌫は右上、母国防衛は右下。
-// Gboardの機能キー位置は無効キー（noop）として置く。
-const FLICK_KEYS = [
-  { fn:'noop', label:'↩' },
-  { center:'あ', left:'い', up:'う', right:'え', down:'お' },
-  { center:'か', left:'き', up:'く', right:'け', down:'こ' },
-  { center:'さ', left:'し', up:'す', right:'せ', down:'そ' },
-  { fn:'backspace', label:'⌫' },
-  { fn:'noop', label:'◀' },
-  { center:'た', left:'ち', up:'つ', right:'て', down:'と' },
-  { center:'な', left:'に', up:'ぬ', right:'ね', down:'の' },
-  { center:'は', left:'ひ', up:'ふ', right:'へ', down:'ほ' },
-  { fn:'noop', label:'▶' },
-  { fn:'noop', label:'記号' },
-  { center:'ま', left:'み', up:'む', right:'め', down:'も' },
-  { center:'や', left:'', up:'ゆ', right:'', down:'よ' },
-  { center:'ら', left:'り', up:'る', right:'れ', down:'ろ' },
-  { fn:'noop', label:'␣' },
-  { fn:'noop', label:'あa1' },
-  { fn:'convert', label:'゛゜', labelSub:'大⇔小' },
-  { center:'わ', left:'を', up:'ん', right:'ー', down:'' },
-  { fn:'long', label:'ー' },
-  { fn:'noop', label:'' },
-];
 const DAKUTEN_OF = {'か':'が','き':'ぎ','く':'ぐ','け':'げ','こ':'ご','さ':'ざ','し':'じ','す':'ず','せ':'ぜ','そ':'ぞ',
   'た':'だ','ち':'ぢ','つ':'づ','て':'で','と':'ど','は':'ば','ひ':'び','ふ':'ぶ','へ':'べ','ほ':'ぼ','う':'ゔ'};
 const HANDAKUTEN_OF = {'は':'ぱ','ひ':'ぴ','ふ':'ぷ','へ':'ぺ','ほ':'ぽ'};
@@ -3795,29 +3761,29 @@ for (const [b,d] of Object.entries(DAKUTEN_OF)) BASE_OF[d] = { base:b, mod:'daku
 for (const [b,d] of Object.entries(HANDAKUTEN_OF)) BASE_OF[d] = { base:b, mod:'handakuten' };
 for (const [b,d] of Object.entries(SMALL_OF)) BASE_OF[d] = { base:b, mod:'small' };
 // 次の1文字に必要な入力手順（[下地かな] または [下地かな, 変換]）
-function flickStepsFor(ch) {
+function kanaStepsFor(ch) {
   if (!ch) return [];
   const b = BASE_OF[ch];
   return b ? [b.base, b.mod] : [ch];
 }
-function flickExpected() {
+function kanaExpected() {
   if (!G || !G.target) return null;
   const phase = currentPhase();
   if (!phase) return null;
   const kana = kanaForPhase(phase);
   const pos = G.typed.length;
   if (pos >= kana.length) return null;
-  const steps = flickStepsFor(kana[pos]);
-  return { kana, pos, ch: kana[pos], steps, pending: G.flickPending || '' };
+  const steps = kanaStepsFor(kana[pos]);
+  return { kana, pos, ch: kana[pos], steps, pending: G.kanaPending || '' };
 }
 // token: かな1文字 / 'convert'（濁点・半濁点・小書き） / 'backspace' / 'defense'
 // 戻り値: 'ok'（1文字確定）/ 'pending'（変換待ち）/ 'error' / 'back' / 'defense' / 'ignore'
-function flickJudge(token) {
-  const exp = flickExpected();
+function kanaJudge(token) {
+  const exp = kanaExpected();
   if (!exp) return 'ignore';
   if (token === 'backspace') {
-    G.flickError = '';
-    if (G.flickPending) G.flickPending = '';
+    G.kanaError = '';
+    if (G.kanaPending) G.kanaPending = '';
     else if (G.typed.length) G.typed = G.typed.slice(0, -1);
     return 'back';
   }
@@ -3825,8 +3791,8 @@ function flickJudge(token) {
   // スマホのキーボードでは濁音・半濁音・小書きが1文字で届く
   // （例: ぺ・ご）。完成形そのものならそのまま確定する。
   if (token === exp.ch && exp.steps.length > 1) {
-    G.flickError = '';
-    G.flickPending = '';
+    G.kanaError = '';
+    G.kanaPending = '';
     G.typed += exp.ch;
     sfx.key();
     return 'ok';
@@ -3835,116 +3801,43 @@ function flickJudge(token) {
     // 変換キーはGboardと同じく濁点・半濁点・小書きを1キーで兼ねる。
     // 下地のかなをもう一度打っても変換する。
     if (token === 'convert' || token === exp.steps[1] || token === exp.steps[0]) {
-      G.flickError = '';
-      G.flickPending = '';
+      G.kanaError = '';
+      G.kanaPending = '';
       G.typed += exp.ch;
       sfx.key();
       return 'ok';
     }
-    G.flickError = token === 'convert' ? '゛' : token;
-    G.flickErrorKey = G.target.countryId + ':' + G.phaseIndex;
-    G.errors++; sfx.error(); flickErrorFlash();
+    G.kanaError = token === 'convert' ? '゛' : token;
+    G.kanaErrorKey = G.target.countryId + ':' + G.phaseIndex;
+    G.errors++; sfx.error(); kanaErrorFlash();
     return 'error';
   }
   if (token === exp.steps[0]) {
-    G.flickError = '';
+    G.kanaError = '';
     if (exp.steps.length === 1) { G.typed += exp.ch; sfx.key(); return 'ok'; }
-    G.flickPending = exp.steps[0];
+    G.kanaPending = exp.steps[0];
     sfx.key();
     return 'pending';
   }
-  G.flickError = token === 'convert' ? '゛' : token;
-    G.flickErrorKey = G.target.countryId + ':' + G.phaseIndex;
-    G.errors++; sfx.error(); flickErrorFlash();
+  G.kanaError = token === 'convert' ? '゛' : token;
+    G.kanaErrorKey = G.target.countryId + ':' + G.phaseIndex;
+    G.errors++; sfx.error(); kanaErrorFlash();
   return 'error';
 }
-function flickErrorFlash() {
+function kanaErrorFlash() {
   const el = $('typed');
   if (!el) return;
   el.classList.add('error');
   setTimeout(() => el.classList.remove('error'), 200);
 }
-function flickPhaseComplete() {
-  const exp = flickExpected();
+function kanaPhaseComplete() {
+  const exp = kanaExpected();
   return !!exp === false && !!G.target && !!currentPhase() &&
     G.typed.length >= kanaForPhase(currentPhase()).length;
 }
-function buildFlickKeyboard() {
-  const grid = $('flick-grid');
-  if (!grid || grid.childElementCount) return;
-  FLICK_KEYS.forEach(def => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'flick-key' + (def.fn ? ' fn' : '') +
-      (def.fn === 'noop' ? ' noop' : '') + (def.fn === 'convert' ? ' convert' : '');
-    if (def.fn === 'noop') btn.disabled = true;
-    if (def.fn === 'defense') btn.id = 'btn-flick-defense';
-    btn.dataset.center = def.center || '';
-    btn.dataset.fn = def.fn || '';
-    const sub = def.labelSub || (def.center ? [def.left, def.up, def.right, def.down].filter(Boolean).join(' ') : '');
-    btn.innerHTML = (def.label || def.center) +
-      (sub ? `<span class="flick-sub">${sub}</span>` : '');
-    let startX = 0, startY = 0, pointerId = null, committed = false;
-    const guide = $('flick-guide');
-    btn.addEventListener('pointerdown', e => {
-      e.preventDefault();
-      pointerId = e.pointerId; startX = e.clientX; startY = e.clientY;
-      committed = false;
-      try { btn.setPointerCapture(e.pointerId); } catch (err) {}
-    });
-    btn.addEventListener('pointermove', e => {
-      if (e.pointerId !== pointerId || !def.center || committed) return;
-      const dx = e.clientX - startX, dy = e.clientY - startY;
-      const dist = Math.max(Math.abs(dx), Math.abs(dy));
-      if (dist < 18) { if (guide.style.display !== 'none') guide.style.display = 'none'; return; }
-      const kana = Math.abs(dx) > Math.abs(dy)
-        ? (dx < 0 ? def.left : def.right) : (dy < 0 ? def.up : def.down);
-      if (!kana) { if (guide.style.display !== 'none') guide.style.display = 'none'; return; }
-      // 方向が決まった時点（従来の確定距離24px）で指を離す前に確定する。
-      // 距離は従来どおりなので誤入力の増え方は変えず、体感だけ速くする。
-      // タップ（中央のかな）と機能キーは従来どおり指を離したときに確定。
-      if (dist >= 24) {
-        committed = true;
-        guide.style.display = 'none';
-        flickInput(kana);
-        return;
-      }
-      if (guide.textContent !== kana) guide.textContent = kana;
-      guide.style.left = e.clientX + 'px';
-      guide.style.top = e.clientY + 'px';
-      if (guide.style.display !== 'block') guide.style.display = 'block';
-    });
-    const finish = e => {
-      if (e.pointerId !== pointerId) return;
-      pointerId = null;
-      guide.style.display = 'none';
-      if (committed) { committed = false; return; } // フリックは移動中に確定済み
-      const dx = e.clientX - startX, dy = e.clientY - startY;
-      if (def.fn) { flickInput(def.fn === 'long' ? 'ー' : def.fn); return; }
-      let kana = def.center;
-      if (Math.max(Math.abs(dx), Math.abs(dy)) >= 24) {
-        kana = Math.abs(dx) > Math.abs(dy)
-          ? (dx < 0 ? def.left : def.right) : (dy < 0 ? def.up : def.down);
-      }
-      if (kana) flickInput(kana);
-    };
-    btn.addEventListener('pointerup', finish);
-    btn.addEventListener('pointercancel', () => {
-      pointerId = null;
-      committed = false;
-      guide.style.display = 'none';
-    });
-    grid.appendChild(btn);
-  });
-}
-function renderFlickKeyboard() {
-  buildFlickKeyboard();
-  const area = $('flick-area');
-  if (area) area.classList.toggle('hidden', !keyboardEnabled);
+function renderInputArea() {
   const nativeArea = $('native-input-area');
-  if (nativeArea) nativeArea.classList.toggle('hidden', keyboardEnabled);
-  const exp = (G && G.playing && !G.finished) ? flickExpected() : null;
-  const nextToken = exp ? (exp.pending ? exp.steps[1] : exp.steps[0]) : null;
+  if (nativeArea) nativeArea.classList.remove('hidden');
   const canDefendNow = !!(G && G.playing && !G.finished && me() && me().alive &&
     homelandUnderAttack() && !(G.target && G.target.defense));
   const tutDefendNow = !!(tutIsActive() && TUT.step &&
@@ -3953,30 +3846,11 @@ function renderFlickKeyboard() {
     homelandUnderAttack());
   const tutUnderAttackNow = !!(tutIsActive() && TUT.step &&
     TUT.step.kind === 'defense' && !TUT.defenseSucceeded);
-  const kbSig = [keyboardEnabled, inputMode, nextToken, canDefendNow, tutDefendNow,
-    underAttackNow, tutUnderAttackNow].join('|');
+  const kbSig = [canDefendNow, tutDefendNow,
+    underAttackNow, tutUnderAttackNow,
+    !!(G && G.playing && !G.finished) || tutIsActive()].join('|');
   if (RENDER_CACHE.keyboard === kbSig) return;
   RENDER_CACHE.keyboard = kbSig;
-  document.querySelectorAll('.flick-key').forEach(el => {
-    let on = false;
-    if (nextToken) {
-      if (['dakuten','handakuten','small'].includes(nextToken)) on = el.dataset.fn === 'convert';
-      else {
-        const def = FLICK_KEYS.find(d => d.center &&
-          [d.center, d.left, d.up, d.right, d.down].includes(nextToken));
-        on = !!def && el.dataset.center === def.center;
-        if (nextToken === 'ー' && el.dataset.fn === 'long') on = true;
-      }
-    }
-    el.classList.toggle('next', on);
-  });
-  const defBtn = $('btn-flick-defense');
-  if (defBtn) {
-    defBtn.disabled = !(canDefendNow || tutDefendNow);
-    // 赤くするのは母国が攻撃されている間だけ（防衛入力中を含む）。
-    // 防衛成功・攻撃終了・試合終了で通常色に戻る。
-    defBtn.classList.toggle('alert', underAttackNow || tutUnderAttackNow);
-  }
   const commonDefBtn = $('btn-defense-common');
   if (commonDefBtn) {
     commonDefBtn.disabled = !(canDefendNow || tutDefendNow);
@@ -3989,20 +3863,20 @@ function renderFlickKeyboard() {
     nativeDefBtn.classList.toggle('alert', underAttackNow || tutUnderAttackNow);
   }
 }
-function flickInput(token) {
+function kanaInput(token) {
   ensureAudio();
-  if (tutIsActive() && G && G.tutorial) { tutFlickInput(token); return; }
+  if (tutIsActive() && G && G.tutorial) { tutKanaInput(token); return; }
   if (!G || !G.playing || G.finished || G.pendingAttack) return;
   if (!me().alive) return;
-  if (token === 'defense') { enterDefense(); renderFlickKeyboard(); return; }
+  if (token === 'defense') { enterDefense(); renderInputArea(); return; }
   if (!G.target) return;
-  const r = flickJudge(token);
+  const r = kanaJudge(token);
   if (r === 'ignore' || r === 'error') { renderTarget(); return; }
-  if (!flickPhaseComplete()) { renderTarget(); return; }
+  if (!kanaPhaseComplete()) { renderTarget(); return; }
   // フェーズ完了
   if (G.phaseIndex < G.target.phases.length - 1) {
     G.phaseIndex++;
-    G.typed = ''; G.flickPending = '';
+    G.typed = ''; G.kanaPending = '';
     // フェーズ正解: スマホKBの入力ボックスを空にする（フリックは不変）
     requestNativeInputClear();
     renderTarget();
@@ -4028,7 +3902,7 @@ function flickInput(token) {
   if (!G.finished) newCandidates();
   renderAll();
 }
-function tutFlickInput(token) {
+function tutKanaInput(token) {
   const step = TUT.step;
   if (!step) return;
   if (step.kind === 'message' || step.kind === 'finish' ||
@@ -4039,7 +3913,7 @@ function tutFlickInput(token) {
     const c = byId[me().startCountry];
     G.target = { countryId: c.id, expectedOwner: G.myId, defense: true, expedition: false,
       phases: [{ kind: 'defense', label: '防衛', jp: c.name, keys: c.keys }] };
-    G.candidates = []; G.phaseIndex = 0; G.typed = ''; G.flickPending = '';
+    G.candidates = []; G.phaseIndex = 0; G.typed = ''; G.kanaPending = '';
     // 防衛開始でも入力ボックスを空にする（対戦時の enterDefense と同じ。
     // フリック方式では何もしない）
     requestNativeInputClear();
@@ -4051,12 +3925,12 @@ function tutFlickInput(token) {
   }
   if (step.kind === 'type' || step.kind === 'defense' || step.kind === 'selectType') {
     if (!currentPhase()) return;
-    const r = flickJudge(token);
+    const r = kanaJudge(token);
     if (r === 'ignore' || r === 'error') { tutRender(); return; }
-    if (!flickPhaseComplete()) { tutRender(); return; }
+    if (!kanaPhaseComplete()) { tutRender(); return; }
     if (G.phaseIndex < G.target.phases.length - 1) {
       G.phaseIndex++;
-      G.typed = ''; G.flickPending = '';
+      G.typed = ''; G.kanaPending = '';
       requestNativeInputClear();
       tutRender();
       const phaseOffset = step.kind === 'selectType' ? 1 : 0;
@@ -4071,7 +3945,7 @@ function tutFlickInput(token) {
     if (step.kind === 'defense') {
       const enemy = G.players.find(p => p.id === 1);
       if (enemy) enemy.targetId = null;
-      G.target = null; G.typed = ''; G.flickPending = ''; G.phaseIndex = 0; G.candidates = [];
+      G.target = null; G.typed = ''; G.kanaPending = ''; G.phaseIndex = 0; G.candidates = [];
       TUT.defenseSucceeded = true;
       sfx.capture();
       logMsg('母国防衛成功！');
@@ -4086,7 +3960,7 @@ function tutFlickInput(token) {
     tutNext();
   }
 }
-function flickSelectCandidate(cand) {
+function tapSelectCandidate(cand) {
   ensureAudio();
   // 選択カードを選ぶと入力ボックスが消える従来の使いやすさを明示的に維持する
   requestNativeInputClear();
@@ -4107,7 +3981,7 @@ function flickSelectCandidate(cand) {
         G.target.expedition = true;
         G.target.phases = phasesFor(byId[step.targetId], me().faction,
           G.owner[step.targetId], G.myId, { expedition: true });
-        G.phaseIndex = 0; G.typed = ''; G.flickPending = '';
+        G.phaseIndex = 0; G.typed = ''; G.kanaPending = '';
       }
       tutRender();
       narrate(step.phaseInstructions[1] + '。', { priority: true });
@@ -4894,116 +4768,37 @@ function narrateTimeLeft() {
   if (G.timeLeft <= 30 && !G.tutorial) bgmSetScene('play-final');
 }
 
-// ---- 小さいキーボード（次に打つキーを光らせる） ----
-const KB_ROWS = ['1234567890-', 'qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
-// 入力方式: 'flick'（専用フリック）/ 'native'（スマホのキーボード）。
-// 上部の「入力: フリック／スマホKB」ボタンで切り替え、選択を保存する。
-let inputMode = 'flick';
+// 入力方式はスマホのキーボードのみ（スマホ版 v2026.12.28.6 で
+// 自作フリックキーボードと切替ボタンを廃止）。保存済み設定が
+// フリック（'flick'／'on'）でもスマホKBで開き、保存値も
+// スマホKBに書き換える。
+const inputMode = 'native';
 try {
-  const savedMode = localStorage.getItem('wtw-input-mode');
-  if (savedMode === 'native' || savedMode === 'flick') inputMode = savedMode;
-  else if (localStorage.getItem('wtw-flick-keyboard') === 'off') inputMode = 'native';
-} catch (e) { /* localStorageが使えない環境では初期値フリック */ }
-let keyboardEnabled = inputMode === 'flick';
-function buildMiniKeyboard() {
-  buildFlickKeyboard();
-  return;
-  const box = $('mini-keyboard');
-  if (!box || box.childElementCount) return;
-  KB_ROWS.forEach(row => {
-    const rowEl = document.createElement('div');
-    rowEl.className = 'kb-row';
-    [...row].forEach(key => {
-      const keyEl = document.createElement('div');
-      keyEl.className = 'kb-key';
-      keyEl.dataset.key = key;
-      keyEl.textContent = key;
-      rowEl.appendChild(keyEl);
-    });
-    if (row === 'zxcvbnm') {
-      const space = document.createElement('div');
-      space.className = 'kb-key wide';
-      space.dataset.key = ' ';
-      space.textContent = 'SPACE';
-      rowEl.appendChild(space);
-    }
-    box.appendChild(rowEl);
-  });
-}
-function nextKeyboardKeys() {
-  const keys = new Set();
-  if (!G || !G.playing || G.finished) return keys;
-  if (TUT.active && TUT.step && TUT.step.kind === 'message') {
-    keys.add(' ');
-    return keys;
-  }
-  if (homelandUnderAttack() && !(G.target && G.target.defense)) keys.add('0');
-  if (!G.target) {
-    (G.candidates || []).forEach(c => keys.add(String(c.digit)));
-    return keys;
-  }
-  const phase = currentPhase();
-  if (!phase) return keys;
-  phase.keys.forEach(key => {
-    expandRomajiVariants(key).forEach(variant => {
-      if (variant.startsWith(G.typed) && variant.length > G.typed.length) {
-        keys.add(variant[G.typed.length].toLowerCase());
-      }
-    });
-  });
-  return keys;
-}
-function renderMiniKeyboard() { renderFlickKeyboard(); }
+  localStorage.setItem('wtw-input-mode', 'native');
+  localStorage.setItem('wtw-flick-keyboard', 'off');
+} catch (e) { /* localStorageが使えない環境でもスマホKBで開く */ }
 function syncKeyboardButtons() {
-  ['btn-keyboard', 'btn-keyboard-setup'].forEach(id => {
-    const btn = $(id);
-    if (!btn) return;
-    btn.textContent = inputMode === 'native' ? '入力: スマホKB' : '入力: フリック';
-    btn.title = 'タップで入力方式を切り替え（専用フリック／スマホのキーボード）';
-    btn.setAttribute('aria-pressed', inputMode === 'native' ? 'true' : 'false');
-  });
   const container = $('game-container');
-  if (container) container.classList.toggle('input-native', inputMode === 'native');
+  if (container) container.classList.add('input-native');
 }
 function setInputMode(mode, focus) {
-  inputMode = mode === 'native' ? 'native' : 'flick';
-  keyboardEnabled = inputMode === 'flick';
-  try {
-    localStorage.setItem('wtw-input-mode', inputMode);
-    localStorage.setItem('wtw-flick-keyboard', keyboardEnabled ? 'on' : 'off');
-  } catch (e) {}
+  // 入力はスマホのキーボードのみ。mode は互換のため受けるが使わない。
   syncKeyboardButtons();
   syncPlayMapLayout();
-  renderMiniKeyboard();
+  renderInputArea();
   if (typeof tutIsActive === 'function' && tutIsActive()) tutRender();
   const input = $('native-input');
-  if (inputMode === 'native') {
-    // チュートリアルの説明・候補選択コマではキーボードを開かない
-    // （入力コマで切り替えたときだけ開く。対戦中は従来どおり）
-    const tutWaiting = typeof tutIsActive === 'function' && tutIsActive() &&
-      !(G && G.target);
-    if (focus !== false && !tutWaiting) focusNativeInput();
-    else if (tutWaiting && input) input.blur();
-  } else if (input) {
-    input.blur();
-    document.body.classList.remove('native-kb-open');
-  }
+  // チュートリアルの説明・候補選択コマではキーボードを開かない
+  const tutWaiting = typeof tutIsActive === 'function' && tutIsActive() &&
+    !(G && G.target);
+  if (focus !== false && !tutWaiting) focusNativeInput();
+  else if (tutWaiting && input) input.blur();
 }
-function setKeyboardEnabled(enabled) {
-  setInputMode(enabled ? 'flick' : 'native');
-}
-['btn-keyboard', 'btn-keyboard-setup'].forEach(id => {
-  const btn = $(id);
-  if (btn) btn.addEventListener('click', () => {
-    setInputMode(inputMode === 'native' ? 'flick' : 'native');
-  });
-});
 // ===== スマホのキーボード入力 =====
 // かなは1文字ずつ判定する。漢字変換・予測変換で確定した
 // 文字（例: 台湾）も、お題と一致すれば判定する。変換途中の
 // かなで既に判定済みの分は、漢字に置き換わっても二重に数えない。
 function focusNativeInput() {
-  if (inputMode !== 'native') return;
   const input = $('native-input');
   if (!input) return;
   // 候補選択中はキーボードを開かず、候補カードを見せる。
@@ -5064,7 +4859,7 @@ function nativeFeedKanaEquivalent(equivalent, alreadyCountedLength) {
   if (!equivalent.startsWith(G.typed)) return;
   const rest = equivalent.slice(G.typed.length);
   const keystrokesBefore = G.keystrokes;
-  [...rest].forEach(ch => flickInput(ch));
+  [...rest].forEach(ch => kanaInput(ch));
   // 変換途中のかなで既に数えた分は、候補選択で数え直さない。
   // 例: たいぺ（へ→ぺ含め4打）→台北 は、残りの「い」1打だけ増える。
   if (typeof alreadyCountedLength === 'number' && G) {
@@ -5107,7 +4902,6 @@ function nativeEffectiveBoxText() {
 }
 // 即時クリア（候補選択・防衛開始・外部イベントなど、同期処理の外から）
 function clearNativeInputBox() {
-  if (inputMode !== 'native') return;
   let cur = nativeEffectiveBoxText();
   if (!cur && nativeCompState && nativeCompState.prev) cur = nativeCompState.prev;
   if (!cur && nativeClearedRest) cur = nativeClearedRest;
@@ -5127,7 +4921,6 @@ function clearNativeInputBox() {
 // クリア要求。変換同期・直接入力の処理中は、処理の終わりに
 // 次フェーズ分を残して確定する（同じイベント内で空になる）。
 function requestNativeInputClear() {
-  if (inputMode !== 'native') return;
   nativeClearSeq++;
   if (nativeSyncDepth === 0) clearNativeInputBox();
 }
@@ -5199,7 +4992,7 @@ function nativeFeedText(text) {
       [...normalized].forEach((ch, i) => {
         snapshots.push(nativeSnapshot());
         const identityBefore = nativeIdentity();
-        flickInput(ch);
+        kanaInput(ch);
         if (nativeIdentity() !== identityBefore) {
           split = i + 1;
           splitSeq = nativeClearSeq;
@@ -5277,17 +5070,17 @@ function nativeIdentity() {
 function nativeSnapshot() {
   return {
     game: G, identity: nativeIdentity(),
-    typed: G ? G.typed : '', flickPending: G ? (G.flickPending || '') : '',
-    flickError: G ? (G.flickError || '') : '',
-    flickErrorKey: G ? (G.flickErrorKey || '') : '',
+    typed: G ? G.typed : '', kanaPending: G ? (G.kanaPending || '') : '',
+    kanaError: G ? (G.kanaError || '') : '',
+    kanaErrorKey: G ? (G.kanaErrorKey || '') : '',
   };
 }
 function nativeRestoreSnapshot(snap) {
   if (!snap || snap.game !== G || snap.identity !== nativeIdentity()) return false;
   G.typed = snap.typed;
-  G.flickPending = snap.flickPending;
-  G.flickError = snap.flickError;
-  G.flickErrorKey = snap.flickErrorKey;
+  G.kanaPending = snap.kanaPending;
+  G.kanaError = snap.kanaError;
+  G.kanaErrorKey = snap.kanaErrorKey;
   return true;
 }
 function nativeCompReset() {
@@ -5321,7 +5114,7 @@ function nativeRenderAfterSync() {
   if (!G) return;
   try {
     if (tutIsActive() && G.tutorial) { tutRender(); return; }
-    if (G.playing && !G.finished) { renderTarget(); renderFlickKeyboard(); }
+    if (G.playing && !G.finished) { renderTarget(); renderInputArea(); }
   } catch (e) { /* 描画失敗で入力を止めない */ }
 }
 function nativeCompositionDiff(rawData) {
@@ -5401,7 +5194,7 @@ function nativeCompositionDiffInner(data) {
     const before = nativeSnapshot();
     const identityBefore = nativeIdentity();
     if (/^[ぁ-んゔー]$/.test(segment)) {
-      flickInput(segment);
+      kanaInput(segment);
     } else {
       const equivalent = nativeKanaEquivalent(segment) ||
         (segment === effective ? nativeKanaEquivalent(effective) : null);
@@ -5480,7 +5273,7 @@ function nativeCompositionDiffInner(data) {
       return;
     }
     if (e.inputType && e.inputType.startsWith('delete')) {
-      flickInput('backspace');
+      kanaInput('backspace');
       input.value = '';
       if (nativeClearedRest) nativeClearedRest = nativeClearedRest.slice(0, -1);
       if (nativeCompState) {
@@ -5528,12 +5321,12 @@ function nativeCompositionDiffInner(data) {
     input.addEventListener(evName, () => focusNativeInput()));
   const defBtn = $('btn-native-defense');
   if (defBtn) defBtn.addEventListener('click', () => {
-    flickInput('defense');
+    kanaInput('defense');
     focusNativeInput();
   });
   const commonDefBtn = $('btn-defense-common');
   if (commonDefBtn) commonDefBtn.addEventListener('click', () => {
-    flickInput('defense');
+    kanaInput('defense');
     focusNativeInput();
   });
   // キーボードの高さ分、入力欄をキーボードのすぐ上に固定する
@@ -5543,16 +5336,15 @@ function nativeCompositionDiffInner(data) {
       const kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
       document.documentElement.style.setProperty('--native-kb-height', kb + 'px');
       document.body.classList.toggle('native-kb-open',
-        inputMode === 'native' && kb > 120);
+        kb > 120);
     };
     window.visualViewport.addEventListener('resize', updateKb);
     window.visualViewport.addEventListener('scroll', updateKb);
     updateKb();
   }
 })();
-buildMiniKeyboard();
 syncKeyboardButtons();
-renderMiniKeyboard();
+renderInputArea();
 window.addEventListener('resize', () => syncPlayMapLayout(true));
 window.addEventListener('orientationchange', () => syncPlayMapLayout(true));
 // ---- セットアップ画面 ----
@@ -5787,7 +5579,7 @@ function enterDefense() {
   };
   G.candidates = [];
   G.phaseIndex = 0;
-  G.typed = ''; G.flickPending = '';
+  G.typed = ''; G.kanaPending = '';
   requestNativeInputClear();
   onlineNotifyDefenseStarted(c.id);
   logMsg(`母国${c.name}の防衛に入った！ 国名を打って守り切れ`);
@@ -5821,7 +5613,7 @@ function newCandidates() {
   requestNativeInputClear();
   if (G.target && !G.target.defense) onlineNotifyAttackEnded(G.target.countryId, 'reselect');
   G.target = null;
-  G.typed = ''; G.flickPending = '';
+  G.typed = ''; G.kanaPending = '';
   G.phaseIndex = 0;
   if (!me().alive) { G.candidates = []; renderCandidates(); renderTarget(); return; }
   if (G.mode === 'beginner') {
@@ -5854,7 +5646,7 @@ function selectCandidate(cand) {
   if (info.expedition) logMsg(`遠征！ ${country.name} まで海路約${info.seaKm.toLocaleString()}km。主要産業も入力してください`);
   onlineNotifyAttackStarted(cand.countryId);
   G.phaseIndex = 0;
-  G.typed = ''; G.flickPending = '';
+  G.typed = ''; G.kanaPending = '';
   renderCandidates();
   renderTarget();
   renderMap();
@@ -5862,7 +5654,7 @@ function selectCandidate(cand) {
 function currentPhase() {
   return G.target ? G.target.phases[G.phaseIndex] : null;
 }
-// スマホ版: 対戦入力はフリックのみ（物理キーボードでは打てない）
+// スマホ版: 対戦入力はスマホのキーボードのみ
 document.addEventListener('keydown', e => {
   if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
   if (G && G.playing && !G.finished && e.key === 'Backspace') e.preventDefault();
@@ -6229,7 +6021,7 @@ function finishGame(winnerFaction, reason) {
   }
   $('result-screen').classList.remove('hidden');
   renderMap();
-  renderMiniKeyboard();
+  renderInputArea();
 }
 // ---- 結果を画像（PNG）で保存 ----
 function buildResultSvg() {
@@ -7037,7 +6829,7 @@ function renderMapTargetLabels() {
   }
 }
 function renderCandidates() {
-  renderMiniKeyboard();
+  renderInputArea();
   const box = $('candidates');
   const candSig = [!me().alive, G.target ? G.target.countryId + (G.target.defense ? 'd' : '') : '',
     homelandUnderAttack(), me().startCountry,
@@ -7070,16 +6862,16 @@ function renderCandidates() {
     div.innerHTML =
       `<span class="candidate-name">${escHtml(c.name)}</span>` +
       `<span class="candidate-gp">${isRimland(c.id) ? (KEY_RIMLAND.includes(c.id) ? `★GP${rimlandValue(c.id)}` : `リムランドGP${rimlandValue(c.id)}`) : `GP${countryValue(c.id)}`}</span>`;
-    div.addEventListener('click', () => flickSelectCandidate(cand));
+    div.addEventListener('click', () => tapSelectCandidate(cand));
     box.appendChild(div);
   });
 }
 function renderTarget() {
-  renderMiniKeyboard();
+  renderInputArea();
   const phase = currentPhase();
   const targetSig = [G.target ? G.target.countryId : '', G.phaseIndex,
-    phase ? phase.jp : '', G.typed, G.flickPending || '',
-    G.flickError || '', G.flickErrorKey || '', me().alive, G.mode,
+    phase ? phase.jp : '', G.typed, G.kanaPending || '',
+    G.kanaError || '', G.kanaErrorKey || '', me().alive, G.mode,
     G.target && G.target.defense ? 1 : 0,
     G.target ? G.target.phases.length : 0].join('|');
   if (RENDER_CACHE.target === targetSig) { renderCpuProgress(); return; }
@@ -7104,15 +6896,15 @@ function renderTarget() {
   const doneLen = Math.min(G.typed.length, hint.length);
   $('target-hint').innerHTML =
     `<span class="hint-done">${hint.slice(0, doneLen)}</span>${hint.slice(doneLen)}`;
-  const flickExp = flickExpected();
+  const kanaExp = kanaExpected();
   // 打った文字をお題の横に表示する。入力済み=緑、変換待ち=黄色、
   // 間違えた文字=赤（次の正しい入力で消える）。
-  const errCh = (G.flickError &&
-    G.flickErrorKey === G.target.countryId + ':' + G.phaseIndex) ? G.flickError : '';
+  const errCh = (G.kanaError &&
+    G.kanaErrorKey === G.target.countryId + ':' + G.phaseIndex) ? G.kanaError : '';
   $('typed').innerHTML =
     (G.typed ? `<span class="typed-done">${escHtml(G.typed)}</span>` : '') +
-    (G.flickPending
-      ? `<span class="typed-pending">${escHtml(G.flickPending)}→${escHtml(flickExp ? flickExp.ch : '')}</span>` : '') +
+    (G.kanaPending
+      ? `<span class="typed-pending">${escHtml(G.kanaPending)}→${escHtml(kanaExp ? kanaExp.ch : '')}</span>` : '') +
     (errCh ? `<span class="typed-error">${escHtml(errCh)}</span>` : '');
   const badge = $('phase-badge');
   badge.textContent = phase.label + 'を入力' +
@@ -7235,7 +7027,7 @@ function renderAll() {
   renderMap();
   renderPlayers();
   renderCpuProgress();
-  renderMiniKeyboard();
+  renderInputArea();
 }
 // ===== チュートリアル（台本固定・約2分） =====
 // マップ上の大きな指示文で「次にやること」を1つだけ示し、実際に操作してもらう。
@@ -7279,7 +7071,7 @@ const TUT_STEPS_BEGINNER = [
 // ルールを覚える。母国防衛は初心者モード コマ7にあるためこちらにはなく、
 // マージナルシーとGP説明コマも削除済み。勝利条件はリムランドGPシェア。
 const TUT_STEPS_INTERMEDIATE = [
-  { kind: 'message', instruction: 'タイピングで世界を塗り替えろ！地政学モードは、チームバトルです。',
+  { kind: 'message', instruction: 'タイピングで世界を塗り替えろ。地政学モードは、チームバトルです。',
     advisor: '参謀「簡単に地政学を学びながらゲームルールを覚えましょう」' },
   // コマ2〜5のエフェクトはナレーションの順に段階表示する（2026-12-27採用）。
   // effectStages の at はコマ開始からのミリ秒。読み上げOFFでも段階が分かる。
@@ -7324,7 +7116,7 @@ const TUT_STEPS_INTERMEDIATE = [
     phaseInstructions: ['遠いインドネシアへ遠征しましょう', '国名を打ってください', '首都も打ってください', '主要産業も打ってください'] },
   { kind: 'message', instruction: 'オンライン対人対戦がアツい！', gauge: true,
     advisor: '参謀「部屋を作るか、部屋一覧から参加できます。定期試合は15分ごとに始まり、ベスト3はランキングに載ります」' },
-  { kind: 'finish', instruction: '準備は整いました。剥き出しの地政学を体感せよ！',
+  { kind: 'finish', instruction: '準備は整いました。剥き出しの地政学を体感せよ',
     advisor: '参謀「地政学モード、オンライン対戦、定期試合へどうぞ」' },
 ];
 const TUT_VARIANTS = {
@@ -7373,10 +7165,8 @@ function startTutorial(variant) {
 }
 function tutAdvisorText(step) {
   const text = typeof step.advisor === 'function' ? step.advisor() : (step.advisor || '');
-  return inputMode === 'native'
-    ? text.replace('表示されたかなをフリックで打ってください',
-        '表示されたかなをスマホのキーボードで打ってください')
-    : text;
+  return text.replace('表示されたかなをフリックで打ってください',
+      '表示されたかなをスマホのキーボードで打ってください');
 }
 // 「戻る」用に、各コマ開始時点（onEnter・対象設定後＝画面に出た状態）の
 // 地図・所有国・入力状態を保存する。戻るとその状態を復元し、onEnterは再実行しない。
@@ -7386,7 +7176,7 @@ function tutCaptureSnapshot() {
     players: G.players.map(p => ({ targetId: p.targetId, captures: p.captures, alive: p.alive, progress: p.progress })),
     candidates: G.candidates.map(c => ({ ...c })),
     target: G.target ? { ...G.target, phases: G.target.phases.map(ph => ({ ...ph })) } : null,
-    typed: G.typed, flickPending: G.flickPending || '', phaseIndex: G.phaseIndex,
+    typed: G.typed, kanaPending: G.kanaPending || '', phaseIndex: G.phaseIndex,
     keystrokes: G.keystrokes, errors: G.errors, log: [...G.log],
   };
 }
@@ -7395,7 +7185,7 @@ function tutRestoreSnapshot(snap) {
   snap.players.forEach((sp, i) => { Object.assign(G.players[i], sp); });
   G.candidates = snap.candidates.map(c => ({ ...c }));
   G.target = snap.target ? { ...snap.target, phases: snap.target.phases.map(ph => ({ ...ph })) } : null;
-  G.typed = snap.typed; G.flickPending = snap.flickPending || ''; G.phaseIndex = snap.phaseIndex;
+  G.typed = snap.typed; G.kanaPending = snap.kanaPending || ''; G.phaseIndex = snap.phaseIndex;
   G.keystrokes = snap.keystrokes; G.errors = snap.errors; G.log = [...snap.log];
   $('log').innerHTML = G.log.map(m => `<div>${m}</div>`).join('');
 }
@@ -7453,7 +7243,7 @@ function tutBack() {
 function tutRender() {
   const step = TUT.step;
   renderAll();
-  renderMiniKeyboard();
+  renderInputArea();
   renderCandidates();
   renderTarget();
   if (step.kind === 'message' || step.kind === 'finish' || (step.kind === 'defense' && TUT.defenseSucceeded)) {
@@ -8628,16 +8418,26 @@ function selectLobbyStart(faction, id) {
   lobbyError('');
   onlineSend({ type: 'set_profile', faction, startCountry: id });
 }
+// ロビーの開始国ラベル位置（90度回転マップ座標）。
+// タイトル画面の縦向きラベル位置 (x,y) を回転した (y, 730-x) を
+// 基本に、ユーラシア中央の混み合うラベルだけ少しずらす。
+const LOBBY_ROT_LABEL_POS = {
+  UK: [360, 300], Germany: [430, 215], Russia: [545, 150],
+  Ukraine: [470, 430], Kazakhstan: [650, 215],
+  India: [640, 500], China: [740, 320], Japan: [820, 150],
+  Australia: [990, 385], USA: [340, 90],
+};
 function buildLobbyMap() {
   const svg = $('lobby-map');
   if (!svg || svg.childElementCount) return;
+  svg.setAttribute('viewBox', ROT_MAP_VIEWBOX);
   const NS = 'http://www.w3.org/2000/svg';
   COUNTRY_DATA.forEach(c => {
     const faction = titleStartFaction(c.id);
     const path = document.createElementNS(NS, 'path');
     path.setAttribute('d', c.path);
     path.setAttribute('id', 'lobby-map-' + c.id);
-    path.setAttribute('transform', mapTransformFor(c));
+    path.setAttribute('transform', mapTransformFor(c, true));
     path.setAttribute('class', 'lobby-country' + (faction ? ' lobby-start-country' : ''));
     path.setAttribute('fill', faction ? TITLE_FACTION_FILL[faction] : (KEY_RIMLAND.includes(c.id) ? NEUTRAL_KEY_FILL : (RIMLAND_PLAIN.includes(c.id) ? NEUTRAL_RIMLAND_FILL : '#5d6d7e')));
     if (c.id === 'Antarctica') path.style.display = 'none'; // 南極は表示しない
@@ -8658,7 +8458,7 @@ function buildLobbyMap() {
     path.setAttribute('id', 'lobby-map-' + id + '-wrap');
     path.setAttribute('class', 'lobby-country');
     path.setAttribute('fill', KEY_RIMLAND.includes(id) ? NEUTRAL_KEY_FILL : (RIMLAND_PLAIN.includes(id) ? NEUTRAL_RIMLAND_FILL : '#5d6d7e'));
-    path.setAttribute('transform', mapTransformFor(c));
+    path.setAttribute('transform', mapTransformFor(c, true));
     path.style.display = 'none'; // 正位置は本体パス側で描画済み
     svg.appendChild(path);
   });
@@ -8667,9 +8467,9 @@ function buildLobbyMap() {
     START_COUNTRIES[faction].forEach(id => {
       const c = byId[id];
       const hit = document.createElementNS(NS, 'circle');
-      const [hx, hy] = mapCountryPoint(c);
+      const [hx, hy] = mapCountryPoint(c, true);
       hit.setAttribute('cx', hx); hit.setAttribute('cy', hy);
-      hit.setAttribute('r', 22);
+      hit.setAttribute('r', 34);
       hit.setAttribute('class', 'lobby-hit');
       hit.setAttribute('id', 'lobby-hit-' + id);
       hit.addEventListener('click', () => selectLobbyStart(faction, id));
@@ -8680,20 +8480,20 @@ function buildLobbyMap() {
   ['sea', 'land'].forEach(faction => {
     START_COUNTRIES[faction].forEach(id => {
       const c = byId[id];
-      const pos = TITLE_START_LABEL_POS[id] || mapCountryPoint(c);
+      const pos = LOBBY_ROT_LABEL_POS[id] || mapCountryPoint(c, true);
       const g = document.createElementNS(NS, 'g');
       g.setAttribute('class', 'lobby-start-label');
       g.setAttribute('id', 'lobby-label-' + id);
       g.setAttribute('role', 'button');
       g.setAttribute('aria-label', c.name + 'から開始');
       const rect = document.createElementNS(NS, 'rect');
-      rect.setAttribute('y', pos[1] - 14);
-      rect.setAttribute('height', 28);
-      rect.setAttribute('rx', 7);
+      rect.setAttribute('y', pos[1] - 22);
+      rect.setAttribute('height', 44);
+      rect.setAttribute('rx', 10);
       rect.setAttribute('stroke', TITLE_FACTION_FILL[faction]);
       const text = document.createElementNS(NS, 'text');
       text.setAttribute('x', pos[0]);
-      text.setAttribute('y', pos[1] + 6);
+      text.setAttribute('y', pos[1] + 9);
       const nameSpan = document.createElementNS(NS, 'tspan');
       nameSpan.setAttribute('class', 'lobby-label-name');
       nameSpan.setAttribute('fill', TITLE_FACTION_TEXT[faction]);
@@ -8749,9 +8549,9 @@ function updateLobbyMap() {
       suffixSpan.setAttribute('fill', suffixFill);
       const rect = label.querySelector('rect');
       rect.setAttribute('stroke', owner ? owner.color : TITLE_FACTION_FILL[faction]);
-      const pos = TITLE_START_LABEL_POS[id] || mapCountryPoint(byId[id]);
+      const pos = LOBBY_ROT_LABEL_POS[id] || mapCountryPoint(byId[id], true);
       const width = [...(byId[id].name + suffix)]
-        .reduce((sum, ch) => sum + (ch === ' ' || ch === '●' ? 10 : 18), 20);
+        .reduce((sum, ch) => sum + (ch === ' ' || ch === '●' ? 16 : 28), 32);
       rect.setAttribute('x', pos[0] - width / 2);
       rect.setAttribute('width', width);
     });
