@@ -268,7 +268,6 @@ h1{font-size:2.4rem;margin:6px 0 2px}
 #title-back-bar{display:flex;align-items:center;gap:10px;width:100%;max-width:980px;flex:none}
 #title-back-bar .spacer{flex:1}
 #title-view-label{font-size:clamp(1rem,2.6vw,1.35rem);font-weight:bold}
-#btn-title-back{padding:7px 16px;font-size:.95rem}
 #setup-screen .entrance{position:relative;border:2px solid rgba(255,255,255,.35);background:rgba(0,0,0,.28);color:#fff;border-radius:12px;cursor:pointer;padding:12px 8px 8px;text-align:center;font-family:inherit}
 #setup-screen .entrance:hover{background:rgba(255,255,255,.10)}
 .entrance-main{display:block;font-size:clamp(1.05rem,2.8vw,1.7rem);font-weight:bold;line-height:1.2}
@@ -2030,6 +2029,40 @@ body.native-kb-open #game-container.input-native:not(.wide-play) #native-input-a
 #setup-screen.rot-map .faction-sign .sign-name{font-size:.68rem;white-space:nowrap}
 #setup-screen.rot-map .faction-sign .sign-strong{font-size:.64rem;white-space:nowrap}
 #setup-screen.rot-map .faction-sign .sign-countries{display:none}
+
+/* ===== スマホ版 v2026.12.28.14 読みボタン短縮・ヘッダー1行 =====
+   ユーザー指示「灰色字の スマホキーボード版 は重複なので削除」
+   「『読み上げ:ON』ボタンは長いので、『読み:ON』にすべての
+   画面で変更し、バージョン含め、1行にまとめて」。
+   タイトル副題から「スマホキーボード版」を削除する。
+   読み上げ切替は対戦・チュートリアル・タイトル系の全画面で
+   「読み: ON/OFF」と表示する。タイトル系画面ではバージョン
+   表示とボタン類（読み／BGM／全画面／タイトル）を折り返さず
+   1行に収める。対戦ヘッダーのボタン類も1行のままにする。 */
+#app-version{white-space:nowrap}
+#setup-screen .corner-btns{flex-wrap:nowrap;max-width:none}
+#setup-screen .corner-btns .small-btn{flex:none}
+@media (max-width:640px){
+  #app-version{top:9px;left:6px;font-size:.68rem}
+  #setup-screen .corner-btns{top:6px;right:6px;gap:4px}
+  #setup-screen .corner-btns .small-btn{padding:4px 5px;font-size:.68rem}
+  header .header-btns{flex-wrap:nowrap}
+  header .header-btns .small-btn{flex:none}
+}
+@media (max-width:360px){
+  #app-version{font-size:.60rem}
+  #setup-screen .corner-btns{gap:3px}
+  #setup-screen .corner-btns .small-btn{padding:3px 4px;font-size:.62rem}
+}
+
+/* ===== スマホ版 v2026.12.28.15 対戦前マップは灰色と白だけ =====
+   ユーザー指示「スマホ版のマップに、赤と青に塗られている国が
+   ありますが、なしにしてください」「灰色と白だけにして
+   ください」。タイトル・入口・CPU対戦設定・オンライン入口の
+   マップでは開始国も陣営色（赤・青）で塗らず、全ての国を
+   中立色（灰色、リムランドは明るい灰色、白い★はそのまま）
+   にする。開始国ラベルは従来どおり。対戦中・ロビー・
+   チュートリアルの所有色表示は従来どおり。 */
 </style>
 </head>
 <body>
@@ -2041,7 +2074,7 @@ body.native-kb-open #game-container.input-native:not(.wide-play) #native-input-a
     <div class="stats">残り <span id="timer">3:00</span></div>
     <div class="header-btns">
       <button id="btn-bgm" class="small-btn" type="button">BGM: ON</button>
-      <button id="btn-tts" class="small-btn" type="button">読み上げ: ON</button>
+      <button id="btn-tts" class="small-btn" type="button">読み: ON</button>
       <button id="btn-fullscreen" class="small-btn" type="button" aria-pressed="false">全画面</button>
       <button id="btn-title" class="small-btn" type="button">タイトル</button>
     </div>
@@ -2101,13 +2134,13 @@ body.native-kb-open #game-container.input-native:not(.wide-play) #native-input-a
   <div id="setup-screen" class="overlay">
     <div id="app-version" aria-label="バージョン"></div>
     <div class="corner-btns">
-      <button id="btn-tts-setup" class="small-btn" type="button">読み上げ: ON</button>
+      <button id="btn-tts-setup" class="small-btn" type="button">読み: ON</button>
       <button id="btn-bgm-setup" class="small-btn" type="button">BGM: ON</button>
       <button id="btn-fullscreen-setup" class="small-btn" type="button" aria-pressed="false">全画面</button>
       <button id="btn-title-setup" class="small-btn hidden" type="button">タイトル</button>
     </div>
     <h1>タイピング地政学 <span style="font-size:.45em;color:var(--hl)">スマホ版</span></h1>
-    <div class="subtitle">タイピングで世界を塗り替えろ！　スマホキーボード版 <span class="gp-note">GP＝地政学視点の国力</span></div>
+    <div class="subtitle">タイピングで世界を塗り替えろ！ <span class="gp-note">GP＝地政学視点の国力</span></div>
     <div id="mode-select">
       <button id="btn-mode-beginner" class="beginner" type="button">
         <span class="mode-main">初心者モード</span>
@@ -2170,7 +2203,6 @@ body.native-kb-open #game-container.input-native:not(.wide-play) #native-input-a
       </div>
     </div>
     <div id="title-back-bar" class="hidden">
-      <button id="btn-title-back" class="small-btn" type="button">← 入口に戻る</button>
       <span id="title-view-label"></span>
       <span class="spacer"></span>
     </div>
@@ -3584,7 +3616,7 @@ function romajiIsComplete(typed, keys) {
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'スマホ版 v2026.12.28.12';
+const APP_VERSION = 'スマホ版 v2026.12.28.15';
 // スマホ用マップ（2026-12-27ユーザー承認の試作8配置）:
 // 一番上に南アメリカ、右中段に北アメリカ、中央にユーラシア
 // （世界島を他の大陸が囲む構造）、一番下にオーストラリア。
@@ -4563,7 +4595,7 @@ const TTS_ASSET_BASE = (() => {
   catch (e) { return 'chibi/'; }
 })();
 function ttsSyncButtons() {
-  const label = '読み上げ: ' + (TTS.enabled ? 'ON' : 'OFF');
+  const label = '読み: ' + (TTS.enabled ? 'ON' : 'OFF');
   ['btn-tts', 'btn-tts-setup'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.textContent = label;
@@ -5412,8 +5444,10 @@ segWire('seg-time', 'durationMin', Number);
 segWire('seg-cpu', 'cpuCount', Number);
 segWire('seg-strength', 'cpuStrength');
 // タイトル画面の地図で開始国を選ぶ（案A＋地図選択）。
-// シーパワー開始国は青、ランドパワー開始国は赤、他は中立グレー。
-// 選択中の国も勢力色のまま塗り、白枠＋黄色「●選択中」ラベルで示す。
+// 対戦前マップの国は灰色と白だけ（スマホ版 v2026.12.28.15。
+// 開始国も赤・青で塗らず中立色。リムランドは明るい灰色、
+// 白い★はそのまま）。選択中の国は白枠＋黄色「●選択中」
+// ラベルで示す。開始国ラベルの文字・枠の陣営色は従来どおり。
 // 開始国ラベル位置はスマホ用マップ（承認済み大陸配置）の座標。
 // 国の近くに置き、文字は水平に保つ。
 const TITLE_START_LABEL_POS = {
@@ -5452,7 +5486,7 @@ function buildTitleMap() {
     path.setAttribute('id', 'title-map-' + c.id);
     path.setAttribute('transform', mapTransformFor(c, wide));
     path.setAttribute('class', 'title-country' + (faction ? ' title-start-country' : ''));
-    path.setAttribute('fill', faction ? TITLE_FACTION_FILL[faction] : (KEY_RIMLAND.includes(c.id) ? NEUTRAL_KEY_FILL : (RIMLAND_PLAIN.includes(c.id) ? NEUTRAL_RIMLAND_FILL : '#5d6d7e')));
+    path.setAttribute('fill', KEY_RIMLAND.includes(c.id) ? NEUTRAL_KEY_FILL : (RIMLAND_PLAIN.includes(c.id) ? NEUTRAL_RIMLAND_FILL : '#5d6d7e'));
     if (c.id === 'Antarctica') path.style.display = 'none'; // 南極は表示しない
     if (faction) {
       const title = document.createElementNS(NS, 'title');
@@ -5531,7 +5565,7 @@ function updateTitleStartSelection() {
       const selected = setup.faction === faction && setup.startId === id;
       const path = document.getElementById('title-map-' + id);
       if (path) {
-        path.setAttribute('fill', TITLE_FACTION_FILL[faction]);
+        path.setAttribute('fill', KEY_RIMLAND.includes(id) ? NEUTRAL_KEY_FILL : (RIMLAND_PLAIN.includes(id) ? NEUTRAL_RIMLAND_FILL : '#5d6d7e'));
         path.style.stroke = selected ? '#ffffff' : '';
         path.style.strokeWidth = selected ? '2' : '';
       }
@@ -9065,7 +9099,6 @@ function setTitleView(view, mode) {
   $('entrance-geopolitics').classList.toggle('hidden', setup.mode === 'beginner');
   $('title-back-bar').classList.toggle('hidden', view === 'mode' || view === 'entrance');
   $('btn-title-setup').classList.toggle('hidden', view === 'mode');
-  $('btn-title-back').textContent = '← 入口に戻る';
   $('title-map-panel').classList.remove('hidden'); // オンライン入口でもマップは同じ大きさで表示する
   // オンライン対戦入口のマップはスマホKB用90度回転マップ
   // （部屋対戦 v2026.12.28.10、定期対戦・選択画面 v2026.12.28.11）
@@ -9114,7 +9147,6 @@ $('btn-online-geopolitics-main').addEventListener('click', () => {
   // 定期対戦／部屋対戦の選択画面もスマホKB用回転マップ（v2026.12.28.11）
   syncTitleMapWide(true);
 });
-$('btn-title-back').addEventListener('click', () => setTitleView('entrance'));
 $('btn-title-setup').addEventListener('click', () => setTitleView('mode'));
 fillRandomRoomNameIfEmpty();
 $('btn-create-room').addEventListener('click', createRoom);

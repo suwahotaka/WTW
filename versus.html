@@ -267,7 +267,6 @@ h1{font-size:2.4rem;margin:6px 0 2px}
 #title-back-bar{display:flex;align-items:center;gap:10px;width:100%;max-width:980px;flex:none}
 #title-back-bar .spacer{flex:1}
 #title-view-label{font-size:clamp(1rem,2.6vw,1.35rem);font-weight:bold}
-#btn-title-back{padding:7px 16px;font-size:.95rem}
 #setup-screen .entrance{position:relative;border:2px solid rgba(255,255,255,.35);background:rgba(0,0,0,.28);color:#fff;border-radius:12px;cursor:pointer;padding:12px 8px 8px;text-align:center;font-family:inherit}
 #setup-screen .entrance:hover{background:rgba(255,255,255,.10)}
 .entrance-main{display:block;font-size:clamp(1.05rem,2.8vw,1.7rem);font-weight:bold;line-height:1.2}
@@ -647,7 +646,6 @@ h1{font-size:2.4rem;margin:6px 0 2px}
       </div>
     </div>
     <div id="title-back-bar" class="hidden">
-      <button id="btn-title-back" class="small-btn" type="button">← 入口に戻る</button>
       <span id="title-view-label"></span>
       <span class="spacer"></span>
     </div>
@@ -2056,7 +2054,7 @@ function romajiIsComplete(typed, keys) {
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'v2026.12.28.6';
+const APP_VERSION = 'v2026.12.28.7';
 // 世界地図の表示範囲は全画面共通。左端 x=45.5 は南米北端（コロンビア北岸）、
 // 右端 x=1045.5 は +1000 ずらしたパナマの東端に合わせる。
 const MAP_X_MIN = 45.5;
@@ -6502,7 +6500,6 @@ function setTitleView(view, mode) {
   $('entrance-geopolitics').classList.toggle('hidden', setup.mode === 'beginner');
   $('title-back-bar').classList.toggle('hidden', view === 'mode' || view === 'entrance');
   $('btn-title-setup').classList.toggle('hidden', view === 'mode');
-  $('btn-title-back').textContent = '← 入口に戻る';
   $('title-map-panel').classList.toggle('hidden', view === 'room' || view === 'scheduled');
   $('title-map-message').classList.toggle('hidden', view !== 'cpu');
   $('cpu-setup').classList.toggle('hidden', view !== 'cpu');
@@ -6547,7 +6544,6 @@ $('btn-online-geopolitics-main').addEventListener('click', () => {
   $('btn-online-geopolitics-main').classList.add('hidden');
   $('entrance-online-choices').classList.remove('hidden');
 });
-$('btn-title-back').addEventListener('click', () => setTitleView('entrance'));
 $('btn-title-setup').addEventListener('click', () => setTitleView('mode'));
 fillRandomRoomNameIfEmpty();
 $('btn-create-room').addEventListener('click', createRoom);
