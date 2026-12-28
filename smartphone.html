@@ -497,7 +497,6 @@ h1{font-size:2.4rem;margin:6px 0 2px}
 #btn-tutorial-next{flex:0 0 auto;margin:0 2px 0 0;min-width:168px;min-height:72px}
 #tutorial-finish-btns{pointer-events:auto;flex:0 1 430px;margin-left:0;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 #tutorial-finish-btns .big-btn{margin-top:0;padding:10px 18px;font-size:1rem}
-#world-map.tutorial-dim{filter:brightness(.62) saturate(.75)}
 .country.tutorial-target{stroke:#fff;stroke-width:3;animation:blink .55s infinite alternate;filter:brightness(1.45) drop-shadow(0 0 6px rgba(255,255,255,.95))}
 .tutorial-region-glow{pointer-events:none}
 .tutorial-region-glow path{fill:none;stroke-width:3;stroke-linejoin:round;animation:blink .55s infinite alternate}
@@ -1079,7 +1078,7 @@ h1{font-size:2.4rem;margin:6px 0 2px}
     height:100%;padding:2px 3px;
   }
   /* 結果画面: 保存画像（縦長）の下に説明文とボタン列が
-     押し出され、「タイトルに戻る」が画面外（390×844で
+     押し出され、「タイトル」が画面外（390×844で
      上端889px）にあった。画像を残りの高さに縮め、
      ボタン列を画面下端に常時表示する。 */
   #result-screen{height:100dvh;max-height:100dvh;overflow:hidden}
@@ -1787,7 +1786,7 @@ body.native-kb-open #game-container.input-native:not(.wide-play) #native-input-a
 
   /* --- チュートリアル: 説明帯の分だけ地図をわずかに小さくし、
      スキップ／戻る／次へは最上段の1行（入力方式切替の右）に置く。
-     ヘッダーの他のボタン（BGM・読み上げ・全画面・タイトルに戻る）は
+     ヘッダーの他のボタン（BGM・読み上げ・全画面・タイトル）は
      チュートリアル中だけ隠す（スキップで戻れる）。完了コマの
      ボタンは入力欄の下に折り返して全部見せる --- */
   #game-container.wide-play.input-native:has(#tutorial-overlay:not(.hidden)) header{
@@ -1977,6 +1976,60 @@ body.native-kb-open #game-container.input-native:not(.wide-play) #native-input-a
   .lobby-chat-overlay .lobby-chat-head{font-size:.74rem}
   .lobby-chat-overlay .chat-country{font-size:.74rem}
 }
+
+/* ===== スマホ版 v2026.12.28.8 CPU対戦設定を三段に =====
+   ユーザー指示「時間 CPU数 強さ は三段にしてください。
+   時間の横の初心者モードも重複なので削除」。
+   初心者・地政学とも、時間／CPU数／強さを1段ずつ並べる。 */
+#title-settings{flex-direction:column;align-items:center;gap:6px}
+#title-settings .setup-setting-row{display:flex;align-items:center;justify-content:center;gap:6px;width:100%}
+#title-settings .setup-setting-row>.label{flex:0 0 3.2em;text-align:right}
+
+/* ===== スマホ版 v2026.12.28.10 部屋対戦入口も90度回転マップ =====
+   ユーザー指示「初心者オンライン対戦の部屋対戦のマップを
+   スマホKB用の地図にして」。ロビー本体は v2026.12.28.6 で
+   回転マップ化済みだったが、部屋対戦の入口画面
+   （部屋一覧・部屋作成・部屋コード参加。初心者・地政学とも
+   同じ画面）のマップが縦向きのまま残っていたため、
+   対戦／チュートリアル／ロビーと同じ90度回転マップ
+   （viewBox="0 6 1140 691"）にする。タイトル／入口／
+   CPU対戦設定／定期対戦入口／結果のマップは従来どおり
+   縦向き。 */
+#setup-screen[data-view="room"] #title-map-panel{
+  width:100%;height:auto;min-height:0;aspect-ratio:1140/691;flex:none;margin:0 auto;
+}
+#setup-screen[data-view="room"] #online-panel{width:100%}
+#setup-screen[data-view="room"] .title-start-label text{font-size:27px}
+#setup-screen[data-view="room"] .title-start-label rect{stroke-width:2.5}
+#setup-screen[data-view="room"] .faction-sign{
+  top:auto;bottom:6px;width:34%;padding:3px 5px;line-height:1.25;
+}
+#setup-screen[data-view="room"] .faction-sign .sign-name{font-size:.68rem;white-space:nowrap}
+#setup-screen[data-view="room"] .faction-sign .sign-strong{font-size:.64rem;white-space:nowrap}
+#setup-screen[data-view="room"] .faction-sign .sign-countries{display:none}
+
+/* ===== スマホ版 v2026.12.28.11 地政学オンライン入口も90度回転マップ =====
+   ユーザー指示「地政学モードのオンライン対戦のマップを
+   スマホKB用にしてください」。部屋対戦入口とロビーは
+   回転マップ化済みだったが、定期対戦入口（view="scheduled"）と
+   地政学入口で定期対戦／部屋対戦の選択肢を開いた状態の
+   マップが縦向きのまま残っていたため、オンライン対戦に
+   関わる全画面（選択画面・定期対戦入口・部屋対戦入口・
+   ロビー）を90度回転マップ（viewBox="0 6 1140 691"）に
+   統一する。タイトル／入口（選択前）／CPU対戦設定／結果は
+   従来どおり縦向き。回転状態は #setup-screen.rot-map で示す。 */
+#setup-screen.rot-map #title-map-panel{
+  width:100%;height:auto;min-height:0;aspect-ratio:1140/691;flex:none;margin:0 auto;
+}
+#setup-screen.rot-map #online-panel{width:100%}
+#setup-screen.rot-map .title-start-label text{font-size:27px}
+#setup-screen.rot-map .title-start-label rect{stroke-width:2.5}
+#setup-screen.rot-map .faction-sign{
+  top:auto;bottom:6px;width:34%;padding:3px 5px;line-height:1.25;
+}
+#setup-screen.rot-map .faction-sign .sign-name{font-size:.68rem;white-space:nowrap}
+#setup-screen.rot-map .faction-sign .sign-strong{font-size:.64rem;white-space:nowrap}
+#setup-screen.rot-map .faction-sign .sign-countries{display:none}
 </style>
 </head>
 <body>
@@ -1990,7 +2043,7 @@ body.native-kb-open #game-container.input-native:not(.wide-play) #native-input-a
       <button id="btn-bgm" class="small-btn" type="button">BGM: ON</button>
       <button id="btn-tts" class="small-btn" type="button">読み上げ: ON</button>
       <button id="btn-fullscreen" class="small-btn" type="button" aria-pressed="false">全画面</button>
-      <button id="btn-title" class="small-btn" type="button">タイトルに戻る</button>
+      <button id="btn-title" class="small-btn" type="button">タイトル</button>
     </div>
   </header>
   <div id="warning" class="hidden"></div>
@@ -2028,7 +2081,7 @@ body.native-kb-open #game-container.input-native:not(.wide-play) #native-input-a
           <button id="btn-tutorial-geopolitics" class="big-btn" type="button">地政学モードで対戦</button>
           <button id="btn-tutorial-online" class="big-btn sub" type="button">オンライン対戦</button>
           <button id="btn-tutorial-scheduled" class="big-btn sub" type="button">定期試合</button>
-          <button id="btn-tutorial-title" class="big-btn sub" type="button">タイトルに戻る</button>
+          <button id="btn-tutorial-title" class="big-btn sub" type="button">タイトル</button>
         </div>
       </div>
     </div>
@@ -2051,7 +2104,7 @@ body.native-kb-open #game-container.input-native:not(.wide-play) #native-input-a
       <button id="btn-tts-setup" class="small-btn" type="button">読み上げ: ON</button>
       <button id="btn-bgm-setup" class="small-btn" type="button">BGM: ON</button>
       <button id="btn-fullscreen-setup" class="small-btn" type="button" aria-pressed="false">全画面</button>
-      <button id="btn-title-setup" class="small-btn hidden" type="button">タイトルに戻る</button>
+      <button id="btn-title-setup" class="small-btn hidden" type="button">タイトル</button>
     </div>
     <h1>タイピング地政学 <span style="font-size:.45em;color:var(--hl)">スマホ版</span></h1>
     <div class="subtitle">タイピングで世界を塗り替えろ！　スマホキーボード版 <span class="gp-note">GP＝地政学視点の国力</span></div>
@@ -2168,14 +2221,13 @@ body.native-kb-open #game-container.input-native:not(.wide-play) #native-input-a
     </div>
     <div id="cpu-setup" class="hidden">
       <div id="title-settings">
-        <span class="label" id="cpu-mode-label">地政学モード</span>
-        <span class="label">時間</span>
+        <div class="setup-setting-row"><span class="label">時間</span>
         <div class="seg" id="seg-time">
           <button data-v="1" type="button" title="試作用">1分</button>
           <button data-v="3" class="sel" type="button">3分</button>
           <button data-v="15" type="button" title="長時間（地政学モードはリムランドGPシェア、初心者モードは個人GPで判定）">15分</button>
-        </div>
-        <span class="label">CPU数</span>
+        </div></div>
+        <div class="setup-setting-row"><span class="label">CPU数</span>
         <div class="seg" id="seg-cpu">
           <button data-v="1" class="sel" type="button" title="2人戦">1</button>
           <button data-v="2" type="button" title="3人戦">2</button>
@@ -2186,13 +2238,13 @@ body.native-kb-open #game-container.input-native:not(.wide-play) #native-input-a
           <button data-v="7" type="button" title="8人戦">7</button>
           <button data-v="8" type="button" title="9人戦">8</button>
           <button data-v="9" type="button" title="10人戦">9</button>
-        </div>
-        <span class="label">強さ</span>
+        </div></div>
+        <div class="setup-setting-row"><span class="label">強さ</span>
         <div class="seg" id="seg-strength">
           <button data-v="weak" type="button">弱</button>
           <button data-v="normal" class="sel" type="button">普通</button>
           <button data-v="strong" type="button">強</button>
-        </div>
+        </div></div>
       </div>
       <button id="btn-start" class="big-btn" type="button">対戦開始</button>
     </div>
@@ -2209,7 +2261,7 @@ body.native-kb-open #game-container.input-native:not(.wide-play) #native-input-a
       <input id="invite-link" class="text-input" readonly aria-label="招待リンク（Blogger経由）">
       <button id="btn-copy-invite" class="small-btn" type="button">招待リンクをコピー</button>
       <button id="btn-fullscreen-lobby" class="small-btn" type="button" aria-pressed="false">全画面</button>
-      <button id="btn-lobby-leave" class="small-btn" type="button">タイトルに戻る（退出）</button>
+      <button id="btn-lobby-leave" class="small-btn" type="button">タイトル（退出）</button>
     </div>
     <div id="lobby-map-panel">
       <svg id="lobby-map" viewBox="0 6 1140 691" preserveAspectRatio="xMidYMid meet" role="group" aria-label="開始国を選ぶ世界地図"></svg>
@@ -2274,7 +2326,7 @@ body.native-kb-open #game-container.input-native:not(.wide-play) #native-input-a
     <div id="result-actions">
       <button id="btn-save-image" class="big-btn">結果を画像で保存</button>
       <button id="btn-rematch" class="big-btn sub">再戦（同じ設定）</button>
-      <button id="btn-setup" class="big-btn sub">タイトルに戻る</button>
+      <button id="btn-setup" class="big-btn sub">タイトル</button>
       <button id="btn-result-ranking" class="big-btn sub hidden">ランキング</button>
     </div>
   </div>
@@ -3532,7 +3584,7 @@ function romajiIsComplete(typed, keys) {
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'スマホ版 v2026.12.28.6';
+const APP_VERSION = 'スマホ版 v2026.12.28.11';
 // スマホ用マップ（2026-12-27ユーザー承認の試作8配置）:
 // 一番上に南アメリカ、右中段に北アメリカ、中央にユーラシア
 // （世界島を他の大陸が囲む構造）、一番下にオーストラリア。
@@ -5382,9 +5434,15 @@ function selectTitleStart(faction, id) {
   setup.startId = id;
   updateTitleStartSelection();
 }
+// オンライン対戦入口（定期対戦／部屋対戦の選択・定期対戦入口・
+// 部屋対戦入口）だけ90度回転マップにする
+// （スマホ版 v2026.12.28.10〜.11）。それ以外のタイトル系画面は縦向き。
+let titleMapWide = false;
 function buildTitleMap() {
   const svg = $('title-map');
   if (!svg) return;
+  const wide = titleMapWide;
+  svg.setAttribute('viewBox', wide ? ROT_MAP_VIEWBOX : MAP_VIEWBOX);
   const NS = 'http://www.w3.org/2000/svg';
   svg.innerHTML = '';
   COUNTRY_DATA.forEach(c => {
@@ -5392,7 +5450,7 @@ function buildTitleMap() {
     const path = document.createElementNS(NS, 'path');
     path.setAttribute('d', c.path);
     path.setAttribute('id', 'title-map-' + c.id);
-    path.setAttribute('transform', mapTransformFor(c));
+    path.setAttribute('transform', mapTransformFor(c, wide));
     path.setAttribute('class', 'title-country' + (faction ? ' title-start-country' : ''));
     path.setAttribute('fill', faction ? TITLE_FACTION_FILL[faction] : (KEY_RIMLAND.includes(c.id) ? NEUTRAL_KEY_FILL : (RIMLAND_PLAIN.includes(c.id) ? NEUTRAL_RIMLAND_FILL : '#5d6d7e')));
     if (c.id === 'Antarctica') path.style.display = 'none'; // 南極は表示しない
@@ -5414,7 +5472,7 @@ function buildTitleMap() {
     path.setAttribute('id', 'title-map-' + id + '-wrap');
     path.setAttribute('class', 'title-country title-country-wrap');
     path.setAttribute('fill', KEY_RIMLAND.includes(id) ? NEUTRAL_KEY_FILL : (RIMLAND_PLAIN.includes(id) ? NEUTRAL_RIMLAND_FILL : '#5d6d7e'));
-    path.setAttribute('transform', mapTransformFor(c));
+    path.setAttribute('transform', mapTransformFor(c, wide));
     path.style.display = 'none'; // 正位置は本体パス側で描画済み
     svg.appendChild(path);
   });
@@ -5423,9 +5481,9 @@ function buildTitleMap() {
     START_COUNTRIES[faction].forEach(id => {
       const c = byId[id];
       const hit = document.createElementNS(NS, 'circle');
-      const [hx, hy] = mapCountryPoint(c);
+      const [hx, hy] = mapCountryPoint(c, wide);
       hit.setAttribute('cx', hx); hit.setAttribute('cy', hy);
-      hit.setAttribute('r', 22);
+      hit.setAttribute('r', wide ? 34 : 22);
       hit.setAttribute('class', 'title-hit');
       hit.setAttribute('id', 'title-hit-' + id);
       hit.addEventListener('click', () => selectTitleStart(faction, id));
@@ -5436,20 +5494,20 @@ function buildTitleMap() {
   ['sea', 'land'].forEach(faction => {
     START_COUNTRIES[faction].forEach(id => {
       const c = byId[id];
-      const pos = TITLE_START_LABEL_POS[id] || mapCountryPoint(c);
+      const pos = (wide ? LOBBY_ROT_LABEL_POS[id] : TITLE_START_LABEL_POS[id]) || mapCountryPoint(c, wide);
       const g = document.createElementNS(NS, 'g');
       g.setAttribute('class', 'title-start-label');
       g.setAttribute('id', 'title-label-' + id);
       g.setAttribute('role', 'button');
       g.setAttribute('aria-label', c.name + 'から開始');
       const rect = document.createElementNS(NS, 'rect');
-      rect.setAttribute('y', pos[1] - 14);
-      rect.setAttribute('height', 28);
-      rect.setAttribute('rx', 7);
+      rect.setAttribute('y', pos[1] - (wide ? 22 : 14));
+      rect.setAttribute('height', wide ? 44 : 28);
+      rect.setAttribute('rx', wide ? 10 : 7);
       rect.setAttribute('stroke', TITLE_FACTION_FILL[faction]);
       const text = document.createElementNS(NS, 'text');
       text.setAttribute('x', pos[0]);
-      text.setAttribute('y', pos[1] + 6);
+      text.setAttribute('y', pos[1] + (wide ? 9 : 6));
       const nameSpan = document.createElementNS(NS, 'tspan');
       nameSpan.setAttribute('fill', TITLE_FACTION_TEXT[faction]);
       nameSpan.textContent = c.name;
@@ -5479,9 +5537,11 @@ function updateTitleStartSelection() {
       }
       const label = document.getElementById('title-label-' + id);
       if (!label) return;
-      const pos = TITLE_START_LABEL_POS[id] || mapCountryPoint(byId[id]);
+      const pos = (titleMapWide ? LOBBY_ROT_LABEL_POS[id] : TITLE_START_LABEL_POS[id]) || mapCountryPoint(byId[id], titleMapWide);
       const nameLen = byId[id].name.length;
-      const width = nameLen * 18 + 20 + (selected ? 76 : 0);
+      const width = titleMapWide
+        ? nameLen * 28 + 32 + (selected ? 92 : 0)
+        : nameLen * 18 + 20 + (selected ? 76 : 0);
       const rect = label.querySelector('rect');
       rect.setAttribute('x', pos[0] - width / 2);
       rect.setAttribute('width', width);
@@ -5982,7 +6042,7 @@ function showFactionResult(winnerFaction, reasonText, titleOverride) {
   $('btn-save-image').disabled = false;
   $('btn-rematch').textContent = '再戦（同じ設定）';
   $('btn-rematch').disabled = false;
-  $('btn-setup').textContent = 'タイトルに戻る';
+  $('btn-setup').textContent = 'タイトル';
   G.resultReason = reasonText;
   G.winnerFaction = winnerFaction;
   if (!G.resultFinishedAt) G.resultFinishedAt = Date.now();
@@ -7159,7 +7219,6 @@ function startTutorial(variant) {
   // 前の画面の入力が残らないよう入力ボックスを空にする（スマホKB方式のみ）
   requestNativeInputClear();
   initMap();
-  $('world-map').classList.add('tutorial-dim');
   logMsg(`チュートリアル開始（${TUT_VARIANTS[TUT.variant].label}）`);
   tutShowStep(0);
 }
@@ -7548,7 +7607,6 @@ function exitTutorial(next) {
   TUT.active = false;
   TUT.step = null;
   $('tutorial-overlay').classList.add('hidden');
-  $('world-map').classList.remove('tutorial-dim');
   $('players').classList.remove('tutorial-gauge-highlight');
   document.querySelectorAll('.tutorial-target').forEach(el => el.classList.remove('tutorial-target'));
   const regionGlow = document.getElementById('tutorial-region-glow');
@@ -8358,7 +8416,7 @@ function finishOnline(state) {
   if (state.kind === 'scheduled') { rematchBtn.textContent = '次の定期試合はタイトルから参加'; rematchBtn.disabled = true; $('result-ranking-note').classList.remove('hidden'); $('btn-result-ranking').classList.remove('hidden'); }
   else if (isOnlineHost()) { rematchBtn.textContent = '再戦（ロビーに戻る）'; rematchBtn.disabled = false; }
   else { rematchBtn.textContent = 'ホストの再戦待ち'; rematchBtn.disabled = true; }
-  $('btn-setup').textContent = 'タイトルに戻る（退出）';
+  $('btn-setup').textContent = 'タイトル（退出）';
   $('result-screen').classList.remove('hidden');
   initMapIfNeeded();
   renderMap();
@@ -8869,7 +8927,7 @@ function leaveOnline() {
   setTitleView('mode');
   $('btn-rematch').disabled = false;
   $('btn-rematch').textContent = '再戦（同じ設定）';
-  $('btn-setup').textContent = 'タイトルに戻る';
+  $('btn-setup').textContent = 'タイトル';
   bgmSetScene('title');
 }
 
@@ -8967,6 +9025,10 @@ $('btn-title').addEventListener('click', () => {
 // 初心者オンラインは部屋対戦のみ。定期対戦は地政学モード固定。
 // view: 'mode'（モード選択）/ 'entrance'（入口）/ 'cpu'（開始国マップ＋設定）/ 'room'（部屋対戦）/ 'scheduled'（定期対戦）
 let titleView = 'mode';
+function syncTitleMapWide(wide) {
+  $('setup-screen').classList.toggle('rot-map', !!wide);
+  if (!!wide !== titleMapWide) { titleMapWide = !!wide; buildTitleMap(); }
+}
 function setTitleView(view, mode) {
   if (mode) setup.mode = mode;
   titleView = view;
@@ -8980,6 +9042,9 @@ function setTitleView(view, mode) {
   $('btn-title-setup').classList.toggle('hidden', view === 'mode');
   $('btn-title-back').textContent = '← 入口に戻る';
   $('title-map-panel').classList.remove('hidden'); // オンライン入口でもマップは同じ大きさで表示する
+  // オンライン対戦入口のマップはスマホKB用90度回転マップ
+  // （部屋対戦 v2026.12.28.10、定期対戦・選択画面 v2026.12.28.11）
+  syncTitleMapWide(view === 'room' || view === 'scheduled');
   $('title-map-message').classList.toggle('hidden', view !== 'cpu');
   $('cpu-setup').classList.toggle('hidden', view !== 'cpu');
   $('online-panel').classList.toggle('hidden', view !== 'room' && view !== 'scheduled');
@@ -8991,7 +9056,6 @@ function setTitleView(view, mode) {
   // 入口画面に入るたび、地政学オンライン対戦は内訳表示の1ボタンに戻す
   $('btn-online-geopolitics-main').classList.remove('hidden');
   $('entrance-online-choices').classList.add('hidden');
-  $('cpu-mode-label').textContent = modeLabel;
   $('title-view-label').textContent =
     view === 'entrance' ? '' :
     view === 'cpu' ? modeLabel + '　CPU対戦' :
@@ -9022,6 +9086,8 @@ $('btn-scheduled-entrance').addEventListener('click', () => setTitleView('schedu
 $('btn-online-geopolitics-main').addEventListener('click', () => {
   $('btn-online-geopolitics-main').classList.add('hidden');
   $('entrance-online-choices').classList.remove('hidden');
+  // 定期対戦／部屋対戦の選択画面もスマホKB用回転マップ（v2026.12.28.11）
+  syncTitleMapWide(true);
 });
 $('btn-title-back').addEventListener('click', () => setTitleView('entrance'));
 $('btn-title-setup').addEventListener('click', () => setTitleView('mode'));
