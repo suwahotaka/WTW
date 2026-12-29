@@ -2223,6 +2223,37 @@ body:has(#result-screen:not(.hidden)) #map-timer{display:none}
    「チュートリアル（通常モード（個人戦））」等の見出しと
    「通常モードチュートリアル」は出さない。進捗の数字
    （1 / 9 等）と戻る／次へボタンは残す。 */
+
+/* ===== スマホ版 v2026.12.30.6 指揮官機能（音声入力） =====
+   タイトル下部パネルは地政学モードボタンと同じ高さ・同程度の文字。
+   パネル分だけタイトル地図の高さ計算を差し引く。 */
+#setup-screen[data-view="mode"]{--sp-title-map-w:min(var(--sp-map-w),calc((100dvh - 302px)*730/1140))}
+#setup-screen[data-view="mode"] #title-gp-note{display:none}
+#commander-panel{width:100%;max-width:980px;flex:none;box-sizing:border-box;
+  display:flex;align-items:center;gap:6px;padding:4px 8px;
+  border:2px solid #b7950b;background:#17202a;color:#d5dbdb;border-radius:14px}
+#setup-screen:not([data-view="mode"]) #commander-panel{display:none}
+#commander-panel .commander-text{flex:1;min-width:0;text-align:left}
+#commander-panel .commander-main{display:block;font-size:clamp(.62rem,3.6vw,.72rem);
+  font-weight:bold;line-height:1.2;white-space:nowrap}
+#commander-panel .commander-sub{display:block;color:#95a5a6;
+  font-size:clamp(.52rem,3vw,.62rem);line-height:1.3;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+#commander-panel .commander-btns{display:flex;gap:4px;flex:none}
+#commander-panel .commander-btns button{height:1.67rem;padding:0 10px;border-radius:9px;
+  border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.08);color:#fff;
+  font-family:inherit;font-size:.72rem;font-weight:bold;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#commander-panel .commander-btns button.sel{background:#1e8449;border-color:#27ae60}
+#voice-bar{display:none;align-items:center;gap:10px;max-width:560px;margin:0 auto}
+body.voice-on #voice-bar{display:flex}
+body.voice-on #native-input-row{display:none}
+#btn-voice-mic{flex:none;width:52px;height:52px;border-radius:50%;border:2px solid #27ae60;
+  background:#145a32;color:#fff;font-size:1.5rem;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#btn-voice-mic.listening{background:#c0392b;border-color:#e74c3c;animation:blink .5s infinite alternate}
+#voice-status{flex:1;min-width:0;font-size:1.05rem;font-weight:bold;color:#fff;line-height:1.3}
+body.voice-on #btn-defense-common{height:44px;padding:0 16px;font-size:1.1rem}
 </style>
 <!-- Google tag (gtag.js) GA4 -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-0C0CQDSMHV"></script>
@@ -2300,6 +2331,10 @@ gtag('config', 'G-0C0CQDSMHV', { send_page_view: false });
         placeholder="ここをうってください"
         aria-label="スマホのキーボードで入力">
       <button id="btn-native-defense" type="button" class="hidden">母国防衛</button>
+    </div>
+    <div id="voice-bar">
+      <button id="btn-voice-mic" type="button" aria-label="マイクで国名を言う">🎤</button>
+      <div id="voice-status">候補カードをタップしてね</div>
     </div>
   </div>
 
@@ -2401,6 +2436,16 @@ gtag('config', 'G-0C0CQDSMHV', { send_page_view: false });
         <span class="mode-main">地政学モード（マニアック）</span>
         <span class="mode-sub">2陣営でリムランドを争奪。むき出しの地政学を体感せよ！</span>
       </button>
+    </div>
+    <div id="commander-panel">
+      <div class="commander-text">
+        <span class="commander-main">🎤 指揮官機能（音声入力）</span>
+        <span class="commander-sub" id="commander-sub">国名を声で言って取ります</span>
+      </div>
+      <div class="commander-btns">
+        <button id="btn-commander-on" type="button">つかう</button>
+        <button id="btn-commander-off" type="button">つかわない</button>
+      </div>
     </div>
     <div id="online-panel" class="hidden">
       <div class="setup-row" id="online-name-row">
@@ -2537,13 +2582,13 @@ window.WTW_TTS_LABEL_PREFIX = '読み: ';
 window.WTW_CANDIDATE_SELECT_LOG = '対戦開始！ 候補カードをタップして攻める国を選んでください';
 window.WTW_ON_ONLINE_ATTACK = () => { delete document.getElementById('candidates').dataset.renderSig; };
 </script>
-<script src="shared/analytics.js?v=2026.12.30.5"></script>
-<script src="shared/data.js?v=2026.12.30.5"></script>
-<script src="shared/core.js?v=2026.12.30.5"></script>
+<script src="shared/analytics.js?v=2026.12.30.6"></script>
+<script src="shared/data.js?v=2026.12.30.6"></script>
+<script src="shared/core.js?v=2026.12.30.6"></script>
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'スマホ版 v2026.12.30.5';
+const APP_VERSION = 'スマホ版 v2026.12.30.6';
 // スマホ用マップ（2026-12-27ユーザー承認の試作8配置）:
 // 一番上に南アメリカ、右中段に北アメリカ、中央にユーラシア
 // （世界島を他の大陸が囲む構造）、一番下にオーストラリア。
@@ -2844,6 +2889,7 @@ function kanaPhaseComplete() {
     G.typed.length >= kanaForPhase(currentPhase()).length;
 }
 function renderInputArea() {
+  if (typeof syncVoiceUi === 'function') syncVoiceUi();
   const nativeArea = $('native-input-area');
   if (nativeArea) nativeArea.classList.remove('hidden');
   const canDefendNow = !!(G && G.playing && !G.finished && me() && me().alive &&
@@ -3014,11 +3060,214 @@ function tapSelectCandidate(cand) {
   }
   if (!G || !G.playing || G.finished || G.target) return;
   selectCandidate(cand);
+  if (typeof voiceEnabled !== 'undefined' && voiceEnabled && G.target) {
+    voiceSimplifyTarget();
+    startVoiceListening();
+    return;
+  }
   focusNativeInput();
 }
 
 </script>
-<script src="shared/audio.js?v=2026.12.30.5"></script>
+<script src="shared/audio.js?v=2026.12.30.6"></script>
+<script>
+// ===== 指揮官機能（音声入力）スマホ版 v2026.12.30.6 =====
+// タイピングできない子ども・機械慣れしていない祖父母が、オンライン対戦に
+// 声で参加するための機能。音声ON時は国名だけ（首都・主食・主要産業は省略）。
+// 正解したら既存のかな判定（kanaInput）に国名のかなを流し込むので、
+// 制圧・母国防衛・オンライン送信はタイピング参加者と全く同じ経路を通る。
+// サーバー変更なし。音声はサーバーへ送らず、ブラウザの音声認識で処理する。
+let voiceEnabled = false;
+try { voiceEnabled = localStorage.getItem('wtw-commander-voice') === 'on'; } catch (e) {}
+const voiceState = { rec: null, listening: false, targetId: null, timer: null,
+  mutedTts: false, status: '', message: '', messageTargetId: null };
+function voiceRecognitionCtor() {
+  return window.SpeechRecognition || window.webkitSpeechRecognition || null;
+}
+function voiceSupported() { return !!voiceRecognitionCtor(); }
+function setVoiceEnabled(on) {
+  if (on && !voiceSupported()) {
+    const sub = $('commander-sub');
+    if (sub) sub.textContent = 'この端末・ブラウザでは音声入力が使えません';
+    on = false;
+  }
+  voiceEnabled = !!on;
+  try { localStorage.setItem('wtw-commander-voice', voiceEnabled ? 'on' : 'off'); } catch (e) {}
+  if (!voiceEnabled) stopVoiceListening();
+  syncVoiceUi();
+  // 候補カードの表示（国力/GP⇔ひらがな読み）を切り替える
+  if (typeof RENDER_CACHE !== 'undefined') RENDER_CACHE.candidates = '';
+  const candBox = $('candidates');
+  if (candBox) delete candBox.dataset.renderSig;
+  if (G && G.playing && !G.finished && typeof renderCandidates === 'function') renderCandidates();
+}
+function voiceKanaOf(country) { return romajiToKana(country.keys[0]); }
+function voicePromptText() {
+  if (!G || !G.target) return '候補カードをタップしてね';
+  const c = byId[G.target.countryId];
+  return G.target.defense
+    ? `まもる！「${voiceKanaOf(c)}」っていってね`
+    : `「${voiceKanaOf(c)}」っていってね`;
+}
+function setVoiceStatus(text) {
+  voiceState.status = text;
+  const el = $('voice-status');
+  if (el) el.textContent = text;
+}
+function syncVoiceUi() {
+  document.body.classList.toggle('voice-on', voiceEnabled);
+  const onBtn = $('btn-commander-on'), offBtn = $('btn-commander-off');
+  if (onBtn) { onBtn.classList.toggle('sel', voiceEnabled);
+    onBtn.textContent = voiceEnabled ? '✓ つかう' : 'つかう'; }
+  if (offBtn) { offBtn.classList.toggle('sel', !voiceEnabled);
+    offBtn.textContent = !voiceEnabled ? '✓ つかわない' : 'つかわない'; }
+  const defBtn = $('btn-defense-common');
+  if (defBtn) defBtn.textContent = voiceEnabled ? 'まもる！' : '母国防衛';
+  const micBtn = $('btn-voice-mic');
+  if (micBtn) micBtn.classList.toggle('listening', voiceState.listening);
+  // 対象が消えた・変わった・対戦終了なら聞き取りを止める
+  if (voiceState.listening &&
+      (!G || !G.playing || G.finished || !G.target ||
+       G.target.countryId !== voiceState.targetId)) {
+    stopVoiceListening();
+  }
+  if (voiceEnabled && !voiceState.listening) {
+    const inBattle = G && G.playing && !G.finished && !tutIsActive();
+    if (inBattle && G.target && voiceState.message &&
+        voiceState.messageTargetId === G.target.countryId) {
+      setVoiceStatus(voiceState.message);
+    } else {
+      voiceState.message = ''; voiceState.messageTargetId = null;
+      setVoiceStatus(inBattle ? (G.target ? voicePromptText() + '（🎤を押してね）'
+        : '候補カードをタップしてね') : '候補カードをタップしてね');
+    }
+  }
+}
+// 音声ON時の簡略化: フェーズを国名だけにする
+function voiceSimplifyTarget() {
+  if (!G || !G.target) return;
+  G.target.phases = [G.target.phases[0]];
+  G.phaseIndex = 0;
+  G.typed = ''; G.kanaPending = '';
+  renderCandidates();
+  renderTarget();
+}
+function voiceNormalize(text) {
+  return normalizeNativeText(String(text || ''))
+    .replace(/[\s　、。・！？!?「」『』]/g, '')
+    .replace(/ー/g, '');
+}
+function voiceAcceptable(country) {
+  const set = new Set();
+  set.add(voiceNormalize(country.name));
+  (country.keys || []).forEach(k => set.add(voiceNormalize(romajiToKana(k))));
+  return [...set].filter(Boolean);
+}
+function voiceMatches(transcripts, country) {
+  const acceptable = voiceAcceptable(country);
+  return (transcripts || []).some(t => {
+    const n = voiceNormalize(t);
+    return n && acceptable.some(a => n === a || n.includes(a));
+  });
+}
+function voiceRestoreAudio() {
+  if (voiceState.mutedTts) {
+    voiceState.mutedTts = false;
+    if (typeof TTS !== 'undefined') TTS.enabled = true;
+  }
+  if (typeof bgmStart === 'function') bgmStart(); // BGMがONのときだけ再開する
+}
+function stopVoiceListening() {
+  if (voiceState.timer) { clearTimeout(voiceState.timer); voiceState.timer = null; }
+  const rec = voiceState.rec;
+  voiceState.rec = null;
+  const wasListening = voiceState.listening;
+  voiceState.listening = false;
+  voiceState.targetId = null;
+  if (rec) { try { rec.onresult = null; rec.onerror = null; rec.onend = null; rec.abort(); } catch (e) {} }
+  if (wasListening) voiceRestoreAudio();
+  const micBtn = $('btn-voice-mic');
+  if (micBtn) micBtn.classList.remove('listening');
+}
+function voiceFail(message) {
+  const targetId = G && G.target ? G.target.countryId : null;
+  stopVoiceListening();
+  voiceState.message = message || 'もういちど言ってね（🎤を押してね）';
+  voiceState.messageTargetId = targetId;
+  setVoiceStatus(voiceState.message);
+  if (typeof sfx !== 'undefined' && sfx.error) sfx.error();
+}
+function startVoiceListening() {
+  if (!voiceEnabled || !G || !G.target || G.finished) return;
+  if (tutIsActive()) return; // チュートリアルは台本どおりタイピング
+  const Ctor = voiceRecognitionCtor();
+  if (!Ctor) {
+    setVoiceStatus('この端末では音声入力が使えません（大人の方へ）');
+    return;
+  }
+  stopVoiceListening();
+  voiceState.message = ''; voiceState.messageTargetId = null;
+  const country = byId[G.target.countryId];
+  // 聞き取り中はBGMと読み上げを止め、案内音声を誤認識しないようにする
+  if (typeof bgmStop === 'function') bgmStop();
+  if (typeof TTS !== 'undefined' && TTS.enabled) {
+    voiceState.mutedTts = true;
+    TTS.enabled = false;
+    TTS.queue = [];
+    if (typeof ttsStopCurrent === 'function') ttsStopCurrent();
+  }
+  const rec = new Ctor();
+  rec.lang = 'ja-JP';
+  rec.interimResults = false;
+  rec.continuous = false;
+  rec.maxAlternatives = 5;
+  voiceState.rec = rec;
+  voiceState.listening = true;
+  voiceState.targetId = country.id;
+  setVoiceStatus(`きいています…「${voiceKanaOf(country)}」って言ってね`);
+  const micBtn = $('btn-voice-mic');
+  if (micBtn) micBtn.classList.add('listening');
+  voiceState.timer = setTimeout(() => voiceFail(), 10000);
+  rec.onresult = ev => {
+    const transcripts = [];
+    for (const result of ev.results) {
+      for (const alt of result) transcripts.push(alt.transcript);
+    }
+    if (!G || !G.target || G.target.countryId !== country.id) {
+      stopVoiceListening();
+      return;
+    }
+    if (voiceMatches(transcripts, country)) {
+      stopVoiceListening();
+      setVoiceStatus(`「${country.name}」ききとれました！`);
+      // 国名のかなを既存判定へ流し込む（制圧・防衛・オンライン送信は共通経路）
+      for (const ch of voiceKanaOf(country)) kanaInput(ch);
+      syncVoiceUi();
+    } else {
+      voiceFail();
+    }
+  };
+  rec.onerror = ev => {
+    if (ev && (ev.error === 'not-allowed' || ev.error === 'service-not-allowed')) {
+      voiceFail('マイクの許可が必要です（大人の方へ）');
+    } else {
+      voiceFail();
+    }
+  };
+  rec.onend = () => {
+    if (voiceState.listening && voiceState.rec === rec) voiceFail();
+  };
+  try { rec.start(); } catch (e) { voiceFail(); }
+}
+$('btn-commander-on').addEventListener('click', () => setVoiceEnabled(true));
+$('btn-commander-off').addEventListener('click', () => setVoiceEnabled(false));
+$('btn-voice-mic').addEventListener('click', () => {
+  ensureAudio();
+  if (voiceState.listening) { stopVoiceListening(); syncVoiceUi(); return; }
+  startVoiceListening();
+});
+syncVoiceUi();
+</script>
 <script>// 入力方式はスマホのキーボードのみ（スマホ版 v2026.12.28.6 で
 // 自作フリックキーボードと切替ボタンを廃止）。保存済み設定が
 // フリック（'flick'／'on'）でもスマホKBで開き、保存値も
@@ -3598,11 +3847,23 @@ function nativeCompositionDiffInner(data) {
     input.addEventListener(evName, () => focusNativeInput()));
   const defBtn = $('btn-native-defense');
   if (defBtn) defBtn.addEventListener('click', () => {
+    if (typeof voiceEnabled !== 'undefined' && voiceEnabled && !tutIsActive()) {
+      stopVoiceListening();
+      kanaInput('defense');
+      if (G && G.target && G.target.defense) startVoiceListening();
+      return;
+    }
     kanaInput('defense');
     focusNativeInput();
   });
   const commonDefBtn = $('btn-defense-common');
   if (commonDefBtn) commonDefBtn.addEventListener('click', () => {
+    if (typeof voiceEnabled !== 'undefined' && voiceEnabled && !tutIsActive()) {
+      stopVoiceListening();
+      kanaInput('defense');
+      if (G && G.target && G.target.defense) startVoiceListening();
+      return;
+    }
     kanaInput('defense');
     focusNativeInput();
   });
@@ -3930,7 +4191,7 @@ function selectCandidate(cand) {
     seaKm: info.seaKm,
     phases: phasesFor(country, me().faction, G.owner[cand.countryId], G.myId, { expedition: info.expedition }),
   };
-  if (info.expedition) logMsg(`遠征！ ${country.name} まで海路約${info.seaKm.toLocaleString()}km。主要産業も入力してください`);
+  if (info.expedition) logMsg(`遠征！ ${country.name} まで海路約${info.seaKm.toLocaleString()}km。${(typeof voiceEnabled !== 'undefined' && voiceEnabled) ? '国名を声で言ってください' : '主要産業も入力してください'}`);
   onlineNotifyAttackStarted(cand.countryId);
   G.phaseIndex = 0;
   G.typed = ''; G.kanaPending = '';
@@ -5151,7 +5412,9 @@ function renderCandidates() {
     div.className = 'candidate-card' + (G.mode !== 'beginner' && ALL_RIMLAND.includes(c.id) ? ' rimland-star' : '');
     div.dataset.countryId = cand.countryId;
     div.setAttribute('role', 'button');
-    const candValue = G.mode === 'beginner' ? `国力 ${countryValue(c.id)}`
+    const candValue = (typeof voiceEnabled !== 'undefined' && voiceEnabled)
+      ? romajiToKana(c.keys[0])
+      : G.mode === 'beginner' ? `国力 ${countryValue(c.id)}`
       : isRimland(c.id) ? `★GP${rimlandValue(c.id)}` : `GP${countryValue(c.id)}`;
     const candExp = cand.expedition ? `<span class="candidate-expedition">⚓遠征 海路約${(cand.seaKm || 0).toLocaleString()}km</span>` : '';
     div.innerHTML =
@@ -5957,7 +6220,7 @@ $('btn-tutorial-online').addEventListener('click', () => exitTutorial('online'))
 $('btn-tutorial-scheduled').addEventListener('click', () => exitTutorial('scheduled'));
 
 </script>
-<script src="shared/online.js?v=2026.12.30.5"></script>
+<script src="shared/online.js?v=2026.12.30.6"></script>
 <script>// ロビーの開始国ラベル位置（90度回転マップ座標）。
 // タイトル画面の縦向きラベル位置 (x,y) を回転した (y, 730-x) を
 // 基本に、ユーラシア中央の混み合うラベルだけ少しずらす。
@@ -6102,8 +6365,8 @@ function updateLobbyMap() {
     `開始国を地図で選んでください（あなた：${byId[my.startCountry] ? byId[my.startCountry].name : my.startCountry} ●）`;
 }
 </script>
-<script src="shared/lobby.js?v=2026.12.30.5"></script>
-<script src="shared/ui-common.js?v=2026.12.30.5"></script>
+<script src="shared/lobby.js?v=2026.12.30.6"></script>
+<script src="shared/ui-common.js?v=2026.12.30.6"></script>
 <script>function syncTitleMapWide(wide) {
   $('setup-screen').classList.toggle('rot-map', !!wide);
   if (!!wide !== titleMapWide) { titleMapWide = !!wide; buildTitleMap(); }
