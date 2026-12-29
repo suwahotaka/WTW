@@ -814,7 +814,7 @@ gtag('config', 'G-0C0CQDSMHV', { send_page_view: false });
         <div class="seg" id="seg-time">
           <button data-v="1" type="button" title="試作用">1分</button>
           <button data-v="3" class="sel" type="button">3分</button>
-          <button data-v="15" type="button" title="長時間（地政学モードはリムランドGPシェア、通常モードは国力で判定）">15分</button>
+          <button data-v="10" type="button" title="長時間（地政学モードはリムランドGPシェア、通常モードは国力で判定）">10分</button>
         </div>
         <span class="label">CPU数</span>
         <div class="seg" id="seg-cpu">
@@ -910,13 +910,13 @@ window.WTW_PLATFORM = 'pc';
 window.WTW_TTS_LABEL_PREFIX = '読み上げ: ';
 window.WTW_CANDIDATE_SELECT_LOG = '対戦開始！ 数字キーで攻める国を選んでください';
 </script>
-<script src="shared/analytics.js?v=2026.12.29.20"></script>
-<script src="shared/data.js?v=2026.12.29.20"></script>
-<script src="shared/core.js?v=2026.12.29.20"></script>
+<script src="shared/analytics.js?v=2026.12.29.21"></script>
+<script src="shared/data.js?v=2026.12.29.21"></script>
+<script src="shared/core.js?v=2026.12.29.21"></script>
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'v2026.12.29.20';
+const APP_VERSION = 'v2026.12.29.21';
 // 世界地図の表示範囲は全画面共通。左端 x=45.5 は南米北端（コロンビア北岸）、
 // 右端 x=1045.5 は +1000 ずらしたパナマの東端に合わせる。
 const MAP_X_MIN = 45.5;
@@ -931,7 +931,7 @@ $('app-version').textContent = APP_VERSION;
 const setup = { mode: 'geopolitics', durationMin: 3, cpuCount: 1, cpuStrength: 'normal', faction: 'sea', startId: 'Japan' };
 let G = null; // ゲーム状態
 </script>
-<script src="shared/audio.js?v=2026.12.29.20"></script>
+<script src="shared/audio.js?v=2026.12.29.21"></script>
 <script>// ---- 小さいキーボード（次に打つキーを光らせる） ----
 const KB_ROWS = ['1234567890-', 'qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
 let keyboardEnabled = true;
@@ -1291,6 +1291,10 @@ function newCandidates() {
 }
 function selectCandidate(cand) {
   const country = byId[cand.countryId];
+  if (isProtectedHomeland(G, cand.countryId, me())) {
+    logMsg(`${country.name} は母国保護中なので選び直し`);
+    newCandidates(); renderAll(); return;
+  }
   const info = attackInfo(G, me(), cand.countryId);
   G.target = {
     countryId: cand.countryId,
@@ -1363,6 +1367,12 @@ document.addEventListener('keydown', e => {
   const countryId = G.target.countryId;
   if (isAllyOwner(G, me(), G.owner[countryId])) {
     logMsg(`${byId[countryId].name} は仲間の領地になったので選び直し`);
+    newCandidates();
+    renderAll();
+    return;
+  }
+  if (isProtectedHomeland(G, countryId, me())) {
+    logMsg(`${byId[countryId].name} は母国保護中なので選び直し`);
     newCandidates();
     renderAll();
     return;
@@ -1461,13 +1471,19 @@ function tick() {
         }
         // 候補が自分や仲間の国になった場合、候補が空の場合も選び直し
         if (!G.target && (G.candidates.length === 0 ||
-            G.candidates.some(c => G.owner[c.countryId] === G.myId || isAllyOwner(G, me(), G.owner[c.countryId])))) {
+            G.candidates.some(c => G.owner[c.countryId] === G.myId || isAllyOwner(G, me(), G.owner[c.countryId]) || isProtectedHomeland(G, c.countryId, me())))) {
           newCandidates();
         }
       }
     }
     handleEvents(events.filter(ev => ev.type !== 'capture'));
     if (G.finished) return;
+  }
+  if (!G.finished && me() && me().alive &&
+      ((G.target && !G.target.defense && isProtectedHomeland(G, G.target.countryId, me())) ||
+       (!G.target && G.candidates.some(c => isProtectedHomeland(G, c.countryId, me()))))) {
+    if (G.target) logMsg(`${byId[G.target.countryId].name} は母国保護中なので選び直し`);
+    newCandidates();
   }
   checkHomelandWarning();
   renderAll();
@@ -3245,7 +3261,7 @@ $('btn-tutorial-scheduled').addEventListener('click', () => exitTutorial('schedu
 $('btn-tutorial-title').addEventListener('click', () => exitTutorial());
 
 </script>
-<script src="shared/online.js?v=2026.12.29.20"></script>
+<script src="shared/online.js?v=2026.12.29.21"></script>
 <script>function buildLobbyMap() {
   const svg = $('lobby-map');
   if (!svg || svg.childElementCount) return;
@@ -3376,8 +3392,8 @@ function updateLobbyMap() {
     `開始国を地図で選んでください（あなた：${byId[my.startCountry] ? byId[my.startCountry].name : my.startCountry} ●）`;
 }
 </script>
-<script src="shared/lobby.js?v=2026.12.29.20"></script>
-<script src="shared/ui-common.js?v=2026.12.29.20"></script>
+<script src="shared/lobby.js?v=2026.12.29.21"></script>
+<script src="shared/ui-common.js?v=2026.12.29.21"></script>
 <script>function setTitleView(view, mode) {
   if (mode) setup.mode = mode;
   updateTitleStartSelection(); // 通常モードは開始国を陣営色で表示しない

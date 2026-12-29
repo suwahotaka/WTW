@@ -452,6 +452,7 @@ function syncOnlineState(state, event) {
       narrate(G.mode === 'beginner' ? '対戦開始。国力1位を目指してください。' : '対戦開始。シーパワー対ランドパワーです。', { priority: true });
     }
     handleOnlineEvent(event);
+    refreshHomelandProtectionSelection();
     checkHomelandWarning();
     renderAll();
     renderCandidates();
@@ -463,6 +464,21 @@ function syncOnlineState(state, event) {
     handleOnlineEvent(event);
     finishOnline(state);
   }
+}
+// 攻撃中・候補提示中に相手が母国だけへ戻って保護が復活したら選び直す。
+function refreshHomelandProtectionSelection() {
+  if (!G || !G.playing || G.pendingAttack || !me() || !me().alive) return false;
+  if (G.target && !G.target.defense &&
+      isProtectedHomeland(G, G.target.countryId, me())) {
+    logMsg(`${byId[G.target.countryId].name} は母国保護中なので選び直し`);
+    newCandidates();
+    return true;
+  }
+  if (!G.target && G.candidates.some(c => isProtectedHomeland(G, c.countryId, me()))) {
+    newCandidates();
+    return true;
+  }
+  return false;
 }
 function onlineTimeLeft(state) {
   if (!state.endsAt) return state.settings.durationSec;
@@ -497,7 +513,7 @@ function handleOnlineEvent(event) {
       }
       newCandidates();
     } else if (!G.target && G.playing && me().alive &&
-        (G.candidates.length === 0 || G.candidates.some(c => G.owner[c.countryId] === G.myId || isAllyOwner(G, me(), G.owner[c.countryId])))) {
+        (G.candidates.length === 0 || G.candidates.some(c => G.owner[c.countryId] === G.myId || isAllyOwner(G, me(), G.owner[c.countryId]) || isProtectedHomeland(G, c.countryId, me())))) {
       newCandidates();
     }
     if (event.eliminatedId) {
@@ -536,6 +552,8 @@ function handleAttackFailed(msg) {
       logMsg(`${cname} を先に取られた！ 選び直し`);
       narrate(`${cname}を先に取られました。`, { key: 'taken', minIntervalMs: 5000 });
     }
+  } else if (msg.reason === 'protected') {
+    logMsg(`${cname} は母国保護中なので攻撃できません。選び直し`);
   } else if (msg.reason === 'ally') {
     logMsg(`${cname} は仲間の領地なので奪えません。選び直し`);
   } else if (msg.reason === 'not_adjacent') {

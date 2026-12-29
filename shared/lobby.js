@@ -202,7 +202,7 @@ function renderLobby() {
   $('lobby-settings').innerHTML =
     `<div class="lobby-setting-row"><span class="label">形式</span>${seg('format', [['duel', '1対1'], ['ffa', '2〜10人']], st.format)}</div>` +
     `<div class="lobby-setting-row"><span class="label">モード</span>${seg('mode', [['beginner', '通常'], ['geopolitics', '地政学']], st.mode)}</div>` +
-    `<div class="lobby-setting-row"><span class="label">時間</span>${seg('durationSec', [[60, '1分'], [180, '3分'], [900, '15分']], st.durationSec)}</div>`;
+    `<div class="lobby-setting-row"><span class="label">時間</span>${seg('durationSec', [[60, '1分'], [180, '3分'], [600, '10分']], st.durationSec)}</div>`;
   document.querySelectorAll('[data-setting]').forEach(b => {
     b.addEventListener('click', () => {
       const key = b.dataset.setting;

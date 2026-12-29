@@ -719,6 +719,31 @@ function weightedPick(list, rng, getId, getWeight) {
   }
   return list[list.length - 1];
 }
+// 母国保護（2026-12-29）: 序盤で滅亡して暇になる人を減らすため、
+// 3分戦・10分戦では開始から60秒未満の間、保有国が母国だけの
+// プレイヤーの母国を攻撃できない。母国を含め合計2カ国以上に
+// なれば保護は切れ、60秒未満に再び母国だけへ戻れば保護も戻る。
+// 1分戦は保護なし。母国以外の保有国は最初から攻撃できる。
+const HOMELAND_PROTECTION_SEC = 60;
+function matchElapsedSec(state) {
+  if (!state) return 0;
+  if (Number.isFinite(state.elapsedSec)) return Math.max(0, state.elapsedSec);
+  const durationSec = Number(state.durationMin) * 60;
+  if (!Number.isFinite(durationSec) || !Number.isFinite(state.timeLeft)) return 0;
+  return Math.max(0, durationSec - Math.max(0, state.timeLeft));
+}
+function isProtectedHomeland(state, countryId, attacker = null) {
+  if (!state || state.tutorial || !countryId) return false;
+  if (![3, 10].includes(Number(state.durationMin))) return false;
+  if (matchElapsedSec(state) >= HOMELAND_PROTECTION_SEC) return false;
+  const ownerId = state.owner ? state.owner[countryId] : null;
+  if (ownerId === null || ownerId === undefined) return false;
+  if (attacker && attacker.id === ownerId) return false;
+  const owner = playerById(state, ownerId);
+  if (!owner || owner.startCountry !== countryId) return false;
+  const territory = territoryOf(state, ownerId);
+  return territory.length === 1 && territory[0] === countryId;
+}
 // 攻撃可否と海路距離の判定。
 // 距離は自分の領地の中で最も近い国からの海路距離（中継国を支配していればその国から）。
 // 海路800km超はシーパワーだけが遠征として攻められる（主要産業入力あり）。
@@ -735,8 +760,9 @@ function attackInfo(state, player, countryId) {
   });
   const adjacent = viaLand || viaSea;
   const expedition = !adjacent && player.faction === 'sea' && seaKm !== null && seaKm > 800;
-  return { adjacent, viaLand, viaSea, seaKm, fromId, expedition,
-           attackable: adjacent || expedition };
+  const protectedHomeland = isProtectedHomeland(state, countryId, player);
+  return { adjacent, viaLand, viaSea, seaKm, fromId, expedition, protectedHomeland,
+           attackable: !protectedHomeland && (adjacent || expedition) };
 }
 // シーパワーの長距離遠征先一覧（隣接していない沿岸国で、最寄り自領地から海路800km超）
 function expeditionTargets(state, player) {
@@ -746,6 +772,7 @@ function expeditionTargets(state, player) {
   SEA_DIST_IDS.forEach(id => {
     if (mine.has(id)) return;
     if (isAllyOwner(state, player, state.owner[id])) return;
+    if (isProtectedHomeland(state, id, player)) return;
     const info = attackInfo(state, player, id);
     if (info.expedition) result.push({ id, seaKm: info.seaKm, fromId: info.fromId });
   });
@@ -773,6 +800,7 @@ function frontierOf(state, playerId) {
     [...(c.neighbors || []), ...(c.seaNeighbors || [])].forEach(nid => {
       if (mineSet.has(nid) || !byId[nid]) return;
       if (player && isAllyOwner(state, player, state.owner[nid])) return; // 仲間の国は攻められない
+      if (player && isProtectedHomeland(state, nid, player)) return; // 保護中の母国は候補・CPU目標に出さない
       const t = byId[nid];
       const dxRaw = Math.abs(t.x - c.x);
       const d = Math.hypot(Math.min(dxRaw, 1000 - dxRaw), t.y - c.y); // オーサグラフの左右継ぎ目を跨ぐ距離
@@ -938,6 +966,7 @@ function attackTargetOf(state, player) {
 }
 function homelandAttackers(state, player) {
   if (!player || !player.startCountry || state.owner[player.startCountry] !== player.id) return [];
+  if (isProtectedHomeland(state, player.startCountry)) return [];
   return state.players.filter(p => p.id !== player.id && p.alive &&
     (state.mode === 'beginner' || p.faction !== player.faction) &&
     attackTargetOf(state, p) === player.startCountry);
@@ -1032,7 +1061,8 @@ function tickCpu(state, cpu, dt, rng) {
   const defenseEvents = tickCpuDefense(state, cpu, dt, rng);
   if (defenseEvents) return defenseEvents;
   if (!cpu.targetId || state.owner[cpu.targetId] === cpu.id ||
-      isAllyOwner(state, cpu, state.owner[cpu.targetId])) {
+      isAllyOwner(state, cpu, state.owner[cpu.targetId]) ||
+      isProtectedHomeland(state, cpu.targetId, cpu)) {
     cpu.targetId = chooseCpuTarget(state, cpu, rng);
     cpu.targetExpedition = cpu.targetId ? attackInfo(state, cpu, cpu.targetId).expedition : false;
     cpu.progress = 0;
@@ -1044,7 +1074,8 @@ function tickCpu(state, cpu, dt, rng) {
   cpu.progress += cpu.speed * dt * (0.85 + (rng ? rng() : Math.random()) * 0.3);
   cpu.progressTotal = total;
   if (cpu.progress >= total) {
-    if (isAllyOwner(state, cpu, state.owner[cpu.targetId])) { cpu.targetId = null; cpu.progress = 0; return events; }
+    if (isAllyOwner(state, cpu, state.owner[cpu.targetId]) ||
+        isProtectedHomeland(state, cpu.targetId, cpu)) { cpu.targetId = null; cpu.progress = 0; return events; }
     const id = cpu.targetId;
     cpu.targetId = null;
     cpu.progress = 0;
@@ -1059,7 +1090,8 @@ function tickCpuOnline(state, cpu, dt, rng) {
   const defenseEvents = tickCpuDefense(state, cpu, dt, rng);
   if (defenseEvents) return defenseEvents;
   if (!cpu.targetId || state.owner[cpu.targetId] === cpu.id ||
-      isAllyOwner(state, cpu, state.owner[cpu.targetId])) {
+      isAllyOwner(state, cpu, state.owner[cpu.targetId]) ||
+      isProtectedHomeland(state, cpu.targetId, cpu)) {
     cpu.targetId = chooseCpuTarget(state, cpu, rng);
     cpu.targetExpedition = cpu.targetId ? attackInfo(state, cpu, cpu.targetId).expedition : false;
     cpu.expectedOwner = cpu.targetId ? (state.owner[cpu.targetId] ?? null) : null;
@@ -1072,7 +1104,8 @@ function tickCpuOnline(state, cpu, dt, rng) {
   cpu.progress += cpu.speed * dt * (0.85 + (rng ? rng() : Math.random()) * 0.3);
   cpu.progressTotal = total;
   if (cpu.progress >= total) {
-    if (isAllyOwner(state, cpu, state.owner[cpu.targetId])) { cpu.targetId = null; cpu.progress = 0; return events; }
+    if (isAllyOwner(state, cpu, state.owner[cpu.targetId]) ||
+        isProtectedHomeland(state, cpu.targetId, cpu)) { cpu.targetId = null; cpu.progress = 0; return events; }
     events.push({ type: 'cpuAttack', playerId: cpu.id, countryId: cpu.targetId, expectedOwner: cpu.expectedOwner ?? null });
     cpu.pendingAttack = true;
     cpu.pendingSince = Date.now();
