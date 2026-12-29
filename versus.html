@@ -527,6 +527,31 @@ h1{font-size:2.4rem;margin:6px 0 2px}
 #tutorial-gp-card text{fill:#f9e79f;font-size:17.5px;font-weight:bold;text-anchor:middle}
 @media (max-width:760px){#tutorial-bottom{gap:8px;min-height:82px}#btn-tutorial-back{min-width:76px;min-height:64px;padding:10px 12px}#btn-tutorial-next{min-width:112px;min-height:64px;padding:10px 18px}#tutorial-finish-btns{flex-basis:300px}#tutorial-finish-btns .big-btn{padding:8px 12px;font-size:.9rem}}
 @media (max-height:700px){#tutorial-bottom{min-height:76px}#tutorial-instruction{font-size:clamp(1.2rem,3.4vw,1.85rem)}#tutorial-advisor{font-size:.86rem}#btn-tutorial-next{min-height:60px}}
+
+/* ===== v2026.12.29.10 タイトル画面: 通常モードを大きくメインに、
+   地政学モード（マニアック）はマップの下に暗く小さく =====
+   ユーザー指示「地政学モードの入口をもっと目立たなくしたいです。
+   マップの下に黒色イメージにしてください」「ランドパワー、
+   シーパワーカードの枠線はなしに。地政学モードは白枠に。
+   色も灰色に」「地政学モードはもっと暗い色に」「地政学モード
+   ボタンのフォントは、ランドパワー・シーパワーカードの
+   大きさにしてください。立幅も狭くして」「通常モードボタンの
+   上下の余白をなくして」。地政学ボタンの見出しは陣営カード
+   見出し（.sign-name）、副題は国名行（.sign-countries）と
+   同じ大きさ。マップは比率そのままで、ボタン列と同じ幅
+   （最大980px）に収める。 */
+#mode-select{display:block}
+#mode-select button{width:100%;height:auto;padding:0 12px}
+#mode-select button.beginner .mode-main{line-height:1.1}
+#mode-select .mode-sub{margin-top:0;line-height:1.25}
+#mode-select-geo{width:100%;max-width:980px;flex:none}
+#mode-select-geo.hidden{display:none}
+#mode-select-geo button{width:100%;border:2px solid #fff;background:#1e242c;color:#d5dbdb;border-radius:14px;cursor:pointer;padding:4px 12px;text-align:center;font-family:inherit}
+#mode-select-geo button:hover{background:#28313c}
+#mode-select-geo .mode-main{display:block;font-size:clamp(.9rem,2.15vw,1.32rem);font-weight:bold;line-height:1.2}
+#mode-select-geo .mode-sub{display:block;color:#95a5a6;font-size:clamp(.72rem,1.6vw,.9rem);line-height:1.3}
+.faction-sign{border:none}
+#setup-screen[data-view="mode"] #title-map-panel{max-width:min(980px,100%,calc((100dvh - 286px)*1000/437));max-height:calc(100dvh - 286px)}
 </style>
 <!-- Google tag (gtag.js) GA4 -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-0C0CQDSMHV"></script>
@@ -590,7 +615,7 @@ gtag('config', 'G-0C0CQDSMHV', { send_page_view: false });
   </div>
   <div id="players"></div>
 
-  <div id="setup-screen" class="overlay">
+  <div id="setup-screen" class="overlay" data-view="mode">
     <div id="app-version" aria-label="バージョン"></div>
     <div class="corner-btns">
       <button id="btn-tts-setup" class="small-btn" type="button">読み上げ: ON</button>
@@ -603,12 +628,8 @@ gtag('config', 'G-0C0CQDSMHV', { send_page_view: false });
     <div class="subtitle">タイピングで世界を塗り替えろ！　<span class="gp-note">GP＝地政学視点の国力</span></div>
     <div id="mode-select">
       <button id="btn-mode-beginner" class="beginner" type="button">
-        <span class="mode-main">通常モード（個人戦）</span>
-        <span class="mode-sub">国を取り合って、国力1位を目指せ！</span>
-      </button>
-      <button id="btn-mode-geopolitics" class="geopolitics" type="button">
-        <span class="mode-main">地政学モード（チーム戦）</span>
-        <span class="mode-sub">2陣営に分かれ、リムランドを制圧せよ！</span>
+        <span class="mode-main">通常モード</span>
+        <span class="mode-sub">各国が国力1位を目指す。タイピングで世界を塗り替えろ！</span>
       </button>
     </div>
     <div id="entrance-groups" class="hidden">
@@ -690,6 +711,12 @@ gtag('config', 'G-0C0CQDSMHV', { send_page_view: false });
         <div class="sign-countries"><span class="sign-country">日本</span>・<span class="sign-country">アメリカ</span>・<span class="sign-country">イギリス</span><br><span class="sign-country">インド</span>・<span class="sign-country">オーストラリア</span></div>
       </div>
       <div id="title-map-message" class="hidden">開始国を地図で選んでください</div>
+    </div>
+    <div id="mode-select-geo">
+      <button id="btn-mode-geopolitics" class="geopolitics" type="button">
+        <span class="mode-main">地政学モード（マニアック）</span>
+        <span class="mode-sub">2陣営でリムランドを争奪。むき出しの地政学を体感せよ！</span>
+      </button>
     </div>
     <div id="online-panel" class="hidden">
       <div class="setup-row" id="online-name-row">
@@ -833,13 +860,13 @@ window.WTW_PLATFORM = 'pc';
 window.WTW_TTS_LABEL_PREFIX = '読み上げ: ';
 window.WTW_CANDIDATE_SELECT_LOG = '対戦開始！ 数字キーで攻める国を選んでください';
 </script>
-<script src="shared/analytics.js?v=2026.12.29.9"></script>
-<script src="shared/data.js?v=2026.12.29.9"></script>
-<script src="shared/core.js?v=2026.12.29.9"></script>
+<script src="shared/analytics.js?v=2026.12.29.10"></script>
+<script src="shared/data.js?v=2026.12.29.10"></script>
+<script src="shared/core.js?v=2026.12.29.10"></script>
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'v2026.12.29.9';
+const APP_VERSION = 'v2026.12.29.10';
 // 世界地図の表示範囲は全画面共通。左端 x=45.5 は南米北端（コロンビア北岸）、
 // 右端 x=1045.5 は +1000 ずらしたパナマの東端に合わせる。
 const MAP_X_MIN = 45.5;
@@ -854,7 +881,7 @@ $('app-version').textContent = APP_VERSION;
 const setup = { mode: 'geopolitics', durationMin: 3, cpuCount: 1, cpuStrength: 'normal', faction: 'sea', startId: 'Japan' };
 let G = null; // ゲーム状態
 </script>
-<script src="shared/audio.js?v=2026.12.29.9"></script>
+<script src="shared/audio.js?v=2026.12.29.10"></script>
 <script>// ---- 小さいキーボード（次に打つキーを光らせる） ----
 const KB_ROWS = ['1234567890-', 'qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
 let keyboardEnabled = true;
@@ -3147,7 +3174,7 @@ $('btn-tutorial-scheduled').addEventListener('click', () => exitTutorial('schedu
 $('btn-tutorial-title').addEventListener('click', () => exitTutorial());
 
 </script>
-<script src="shared/online.js?v=2026.12.29.9"></script>
+<script src="shared/online.js?v=2026.12.29.10"></script>
 <script>function buildLobbyMap() {
   const svg = $('lobby-map');
   if (!svg || svg.childElementCount) return;
@@ -3276,7 +3303,7 @@ function updateLobbyMap() {
     `開始国を地図で選んでください（あなた：${byId[my.startCountry] ? byId[my.startCountry].name : my.startCountry} ●）`;
 }
 </script>
-<script src="shared/lobby.js?v=2026.12.29.9"></script>
+<script src="shared/lobby.js?v=2026.12.29.10"></script>
 <script>// ===== ロビーチャット（暗号通信＝自陣専用／ホットライン＝全体用） =====
 // ロビー中のみ。サーバーが state.capabilities.chat で対応を示したときだけ表示・送信する。
 // 暗号通信はサーバー側で同陣営の人間にだけ配られる（敵には届かない）。履歴は保存しない。
@@ -3326,14 +3353,16 @@ function renderLobbyChat() {
   });
 }
 </script>
-<script src="shared/ui-common.js?v=2026.12.29.9"></script>
+<script src="shared/ui-common.js?v=2026.12.29.10"></script>
 <script>function setTitleView(view, mode) {
   if (mode) setup.mode = mode;
   titleView = view;
   if (mode && view === 'entrance') trackEvent('mode_select', { mode: mode });
   setAnalyticsScreen('title_' + view, { mode: setup.mode });
+  $('setup-screen').dataset.view = view;
   const modeLabelText = modeLabel(setup.mode);
   $('mode-select').classList.toggle('hidden', view !== 'mode');
+  $('mode-select-geo').classList.toggle('hidden', view !== 'mode');
   $('entrance-groups').classList.toggle('hidden', view !== 'entrance');
   $('entrance-beginner').classList.toggle('hidden', setup.mode !== 'beginner');
   $('entrance-geopolitics').classList.toggle('hidden', setup.mode === 'beginner');
