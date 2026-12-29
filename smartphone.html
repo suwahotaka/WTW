@@ -446,22 +446,7 @@ h1{font-size:2.4rem;margin:6px 0 2px}
 #lobby-action-row .big-btn{margin:0;padding:11px 6px;font-size:1.05rem;white-space:nowrap}
 #btn-ready.is-ready{box-shadow:inset 0 0 0 2px #fff}
 #lobby-footnote{flex:none;color:#95a5a6;font-size:.76rem}
-/* ロビーチャット: 地図と下段の間の帯。左=ホットライン（全体用）、右=暗号通信（自陣専用）の左右2分割 */
-#lobby-chat{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#lobby-chat.hidden{display:none}
-.lobby-chat-pane{border:1px solid #34495e;border-radius:12px;background:rgba(0,0,0,.25);padding:6px 10px;display:flex;flex-direction:column;gap:5px;min-width:0}
-.lobby-chat-head{font-size:.88rem;font-weight:bold;color:#d6dbdf}
-.lobby-chat-log{height:58px;overflow-y:auto;font-size:.9rem;line-height:1.45;padding:2px 4px;word-break:break-word}
-.lobby-chat-line .chat-name{font-weight:bold}
-.lobby-chat-line .chat-name.sea{color:#5dade2}
-.lobby-chat-line .chat-name.land{color:#f1948a}
-.lobby-chat-line .chat-country{color:#95a5a6;font-size:.78rem}
-.lobby-chat-empty{color:#95a5a6;font-size:.85rem}
-.lobby-chat-input-row{display:flex;gap:6px}
-.lobby-chat-input{flex:1;min-width:0;padding:6px 10px;font-size:.95rem}
-.btn-lobby-chat-send{flex:none}
-.btn-lobby-chat-send:disabled{opacity:.45;cursor:not-allowed}
-@media (max-height:700px){.lobby-chat-log{height:40px}}
+
 #lobby-error{position:absolute;top:50px;left:50%;transform:translateX(-50%);z-index:5;color:#f5b7b1;background:rgba(120,20,10,.88);border-radius:8px;padding:4px 14px;text-align:center;font-size:.9rem;white-space:nowrap}
 #lobby-error:empty{display:none}
 .badge{background:rgba(255,255,255,.16);border-radius:6px;padding:1px 7px;font-size:.78rem}
@@ -654,11 +639,6 @@ h1{font-size:2.4rem;margin:6px 0 2px}
   #lobby-code-wrap{font-size:.82rem}
   #lobby-top .small-btn{font-size:.7rem;padding:4px 6px}
   #lobby-map-panel{min-height:64px}
-  #lobby-chat{gap:5px}
-  .lobby-chat-pane{padding:5px 6px;gap:4px}
-  .lobby-chat-head{font-size:.78rem}
-  .lobby-chat-log{height:34px;font-size:.8rem}
-  .lobby-chat-input{padding:5px 6px;font-size:.85rem}
   #lobby-bottom{gap:5px}
   .lobby-col{padding:5px 6px;gap:4px}
   .lobby-col-head h2{font-size:.92rem}
@@ -729,7 +709,6 @@ h1{font-size:2.4rem;margin:6px 0 2px}
   .lobby-mini-seg{flex-wrap:wrap}
   .lobby-mini-seg button{font-size:.72rem;padding:3px 5px;white-space:nowrap;writing-mode:horizontal-tb}
   .lobby-empty-note{font-size:.68rem}
-  .lobby-chat-log{height:30px}
   .result-map-wrap{height:min(56dvh,96vw)}
   .result-band{transform:translateY(-68%)}
   .result-hidden-players{left:6px;right:6px;font-size:.72rem;line-height:1.35}
@@ -744,7 +723,6 @@ h1{font-size:2.4rem;margin:6px 0 2px}
   .player-card.oneline{flex:1 1 100%;min-height:28px;padding:2px 7px}
   .player-card.oneline b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   #lobby-map-panel{height:112px;min-height:112px}
-  .lobby-chat-log{height:42px}
   .lobby-setting-row{flex-wrap:wrap}
   .lobby-setting-row .label{width:auto;white-space:nowrap}
   #lobby-settings .seg{flex-wrap:wrap}
@@ -809,7 +787,6 @@ h1{font-size:2.4rem;margin:6px 0 2px}
   #setup-screen[data-view="cpu"],#setup-screen[data-view="room"],
   #setup-screen[data-view="scheduled"]{padding-top:46px}
   #cpu-setup,#online-panel{width:var(--sp-map-w)}
-  #lobby-chat,#lobby-bottom{width:100%}
   /* 対戦／チュートリアル: ヘッダー＋固定マップ＋フリックで1画面。
      候補・入力・プレイヤー情報は南アメリカ上部と
      オーストラリアを隠さない海側の空きに重ねる */
@@ -978,8 +955,7 @@ h1{font-size:2.4rem;margin:6px 0 2px}
    Gboardの機能キー位置（↩・◀▶・記号・あa1・空白）は
    ゲームでは使わないため、薄い無効キーとして置く。
    長音ーは最下段4番目（Gboardの句読点キーの位置）。 */
-@media (max-width:640px){
-}
+
 
 /* ===== スマホ版 v2026.12.27.13 チュートリアルの文字を最上段に横幅いっぱい =====
    ユーザー指示「チュートリアルの文字が被ってるので最上段に
@@ -1197,42 +1173,6 @@ body.native-kb-open #native-input-area{bottom:var(--native-kb-height,0px)}
   #game-container.input-native:not(.wide-play):has(#tutorial-overlay:not(.hidden)) #control{top:138px;bottom:auto}
 }
 
-/* ===== スマホ版 v2026.12.27.23 ロビーチャットをマップ上に流す =====
-   ユーザー採用案。ホットラインは南米の高さ、暗号通信は
-   インドネシアの高さに、背景なし・白文字・薄い影で各3件。
-   入力欄はマップ下に左右2つ残す。 */
-.lobby-chat-overlay{
-  position:absolute;left:12px;z-index:30;max-width:74%;
-  color:#fff;pointer-events:none;
-  text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 6px rgba(0,0,0,.75);
-  font-size:.92rem;line-height:1.5;font-weight:bold;
-}
-.lobby-chat-overlay.hidden{display:none}
-#lobby-chat-overlay-hotline{top:7%}
-#lobby-chat-overlay-team{top:62%}
-.lobby-chat-overlay .lobby-chat-head{
-  color:#fff;font-size:.92rem;margin-bottom:1px;
-}
-.lobby-chat-overlay .lobby-chat-log{
-  height:auto;overflow:visible;padding:0;
-}
-.lobby-chat-overlay .lobby-chat-line{
-  color:#fff;white-space:normal;word-break:break-word;
-  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
-}
-.lobby-chat-overlay .chat-name,
-.lobby-chat-overlay .chat-name.sea,
-.lobby-chat-overlay .chat-name.land,
-.lobby-chat-overlay .chat-country{color:#fff}
-.lobby-chat-overlay .chat-country{font-size:.92rem}
-.lobby-chat-overlay .lobby-chat-empty{color:rgba(255,255,255,.75);font-size:.82rem;font-weight:normal}
-/* 入力欄だけのペインは詰める */
-#lobby-chat .lobby-chat-pane{padding:5px 8px}
-@media (max-width:640px) and (orientation:portrait){
-  .lobby-chat-overlay{font-size:.88rem;left:10px;max-width:76%}
-  .lobby-chat-overlay .lobby-chat-head{font-size:.88rem}
-  .lobby-chat-overlay .chat-country{font-size:.88rem}
-}
 
 /* ===== スマホ版 v2026.12.27.24 スマホKB方式は選択カード・母国防衛を最上段に =====
    ユーザー指示「選択カード、母国防衛を最上段にもってきて
@@ -1980,15 +1920,9 @@ body.native-kb-open #game-container.input-native:not(.wide-play) #native-input-a
 }
 .lobby-start-label rect{stroke-width:2.5}
 .lobby-start-label text{font-size:27px}
-.lobby-chat-overlay{max-width:50%}
-#lobby-chat-overlay-hotline{top:6%;left:10px;right:auto;text-align:left}
-#lobby-chat-overlay-team{top:48%;left:auto;right:10px;text-align:right}
 @media (max-width:640px) and (orientation:portrait){
   /* 縦向き固定マップ寸法（v2026.12.27.6）よりロビーだけ回転マップ寸法を優先 */
   #lobby-map-panel{width:100%;height:auto;min-height:0;aspect-ratio:1140/691}
-  .lobby-chat-overlay{max-width:50%;font-size:.74rem;line-height:1.4}
-  .lobby-chat-overlay .lobby-chat-head{font-size:.74rem}
-  .lobby-chat-overlay .chat-country{font-size:.74rem}
 }
 
 /* ===== スマホ版 v2026.12.28.8 CPU対戦設定を三段に =====
@@ -2122,6 +2056,45 @@ body.native-kb-open #game-container.input-native:not(.wide-play) #native-input-a
   #setup-screen[data-view="mode"]{--sp-title-map-w:min(var(--sp-map-w),calc((100dvh - 258px)*730/1140))}
   #setup-screen[data-view="mode"] #title-map-panel{width:var(--sp-title-map-w);height:calc(var(--sp-title-map-w)*1140/730)}
 }
+/* ===== スマホ版 v2026.12.29.12 全画面表示ではマップを画面いっぱいに =====
+   ユーザー指示「全画面表示はマップを画面いっぱいにひろげてください」。
+   全画面時だけボタン列の980px上限を外す。スマホ縦持ちの
+   タイトルマップはもともと画面幅いっぱい（比率730/1140維持）。 */
+html:fullscreen #mode-select,html:fullscreen #mode-select-geo,
+html:fullscreen #entrance-groups,html:fullscreen #title-back-bar{max-width:none}
+/* ===== v2026.12.29.12 ロビーチャットはマップ上を右から左へ流れる ===== */
+#lobby-chat{flex:none;display:flex;gap:8px;align-items:stretch}
+#lobby-chat.hidden{display:none}
+#lobby-chat-input{flex:1;min-width:0;padding:7px 10px;font-size:.95rem}
+.btn-lobby-chat-send{flex:none;padding:7px 18px}
+#btn-lobby-chat-send-team{border:1.5px solid #5dade2;color:#aed6f1}
+.btn-lobby-chat-send:disabled{opacity:.45;cursor:not-allowed}
+#lobby-chat-flow{position:absolute;inset:0;z-index:30;overflow:hidden;pointer-events:none}
+#lobby-chat-flow.hidden{display:none}
+.lobby-chat-flow-label{position:absolute;left:10px;z-index:2;padding:2px 10px;border:1px solid rgba(255,255,255,.55);border-radius:999px;background:rgba(0,0,0,.45);color:#fff;font-size:.78rem;font-weight:bold;line-height:1.5;white-space:nowrap}
+#lobby-chat-label-hotline{top:8px}
+#lobby-chat-label-team{top:52%;color:#aed6f1;border-color:rgba(93,173,226,.7)}
+.lobby-chat-flow-direction{position:absolute;top:8px;right:12px;z-index:2;color:rgba(255,255,255,.75);font-size:.78rem;font-weight:bold}
+.lobby-chat-flow-item{position:absolute;left:0;z-index:1;white-space:nowrap;font-weight:bold;line-height:1.35;color:#fff;text-shadow:none;will-change:transform}
+.lobby-chat-flow-item .chat-name.sea{color:#5dade2}
+.lobby-chat-flow-item .chat-name.land{color:#f1948a}
+.lobby-chat-flow-item.channel-team{color:#aed6f1}
+@media (max-width:640px){
+  #lobby-chat{gap:5px}
+  #lobby-chat-input{padding:6px;font-size:.85rem}
+  .btn-lobby-chat-send{padding:6px 8px;font-size:.82rem}
+  .lobby-chat-flow-label{left:6px;font-size:.68rem;padding:1px 7px}
+  .lobby-chat-flow-direction{right:7px;font-size:.68rem}
+}
+/* 通常モードのロビーは陣営色（赤／青）で表示しない */
+#lobby-screen[data-mode="beginner"] .lobby-col.land,#lobby-screen[data-mode="beginner"] .lobby-col.sea{border-color:#5d6d7e;background:rgba(0,0,0,.22)}
+#lobby-screen[data-mode="beginner"] .lobby-col.land .lobby-col-head h2,#lobby-screen[data-mode="beginner"] .lobby-col.sea .lobby-col-head h2{color:#d6dbdf}
+/* チュートリアルの戻る／次へは入力ボックス（#native-input）の上 */
+#tutorial-nav{display:none;gap:8px;max-width:560px;margin:0 auto 8px}
+#game-container:has(#tutorial-overlay:not(.hidden)) #tutorial-nav{display:flex}
+#tutorial-nav .big-btn{margin:0;flex:1 1 0;min-width:0;min-height:46px;padding:8px;font-size:1rem}
+#game-container:has(#tutorial-overlay:not(.hidden)) #tutorial-nav #btn-tutorial-back{flex:1 1 0;min-width:0;min-height:46px}
+#game-container:has(#tutorial-overlay:not(.hidden)) #tutorial-nav #btn-tutorial-next{flex:1.4 1 0;min-width:0;min-height:46px}
 </style>
 <!-- Google tag (gtag.js) GA4 -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-0C0CQDSMHV"></script>
@@ -2174,8 +2147,6 @@ gtag('config', 'G-0C0CQDSMHV', { send_page_view: false });
       </div>
       <div id="tutorial-bottom">
         <button id="btn-tutorial-skip" class="small-btn" type="button">スキップ</button>
-        <button id="btn-tutorial-back" class="big-btn sub" type="button">戻る</button>
-        <button id="btn-tutorial-next" class="big-btn hidden" type="button">次へ</button>
         <div id="tutorial-finish-btns" class="hidden">
           <button id="btn-tutorial-beginner" class="big-btn" type="button">通常モードで対戦</button>
           <button id="btn-tutorial-geopolitics" class="big-btn" type="button">地政学モードで対戦</button>
@@ -2189,6 +2160,10 @@ gtag('config', 'G-0C0CQDSMHV', { send_page_view: false });
   <div id="players"></div>
 
   <div id="native-input-area" aria-label="スマホのキーボード入力">
+    <div id="tutorial-nav">
+      <button id="btn-tutorial-back" class="big-btn sub" type="button">戻る</button>
+      <button id="btn-tutorial-next" class="big-btn hidden" type="button">次へ</button>
+      </div>
     <div id="native-input-row">
       <input id="native-input" type="text" autocomplete="off" autocapitalize="off"
         autocorrect="off" spellcheck="false" enterkeyhint="done"
@@ -2378,30 +2353,18 @@ gtag('config', 'G-0C0CQDSMHV', { send_page_view: false });
     <div id="lobby-map-panel">
       <svg id="lobby-map" viewBox="0 6 1140 691" preserveAspectRatio="xMidYMid meet" role="group" aria-label="開始国を選ぶ世界地図"></svg>
       <div id="lobby-map-message">開始国を地図で選んでください</div>
-      <div class="lobby-chat-overlay hidden" id="lobby-chat-overlay-hotline">
-        <div class="lobby-chat-head">ホットライン</div>
-        <div class="lobby-chat-log" id="lobby-chat-log-hotline" aria-live="polite"></div>
+      <div id="lobby-chat-flow" class="hidden" aria-live="polite">
+        <div class="lobby-chat-flow-label" id="lobby-chat-label-hotline">ホットライン（全体・上半分）</div>
+        <div class="lobby-chat-flow-label" id="lobby-chat-label-team">🔒暗号通信（自陣専用・下半分）</div>
+        <div class="lobby-chat-flow-direction">◀◀ 流れる</div>
       </div>
-      <div class="lobby-chat-overlay hidden" id="lobby-chat-overlay-team">
-        <div class="lobby-chat-head">暗号通信</div>
-        <div class="lobby-chat-log" id="lobby-chat-log-team" aria-live="polite"></div>
-      </div>
+
+
     </div>
     <div id="lobby-chat" class="hidden">
-      <section class="lobby-chat-pane" id="lobby-chat-hotline">
-        <div class="lobby-chat-head">ホットライン（全体用）</div>
-        <div class="lobby-chat-input-row">
-          <input id="lobby-chat-input-hotline" class="text-input lobby-chat-input" maxlength="100" placeholder="全体へ送信（100文字まで）" aria-label="ホットラインのメッセージ">
-          <button id="btn-lobby-chat-send-hotline" class="small-btn btn-lobby-chat-send" type="button">送信</button>
-        </div>
-      </section>
-      <section class="lobby-chat-pane" id="lobby-chat-team">
-        <div class="lobby-chat-head">暗号通信（自陣専用）</div>
-        <div class="lobby-chat-input-row">
-          <input id="lobby-chat-input-team" class="text-input lobby-chat-input" maxlength="100" placeholder="味方へ送信（100文字まで）" aria-label="暗号通信のメッセージ">
-          <button id="btn-lobby-chat-send-team" class="small-btn btn-lobby-chat-send" type="button">送信</button>
-        </div>
-      </section>
+      <input id="lobby-chat-input" class="text-input" maxlength="100" placeholder="メッセージを入力（100文字まで）" aria-label="チャットのメッセージ">
+      <button id="btn-lobby-chat-send-hotline" class="small-btn btn-lobby-chat-send" type="button">ホットライン送信</button>
+      <button id="btn-lobby-chat-send-team" class="small-btn btn-lobby-chat-send" type="button">暗号通信送信</button>
     </div>
     <div id="lobby-bottom">
       <section class="lobby-col land" id="lobby-col-land">
@@ -2449,13 +2412,13 @@ window.WTW_TTS_LABEL_PREFIX = '読み: ';
 window.WTW_CANDIDATE_SELECT_LOG = '対戦開始！ 候補カードをタップして攻める国を選んでください';
 window.WTW_ON_ONLINE_ATTACK = () => { delete document.getElementById('candidates').dataset.renderSig; };
 </script>
-<script src="shared/analytics.js?v=2026.12.29.10"></script>
-<script src="shared/data.js?v=2026.12.29.10"></script>
-<script src="shared/core.js?v=2026.12.29.10"></script>
+<script src="shared/analytics.js?v=2026.12.29.12"></script>
+<script src="shared/data.js?v=2026.12.29.12"></script>
+<script src="shared/core.js?v=2026.12.29.12"></script>
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'スマホ版 v2026.12.29.10';
+const APP_VERSION = 'スマホ版 v2026.12.29.12';
 // スマホ用マップ（2026-12-27ユーザー承認の試作8配置）:
 // 一番上に南アメリカ、右中段に北アメリカ、中央にユーラシア
 // （世界島を他の大陸が囲む構造）、一番下にオーストラリア。
@@ -2926,7 +2889,7 @@ function tapSelectCandidate(cand) {
 }
 
 </script>
-<script src="shared/audio.js?v=2026.12.29.10"></script>
+<script src="shared/audio.js?v=2026.12.29.12"></script>
 <script>// 入力方式はスマホのキーボードのみ（スマホ版 v2026.12.28.6 で
 // 自作フリックキーボードと切替ボタンを廃止）。保存済み設定が
 // フリック（'flick'／'on'）でもスマホKBで開き、保存値も
@@ -3216,8 +3179,12 @@ function nativeFeedText(text) {
 // 2文字目以降で止まるため、変換中文字列の共通部分より後ろを
 // いったん戻してから判定し直す。削除・誤入力の修正・予測変換の
 // 置き換えでも、入力欄と判定がずれない。
-// 打鍵数・誤入力数は戻さない（実際に打った分は数える）。ただし
-// 候補選択で同じかなを判定し直す分は数え直さない。
+// 打鍵数・誤入力数は原則戻さない（実際に打った分は数える）。ただし
+// フリック途中の行頭かな（例: きを打つ途中の「か」）が同じ行の
+// かなに置き換わった分は、誤入力でも打鍵でもないため戻す。
+// これを数えると、フリックした文字のほぼすべてにミスが付き、
+// 正確さが約50%になってしまう（2026-12-29修正）。
+// 候補選択で同じかなを判定し直す分も数え直さない。
 function nativeIdentity() {
   if (!G) return 'none';
   const tut = (typeof TUT !== 'undefined' && TUT.active)
@@ -3232,15 +3199,32 @@ function nativeSnapshot() {
     typed: G ? G.typed : '', kanaPending: G ? (G.kanaPending || '') : '',
     kanaError: G ? (G.kanaError || '') : '',
     kanaErrorKey: G ? (G.kanaErrorKey || '') : '',
+    keystrokes: G ? G.keystrokes : 0, errors: G ? G.errors : 0,
   };
 }
-function nativeRestoreSnapshot(snap) {
+function nativeRestoreSnapshot(snap, restoreCounts) {
   if (!snap || snap.game !== G || snap.identity !== nativeIdentity()) return false;
   G.typed = snap.typed;
   G.kanaPending = snap.kanaPending;
   G.kanaError = snap.kanaError;
   G.kanaErrorKey = snap.kanaErrorKey;
+  if (restoreCounts) {
+    G.keystrokes = snap.keystrokes;
+    G.errors = snap.errors;
+  }
   return true;
+}
+// フリック途中の行頭かなから、同じ行（濁音・半濁音・小書き含む）の
+// かなへの置き換えかどうか。Gboardの12キーでは、指を滑らせる途中で
+// 行頭のかなが変換中文字列に出てから目的のかなに置き換わる。
+const FLICK_ROWS = ['あいうえおぁぃぅぇぉ', 'かきくけこがぎぐげご',
+  'さしすせそざじずぜぞ', 'たちつてとだぢづでどっ', 'なにぬねの',
+  'はひふへほばびぶべぼぱぴぷぺぽ', 'まみむめも', 'やゆよゃゅょ',
+  'らりるれろ', 'わをんゎ'];
+function isFlickVariant(oldSeg, newSeg) {
+  if (!oldSeg || !newSeg || oldSeg.length !== 1 || newSeg.length !== 1) return false;
+  if (oldSeg === newSeg) return false;
+  return FLICK_ROWS.some(row => row.includes(oldSeg) && row.includes(newSeg));
 }
 function nativeCompReset() {
   nativeCompState = {
@@ -3340,7 +3324,12 @@ function nativeCompositionDiffInner(data) {
          state.units[common].text === segments[common]) common++;
   if (common < state.units.length) {
     // 共通部分より後ろを戻す（へ→ぺ、削除、誤入力の修正、候補置換）。
-    if (!nativeRestoreSnapshot(state.units[common].before)) {
+    // フリック途中の行頭かなの置き換え（か→き等）は打鍵数・
+    // 誤入力数も戻し、置き換え後のかな1文字分だけを数える。
+    // 削除や別行への置き換え（本当の誤入力の修正）は戻さない。
+    const flickReplace = isFlickVariant(
+      state.units[common].text, segments[common]);
+    if (!nativeRestoreSnapshot(state.units[common].before, flickReplace)) {
       state.consumed = data; state.prev = data; state.units = [];
       state.maxTyped = G ? G.typed.length : 0;
       return;
@@ -3618,6 +3607,7 @@ function buildTitleMap() {
       text.setAttribute('x', pos[0]);
       text.setAttribute('y', pos[1] + (wide ? 9 : 6));
       const nameSpan = document.createElementNS(NS, 'tspan');
+      nameSpan.setAttribute('class', 'title-label-name');
       nameSpan.setAttribute('fill', TITLE_FACTION_TEXT[faction]);
       nameSpan.textContent = c.name;
       const selSpan = document.createElementNS(NS, 'tspan');
@@ -3639,6 +3629,8 @@ function updateTitleStartSelection() {
     START_COUNTRIES[faction].forEach(id => {
       const selected = setup.faction === faction && setup.startId === id;
       const path = document.getElementById('title-map-' + id);
+      // 通常モードでは開始国を陣営色（赤／青）で表示しない
+      if (path) path.style.stroke = setup.mode === 'beginner' ? '#ecf0f1' : '';
       if (path) {
         path.setAttribute('fill', ALL_RIMLAND.includes(id) ? NEUTRAL_KEY_FILL : '#5d6d7e');
         path.style.stroke = selected ? '#ffffff' : '';
@@ -3652,6 +3644,9 @@ function updateTitleStartSelection() {
         ? nameLen * 28 + 32 + (selected ? 92 : 0)
         : nameLen * 18 + 20 + (selected ? 76 : 0);
       const rect = label.querySelector('rect');
+      rect.setAttribute('stroke', setup.mode === 'beginner' ? '#ecf0f1' : TITLE_FACTION_FILL[faction]);
+      const nameSpan2 = label.querySelector('.title-label-name');
+      if (nameSpan2) nameSpan2.setAttribute('fill', setup.mode === 'beginner' ? '#ffffff' : TITLE_FACTION_TEXT[faction]);
       rect.setAttribute('x', pos[0] - width / 2);
       rect.setAttribute('width', width);
       const mark = label.querySelector('.title-sel-mark');
@@ -3664,8 +3659,8 @@ buildTitleMap();
 function startGame() {
   const players = [{
     id: 0, name: 'あなた', faction: setup.faction, startCountry: setup.startId,
-    color: factionColor(setup.faction, 0),
-    pattern: 0, isCpu: false, alive: true, targetId: null, progress: 0, captures: 0,
+    color: playerColor(setup.mode, setup.faction, 0, 0),
+    pattern: playerPattern(setup.mode, 0, 0), isCpu: false, alive: true, targetId: null, progress: 0, captures: 0,
   }];
   const usedStarts = new Set([setup.startId]);
   const factionCount = { sea: 0, land: 0 };
@@ -3677,8 +3672,8 @@ function startGame() {
     // 1体目は反対勢力、以降は同勢力最大5人の範囲で交互に（合計最大10人）
     let faction = i % 2 === 0 ? (setup.faction === 'sea' ? 'land' : 'sea') : setup.faction;
     if (factionCount[faction] >= MAX_PER_FACTION) faction = faction === 'sea' ? 'land' : 'sea';
-    const color = factionColor(faction, factionCount[faction]);
-    const pattern = factionCount[faction];
+    const color = playerColor(setup.mode, faction, factionCount[faction], i + 1);
+    const pattern = playerPattern(setup.mode, factionCount[faction], i + 1);
     factionCount[faction]++;
     const pool = START_COUNTRIES[faction].filter(id => !usedStarts.has(id));
     const startId = pool[Math.floor(Math.random() * pool.length)];
@@ -4847,12 +4842,13 @@ function renderAttackArrows() {
     const bend = Math.min(26, dist * 0.16);
     const cx = (sx + tipX) / 2 - uy * bend;
     const cy = (sy + tipY) / 2 + ux * bend;
-    const color = player.faction === 'sea' ? '#2d9cdb' : '#e02626';
+    const color = G.mode === 'beginner' ? player.color : (player.faction === 'sea' ? '#2d9cdb' : '#e02626');
     const path = document.createElementNS(NS, 'path');
     path.setAttribute('d', `M${sx.toFixed(1)} ${sy.toFixed(1)} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${tipX.toFixed(1)} ${tipY.toFixed(1)}`);
     path.setAttribute('class', `attack-arrow ${player.faction}${mine ? ' mine' : ''}`);
     path.setAttribute('stroke-width', (mine ? 5 : 3) * (playMapWide ? 1.6 : 1));
     path.style.color = color;
+    if (G.mode === 'beginner') path.style.stroke = color;
     path.dataset.playerId = player.id;
     path.dataset.fromId = from.id;
     path.dataset.targetId = targetId;
@@ -4867,6 +4863,7 @@ function renderAttackArrows() {
       `${tipX.toFixed(1)},${tipY.toFixed(1)} ${(bx + px).toFixed(1)},${(by + py).toFixed(1)} ${(bx - px).toFixed(1)},${(by - py).toFixed(1)}`);
     head.setAttribute('class', `attack-arrow-head ${player.faction}${mine ? ' mine' : ''}`);
     head.style.color = color;
+    if (G.mode === 'beginner') head.style.fill = color;
     head.dataset.playerId = player.id;
     head.dataset.targetId = targetId;
     g.appendChild(head);
@@ -5240,54 +5237,55 @@ const TUT_STEPS_BEGINNER = [
   { kind: 'finish', instruction: '1試合は3分です。まずはCPU対戦へ',
     advisor: '参謀「定期試合は15分ごとに始まります」' },
 ];
-// 地政学モード（チーム戦）（10コマ）: 台本 WTW-tutorial-script-v2.md（2026-12-29改訂）。
+// 地政学モード（チーム戦）（10コマ）: ユーザー提示台本どおり（2026-12-29差し替え）。
+// 指示文・参謀セリフ・読み上げは台本の文言そのまま。
 // 母国防衛・3択操作・主食は通常モードで覚えている前提で繰り返さない。
 const TUT_STEPS_INTERMEDIATE = [
-  { kind: 'message', instruction: '2陣営に分かれ、リムランドを制圧せよ！',
-    advisor: '参謀「地政学モードはチームバトルです。簡単に地政学を学びながらゲームルールを覚えましょう」' },
+  { kind: 'message', instruction: '2陣営でリムランドを争奪！',
+    advisor: '参謀「ここはチーム戦です。地政学を学びながらルールを覚えましょう」' },
   { kind: 'message', instruction: '人口と資源が集中するユーラシア大陸を世界島と呼びます',
     effectStages: [
       { at: 0, regionGlow: ['worldisland'] },
       { at: 2800, regionGlow: ['worldisland', 'heartland'] },
     ],
     advisor: '参謀「その世界島の心臓部がハートランドです」' },
-  { kind: 'message', instruction: '世界島にある陸の国がランドパワー、世界島を囲む島国がシーパワーです',
+  { kind: 'message', instruction: '陸の国がランドパワー、海から囲む島国がシーパワーです',
     effectStages: [
       { at: 0, regionGlow: ['landpower'] },
       { at: 2600, regionGlow: ['landpower', 'seapower'] },
       { at: 5400, regionGlow: ['landpower'] },
       { at: 8000, regionGlow: ['landpower', 'seapower'] },
     ],
-    advisor: '参謀「ランドパワーは大陸を進むのが得意です。シーパワーは海を渡るのが得意です」' },
+    advisor: '参謀「ランドパワーは大陸、シーパワーは海を進むのが得意です」' },
   { kind: 'message', instruction: '世界島を囲む重要地域がリムランドです',
     effectStages: [
       { at: 0, regionGlow: 'rimland' },
       { at: 2600, regionGlow: 'rimland', rimlandArrows: true },
     ],
-    advisor: '参謀「ランドパワー陣営もシーパワー陣営も、ここをねらいます。リムランドは59カ国・地域で、明るい色と★が目印です」' },
-  { kind: 'message', instruction: '陣営の勝利はリムランドシェアで決まります', gpCard: true,
+    advisor: '参謀「両陣営ともここをねらいます。59カ国・地域あり、明るい色と★が目印です」' },
+  { kind: 'message', instruction: '勝敗はリムランドのGPシェアで決まります', gpCard: true,
     effectStages: [
       { at: 0, gauge: 'faction' },
       { at: 3200, gauge: 'players' },
     ],
-    advisor: '参謀「リムランドのGPを多く持つ陣営の勝ちです。上のバーで情勢が分かります。個人成績はリムランド獲得GP順です」' },
-  { kind: 'select', instruction: '候補3択から、中国をタップして選んでください', gpCard: true,
-    advisor: '参謀「金枠と★はリムランドです。中国はリムランドのすぐ内側、ランドパワーの要です」',
+    advisor: '参謀「下のバーで情勢が分かります。個人成績もリムランド獲得GP順です」' },
+  { kind: 'select', instruction: '候補3択から、中国を選んでください', gpCard: true,
+    advisor: '参謀「カードの金枠と★がリムランドの目印です。中国はすぐ内側、ランドパワーの要です」',
     highlight: 'China', targetId: 'China',
     candidates: [{ countryId: 'China', digit: 3 }, { countryId: 'Taiwan', digit: 5 }, { countryId: 'Siberia', digit: 8 }] },
   { kind: 'type', instruction: '中国と打ってください',
-    advisor: '参謀「沿岸の中国はシーパワーなら国名だけです。ランドパワーは沿岸が苦手で首都も必要です。リムランドは両陣営とも首都も必要です。首都なしの樺太・カムチャッカ・沿海州は国名のみです」',
+    advisor: '参謀「沿岸の中国はシーパワーなら国名だけ。ランドパワーは沿岸が苦手で首都も必要です。リムランドは両陣営とも首都が要ります」',
     highlight: 'China', targetId: 'China',
     phaseInstructions: ['中国と打ってください'] },
   { kind: 'selectType', instruction: '遠いインドネシアへ遠征しましょう → 国名 → 首都 → 主要産業', expedition: true,
-    advisor: '参謀「シーパワーは海路800km超へ遠征できます。候補カードの⚓遠征に海路の距離が出ます。中継国を取ると近くなります」',
+    advisor: '参謀「シーパワーは海路800km超へ遠征できます。⚓遠征に距離が出て、中継国を取ると近くなります」',
     highlight: 'Indonesia', targetId: 'Indonesia',
     candidates: [{ countryId: 'Indonesia', digit: 7, expedition: true, seaKm: 4600 }, { countryId: 'NorthKorea', digit: 2 }, { countryId: 'Siberia', digit: 8 }],
     phaseInstructions: ['遠いインドネシアへ遠征しましょう', '国名を打ってください', '首都も打ってください', '主要産業も打ってください'] },
   { kind: 'message', instruction: 'オンライン対人対戦がアツい！', gauge: true,
-    advisor: '参謀「部屋を作るか、部屋一覧から参加できます。定期試合は通常モードと地政学モードの両方が15分ごとに始まり、ベスト3はランキングに載ります」' },
-  { kind: 'finish', instruction: '準備は整いました。剥き出しの地政学を体感せよ',
-    advisor: '参謀「地政学モード（チーム戦）、オンライン対戦、定期試合へどうぞ」' },
+    advisor: '参謀「部屋を作るか、部屋一覧から参加できます。定期試合は両モードとも15分ごとに開始、上位3人はランキングに載ります」' },
+  { kind: 'finish', instruction: '準備は整いました。むき出しの地政学を体感せよ',
+    advisor: '参謀「地政学モード（マニアック）の対戦・オンライン・定期試合へどうぞ」' },
 ];
 const TUT_VARIANTS = {
   beginner: { label: '通常モード（個人戦）', mode: 'beginner', steps: TUT_STEPS_BEGINNER },
@@ -5300,15 +5298,15 @@ function startTutorial(variant) {
   owner.USA = 2; // アメリカ（空色・斜線）。通常モードではライバル
   // フィリピンは通常モードでは中立から始める（コマ4は国名＋首都のみ。コマ7でライバルの手に落ちて奪還）。地政学モードは従来どおりアメリカ所有
   owner.Philippines = variant === 'intermediate' ? 2 : null;
-  owner.Russia = 1; owner.Siberia = 1; owner.Germany = 1; // 敵ランドパワー（赤）
-  // 中国は通常モードではライバル（赤い中国）。地政学モード（チーム戦）では沿岸国を国名のみで取る練習のため中立にする
+  owner.Russia = 1; owner.Siberia = 1; owner.Germany = 1; // ライバル所有
+  // 中国は通常モードではライバル所有。地政学モード（チーム戦）では沿岸国を国名のみで取る練習のため中立にする
   owner.China = variant === 'intermediate' ? null : 1;
   G = {
     mode: (TUT_VARIANTS[variant] || TUT_VARIANTS.beginner).mode, durationMin: 3, tutorial: true, online: false, myId: 0,
     players: [
-      { id: 0, name: 'あなた', faction: 'sea', startCountry: 'Japan', color: factionColor('sea', 0), pattern: 0, isCpu: false, alive: true, targetId: null, progress: 0, captures: 0 },
-      { id: 1, name: 'ランドパワー', faction: 'land', startCountry: 'Russia', color: factionColor('land', 0), pattern: 0, isCpu: true, alive: true, targetId: null, progress: 0, progressTotal: 1, captures: 0 },
-      { id: 2, name: 'アメリカ', faction: 'sea', startCountry: 'USA', color: factionColor('sea', 1), pattern: 1, isCpu: true, alive: true, targetId: null, progress: 0, progressTotal: 1, captures: 0 },
+      { id: 0, name: 'あなた', faction: 'sea', startCountry: 'Japan', color: playerColor((TUT_VARIANTS[variant] || TUT_VARIANTS.beginner).mode, 'sea', 0, 0), pattern: playerPattern((TUT_VARIANTS[variant] || TUT_VARIANTS.beginner).mode, 0, 0), isCpu: false, alive: true, targetId: null, progress: 0, captures: 0 },
+      { id: 1, name: variant === 'intermediate' ? 'ランドパワー' : 'ライバル', faction: 'land', startCountry: 'Russia', color: playerColor((TUT_VARIANTS[variant] || TUT_VARIANTS.beginner).mode, 'land', 0, 1), pattern: playerPattern((TUT_VARIANTS[variant] || TUT_VARIANTS.beginner).mode, 0, 1), isCpu: true, alive: true, targetId: null, progress: 0, progressTotal: 1, captures: 0 },
+      { id: 2, name: 'アメリカ', faction: 'sea', startCountry: 'USA', color: playerColor((TUT_VARIANTS[variant] || TUT_VARIANTS.beginner).mode, 'sea', 1, 2), pattern: playerPattern((TUT_VARIANTS[variant] || TUT_VARIANTS.beginner).mode, 1, 2), isCpu: true, alive: true, targetId: null, progress: 0, progressTotal: 1, captures: 0 },
     ],
     owner, timeLeft: 180, playing: true, finished: false,
     candidates: [], target: null, typed: '', phaseIndex: 0,
@@ -5790,7 +5788,7 @@ $('btn-tutorial-scheduled').addEventListener('click', () => exitTutorial('schedu
 $('btn-tutorial-title').addEventListener('click', () => exitTutorial());
 
 </script>
-<script src="shared/online.js?v=2026.12.29.10"></script>
+<script src="shared/online.js?v=2026.12.29.12"></script>
 <script>// ロビーの開始国ラベル位置（90度回転マップ座標）。
 // タイトル画面の縦向きラベル位置 (x,y) を回転した (y, 730-x) を
 // 基本に、ユーラシア中央の混み合うラベルだけ少しずらす。
@@ -5869,6 +5867,7 @@ function buildLobbyMap() {
       text.setAttribute('y', pos[1] + 9);
       const nameSpan = document.createElementNS(NS, 'tspan');
       nameSpan.setAttribute('class', 'lobby-label-name');
+      nameSpan.setAttribute('class', 'title-label-name');
       nameSpan.setAttribute('fill', TITLE_FACTION_TEXT[faction]);
       nameSpan.textContent = c.name;
       const suffixSpan = document.createElementNS(NS, 'tspan');
@@ -5899,7 +5898,7 @@ function updateLobbyMap() {
       const path = document.getElementById('lobby-map-' + id);
       if (path) {
         // 空き＝勢力色、自分＝勢力色＋白枠、他参加者＝その人の色を薄く（グレー寄り）
-        path.setAttribute('fill', owner ? owner.color : TITLE_FACTION_FILL[faction]);
+        path.setAttribute('fill', owner ? owner.color : (G.mode === 'beginner' ? '#5d6d7e' : TITLE_FACTION_FILL[faction]));
         path.setAttribute('opacity', unselectable ? '0.45' : '1');
         path.style.stroke = mine ? '#ffffff' : '';
         path.style.strokeWidth = mine ? '2' : '';
@@ -5915,13 +5914,14 @@ function updateLobbyMap() {
       if (mine) { suffix = ' ●選択中'; suffixFill = '#f1c40f'; }
       else if (taken) {
         suffix = ' ' + (owner.isCpu ? 'CPU'
+          : G.mode === 'beginner' ? 'ライバル'
           : owner.faction === my.faction ? '仲間' : '敵');
       } else if (factionFull) { suffix = ' 上限'; suffixFill = '#95a5a6'; }
       const suffixSpan = label.querySelector('.lobby-label-suffix');
       suffixSpan.textContent = suffix;
       suffixSpan.setAttribute('fill', suffixFill);
       const rect = label.querySelector('rect');
-      rect.setAttribute('stroke', owner ? owner.color : TITLE_FACTION_FILL[faction]);
+      rect.setAttribute('stroke', owner ? owner.color : (G.mode === 'beginner' ? '#ecf0f1' : TITLE_FACTION_FILL[faction]));
       const pos = LOBBY_ROT_LABEL_POS[id] || mapCountryPoint(byId[id], true);
       const width = [...(byId[id].name + suffix)]
         .reduce((sum, ch) => sum + (ch === ' ' || ch === '●' ? 16 : 28), 32);
@@ -5933,68 +5933,15 @@ function updateLobbyMap() {
     `開始国を地図で選んでください（あなた：${byId[my.startCountry] ? byId[my.startCountry].name : my.startCountry} ●）`;
 }
 </script>
-<script src="shared/lobby.js?v=2026.12.29.10"></script>
-<script>// ===== ロビーチャット（暗号通信＝自陣専用／ホットライン＝全体用） =====
-// ロビー中のみ。サーバーが state.capabilities.chat で対応を示したときだけ表示・送信する。
-// 暗号通信はサーバー側で同陣営の人間にだけ配られる（敵には届かない）。履歴は保存しない。
-function lobbyChatSupported() {
-  const st = online.state;
-  return !!(st && st.phase === 'lobby' && st.capabilities && st.capabilities.chat);
-}
-function clearLobbyChat() {
-  online.chatLogs = { team: [], hotline: [] };
-  online.chatFaction = null;
-  renderLobbyChatLog('hotline');
-  renderLobbyChatLog('team');
-}
-function renderLobbyChatLog(channel) {
-  const log = $('lobby-chat-log-' + channel);
-  if (!log) return;
-  const lines = online.chatLogs[channel];
-  if (lines.length === 0) {
-    log.innerHTML = `<div class="lobby-chat-empty">${channel === 'team'
-      ? '暗号通信: 同じ陣営の味方だけに届きます'
-      : 'ホットライン: 両陣営の全員に届きます'}</div>`;
-    return;
-  }
-  // マップ上に流す表示は最新3件だけ（古い行から消える）
-  log.innerHTML = lines.slice(-3).map(m => {
-    const country = byId[m.startCountry] ? byId[m.startCountry].name : '';
-    return `<div class="lobby-chat-line"><span class="chat-name ${m.faction === 'land' ? 'land' : 'sea'}">${escHtml(m.name)}</span>`
-      + (country ? `<span class="chat-country">（${escHtml(country)}）</span>` : '')
-      + ` ${escHtml(m.text)}</div>`;
-  }).join('');
-}
-function renderLobbyChat() {
-  const box = $('lobby-chat');
-  if (!box) return;
-  // 陣営を変えたら、旧陣営の暗号通信の表示は消す（新陣営の過去分は見せない）
-  const my = G && G.players ? G.players.find(p => p.id === online.myId) : null;
-  if (my && online.chatFaction && my.faction !== online.chatFaction) {
-    online.chatLogs.team = [];
-    renderLobbyChatLog('team');
-  }
-  if (my) online.chatFaction = my.faction;
-  const supported = lobbyChatSupported();
-  box.classList.toggle('hidden', !supported);
-  ['hotline', 'team'].forEach(channel => {
-    const overlay = $('lobby-chat-overlay-' + channel);
-    if (overlay) overlay.classList.toggle('hidden', !supported);
-  });
-  // 初回表示時に空メッセージを出す（描画済みならスクロール位置を保つため触らない）
-  ['hotline', 'team'].forEach(channel => {
-    const log = $('lobby-chat-log-' + channel);
-    if (log && log.childElementCount === 0) renderLobbyChatLog(channel);
-  });
-}
-</script>
-<script src="shared/ui-common.js?v=2026.12.29.10"></script>
+<script src="shared/lobby.js?v=2026.12.29.12"></script>
+<script src="shared/ui-common.js?v=2026.12.29.12"></script>
 <script>function syncTitleMapWide(wide) {
   $('setup-screen').classList.toggle('rot-map', !!wide);
   if (!!wide !== titleMapWide) { titleMapWide = !!wide; buildTitleMap(); }
 }
 function setTitleView(view, mode) {
   if (mode) setup.mode = mode;
+  updateTitleStartSelection(); // 通常モードは開始国を陣営色で表示しない
   titleView = view;
   if (mode && view === 'entrance') trackEvent('mode_select', { mode: mode });
   setAnalyticsScreen('title_' + view, { mode: setup.mode });

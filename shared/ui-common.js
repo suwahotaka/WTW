@@ -1,19 +1,127 @@
 // タイピング地政学 共通JS（PC版・スマホ版共通）。単体HTMLから外出し（2026-12-29）。
-// ロビーチャット受信/送信・オンライン退出・BGM/読み上げ/全画面ボタン配線の共通部。
+// ロビーチャット（マップ上を右から左へ流れる表示）・オンライン退出・
+// BGM/読み上げ/全画面ボタン配線の共通部。
+// 通常モードは「公開回線」（hotline）1つ、地政学モードは
+// ホットライン（全体・上半分）と暗号通信（自陣専用・下半分）。
+// 暗号通信はサーバー側で同陣営の人間にだけ配られる。履歴・ログ欄はない。
+function lobbyChatSupported() {
+  const st = online.state;
+  return !!(st && st.phase === 'lobby' && st.capabilities && st.capabilities.chat);
+}
+function lobbyChatMode() {
+  return online.state && online.state.settings ? online.state.settings.mode : 'geopolitics';
+}
+function clearLobbyChatFlow(channel) {
+  const flow = $('lobby-chat-flow');
+  if (!flow) return;
+  flow.querySelectorAll('.lobby-chat-flow-item' + (channel ? '.channel-' + channel : ''))
+    .forEach(el => el.remove());
+}
+function clearLobbyChat() {
+  online.chatFaction = null;
+  online.lastChatChannel = 'hotline';
+  clearLobbyChatFlow();
+}
+function renderLobbyChat() {
+  const box = $('lobby-chat');
+  const flow = $('lobby-chat-flow');
+  if (!box || !flow) return;
+  const beginner = lobbyChatMode() === 'beginner';
+  // 陣営を変えたら、旧陣営の暗号通信の表示は消す
+  const my = G && G.players ? G.players.find(p => p.id === online.myId) : null;
+  if (my && online.chatFaction && my.faction !== online.chatFaction) clearLobbyChatFlow('team');
+  if (my) online.chatFaction = my.faction;
+  if (beginner) clearLobbyChatFlow('team');
+  const supported = lobbyChatSupported();
+  box.classList.toggle('hidden', !supported);
+  flow.classList.toggle('hidden', !supported);
+  $('lobby-chat-label-hotline').textContent = beginner ? '公開回線' : 'ホットライン（全体・上半分）';
+  $('lobby-chat-label-team').classList.toggle('hidden', beginner);
+  $('btn-lobby-chat-send-hotline').textContent = beginner ? '公開回線送信' : 'ホットライン送信';
+  $('btn-lobby-chat-send-team').classList.toggle('hidden', beginner);
+  $('lobby-chat-input').placeholder = beginner
+    ? 'メッセージを入力（100文字まで）' : 'メッセージを入力（100文字まで）';
+}
+function lobbyChatFontSize() {
+  // マップの国名（開始国ラベル）の画面上の大きさに合わせる
+  const svg = $('lobby-map');
+  const label = svg ? svg.querySelector('.lobby-start-label text') : null;
+  if (svg && label && svg.viewBox && svg.viewBox.baseVal.width > 0) {
+    const units = parseFloat(getComputedStyle(label).fontSize) || 17;
+    const px = units * svg.clientWidth / svg.viewBox.baseVal.width;
+    if (px > 0) return Math.max(8, Math.min(24, px));
+  }
+  return 14;
+}
+function spawnLobbyChatFlow(msg) {
+  const flow = $('lobby-chat-flow');
+  if (!flow || flow.classList.contains('hidden')) return;
+  const beginner = lobbyChatMode() === 'beginner';
+  const item = document.createElement('div');
+  item.className = 'lobby-chat-flow-item channel-' + msg.channel;
+  item.dataset.channel = msg.channel;
+  const lock = msg.channel === 'team' ? '🔒 ' : '';
+  // 通常モードは陣営色にせず、送信者プレイヤー自身の色にする
+  const sender = beginner && G && G.players
+    ? G.players.find(pl => pl.id === msg.playerId) : null;
+  const nameStyle = sender ? ` style="color:${sender.color}"` : '';
+  item.innerHTML = lock
+    + `<span class="chat-name ${msg.faction === 'land' ? 'land' : 'sea'}"${nameStyle}>${escHtml(msg.name)}</span>`
+    + `：${escHtml(msg.text)}`;
+  item.style.fontSize = lobbyChatFontSize() + 'px';
+  // 高さはランダム。地政学はホットライン上半分／暗号通信下半分、
+  // 通常（公開回線）はマップ全体。最下部の開始国メッセージは避ける
+  const range = beginner ? [0.06, 0.80]
+    : msg.channel === 'team' ? [0.56, 0.84] : [0.06, 0.42];
+  // ランダムな高さ。ただし右端付近で既存コメントと重なる高さは避ける
+  const fontPx = parseFloat(item.style.fontSize) || 14;
+  const panelH = flow.clientHeight || 300;
+  let topPct = range[0] + Math.random() * (range[1] - range[0]);
+  for (let tries = 0; tries < 8; tries++) {
+    const candidate = range[0] + Math.random() * (range[1] - range[0]);
+    const clash = [...flow.querySelectorAll('.lobby-chat-flow-item')].some(el => {
+      const r = el.getBoundingClientRect();
+      const fr = flow.getBoundingClientRect();
+      return r.right > fr.right - fr.width * 0.45
+        && Math.abs(r.top - fr.top - candidate * panelH) < fontPx * 1.45;
+    });
+    topPct = candidate;
+    if (!clash) break;
+  }
+  item.style.top = topPct * 100 + '%';
+  flow.appendChild(item);
+  const items = flow.querySelectorAll('.lobby-chat-flow-item');
+  if (items.length > 30) items[0].remove();
+  const panelW = flow.clientWidth || 600;
+  const itemW = item.scrollWidth || item.offsetWidth || 200;
+  const distance = panelW + itemW;
+  const speed = panelW < 520 ? 85 : 130; // px/秒
+  const duration = Math.max(5000, Math.min(16000, distance / speed * 1000));
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    item.style.transform = `translateX(${Math.max(0, panelW - itemW - 12)}px)`;
+    setTimeout(() => item.remove(), 6000);
+    return;
+  }
+  const anim = item.animate(
+    [{ transform: `translateX(${panelW}px)` }, { transform: `translateX(${-itemW}px)` }],
+    { duration, easing: 'linear' });
+  anim.onfinish = () => item.remove();
+}
 function handleLobbyChatMessage(msg) {
   if (!lobbyChatSupported()) return;
   if (msg.channel !== 'team' && msg.channel !== 'hotline') return;
-  const entry = { name: String(msg.name || 'プレイヤー'), faction: msg.faction,
-    startCountry: msg.startCountry, text: String(msg.text || '') };
-  const lines = online.chatLogs[msg.channel];
-  lines.push(entry);
-  if (lines.length > 50) lines.splice(0, lines.length - 50);
-  renderLobbyChatLog(msg.channel);
+  if (msg.channel === 'team' && lobbyChatMode() === 'beginner') return;
+  spawnLobbyChatFlow({
+    channel: msg.channel,
+    name: String(msg.name || 'プレイヤー'),
+    faction: msg.faction, playerId: msg.playerId,
+    text: String(msg.text || ''),
+  });
 }
 function sendLobbyChat(channel) {
   if (!lobbyChatSupported()) return;
-  if (channel === 'team' && online.state && online.state.settings && online.state.settings.mode === 'beginner') return;
-  const input = $('lobby-chat-input-' + channel);
+  if (channel === 'team' && lobbyChatMode() === 'beginner') return;
+  const input = $('lobby-chat-input');
   const text = [...input.value.trim()].slice(0, 100).join('');
   if (!text) return;
   const now = Date.now();
@@ -23,6 +131,7 @@ function sendLobbyChat(channel) {
     return;
   }
   online.lastChatSentAt = now;
+  online.lastChatChannel = channel;
   input.value = '';
   document.querySelectorAll('.btn-lobby-chat-send').forEach(btn => {
     btn.disabled = true;
@@ -32,13 +141,13 @@ function sendLobbyChat(channel) {
 }
 ['hotline', 'team'].forEach(channel => {
   $('btn-lobby-chat-send-' + channel).addEventListener('click', () => sendLobbyChat(channel));
-  $('lobby-chat-input-' + channel).addEventListener('keydown', e => {
-    // 日本語入力の変換確定Enterでは送信しない
-    if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) {
-      e.preventDefault();
-      sendLobbyChat(channel);
-    }
-  });
+});
+$('lobby-chat-input').addEventListener('keydown', e => {
+  // 日本語入力の変換確定Enterでは送信しない。Enterは直前に使った回線へ
+  if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) {
+    e.preventDefault();
+    sendLobbyChat(lobbyChatMode() === 'beginner' ? 'hotline' : (online.lastChatChannel || 'hotline'));
+  }
 });
 function leaveOnline() {
   online.intentionalClose = true;

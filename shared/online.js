@@ -16,9 +16,9 @@ const online = {
   // set_profile（asPlayerId）で指定するための待ち行列、空き枠での選択状態
   cpuStrengthById: {}, pendingCpuAdds: [], remoteAttacks: {},
   lobbyCpuChoice: { land: { country: null, strength: 'normal' }, sea: { country: null, strength: 'normal' } },
-  // ロビーチャット: 暗号通信（自陣専用 team）とホットライン（全体用 hotline）。履歴は保存しない
-  chatLogs: { team: [], hotline: [] },
-  chatFaction: null, lastChatSentAt: 0,
+  // ロビーチャット: 公開回線/ホットライン（hotline）と暗号通信（team）。
+  // マップ上を流れる表示のみで履歴は保存しない
+  chatFaction: null, lastChatSentAt: 0, lastChatChannel: 'hotline',
   pendingRoomMode: null, // 入口で選んだモード（部屋作成直後にホストが初期値として設定）
 };
 const escHtml = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -366,7 +366,7 @@ function syncOnlineState(state, event) {
   const prevLocal = {};
   if (G && G.online) G.players.forEach(p => { prevLocal[p.id] = p; });
   const factionCount = { sea: 0, land: 0 };
-  const players = state.players.map(sp => {
+  const players = state.players.map((sp, playerIndex) => {
     const idx = factionCount[sp.faction]++;
     const prev = prevLocal[sp.id] || {};
     return {
@@ -374,7 +374,8 @@ function syncOnlineState(state, event) {
       // CPUのデフォルト名は開始国名にする（サーバー側の名前が数字でも表示を国名に置き換える）
       name: (sp.isCpu && byId[sp.startCountry]) ? byId[sp.startCountry].name : sp.name,
       faction: sp.faction, startCountry: sp.startCountry,
-      color: factionColor(sp.faction, idx), pattern: idx, isCpu: !!sp.isCpu,
+      color: playerColor(state.settings.mode, sp.faction, idx, playerIndex),
+      pattern: playerPattern(state.settings.mode, idx, playerIndex), isCpu: !!sp.isCpu,
       alive: !sp.eliminated && !sp.abandoned, eliminated: !!sp.eliminated, abandoned: !!sp.abandoned,
       ready: !!sp.ready, connected: sp.connected !== false,
       targetId: prev.targetId || null, expectedOwner: prev.expectedOwner ?? null,

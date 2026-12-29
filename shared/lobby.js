@@ -89,11 +89,12 @@ function renderLobby() {
                  : '国を取り合って、国力1位を目指せ！ 自分の名前・開始国は、自分のカードと地図から変更できます')
     : (scheduled ? 'GP＝地政学視点の国力。開始時刻になると自動で始まります。開始国は地図から変更できます'
                  : 'GP＝地政学視点の国力。自分の名前・開始国は、自分のカードと地図から変更できます');
-  // 通常モード（個人戦）は暗号通信を出さない
-  const teamPane = $('lobby-chat-team');
-  if (teamPane) teamPane.classList.toggle('hidden', state.settings.mode === 'beginner');
-  const chatBox = $('lobby-chat');
-  if (chatBox) chatBox.style.gridTemplateColumns = state.settings.mode === 'beginner' ? '1fr' : '';
+  // 通常モードは陣営名・陣営色で表示しない（開始国の地形タイプで分ける）
+  $('lobby-screen').dataset.mode = state.settings.mode;
+  document.querySelector('#lobby-col-land h2').textContent =
+    state.settings.mode === 'beginner' ? '大陸の国から開始' : 'ランドパワー';
+  document.querySelector('#lobby-col-sea h2').textContent =
+    state.settings.mode === 'beginner' ? '島国から開始' : 'シーパワー';
   updateScheduledCountdowns();
   renderLobbyChat();
   // 下段左＝ランドパワー、中央＝シーパワー。陣営変更でカードは反対側へ移る

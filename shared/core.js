@@ -432,6 +432,18 @@ function factionColor(faction, indexInFaction) {
   const list = FACTION_COLORS[faction];
   return list[Math.min(indexInFaction, list.length - 1)];
 }
+// 通常モード（個人戦）は陣営色で表示しない。プレイヤーごとの色分けだけを
+// 維持し、陣営（ランドパワー赤／シーパワー青）とは無関係な10色を
+// プレイヤー順に割り当てる。模様もプレイヤー順で回す。
+const PLAYER_COLORS = ['#2450d8', '#e02626', '#f58220', '#8e44ad', '#16a085',
+  '#b7950b', '#2d9cdb', '#f0569b', '#6c3483', '#1e8449'];
+function playerColor(mode, faction, indexInFaction, playerIndex) {
+  if (mode === 'beginner') return PLAYER_COLORS[playerIndex % PLAYER_COLORS.length];
+  return factionColor(faction, indexInFaction);
+}
+function playerPattern(mode, indexInFaction, playerIndex) {
+  return mode === 'beginner' ? playerIndex % 5 : indexInFaction;
+}
 // 模様は同勢力内の順番（0〜4）で決まる。薄い色（5人目）は濃い線、それ以外は白半透明。
 function patternIdFor(player) {
   if (!player || !player.pattern) return null;
