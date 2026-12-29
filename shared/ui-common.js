@@ -168,7 +168,6 @@ function leaveOnline() {
   setTitleView('mode');
   $('btn-rematch').disabled = false;
   $('btn-rematch').textContent = '再戦（同じ設定）';
-  $('btn-setup').textContent = 'タイトル';
   bgmSetScene('title');
 }
 
@@ -180,13 +179,6 @@ $('btn-result-ranking').addEventListener('click', () => {
 $('btn-rematch').addEventListener('click', () => {
   if (G && G.online) { if (isOnlineHost()) onlineSend({ type: 'rematch' }); return; }
   startGame();
-});
-$('btn-setup').addEventListener('click', () => {
-  if (G && G.online) { leaveOnline(); return; }
-  $('result-screen').classList.add('hidden');
-  $('setup-screen').classList.remove('hidden');
-  setTitleView('mode');
-  bgmSetScene('title');
 });
 $('btn-bgm').addEventListener('click', bgmToggle);
 $('btn-bgm-setup').addEventListener('click', bgmToggle);
@@ -239,8 +231,25 @@ if (fullscreenSupported()) {
   $('btn-fullscreen-lobby').classList.add('hidden');
   $('btn-fullscreen-result').classList.add('hidden');
 }
-// 対戦中にタイトルへ戻る（確認あり）
-$('btn-title').addEventListener('click', () => {
+// ロゴがタイトル画面リンク（もとのタイトルボタンは削除）。
+// 画面ごとに、もとのタイトルボタンと同じ戻り方をする。
+$('btn-logo-title').addEventListener('click', () => {
+  if (!$('lobby-screen').classList.contains('hidden')) {
+    if (confirm('部屋から退出してタイトルに戻りますか？')) leaveOnline();
+    return;
+  }
+  if (!$('result-screen').classList.contains('hidden')) {
+    if (G && G.online) { leaveOnline(); return; }
+    $('result-screen').classList.add('hidden');
+    $('setup-screen').classList.remove('hidden');
+    setTitleView('mode');
+    bgmSetScene('title');
+    return;
+  }
+  if (!$('setup-screen').classList.contains('hidden')) {
+    if ($('setup-screen').dataset.view !== 'mode') setTitleView('mode');
+    return;
+  }
   if (G && G.tutorial) { exitTutorial(); return; }
   if (G && G.online) {
     if (!confirm('対戦から退出してタイトルに戻りますか？')) return;

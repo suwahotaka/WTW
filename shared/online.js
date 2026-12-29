@@ -792,7 +792,6 @@ function finishOnline(state) {
   if (state.kind === 'scheduled') { rematchBtn.textContent = '次の定期試合はタイトルから参加'; rematchBtn.disabled = true; const rn = $('result-ranking-note'); rn.innerHTML = (G.mode === 'beginner' ? 'この定期試合の国力上位3人は' : 'この定期試合のリムランド獲得GP上位3人は') + '<a href="https://geopoliticaltyping.blogspot.com/p/ranking.html" target="_top" rel="noopener">ランキング掲示板</a>に載ります（過去24回分）。'; rn.classList.remove('hidden'); $('btn-result-ranking').classList.remove('hidden'); }
   else if (isOnlineHost()) { rematchBtn.textContent = '再戦（ロビーに戻る）'; rematchBtn.disabled = false; }
   else { rematchBtn.textContent = 'ホストの再戦待ち'; rematchBtn.disabled = true; }
-  $('btn-setup').textContent = 'タイトル（退出）';
   $('result-screen').classList.remove('hidden');
   initMapIfNeeded();
   renderMap();
