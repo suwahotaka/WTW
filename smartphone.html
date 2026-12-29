@@ -28,7 +28,7 @@ html:-webkit-full-screen #game-container{width:100vw;max-width:none;height:100dv
 .faction-bar-label.sea{left:0}.faction-bar-label.land{right:0}
 .faction-stars{letter-spacing:1px;font-size:1.05rem;line-height:1}
 .faction-stars.many{font-size:.78rem;letter-spacing:-2px}
-/* 通常モード: 陣営バーの代わりに全員のGP積み上げ棒グラフ1行（陣営バーと同じ高さ） */
+/* 通常モード: 陣営バーの代わりに各国GP積み上げ棒グラフ1行（陣営バーと同じ高さ） */
 .gp-onerow{position:relative;flex:1 1 100%;height:24px;border-radius:5px;overflow:hidden;background:rgba(255,255,255,.12);display:flex;font-weight:bold}
 .gp-onerow-seg{position:relative;height:100%;min-width:0;border-right:1px solid rgba(44,62,80,.75);display:flex;align-items:center;justify-content:center;transition:flex-grow .3s}
 .gp-onerow-seg:last-child{border-right:none}
@@ -2104,10 +2104,18 @@ html:fullscreen #entrance-groups,html:fullscreen #title-back-bar{max-width:none}
 #game-container:has(#tutorial-overlay:not(.hidden)) #tutorial-nav #btn-tutorial-next{
   flex:none;min-width:56px;min-height:32px;margin:0}
 #control:has(#tutorial-nav #btn-tutorial-next:not(.hidden)) #target-jp{font-size:.85rem}
-.tutorial-country-bar .gp-onerow-seg.mine{box-shadow:none}
-/* v2026.12.29.14 各国GP積み上げは区間の境界線で幅がずれないよう
-   境界線なし（幅はGP比例そのまま、合計100%） */
-.tutorial-country-bar .gp-onerow-seg{border-right:none}
+/* v2026.12.29.18 各国GP積み上げの境界線は、区間の内側右端に
+   1pxの影として描く。borderにすると小さい区間が最低1pxになり
+   GP比例の幅がずれるため、レイアウト幅には影響させない。
+   対戦では自国区間に黄色枠も付け、チュートリアルでは付けない。 */
+.country-stack-bar .gp-onerow-seg{border-right:none;
+  box-shadow:inset -1px 0 0 rgba(44,62,80,.75)}
+.country-stack-bar .gp-onerow-seg.mine{
+  box-shadow:inset 0 0 0 3px var(--hl),inset -1px 0 0 rgba(44,62,80,.75)}
+.tutorial-country-bar .gp-onerow-seg.mine{
+  box-shadow:inset -1px 0 0 rgba(44,62,80,.75)}
+.country-stack-bar .gp-onerow-seg:last-child:not(.mine){box-shadow:none}
+.tutorial-country-bar .gp-onerow-seg.mine:last-child{box-shadow:none}
 .country.tutorial-defense-target{stroke:#ff3b30!important;stroke-width:3}
 </style>
 <!-- Google tag (gtag.js) GA4 -->
@@ -2426,13 +2434,13 @@ window.WTW_TTS_LABEL_PREFIX = '読み: ';
 window.WTW_CANDIDATE_SELECT_LOG = '対戦開始！ 候補カードをタップして攻める国を選んでください';
 window.WTW_ON_ONLINE_ATTACK = () => { delete document.getElementById('candidates').dataset.renderSig; };
 </script>
-<script src="shared/analytics.js?v=2026.12.29.17"></script>
-<script src="shared/data.js?v=2026.12.29.17"></script>
-<script src="shared/core.js?v=2026.12.29.17"></script>
+<script src="shared/analytics.js?v=2026.12.29.18"></script>
+<script src="shared/data.js?v=2026.12.29.18"></script>
+<script src="shared/core.js?v=2026.12.29.18"></script>
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'スマホ版 v2026.12.29.17';
+const APP_VERSION = 'スマホ版 v2026.12.29.18';
 // スマホ用マップ（2026-12-27ユーザー承認の試作8配置）:
 // 一番上に南アメリカ、右中段に北アメリカ、中央にユーラシア
 // （世界島を他の大陸が囲む構造）、一番下にオーストラリア。
@@ -2901,7 +2909,7 @@ function tapSelectCandidate(cand) {
 }
 
 </script>
-<script src="shared/audio.js?v=2026.12.29.17"></script>
+<script src="shared/audio.js?v=2026.12.29.18"></script>
 <script>// 入力方式はスマホのキーボードのみ（スマホ版 v2026.12.28.6 で
 // 自作フリックキーボードと切替ボタンを廃止）。保存済み設定が
 // フリック（'flick'／'on'）でもスマホKBで開き、保存値も
@@ -4462,7 +4470,7 @@ function renderResultCanvas(done) {
     ctx.fillRect(40, 240, W - 80, mapH);
     ctx.drawImage(img, (W - mapW) / 2, 240, mapW, mapH);
     // 上段のバー（地政学は陣営バー＝リムランドGPシェア＋★で残りは中立分、
-    // 通常モードは全員のGP積み上げ棒グラフ1行で陣営バーなし）
+    // 通常モードは各国GP積み上げ棒グラフ1行で陣営バーなし）
     // ＋プレイヤーごとの横棒グラフ。結果画面と同じ考え方で、成績順はモード別
     // （地政学はリムランド獲得GP順、通常モードは獲得GP順）。
     // 並びは「国名 → GP絶対値 → ★リムランド獲得GP
@@ -4471,72 +4479,63 @@ function renderResultCanvas(done) {
     const contentX = 90, contentW = 1420;
     let y = 240 + mapH + 28;
     if (G.mode === 'beginner') {
-      // 全員のGP積み上げ棒グラフ1行。重ねるのは1〜3位の名前だけ。
-      // 自国の区間は名前を重ねず黄色太枠で強調する。
-      const ranked = sortedResultPlayers(G);
-      const gps = ranked.map(pl => playerGp(G, pl));
-      const totalGp = Math.max(1, gps.reduce((a, b) => a + b, 0));
+      // 各国GP積み上げ棒グラフ1行。未所有国は国ごと、各プレイヤーは
+      // 所有国GP合計の1区間を順位位置へ入れる。自国は黄色枠。
+      const stack = countryStackBarItems(G);
       const barH = 56;
       ctx.fillStyle = 'rgba(255,255,255,.12)';
       ctx.fillRect(contentX, y, contentW, barH);
       let segX = contentX;
-      ranked.forEach((pl, i) => {
-        const gp = gps[i];
-        const segW = contentW * gp / totalGp;
+      stack.items.forEach((item, itemIndex) => {
+        const segW = contentW * item.gp / stack.total;
         if (segW > 0) {
+          const pl = item.player;
           ctx.save();
           ctx.beginPath();
           ctx.rect(segX, y, segW, barH);
           ctx.clip();
-          ctx.fillStyle = pl.color;
+          ctx.fillStyle = pl ? pl.color
+            : item.taken ? '#566573'
+            : item.rimland ? '#f4f6f7' : '#95a5a6';
           ctx.fillRect(segX, y, segW, barH);
-          // 模様（画面表示と同じ考え方）
-          ctx.strokeStyle = pl.pattern === 4 ? 'rgba(0,0,0,.5)' : 'rgba(255,255,255,.65)';
-          ctx.fillStyle = 'rgba(255,255,255,.8)';
-          ctx.lineWidth = 2;
-          if (pl.pattern === 1) {
-            for (let x = segX - barH; x < segX + segW; x += 7) {
-              ctx.beginPath(); ctx.moveTo(x, y + barH); ctx.lineTo(x + barH, y); ctx.stroke();
-            }
-          } else if (pl.pattern === 2) {
-            for (let x = segX + 3; x < segX + segW; x += 8)
-              for (let yy = y + 5; yy < y + barH; yy += 8) {
-                ctx.beginPath(); ctx.arc(x, yy, 1.8, 0, Math.PI * 2); ctx.fill();
+          if (pl && pl.pattern) {
+            // 模様（画面表示と同じ考え方）
+            ctx.strokeStyle = pl.pattern === 4 ? 'rgba(0,0,0,.5)' : 'rgba(255,255,255,.65)';
+            ctx.fillStyle = 'rgba(255,255,255,.8)';
+            ctx.lineWidth = 2;
+            if (pl.pattern === 1) {
+              for (let x = segX - barH; x < segX + segW; x += 7) {
+                ctx.beginPath(); ctx.moveTo(x, y + barH); ctx.lineTo(x + barH, y); ctx.stroke();
               }
-          } else if (pl.pattern === 3) {
-            for (let x = segX; x < segX + segW; x += 7) {
-              ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + barH); ctx.stroke();
-            }
-            for (let yy = y; yy < y + barH; yy += 7) {
-              ctx.beginPath(); ctx.moveTo(segX, yy); ctx.lineTo(segX + segW, yy); ctx.stroke();
-            }
-          } else if (pl.pattern === 4) {
-            for (let yy = y; yy < y + barH; yy += 7) {
-              ctx.beginPath(); ctx.moveTo(segX, yy); ctx.lineTo(segX + segW, yy); ctx.stroke();
+            } else if (pl.pattern === 2) {
+              for (let x = segX + 3; x < segX + segW; x += 8)
+                for (let yy = y + 5; yy < y + barH; yy += 8) {
+                  ctx.beginPath(); ctx.arc(x, yy, 1.8, 0, Math.PI * 2); ctx.fill();
+                }
+            } else if (pl.pattern === 3) {
+              for (let x = segX; x < segX + segW; x += 7) {
+                ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + barH); ctx.stroke();
+              }
+              for (let yy = y; yy < y + barH; yy += 7) {
+                ctx.beginPath(); ctx.moveTo(segX, yy); ctx.lineTo(segX + segW, yy); ctx.stroke();
+              }
+            } else if (pl.pattern === 4) {
+              for (let yy = y; yy < y + barH; yy += 7) {
+                ctx.beginPath(); ctx.moveTo(segX, yy); ctx.lineTo(segX + segW, yy); ctx.stroke();
+              }
             }
           }
           ctx.restore();
-          ctx.fillStyle = 'rgba(44,62,80,.75)';
-          ctx.fillRect(segX + segW - 1, y, 1, barH);
-          const rank = 1 + gps.filter(v => v > gp).length;
-          if (rank <= 3 && gp > 0) {
-            ctx.fillStyle = '#ffffff';
-            ctx.textAlign = 'center';
-            let nameSize = 30;
-            ctx.font = `bold ${nameSize}px sans-serif`;
-            while (nameSize > 16 && ctx.measureText(pl.name).width > segW - 10) {
-              nameSize -= 2;
-              ctx.font = `bold ${nameSize}px sans-serif`;
-            }
-            ctx.shadowColor = 'rgba(0,0,0,.65)';
-            ctx.shadowBlur = 3;
-            ctx.fillText(pl.name, segX + segW / 2, y + barH / 2 + nameSize / 3, Math.max(10, segW - 8));
-            ctx.shadowBlur = 0;
+          if (itemIndex < stack.items.length - 1) {
+            const boundaryW = Math.min(1, segW);
+            ctx.fillStyle = 'rgba(44,62,80,.75)';
+            ctx.fillRect(segX + segW - boundaryW, y, boundaryW, barH);
           }
-          if (pl.id === G.myId) {
+          if (pl && pl.id === G.myId) {
             ctx.strokeStyle = '#f1c40f';
             ctx.lineWidth = 5;
-            ctx.strokeRect(segX + 2.5, y + 2.5, Math.max(5, segW - 5), barH - 5);
+            ctx.strokeRect(segX + Math.min(2.5, segW / 2), y + 2.5,
+              Math.max(0, segW - 5), barH - 5);
           }
         }
         segX += segW;
@@ -5136,7 +5135,7 @@ function renderPlayers() {
   RENDER_CACHE.playersVersion++;
   $('players').dataset.renderSig = playersSig;
   if (G.mode === 'beginner') {
-    // 通常モード: 陣営バーは出さず、全員のGP積み上げ棒グラフ1行（陣営バーと同じ高さで
+    // 通常モード: 陣営バーは出さず、各国GP積み上げ棒グラフ1行（陣営バーと同じ高さで
     // 地図の大きさは変えない）＋下の各国カードは一国一行・順位なし。
     // カードはGP降順、自国カードは黄色枠。1位までの差は出さない。
     $('players').classList.toggle('many', G.players.length > 4);
@@ -5834,7 +5833,7 @@ $('btn-tutorial-scheduled').addEventListener('click', () => exitTutorial('schedu
 $('btn-tutorial-title').addEventListener('click', () => exitTutorial());
 
 </script>
-<script src="shared/online.js?v=2026.12.29.17"></script>
+<script src="shared/online.js?v=2026.12.29.18"></script>
 <script>// ロビーの開始国ラベル位置（90度回転マップ座標）。
 // タイトル画面の縦向きラベル位置 (x,y) を回転した (y, 730-x) を
 // 基本に、ユーラシア中央の混み合うラベルだけ少しずらす。
@@ -5979,8 +5978,8 @@ function updateLobbyMap() {
     `開始国を地図で選んでください（あなた：${byId[my.startCountry] ? byId[my.startCountry].name : my.startCountry} ●）`;
 }
 </script>
-<script src="shared/lobby.js?v=2026.12.29.17"></script>
-<script src="shared/ui-common.js?v=2026.12.29.17"></script>
+<script src="shared/lobby.js?v=2026.12.29.18"></script>
+<script src="shared/ui-common.js?v=2026.12.29.18"></script>
 <script>function syncTitleMapWide(wide) {
   $('setup-screen').classList.toggle('rot-map', !!wide);
   if (!!wide !== titleMapWide) { titleMapWide = !!wide; buildTitleMap(); }

@@ -596,74 +596,93 @@ function beginnerTopPlayers(state) {
   const max = Math.max(0, ...state.players.map(pl => playerGp(state, pl)));
   return state.players.filter(pl => playerGp(state, pl) === max);
 }
-// 通常モードの積み上げ棒グラフ1行（陣営バーの代わり）。
-// 全員のGPを1本の横棒に積み上げ、区間幅はGP比例、色・模様は各プレイヤーのもの。
-// 重ねるのは1〜3位の名前だけ（順位・GP数値は重ねない。同GPで3位タイならその分も出す）。
-// 自国の区間は名前を重ねず黄色太枠で強調する（自国が1〜3位なら名前を重ねた上で強調）。
-function beginnerBarHtml(state, extraClass) {
-  const ranked = sortedResultPlayers(state);
-  const gps = ranked.map(pl => playerGp(state, pl));
-  const segs = ranked.map((pl, i) => {
-    const gp = gps[i];
-    const rank = 1 + gps.filter(v => v > gp).length;
-    const name = (rank <= 3 && gp > 0)
-      ? `<span class="gp-onerow-name">${escHtml(pl.name)}</span>` : '';
-    return `<div class="gp-onerow-seg${patternClassFor(pl)}${pl.id === state.myId ? ' mine' : ''}" ` +
-      `title="${escHtml(displayName(pl))} 国力${gp}" ` +
-      `style="flex:${gp} 1 0%;background-color:${pl.color}">${name}</div>`;
-  }).join('');
-  return `<div class="gp-onerow${extraClass ? ' ' + extraClass : ''}" role="img" ` +
-    `aria-label="全員の国力積み上げ棒グラフ">${segs}</div>`;
-}
-// 通常モードチュートリアル専用の各国GP積み上げ棒グラフ。
+// 通常モードの各国GP積み上げ棒グラフ1行（陣営バーの代わり）。
 // 全181カ国・地域のGP合計を100%とし、現状の各国GPを左から
-// 大きい順に積み上げる。青=あなた、白=未所有のリムランド、
-// 灰色=未所有の非リムランド。コマ7の「取られた国」
-// （owner=-1、所有者なし）は濃い灰色。
-// あなたの区間は所有国ごとの別区間にせず、獲得した国のGPを足した
-// 合計GPの1区間にする（2026-12-29ユーザー指示「獲得したら足した
-// GPで表示」）。ただし自国を常に一番左へ置くのではなく、その
-// 合計GPが各国GPの中で何位かを求め、順位の位置へ入れる
-// （同GPの国がある場合は、その国々の後ろ）。対戦用の
-// beginnerBarHtml も同じく個人GP合計の1区間。
-// 通常モードの対戦（CPU・オンライン・定期試合）では使わず、
-// 従来どおり全員の国力積み上げ（beginnerBarHtml）を使う。
-function tutorialCountryBarHtml(state, extraClass) {
+// 大きい順に積み上げる。未所有国は国ごとに、白=リムランド、
+// 灰色=非リムランド（所有者なしの「取られた国」は濃い灰色）。
+// 各プレイヤーは所有国ごとの別区間にせず、獲得した国のGPを足した
+// 合計GPの1区間を、その合計GPの順位位置へ入れる。同GPでは
+// 国の区間を先にし、プレイヤー同士は成績順に並べる。
+// チュートリアルでも対戦（CPU・オンライン・定期試合）でも同じ形を使い、
+// 対戦では各プレイヤーの色・模様、自国区間は黄色枠で示す。
+// チュートリアルは登場者が「あなた」だけなので青い1区間になり、
+// 黄色枠は付けない（CSSの tutorial-country-bar 側で上書き）。
+function countryStackBarItems(state) {
   const total = COUNTRY_DATA.reduce((sum, c) => sum + countryValue(c.id), 0);
-  const mePlayer = playerById(state, state.myId);
-  const owned = COUNTRY_DATA.filter(c => state.owner[c.id] === state.myId);
-  const myGp = owned.reduce((sum, c) => sum + countryValue(c.id), 0);
-  const items = COUNTRY_DATA
-    .filter(c => state.owner[c.id] !== state.myId)
-    .map(c => ({ gp: countryValue(c.id), country: c }))
-    .sort((a, b) => b.gp - a.gp);
-  const myRank = 1 + items.filter(item => item.gp > myGp).length;
-  let myIndex = -1;
-  if (myGp > 0) {
-    myIndex = items.findIndex(item => item.gp < myGp);
-    if (myIndex < 0) myIndex = items.length;
-    items.splice(myIndex, 0, { gp: myGp, mine: true });
-  }
+  const players = state.players || [];
+  const playerIds = new Set(players.map(pl => pl.id));
+  const playerOrder = new Map(sortedResultPlayers(state)
+    .map((pl, i) => [pl.id, i]));
+  const ownedByPlayer = new Map(players.map(pl => [pl.id, []]));
+  const items = [];
+  COUNTRY_DATA.forEach((c, countryIndex) => {
+    const ownerId = state.owner[c.id];
+    if (playerIds.has(ownerId)) {
+      ownedByPlayer.get(ownerId).push(c);
+    } else {
+      items.push({
+        gp: countryValue(c.id), country: c, countryIndex,
+        taken: ownerId === -1, rimland: isRimland(c.id),
+      });
+    }
+  });
+  players.forEach(pl => {
+    const owned = ownedByPlayer.get(pl.id)
+      .sort((a, b) => countryValue(b.id) - countryValue(a.id));
+    items.push({
+      gp: owned.reduce((sum, c) => sum + countryValue(c.id), 0),
+      player: pl, owned,
+    });
+  });
+  items.sort((a, b) => b.gp - a.gp ||
+    (a.player ? 1 : 0) - (b.player ? 1 : 0) ||
+    (a.player
+      ? (playerOrder.get(a.player.id) ?? 0) -
+        (playerOrder.get(b.player.id) ?? 0)
+      : a.countryIndex - b.countryIndex));
+  items.forEach((item, index) => {
+    item.index = index;
+    item.rank = 1 + items.filter(other => other.gp > item.gp).length;
+  });
+  return { total, items };
+}
+function countryStackBarHtml(state, extraClass, tutorial) {
+  const { total, items } = countryStackBarItems(state);
   const segs = items.map(item => {
-    if (item.mine) {
-      const detail = owned.map(c => `${c.name}${countryValue(c.id)}`).join('＋');
-      return `<div class="gp-onerow-seg mine" data-owned-ids="${owned.map(c => c.id).join(',')}" ` +
-        `data-gp="${item.gp}" data-rank="${myRank}" data-index="${myIndex}" ` +
-        `title="あなた 国力${item.gp}（${myRank}位、${escHtml(detail)}）" ` +
-        `style="flex:${item.gp} 1 0%;background-color:${mePlayer ? mePlayer.color : '#2450d8'}"></div>`;
+    if (item.player) {
+      const pl = item.player;
+      const detail = item.owned
+        .map(c => `${c.name}${countryValue(c.id)}`).join('＋');
+      const name = tutorial && pl.id === state.myId
+        ? 'あなた' : displayName(pl);
+      return `<div class="gp-onerow-seg country-stack-player${patternClassFor(pl)}${pl.id === state.myId ? ' mine' : ''}" ` +
+        `data-player-id="${pl.id}" data-owned-ids="${item.owned.map(c => c.id).join(',')}" ` +
+        `data-gp="${item.gp}" data-rank="${item.rank}" data-index="${item.index}" ` +
+        `title="${escHtml(name)} 国力${item.gp}（${item.rank}位${detail ? '、' + escHtml(detail) : ''}）" ` +
+        `style="flex:${item.gp} 1 0%;background-color:${pl.color}"></div>`;
     }
     const c = item.country;
-    const taken = state.owner[c.id] === -1;
-    const color = taken ? '#566573'
-      : isRimland(c.id) ? '#f4f6f7' : '#95a5a6';
-    const cls = taken ? ' tutorial-taken'
-      : isRimland(c.id) ? ' tutorial-rimland' : ' tutorial-nonrimland';
+    const color = item.taken ? '#566573'
+      : item.rimland ? '#f4f6f7' : '#95a5a6';
+    const cls = item.taken ? ' country-taken'
+      : item.rimland ? ' country-rimland' : ' country-nonrimland';
     return `<div class="gp-onerow-seg${cls}" data-country-id="${c.id}" data-gp="${item.gp}" ` +
+      `data-rank="${item.rank}" data-index="${item.index}" ` +
       `title="${escHtml(c.name)} 国力${item.gp}" ` +
       `style="flex:${item.gp} 1 0%;background-color:${color}"></div>`;
   }).join('');
-  return `<div class="gp-onerow tutorial-country-bar${extraClass ? ' ' + extraClass : ''}" role="img" ` +
-    `aria-label="現状の各国GPを大きい順に積み上げた棒グラフ（あなたの区間は所有国GP合計${myGp}で${myRank}位の位置、全体合計${total}を100%）">${segs}</div>`;
+  const mine = items.find(item => item.player && item.player.id === state.myId);
+  const ariaLabel = tutorial && mine
+    ? `現状の各国GPを大きい順に積み上げた棒グラフ（あなたの区間は所有国GP合計${mine.gp}で${mine.rank}位の位置、全体合計${total}を100%）`
+    : `現状の各国GPを大きい順に積み上げた棒グラフ（各プレイヤーは所有国GP合計の順位位置、全体合計${total}を100%）`;
+  return `<div class="gp-onerow country-stack-bar${tutorial ? ' tutorial-country-bar' : ''}${extraClass ? ' ' + extraClass : ''}" role="img" ` +
+    `aria-label="${ariaLabel}">${segs}</div>`;
+}
+function beginnerBarHtml(state, extraClass) {
+  return countryStackBarHtml(state, extraClass, false);
+}
+function tutorialCountryBarHtml(state, extraClass) {
+  return countryStackBarHtml(state, extraClass, true);
 }
 function factionDeltaGp(state, faction) {
   return factionPlayers(state, faction).reduce((sum, p) => sum + playerDeltaGp(state, p), 0);
@@ -825,7 +844,7 @@ function holdingCount(state, player, durationMin) {
 // 通常モード（2026-12-27変更）: 自国GP最大化が目的で、陣営の勝利ではない。
 // 時間切れ時に個人GP（保有国GP合計）が最大の人が1位、同GPは同順位。
 // リムランド全制圧での即時勝利はない（相手陣営全滅での終了は両モード共通）。
-// 陣営バーは廃止し、全員のGP積み上げ棒グラフ1行を表示する。
+// 陣営バーは廃止し、各国GP積み上げ棒グラフ1行を表示する。
 function keySetForFaction(faction, durationMin) {
   return ALL_RIMLAND;
 }
