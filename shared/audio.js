@@ -541,7 +541,7 @@ const TTS_ASSET_BASE = (() => {
   catch (e) { return 'chibi/'; }
 })();
 function ttsSyncButtons() {
-  const label = (window.WTW_TTS_LABEL_PREFIX || '読み上げ: ') + (TTS.enabled ? 'ON' : 'OFF');
+  const label = (window.WTW_TTS_LABEL_PREFIX || '読み: ') + (TTS.enabled ? 'ON' : 'OFF');
   ['btn-tts', 'btn-tts-setup'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.textContent = label;
