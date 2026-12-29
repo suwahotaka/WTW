@@ -2414,13 +2414,13 @@ window.WTW_TTS_LABEL_PREFIX = '読み: ';
 window.WTW_CANDIDATE_SELECT_LOG = '対戦開始！ 候補カードをタップして攻める国を選んでください';
 window.WTW_ON_ONLINE_ATTACK = () => { delete document.getElementById('candidates').dataset.renderSig; };
 </script>
-<script src="shared/analytics.js?v=2026.12.29.6"></script>
-<script src="shared/data.js?v=2026.12.29.6"></script>
-<script src="shared/core.js?v=2026.12.29.6"></script>
+<script src="shared/analytics.js?v=2026.12.29.8"></script>
+<script src="shared/data.js?v=2026.12.29.8"></script>
+<script src="shared/core.js?v=2026.12.29.8"></script>
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'スマホ版 v2026.12.29.6';
+const APP_VERSION = 'スマホ版 v2026.12.29.8';
 // スマホ用マップ（2026-12-27ユーザー承認の試作8配置）:
 // 一番上に南アメリカ、右中段に北アメリカ、中央にユーラシア
 // （世界島を他の大陸が囲む構造）、一番下にオーストラリア。
@@ -2726,11 +2726,11 @@ function renderInputArea() {
   const canDefendNow = !!(G && G.playing && !G.finished && me() && me().alive &&
     homelandUnderAttack() && !(G.target && G.target.defense));
   const tutDefendNow = !!(tutIsActive() && TUT.step &&
-    TUT.step.kind === 'defense' && !(G && G.target && G.target.defense) && !TUT.defenseSucceeded);
+    TUT.step.kind === 'defense' && !(G && G.target && G.target.defense) && !TUT.stepSucceeded);
   const underAttackNow = !!(G && G.playing && !G.finished && me() && me().alive &&
     homelandUnderAttack());
   const tutUnderAttackNow = !!(tutIsActive() && TUT.step &&
-    TUT.step.kind === 'defense' && !TUT.defenseSucceeded);
+    TUT.step.kind === 'defense' && !TUT.stepSucceeded);
   const kbSig = [canDefendNow, tutDefendNow,
     underAttackNow, tutUnderAttackNow,
     !!(G && G.playing && !G.finished) || tutIsActive()].join('|');
@@ -2791,7 +2791,7 @@ function tutKanaInput(token) {
   const step = TUT.step;
   if (!step) return;
   if (step.kind === 'message' || step.kind === 'finish' ||
-      (step.kind === 'defense' && TUT.defenseSucceeded)) return;
+      (step.successInstruction && TUT.stepSucceeded)) return;
   if (step.kind === 'select' || (step.kind === 'selectType' && !G.target)) return;
   if (step.kind === 'defense' && !(G.target && G.target.defense)) {
     if (token !== 'defense') return;
@@ -2831,9 +2831,9 @@ function tutKanaInput(token) {
       const enemy = G.players.find(p => p.id === 1);
       if (enemy) enemy.targetId = null;
       G.target = null; G.typed = ''; G.kanaPending = ''; G.phaseIndex = 0; G.candidates = [];
-      TUT.defenseSucceeded = true;
+      TUT.stepSucceeded = true;
       sfx.capture();
-      logMsg('母国防衛成功！');
+      logMsg(step.successInstruction);
       tutRender();
       narrate(step.successInstruction, { priority: true });
       return;
@@ -2841,7 +2841,16 @@ function tutKanaInput(token) {
     G.owner[countryId] = G.myId;
     me().captures = (me().captures || 0) + 1;
     sfx.capture();
-    logMsg(`${byId[countryId].name} を制圧！`);
+    if (step.successInstruction) {
+      // 台本の成功文（例「モンゴルを獲得しました」）を表示・読み上げし、次へで進む
+      G.target = null; G.typed = ''; G.kanaPending = ''; G.phaseIndex = 0; G.candidates = [];
+      TUT.stepSucceeded = true;
+      logMsg(step.successInstruction);
+      tutRender();
+      narrate(step.successInstruction, { priority: true });
+      return;
+    }
+    logMsg(`${byId[countryId].name}を獲得しました`);
     tutNext();
   }
 }
@@ -2882,7 +2891,7 @@ function tapSelectCandidate(cand) {
 }
 
 </script>
-<script src="shared/audio.js?v=2026.12.29.6"></script>
+<script src="shared/audio.js?v=2026.12.29.8"></script>
 <script>// 入力方式はスマホのキーボードのみ（スマホ版 v2026.12.28.6 で
 // 自作フリックキーボードと切替ボタンを廃止）。保存済み設定が
 // フリック（'flick'／'on'）でもスマホKBで開き、保存値も
@@ -5158,41 +5167,43 @@ function renderAll() {
 // マップ上の大きな指示文で「次にやること」を1つだけ示し、実際に操作してもらう。
 // 制限時間なし・失敗なし。候補と敵イベントは台本どおりに進む。
 const TUT = { active: false, stepIndex: 0, step: null, variant: 'beginner', steps: [], snapshots: [],
-  effectTimers: [], effectStage: 0, defenseSucceeded: false };
-// 通常モード（個人戦）（9コマ）: 台本 WTW-tutorial-script-v2.md（2026-12-29改訂）。
-// 3択体験・完全個人戦（仲間なし）・国力表記。GP定義カードは出さない。
+  effectTimers: [], effectStage: 0, stepSucceeded: false };
+// 通常モード（個人戦）（9コマ）: ユーザー提示台本どおり（2026-12-29差し替え）。
+// 指示文・参謀セリフ・読み上げは台本の文言そのまま。GP定義カードは出さない。
 const TUT_STEPS_BEGINNER = [
-  { kind: 'message', instruction: '国を取り合って、国力1位を目指せ！',
-    advisor: '参謀「国を取るほど国力が増えます。時間切れのとき、国力が一番大きい人が1位です」' },
+  { kind: 'message', instruction: 'すべてがタイピングで決まる世界へようこそ',
+    advisor: '参謀「ここは文字の速さで領地が決まる架空の世界。国を集めて、国力1位を目指しましょう」' },
   { kind: 'message', instruction: '今回、あなたの国は日本です', highlight: 'Japan',
-    advisor: '参謀「仲間はいません。全員がライバルで、誰の国でも奪えます」' },
-  { kind: 'select', instruction: '攻める国を3つから選んでください',
-    advisor: '参謀「近い国2つと、どこか1つです。⚓遠征は遠い国で、主要産業も必要です。選んだ国は変更できません」',
+    advisor: '参謀「全員がライバルで、どの国もねらえます」' },
+  { kind: 'select', instruction: '3つの候補から、韓国を選んでください',
+    advisor: '参謀「近い国2つと、ランダム1つです」',
     highlight: 'SouthKorea', targetId: 'SouthKorea',
     candidates: [{ countryId: 'SouthKorea', digit: 3 }, { countryId: 'Mongolia', digit: 5 }, { countryId: 'Indonesia', digit: 8, expedition: true, seaKm: 4600 }] },
   { kind: 'type', instruction: '韓国を打ってください',
-    advisor: '参謀「表示されたかなを打ってください。白い★の国は、首都も必要です」',
+    advisor: '参謀「表示どおりに打てば獲得できます。明るい色の重要地域は、首都も必要です」',
     highlight: 'SouthKorea', targetId: 'SouthKorea',
     phaseInstructions: ['韓国を打ってください', '首都も打ってください'] },
-  { kind: 'message', instruction: '制圧しました！ 国力が増えました', highlight: 'SouthKorea', gauge: true,
-    advisor: '参謀「上の棒グラフの黄色い枠があなたです。1〜3位の名前も出ます」' },
-  { kind: 'type', instruction: '次は内陸国モンゴルです',
-    advisor: '参謀「日本のような島国は内陸が苦手なので、首都も打つ必要があります」',
+  { kind: 'message', instruction: '獲得しました！ 国力が増えました', highlight: 'SouthKorea', gauge: true,
+    advisor: '参謀「棒グラフの黄色い枠があなたです。1〜3位の名前も表示されます」' },
+  { kind: 'type', instruction: '次は内陸国モンゴルを打ってください',
+    advisor: '参謀「島国は内陸が苦手なので、首都も必要です」',
     highlight: 'Mongolia', targetId: 'Mongolia',
-    phaseInstructions: ['次は内陸国モンゴルです', '首都も打ってください'] },
-  { kind: 'type', instruction: 'ライバルにフィリピンを奪われました！ とりかえしましょう',
-    advisor: '参謀「取られた国を取り返すときは、主食も打ちます。フィリピンの主食は米です」',
+    phaseInstructions: ['次は内陸国モンゴルを打ってください', '首都も打ってください'],
+    successInstruction: 'モンゴルを獲得しました' },
+  { kind: 'type', instruction: 'フィリピンがライバルの手に。取り戻しましょう',
+    advisor: '参謀「ほかの人の国をねらうときは、主食も打ちます」',
     highlight: 'Philippines', targetId: 'Philippines',
-    phaseInstructions: ['ライバルにフィリピンを奪われました！ とりかえしましょう', '首都も打ってください', '主食も打ってください'],
-    onEnter: () => { G.owner.Philippines = 1; sfx.warn(); setTimeout(() => sfx.lose(), 250); logMsg('ライバルがフィリピンを制圧'); } },
-  { kind: 'defense', instruction: '母国日本が攻められています！ 防衛ボタンで防衛',
-    advisor: '参謀「防衛できるのは自分の母国だけです。先に打ち終えれば、攻撃を退けられます」',
+    phaseInstructions: ['フィリピンがライバルの手に。取り戻しましょう', '首都も打ってください', '主食も打ってください'],
+    successInstruction: 'フィリピンを取り戻しました',
+    onEnter: () => { G.owner.Philippines = 1; sfx.warn(); setTimeout(() => sfx.lose(), 250); logMsg('フィリピンがライバルの手に'); } },
+  { kind: 'defense', instruction: '母国日本がねらわれています！ 守ってください',
+    advisor: '参謀「守れるのは自分の母国だけです。先に打ち終えれば防げます」',
     highlight: 'Japan',
-    phaseInstructions: ['母国日本が攻められています！ 防衛ボタンで防衛', '日本と打ってください'],
-    successInstruction: '日本を防衛しました。',
-    onEnter: () => { const enemy = G.players.find(p => p.id === 1); if (enemy) enemy.targetId = 'Japan'; sfx.homelandAlert(); logMsg('母国日本が攻められています！'); } },
-  { kind: 'finish', instruction: '対戦は3分で終わります。まずはCPU対戦へ',
-    advisor: '参謀「チームで戦いたくなったら、地政学モード（チーム戦）へどうぞ。定期試合は15分ごとに始まります」' },
+    phaseInstructions: ['母国日本がねらわれています！ 守ってください', '日本と打ってください'],
+    successInstruction: '日本を守りました',
+    onEnter: () => { const enemy = G.players.find(p => p.id === 1); if (enemy) enemy.targetId = 'Japan'; sfx.homelandAlert(); logMsg('母国日本がねらわれています！'); } },
+  { kind: 'finish', instruction: '1試合は3分です。まずはCPU対戦へ',
+    advisor: '参謀「定期試合は15分ごとに始まります」' },
 ];
 // 地政学モード（チーム戦）（10コマ）: 台本 WTW-tutorial-script-v2.md（2026-12-29改訂）。
 // 母国防衛・3択操作・主食は通常モードで覚えている前提で繰り返さない。
@@ -5318,7 +5329,7 @@ function tutRestoreSnapshot(snap) {
 function tutShowStep(index, opts) {
   tutClearEffectTimers();
   TUT.effectStage = 0;
-  TUT.defenseSucceeded = false;
+  TUT.stepSucceeded = false;
   TUT.stepIndex = index;
   const step = TUT.steps[index];
   TUT.step = step;
@@ -5373,7 +5384,7 @@ function tutRender() {
   renderInputArea();
   renderCandidates();
   renderTarget();
-  if (step.kind === 'message' || step.kind === 'finish' || (step.kind === 'defense' && TUT.defenseSucceeded)) {
+  if (step.kind === 'message' || step.kind === 'finish' || (step.successInstruction && TUT.stepSucceeded)) {
     const tutCandHtml =
         `<div class="hint">チュートリアル（${TUT_VARIANTS[TUT.variant].label}） ${TUT.stepIndex + 1} / ${TUT.steps.length}</div>`;
     if ($('candidates').innerHTML !== tutCandHtml) {
@@ -5392,7 +5403,7 @@ function tutRender() {
     RENDER_CACHE.target = null;
     $('phase-badge').classList.add('hidden');
   } else if (playMapWide && step.kind === 'defense' &&
-      !(G.target && G.target.defense) && !TUT.defenseSucceeded) {
+      !(G.target && G.target.defense) && !TUT.stepSucceeded) {
     // 母国防衛ボタン待ち: 1行化で候補行の警告ヒントが隠れるため、
     // 国名表示行に防衛ボタンの案内を出す（フリック方式は従来どおり）
     const homelandName = byId[me().startCountry].name;
@@ -5418,9 +5429,10 @@ function tutRender() {
   if ($('header-title').textContent !== tutHeaderTitle) {
     $('header-title').textContent = tutHeaderTitle;
   }
-  const phaseInstruction = step.kind === 'defense'
-    ? (TUT.defenseSucceeded ? step.successInstruction
-      : step.phaseInstructions[G.target && G.target.defense ? 1 : 0])
+  const phaseInstruction = (TUT.stepSucceeded && step.successInstruction)
+    ? step.successInstruction
+    : step.kind === 'defense'
+    ? step.phaseInstructions[G.target && G.target.defense ? 1 : 0]
     : step.kind === 'selectType'
     ? step.phaseInstructions[G.target ? Math.min(G.phaseIndex + 1, step.phaseInstructions.length - 1) : 0]
     : step.phaseInstructions
@@ -5428,7 +5440,7 @@ function tutRender() {
     : step.instruction;
   const advisorText = tutAdvisorText(step);
   const tutSig = [TUT.variant, TUT.stepIndex, step.kind, phaseInstruction,
-    advisorText, TUT.defenseSucceeded, step.highlight || ''].join('|');
+    advisorText, TUT.stepSucceeded, step.highlight || ''].join('|');
   const tutStaticChanged = RENDER_CACHE.tut !== tutSig ||
     $('tutorial-instruction').textContent !== (phaseInstruction || '') ||
     $('tutorial-advisor').textContent !== advisorText;
@@ -5443,7 +5455,7 @@ function tutRender() {
   $('tutorial-advisor').textContent = advisorText;
   $('tutorial-advisor').classList.toggle('hidden', !advisorText);
   $('btn-tutorial-next').classList.toggle('hidden',
-    !(step.kind === 'message' || (step.kind === 'defense' && TUT.defenseSucceeded)));
+    !(step.kind === 'message' || (step.successInstruction && TUT.stepSucceeded)));
   $('btn-tutorial-back').disabled = TUT.stepIndex <= 0;
   $('tutorial-finish-btns').classList.toggle('hidden', step.kind !== 'finish');
   if (step.kind === 'finish') {
@@ -5671,7 +5683,7 @@ function tutNext() { tutShowStep(TUT.stepIndex + 1); }
 function exitTutorial(next) {
   tutClearEffectTimers();
   TUT.effectStage = 0;
-  TUT.defenseSucceeded = false;
+  TUT.stepSucceeded = false;
   TUT.active = false;
   TUT.step = null;
   $('tutorial-overlay').classList.add('hidden');
@@ -5723,7 +5735,7 @@ document.addEventListener('keydown', e => {
   if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
   const step = TUT.step;
   if (!step) return;
-  if ((step.kind === 'message' || (step.kind === 'defense' && TUT.defenseSucceeded)) &&
+  if ((step.kind === 'message' || (step.successInstruction && TUT.stepSucceeded)) &&
       (e.key === 'Enter' || e.key === ' ')) {
     e.preventDefault();
     tutNext();
@@ -5741,7 +5753,7 @@ $('btn-tutorial-scheduled').addEventListener('click', () => exitTutorial('schedu
 $('btn-tutorial-title').addEventListener('click', () => exitTutorial());
 
 </script>
-<script src="shared/online.js?v=2026.12.29.6"></script>
+<script src="shared/online.js?v=2026.12.29.8"></script>
 <script>// ロビーの開始国ラベル位置（90度回転マップ座標）。
 // タイトル画面の縦向きラベル位置 (x,y) を回転した (y, 730-x) を
 // 基本に、ユーラシア中央の混み合うラベルだけ少しずらす。
@@ -5884,7 +5896,7 @@ function updateLobbyMap() {
     `開始国を地図で選んでください（あなた：${byId[my.startCountry] ? byId[my.startCountry].name : my.startCountry} ●）`;
 }
 </script>
-<script src="shared/lobby.js?v=2026.12.29.6"></script>
+<script src="shared/lobby.js?v=2026.12.29.8"></script>
 <script>// ===== ロビーチャット（暗号通信＝自陣専用／ホットライン＝全体用） =====
 // ロビー中のみ。サーバーが state.capabilities.chat で対応を示したときだけ表示・送信する。
 // 暗号通信はサーバー側で同陣営の人間にだけ配られる（敵には届かない）。履歴は保存しない。
@@ -5939,7 +5951,7 @@ function renderLobbyChat() {
   });
 }
 </script>
-<script src="shared/ui-common.js?v=2026.12.29.6"></script>
+<script src="shared/ui-common.js?v=2026.12.29.8"></script>
 <script>function syncTitleMapWide(wide) {
   $('setup-screen').classList.toggle('rot-map', !!wide);
   if (!!wide !== titleMapWide) { titleMapWide = !!wide; buildTitleMap(); }
@@ -6024,7 +6036,7 @@ $('btn-online-geopolitics-main').addEventListener('click', () => {
 $('btn-title-setup').addEventListener('click', () => setTitleView('mode'));
 fillRandomRoomNameIfEmpty();
 $('btn-create-room').addEventListener('click', createRoom);
-$('btn-join-scheduled').addEventListener('click', joinScheduled);
+$('btn-join-scheduled').addEventListener('click', () => joinScheduled());
 updateScheduledCountdowns();
 $('btn-join-room').addEventListener('click', joinRoomFromInput);
 $('room-code-input').addEventListener('keydown', e => { if (e.key === 'Enter') joinRoomFromInput(); });

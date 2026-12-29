@@ -115,7 +115,12 @@ function updateScheduledCountdowns() {
 }
 setInterval(updateScheduledCountdowns, 1000);
 async function joinScheduled(mode) {
-  const scheduledMode = mode || setup.mode || 'geopolitics';
+  // 注意: ボタンのclickハンドラとして直接登録すると第1引数にMouseEventが渡る。
+  // 文字列のモード名以外は無視し、選択中モードを使う（Eventを送ると
+  // JSONでは {"mode":{}} になりサーバーが400 invalid_modeを返す）。
+  const scheduledMode = (mode === 'beginner' || mode === 'geopolitics')
+    ? mode
+    : (setup.mode === 'beginner' ? 'beginner' : 'geopolitics');
   online.scheduledMode = scheduledMode;
   const name = $('online-name').value.trim() || 'プレイヤー';
   onlineStatus('定期試合の部屋に接続しています…');
@@ -125,7 +130,10 @@ async function joinScheduled(mode) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ mode: scheduledMode }),
     });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
+    if (!res.ok) {
+      const err = await res.json().catch(() => null);
+      throw new Error('HTTP ' + res.status + (err && err.error ? ' ' + err.error : ''));
+    }
     const data = await res.json();
     online.scheduledStartsAt = data.startsAt;
     connectRoom(data.code, name, '');
