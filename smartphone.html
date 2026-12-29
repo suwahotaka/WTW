@@ -2426,13 +2426,13 @@ window.WTW_TTS_LABEL_PREFIX = '読み: ';
 window.WTW_CANDIDATE_SELECT_LOG = '対戦開始！ 候補カードをタップして攻める国を選んでください';
 window.WTW_ON_ONLINE_ATTACK = () => { delete document.getElementById('candidates').dataset.renderSig; };
 </script>
-<script src="shared/analytics.js?v=2026.12.29.15"></script>
-<script src="shared/data.js?v=2026.12.29.15"></script>
-<script src="shared/core.js?v=2026.12.29.15"></script>
+<script src="shared/analytics.js?v=2026.12.29.17"></script>
+<script src="shared/data.js?v=2026.12.29.17"></script>
+<script src="shared/core.js?v=2026.12.29.17"></script>
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'スマホ版 v2026.12.29.15';
+const APP_VERSION = 'スマホ版 v2026.12.29.17';
 // スマホ用マップ（2026-12-27ユーザー承認の試作8配置）:
 // 一番上に南アメリカ、右中段に北アメリカ、中央にユーラシア
 // （世界島を他の大陸が囲む構造）、一番下にオーストラリア。
@@ -2901,7 +2901,7 @@ function tapSelectCandidate(cand) {
 }
 
 </script>
-<script src="shared/audio.js?v=2026.12.29.15"></script>
+<script src="shared/audio.js?v=2026.12.29.17"></script>
 <script>// 入力方式はスマホのキーボードのみ（スマホ版 v2026.12.28.6 で
 // 自作フリックキーボードと切替ボタンを廃止）。保存済み設定が
 // フリック（'flick'／'on'）でもスマホKBで開き、保存値も
@@ -5350,7 +5350,7 @@ function startTutorial(variant) {
   $('warning').classList.add('hidden');
   $('spectate').classList.add('hidden');
   $('tutorial-overlay').classList.remove('hidden');
-  bgmSetScene('tutorial');
+  bgmSetScene(TUT.variant === 'intermediate' ? 'tutorial' : 'tutorial-beginner');
   TUT._gaComplete = false;
   trackEvent('tutorial_start', { mode: variant });
   setAnalyticsScreen('tutorial', { mode: variant });
@@ -5834,7 +5834,7 @@ $('btn-tutorial-scheduled').addEventListener('click', () => exitTutorial('schedu
 $('btn-tutorial-title').addEventListener('click', () => exitTutorial());
 
 </script>
-<script src="shared/online.js?v=2026.12.29.15"></script>
+<script src="shared/online.js?v=2026.12.29.17"></script>
 <script>// ロビーの開始国ラベル位置（90度回転マップ座標）。
 // タイトル画面の縦向きラベル位置 (x,y) を回転した (y, 730-x) を
 // 基本に、ユーラシア中央の混み合うラベルだけ少しずらす。
@@ -5979,8 +5979,8 @@ function updateLobbyMap() {
     `開始国を地図で選んでください（あなた：${byId[my.startCountry] ? byId[my.startCountry].name : my.startCountry} ●）`;
 }
 </script>
-<script src="shared/lobby.js?v=2026.12.29.15"></script>
-<script src="shared/ui-common.js?v=2026.12.29.15"></script>
+<script src="shared/lobby.js?v=2026.12.29.17"></script>
+<script src="shared/ui-common.js?v=2026.12.29.17"></script>
 <script>function syncTitleMapWide(wide) {
   $('setup-screen').classList.toggle('rot-map', !!wide);
   if (!!wide !== titleMapWide) { titleMapWide = !!wide; buildTitleMap(); }

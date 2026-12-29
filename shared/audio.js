@@ -63,7 +63,19 @@ const BGM_SONGS = {
     drumPattern: { kick: [0,4], hat: [0,2,4,6], timpani: [0,6] },
     chords: [[60,63,67],[56,60,63],[51,55,58],[55,59,62]] }, // Cm Ab Eb G
 
-  // チュートリアル: 落ち着いて聞ける。ピアノだけ、下降するアルペジオ、長調寄りで穏やか
+  // 通常モードチュートリアル: 採用曲候補B 世界を駆けるプラック
+  // （2026-12-29、テンポ132、Dm→Bb→F→C）
+  // プラックの高速旋律＋マリンバのアルペジオ＋駆けるベース。冒険が始まる疾走感
+  'tutorial-beginner': { tempo: 132, volume: 0.4, lead: 'pluck',
+    melodyRoot: 74,
+    melody: [0,3,7,null,12,10,7,3, 8,null,3,0,-4,null,0,3,
+             3,7,10,null,12,10,7,3, 10,null,5,2,5,7,9,null],
+    arp: { inst: 'marimba', pattern: [0,1,2,1,0,1,2,1], octave: 12 },
+    bassLine: [0,0,7,0,0,0,7,10],
+    drumPattern: { kick: [0,2,4,6], snare: [2,6], hat: [1,3,5,7], clap: [6] },
+    chords: [[62,65,69],[58,62,65],[53,57,60],[60,64,67]] }, // Dm Bb F C
+  // 地政学モードチュートリアル: 落ち着いて聞ける。ピアノだけ、下降する
+  // アルペジオ、長調寄りで穏やか（従来の tutorial のまま）
   tutorial: { tempo: 66, volume: 0.4, lead: 'piano', bass: 8, drum: 0,
     melodyRoot: 72,
     melody: [7,null,4,null,0,null,4,null, 5,null,4,null,2,null,null,null,
