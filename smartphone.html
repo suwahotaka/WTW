@@ -2435,13 +2435,13 @@ window.WTW_TTS_LABEL_PREFIX = '読み: ';
 window.WTW_CANDIDATE_SELECT_LOG = '対戦開始！ 候補カードをタップして攻める国を選んでください';
 window.WTW_ON_ONLINE_ATTACK = () => { delete document.getElementById('candidates').dataset.renderSig; };
 </script>
-<script src="shared/analytics.js?v=2026.12.29.19"></script>
-<script src="shared/data.js?v=2026.12.29.19"></script>
-<script src="shared/core.js?v=2026.12.29.19"></script>
+<script src="shared/analytics.js?v=2026.12.29.20"></script>
+<script src="shared/data.js?v=2026.12.29.20"></script>
+<script src="shared/core.js?v=2026.12.29.20"></script>
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'スマホ版 v2026.12.29.19';
+const APP_VERSION = 'スマホ版 v2026.12.29.20';
 // スマホ用マップ（2026-12-27ユーザー承認の試作8配置）:
 // 一番上に南アメリカ、右中段に北アメリカ、中央にユーラシア
 // （世界島を他の大陸が囲む構造）、一番下にオーストラリア。
@@ -2910,7 +2910,7 @@ function tapSelectCandidate(cand) {
 }
 
 </script>
-<script src="shared/audio.js?v=2026.12.29.19"></script>
+<script src="shared/audio.js?v=2026.12.29.20"></script>
 <script>// 入力方式はスマホのキーボードのみ（スマホ版 v2026.12.28.6 で
 // 自作フリックキーボードと切替ボタンを廃止）。保存済み設定が
 // フリック（'flick'／'on'）でもスマホKBで開き、保存値も
@@ -5223,8 +5223,7 @@ function tutPlaceNav(step) {
 const TUT_STEPS_BEGINNER = [
   { kind: 'message', instruction: 'すべてがタイピングで決まる世界へようこそ',
     advisor: '参謀「ここは文字の速さで領地が決まる架空の世界。国を集めて、国力1位を目指しましょう」' },
-  { kind: 'message', instruction: '今回、あなたの国は日本です', highlight: 'Japan',
-    advisor: '参謀「どの国もねらえます」' },
+  { kind: 'message', instruction: '今回、あなたの国は日本です', highlight: 'Japan' },
   { kind: 'select', instruction: '3つの候補から、フィリピンを選んでください',
     advisor: '参謀「近い国2つと、ランダム1つです」',
     highlight: 'Philippines', targetId: 'Philippines',
@@ -5440,6 +5439,15 @@ function tutBack() {
 }
 function tutRender() {
   const step = TUT.step;
+  // 入力不要で「次へ」待ちのコマ（説明コマ・成功場面）は、入力ボックスに
+  // 「次へを押す」と表示する。入力コマでは従来の案内に戻す。
+  const tutShowNext = step.kind === 'message' ||
+    !!(step.successInstruction && TUT.stepSucceeded);
+  const tutNativeInput = $('native-input');
+  if (tutNativeInput) {
+    tutNativeInput.placeholder = tutShowNext ? '次へを押す'
+      : step.kind === 'finish' ? '' : 'ここをうってください';
+  }
   // 候補行に入っている戻る／次へは、再描画で消えないよう先に退避する
   if (tutorialNavEl && tutorialNavEl.parentElement &&
       tutorialNavEl.parentElement.id === 'candidates') {
@@ -5464,7 +5472,8 @@ function tutRender() {
       : 'チュートリアル';
     if ($('target-jp').textContent !== tutTargetJp) $('target-jp').textContent = tutTargetJp;
     if ($('target-hint').textContent !== '') $('target-hint').textContent = '';
-    if ($('typed').textContent !== '') $('typed').textContent = '';
+    const tutTypedText = step.kind === 'finish' ? '' : '次へを押す';
+    if ($('typed').textContent !== tutTypedText) $('typed').textContent = tutTypedText;
     RENDER_CACHE.target = null;
     $('phase-badge').classList.add('hidden');
   } else if (step.kind === 'defense' &&
@@ -5781,7 +5790,7 @@ function exitTutorial(next) {
   // 入力ボックスを空にしてキーボードを閉じ、横長マップ配置を外す
   requestNativeInputClear();
   const nativeInput = $('native-input');
-  if (nativeInput) nativeInput.blur();
+  if (nativeInput) { nativeInput.placeholder = 'ここをうってください'; nativeInput.blur(); }
   G = null;
   syncPlayMapLayout();
   $('warning').classList.add('hidden');
@@ -5834,7 +5843,7 @@ $('btn-tutorial-scheduled').addEventListener('click', () => exitTutorial('schedu
 $('btn-tutorial-title').addEventListener('click', () => exitTutorial());
 
 </script>
-<script src="shared/online.js?v=2026.12.29.19"></script>
+<script src="shared/online.js?v=2026.12.29.20"></script>
 <script>// ロビーの開始国ラベル位置（90度回転マップ座標）。
 // タイトル画面の縦向きラベル位置 (x,y) を回転した (y, 730-x) を
 // 基本に、ユーラシア中央の混み合うラベルだけ少しずらす。
@@ -5979,8 +5988,8 @@ function updateLobbyMap() {
     `開始国を地図で選んでください（あなた：${byId[my.startCountry] ? byId[my.startCountry].name : my.startCountry} ●）`;
 }
 </script>
-<script src="shared/lobby.js?v=2026.12.29.19"></script>
-<script src="shared/ui-common.js?v=2026.12.29.19"></script>
+<script src="shared/lobby.js?v=2026.12.29.20"></script>
+<script src="shared/ui-common.js?v=2026.12.29.20"></script>
 <script>function syncTitleMapWide(wide) {
   $('setup-screen').classList.toggle('rot-map', !!wide);
   if (!!wide !== titleMapWide) { titleMapWide = !!wide; buildTitleMap(); }

@@ -910,13 +910,13 @@ window.WTW_PLATFORM = 'pc';
 window.WTW_TTS_LABEL_PREFIX = '読み上げ: ';
 window.WTW_CANDIDATE_SELECT_LOG = '対戦開始！ 数字キーで攻める国を選んでください';
 </script>
-<script src="shared/analytics.js?v=2026.12.29.19"></script>
-<script src="shared/data.js?v=2026.12.29.19"></script>
-<script src="shared/core.js?v=2026.12.29.19"></script>
+<script src="shared/analytics.js?v=2026.12.29.20"></script>
+<script src="shared/data.js?v=2026.12.29.20"></script>
+<script src="shared/core.js?v=2026.12.29.20"></script>
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'v2026.12.29.19';
+const APP_VERSION = 'v2026.12.29.20';
 // 世界地図の表示範囲は全画面共通。左端 x=45.5 は南米北端（コロンビア北岸）、
 // 右端 x=1045.5 は +1000 ずらしたパナマの東端に合わせる。
 const MAP_X_MIN = 45.5;
@@ -931,7 +931,7 @@ $('app-version').textContent = APP_VERSION;
 const setup = { mode: 'geopolitics', durationMin: 3, cpuCount: 1, cpuStrength: 'normal', faction: 'sea', startId: 'Japan' };
 let G = null; // ゲーム状態
 </script>
-<script src="shared/audio.js?v=2026.12.29.19"></script>
+<script src="shared/audio.js?v=2026.12.29.20"></script>
 <script>// ---- 小さいキーボード（次に打つキーを光らせる） ----
 const KB_ROWS = ['1234567890-', 'qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
 let keyboardEnabled = true;
@@ -2614,8 +2614,7 @@ const TUT = { active: false, stepIndex: 0, step: null, variant: 'beginner', step
 const TUT_STEPS_BEGINNER = [
   { kind: 'message', instruction: 'すべてがタイピングで決まる世界へようこそ',
     advisor: '参謀「ここは文字の速さで領地が決まる架空の世界。国を集めて、国力1位を目指しましょう」' },
-  { kind: 'message', instruction: '今回、あなたの国は日本です', highlight: 'Japan',
-    advisor: '参謀「どの国もねらえます」' },
+  { kind: 'message', instruction: '今回、あなたの国は日本です', highlight: 'Japan' },
   { kind: 'select', instruction: '3つの候補から、フィリピンを選んでください',
     advisor: '参謀「近い国2つと、ランダム1つです」',
     highlight: 'Philippines', targetId: 'Philippines',
@@ -2827,7 +2826,9 @@ function tutRender() {
     $('candidates').innerHTML = ''; // 進捗は戻る／次へと同じボックス（#tutorial-nav-label）に出す
     $('target-jp').textContent = 'チュートリアル';
     $('target-hint').textContent = '';
-    $('typed').textContent = '';
+    // 入力不要で「次へ」待ちのコマは、入力ボックスに次へを押すよう出す
+    // （完了コマは次へボタンがないため空のまま）
+    $('typed').textContent = step.kind === 'finish' ? '' : '次へを押す';
     $('phase-badge').classList.add('hidden');
   } else if (step.kind === 'defense' && !(G.target && G.target.defense) && !TUT.stepSucceeded) {
     // 母国防衛待ち（v2026.12.29.14）: 攻撃者がいないため通常の
@@ -3244,7 +3245,7 @@ $('btn-tutorial-scheduled').addEventListener('click', () => exitTutorial('schedu
 $('btn-tutorial-title').addEventListener('click', () => exitTutorial());
 
 </script>
-<script src="shared/online.js?v=2026.12.29.19"></script>
+<script src="shared/online.js?v=2026.12.29.20"></script>
 <script>function buildLobbyMap() {
   const svg = $('lobby-map');
   if (!svg || svg.childElementCount) return;
@@ -3375,8 +3376,8 @@ function updateLobbyMap() {
     `開始国を地図で選んでください（あなた：${byId[my.startCountry] ? byId[my.startCountry].name : my.startCountry} ●）`;
 }
 </script>
-<script src="shared/lobby.js?v=2026.12.29.19"></script>
-<script src="shared/ui-common.js?v=2026.12.29.19"></script>
+<script src="shared/lobby.js?v=2026.12.29.20"></script>
+<script src="shared/ui-common.js?v=2026.12.29.20"></script>
 <script>function setTitleView(view, mode) {
   if (mode) setup.mode = mode;
   updateTitleStartSelection(); // 通常モードは開始国を陣営色で表示しない
