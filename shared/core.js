@@ -616,32 +616,44 @@ function beginnerBarHtml(state, extraClass) {
     `aria-label="全員の国力積み上げ棒グラフ">${segs}</div>`;
 }
 // 通常モードチュートリアル専用の各国GP積み上げ棒グラフ。
-// 全181カ国・地域をGPの大きい順に左から積み上げ、合計を100%とする。
-// 青=あなたが所有、白=未所有のリムランド、灰色=未所有の非リムランド。
+// 全181カ国・地域のGP合計を100%とし、左から大きい順に積み上げる。
+// 青=あなた、白=未所有のリムランド、灰色=未所有の非リムランド。
 // コマ7の「取られた国」（owner=-1、所有者なし）は濃い灰色。
+// あなたの区間は所有国ごとの別区間にせず、獲得した国のGPを足した
+// 合計GPの1区間にする（2026-12-29ユーザー指示「獲得したら足した
+// GPで表示」）。対戦用の beginnerBarHtml も同じく個人GP合計の1区間。
 // 通常モードの対戦（CPU・オンライン・定期試合）では使わず、
 // 従来どおり全員の国力積み上げ（beginnerBarHtml）を使う。
 function tutorialCountryBarHtml(state, extraClass) {
-  const countries = [...COUNTRY_DATA]
-    .sort((a, b) => countryValue(b.id) - countryValue(a.id));
-  const total = countries.reduce((sum, c) => sum + countryValue(c.id), 0);
+  const total = COUNTRY_DATA.reduce((sum, c) => sum + countryValue(c.id), 0);
   const mePlayer = playerById(state, state.myId);
-  const segs = countries.map(c => {
-    const gp = countryValue(c.id);
-    const ownerId = state.owner[c.id];
-    const mine = ownerId === state.myId;
-    const taken = ownerId === -1;
-    const color = mine ? (mePlayer ? mePlayer.color : '#2450d8')
-      : taken ? '#566573'
+  const owned = COUNTRY_DATA.filter(c => state.owner[c.id] === state.myId);
+  const myGp = owned.reduce((sum, c) => sum + countryValue(c.id), 0);
+  const items = COUNTRY_DATA
+    .filter(c => state.owner[c.id] !== state.myId)
+    .map(c => ({ gp: countryValue(c.id), country: c }));
+  if (myGp > 0) items.push({ gp: myGp, mine: true });
+  // 左から大きい順。同GPではあなたの区間を先に置く。
+  items.sort((a, b) => b.gp - a.gp || (b.mine ? 1 : 0) - (a.mine ? 1 : 0));
+  const segs = items.map(item => {
+    if (item.mine) {
+      const detail = owned.map(c => `${c.name}${countryValue(c.id)}`).join('＋');
+      return `<div class="gp-onerow-seg mine" data-owned-ids="${owned.map(c => c.id).join(',')}" ` +
+        `title="あなた 国力${item.gp}（${escHtml(detail)}）" ` +
+        `style="flex:${item.gp} 1 0%;background-color:${mePlayer ? mePlayer.color : '#2450d8'}"></div>`;
+    }
+    const c = item.country;
+    const taken = state.owner[c.id] === -1;
+    const color = taken ? '#566573'
       : isRimland(c.id) ? '#f4f6f7' : '#95a5a6';
-    const cls = mine ? ' mine' : taken ? ' tutorial-taken'
+    const cls = taken ? ' tutorial-taken'
       : isRimland(c.id) ? ' tutorial-rimland' : ' tutorial-nonrimland';
     return `<div class="gp-onerow-seg${cls}" data-country-id="${c.id}" ` +
-      `title="${escHtml(c.name)} 国力${gp}" ` +
-      `style="flex:${gp} 1 0%;background-color:${color}"></div>`;
+      `title="${escHtml(c.name)} 国力${item.gp}" ` +
+      `style="flex:${item.gp} 1 0%;background-color:${color}"></div>`;
   }).join('');
   return `<div class="gp-onerow tutorial-country-bar${extraClass ? ' ' + extraClass : ''}" role="img" ` +
-    `aria-label="各国GPを大きい順に積み上げた棒グラフ（合計${total}を100%）">${segs}</div>`;
+    `aria-label="各国GPを大きい順に積み上げた棒グラフ（あなたの区間は所有国GP合計${myGp}、全体合計${total}を100%）">${segs}</div>`;
 }
 function factionDeltaGp(state, faction) {
   return factionPlayers(state, faction).reduce((sum, p) => sum + playerDeltaGp(state, p), 0);

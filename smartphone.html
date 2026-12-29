@@ -2105,6 +2105,9 @@ html:fullscreen #entrance-groups,html:fullscreen #title-back-bar{max-width:none}
   flex:none;min-width:56px;min-height:32px;margin:0}
 #control:has(#tutorial-nav #btn-tutorial-next:not(.hidden)) #target-jp{font-size:.85rem}
 .tutorial-country-bar .gp-onerow-seg.mine{box-shadow:none}
+/* v2026.12.29.14 各国GP積み上げは区間の境界線で幅がずれないよう
+   境界線なし（幅はGP比例そのまま、合計100%） */
+.tutorial-country-bar .gp-onerow-seg{border-right:none}
 .country.tutorial-defense-target{stroke:#ff3b30!important;stroke-width:3}
 </style>
 <!-- Google tag (gtag.js) GA4 -->
@@ -2423,13 +2426,13 @@ window.WTW_TTS_LABEL_PREFIX = '読み: ';
 window.WTW_CANDIDATE_SELECT_LOG = '対戦開始！ 候補カードをタップして攻める国を選んでください';
 window.WTW_ON_ONLINE_ATTACK = () => { delete document.getElementById('candidates').dataset.renderSig; };
 </script>
-<script src="shared/analytics.js?v=2026.12.29.13"></script>
-<script src="shared/data.js?v=2026.12.29.13"></script>
-<script src="shared/core.js?v=2026.12.29.13"></script>
+<script src="shared/analytics.js?v=2026.12.29.15"></script>
+<script src="shared/data.js?v=2026.12.29.15"></script>
+<script src="shared/core.js?v=2026.12.29.15"></script>
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'スマホ版 v2026.12.29.13';
+const APP_VERSION = 'スマホ版 v2026.12.29.15';
 // スマホ用マップ（2026-12-27ユーザー承認の試作8配置）:
 // 一番上に南アメリカ、右中段に北アメリカ、中央にユーラシア
 // （世界島を他の大陸が囲む構造）、一番下にオーストラリア。
@@ -2898,7 +2901,7 @@ function tapSelectCandidate(cand) {
 }
 
 </script>
-<script src="shared/audio.js?v=2026.12.29.13"></script>
+<script src="shared/audio.js?v=2026.12.29.15"></script>
 <script>// 入力方式はスマホのキーボードのみ（スマホ版 v2026.12.28.6 で
 // 自作フリックキーボードと切替ボタンを廃止）。保存済み設定が
 // フリック（'flick'／'on'）でもスマホKBで開き、保存値も
@@ -5464,16 +5467,25 @@ function tutRender() {
     if ($('typed').textContent !== '') $('typed').textContent = '';
     RENDER_CACHE.target = null;
     $('phase-badge').classList.add('hidden');
-  } else if (playMapWide && step.kind === 'defense' &&
+  } else if (step.kind === 'defense' &&
       !(G.target && G.target.defense) && !TUT.stepSucceeded) {
     // 母国防衛ボタン待ち: 1行化で候補行の警告ヒントが隠れるため、
-    // 国名表示行に防衛ボタンの案内を出す（フリック方式は従来どおり）
+    // 国名表示行に防衛ボタンの案内を出す。v2026.12.29.14 で
+    // 回転マップ（playMapWide）でない画面（横向き等）でも出すよう
+    // 条件を外し、候補行の「攻められる国がありません」も置き換える。
     const homelandName = byId[me().startCountry].name;
     const defenseJp = `母国${homelandName}が攻められています`;
     if ($('target-jp').textContent !== defenseJp) $('target-jp').textContent = defenseJp;
     const defenseHint = 'マップ右上の母国防衛ボタンをタップ';
     if ($('target-hint').textContent !== defenseHint) $('target-hint').textContent = defenseHint;
     if ($('typed').textContent !== '') $('typed').textContent = '';
+    const defenseCandHtml =
+      `<div class="hint">⚠ 母国${escHtml(homelandName)}が攻撃中！ 母国防衛ボタンで防衛</div>`;
+    if ($('candidates').innerHTML !== defenseCandHtml) {
+      $('candidates').innerHTML = defenseCandHtml;
+      delete $('candidates').dataset.renderSig;
+      RENDER_CACHE.candidates = null;
+    }
     RENDER_CACHE.target = null;
     $('phase-badge').classList.add('hidden');
   }
@@ -5822,7 +5834,7 @@ $('btn-tutorial-scheduled').addEventListener('click', () => exitTutorial('schedu
 $('btn-tutorial-title').addEventListener('click', () => exitTutorial());
 
 </script>
-<script src="shared/online.js?v=2026.12.29.13"></script>
+<script src="shared/online.js?v=2026.12.29.15"></script>
 <script>// ロビーの開始国ラベル位置（90度回転マップ座標）。
 // タイトル画面の縦向きラベル位置 (x,y) を回転した (y, 730-x) を
 // 基本に、ユーラシア中央の混み合うラベルだけ少しずらす。
@@ -5967,8 +5979,8 @@ function updateLobbyMap() {
     `開始国を地図で選んでください（あなた：${byId[my.startCountry] ? byId[my.startCountry].name : my.startCountry} ●）`;
 }
 </script>
-<script src="shared/lobby.js?v=2026.12.29.13"></script>
-<script src="shared/ui-common.js?v=2026.12.29.13"></script>
+<script src="shared/lobby.js?v=2026.12.29.15"></script>
+<script src="shared/ui-common.js?v=2026.12.29.15"></script>
 <script>function syncTitleMapWide(wide) {
   $('setup-screen').classList.toggle('rot-map', !!wide);
   if (!!wide !== titleMapWide) { titleMapWide = !!wide; buildTitleMap(); }

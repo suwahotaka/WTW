@@ -591,6 +591,9 @@ html:fullscreen #setup-screen[data-view="mode"] #title-map-panel{
   padding:5px 8px;font-size:.95rem}
 #tutorial-nav #btn-tutorial-next{min-width:56px}
 .tutorial-country-bar .gp-onerow-seg.mine{box-shadow:none}
+/* v2026.12.29.14 各国GP積み上げは区間の境界線で幅がずれないよう
+   境界線なし（幅はGP比例そのまま、合計100%） */
+.tutorial-country-bar .gp-onerow-seg{border-right:none}
 .country.tutorial-defense-target{stroke:#ff3b30!important;stroke-width:3}
 @media (max-width:760px){
   #tutorial-nav{right:8px;width:min(300px,48vw)}
@@ -898,13 +901,13 @@ window.WTW_PLATFORM = 'pc';
 window.WTW_TTS_LABEL_PREFIX = '読み上げ: ';
 window.WTW_CANDIDATE_SELECT_LOG = '対戦開始！ 数字キーで攻める国を選んでください';
 </script>
-<script src="shared/analytics.js?v=2026.12.29.13"></script>
-<script src="shared/data.js?v=2026.12.29.13"></script>
-<script src="shared/core.js?v=2026.12.29.13"></script>
+<script src="shared/analytics.js?v=2026.12.29.15"></script>
+<script src="shared/data.js?v=2026.12.29.15"></script>
+<script src="shared/core.js?v=2026.12.29.15"></script>
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'v2026.12.29.13';
+const APP_VERSION = 'v2026.12.29.15';
 // 世界地図の表示範囲は全画面共通。左端 x=45.5 は南米北端（コロンビア北岸）、
 // 右端 x=1045.5 は +1000 ずらしたパナマの東端に合わせる。
 const MAP_X_MIN = 45.5;
@@ -919,7 +922,7 @@ $('app-version').textContent = APP_VERSION;
 const setup = { mode: 'geopolitics', durationMin: 3, cpuCount: 1, cpuStrength: 'normal', faction: 'sea', startId: 'Japan' };
 let G = null; // ゲーム状態
 </script>
-<script src="shared/audio.js?v=2026.12.29.13"></script>
+<script src="shared/audio.js?v=2026.12.29.15"></script>
 <script>// ---- 小さいキーボード（次に打つキーを光らせる） ----
 const KB_ROWS = ['1234567890-', 'qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
 let keyboardEnabled = true;
@@ -2826,6 +2829,17 @@ function tutRender() {
     $('target-hint').textContent = '';
     $('typed').textContent = '';
     $('phase-badge').classList.add('hidden');
+  } else if (step.kind === 'defense' && !(G.target && G.target.defense) && !TUT.stepSucceeded) {
+    // 母国防衛待ち（v2026.12.29.14）: 攻撃者がいないため通常の
+    // homelandUnderAttack() 警告が出ず「攻められる国がありません」に
+    // なっていた。0キーで防衛に入る操作指示をここで出す。
+    const homelandName = byId[me().startCountry].name;
+    $('candidates').innerHTML =
+      `<div class="hint">⚠ 母国${escHtml(homelandName)}が攻撃中！ 0キーで防衛</div>`;
+    $('target-jp').textContent = `母国${homelandName}が攻められています`;
+    $('target-hint').textContent = '0キーで防衛';
+    $('typed').textContent = '';
+    $('phase-badge').classList.add('hidden');
   }
   $('timer').textContent = '--:--';
   $('timer').style.color = '#f1c40f';
@@ -3230,7 +3244,7 @@ $('btn-tutorial-scheduled').addEventListener('click', () => exitTutorial('schedu
 $('btn-tutorial-title').addEventListener('click', () => exitTutorial());
 
 </script>
-<script src="shared/online.js?v=2026.12.29.13"></script>
+<script src="shared/online.js?v=2026.12.29.15"></script>
 <script>function buildLobbyMap() {
   const svg = $('lobby-map');
   if (!svg || svg.childElementCount) return;
@@ -3361,8 +3375,8 @@ function updateLobbyMap() {
     `開始国を地図で選んでください（あなた：${byId[my.startCountry] ? byId[my.startCountry].name : my.startCountry} ●）`;
 }
 </script>
-<script src="shared/lobby.js?v=2026.12.29.13"></script>
-<script src="shared/ui-common.js?v=2026.12.29.13"></script>
+<script src="shared/lobby.js?v=2026.12.29.15"></script>
+<script src="shared/ui-common.js?v=2026.12.29.15"></script>
 <script>function setTitleView(view, mode) {
   if (mode) setup.mode = mode;
   updateTitleStartSelection(); // 通常モードは開始国を陣営色で表示しない

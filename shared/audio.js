@@ -41,16 +41,16 @@ const BGM = {
 const BGM_SONGS = {
   // タイトル（モード選択）: レガシー版 title（テンポ60、パッド＋ランダムベル）
   title: { tempo: 60, volume: 0.4, legacy: 'title' },
-  // 通常モード入口: 採用曲2-C プラックドライブ（テンポ122、D→Bm→G→A）
-  // 弦の刻み＋プラック＋4つ打ち。速く、対戦への期待感
-  'entrance-beginner': { tempo: 122, volume: 0.4, lead: 'pluck', staccato: true,
-    staccatoPattern: [0, 1, 2, 1, 0, 1, 2, 1],
-    melodyRoot: 74,
-    melody: [0,null,4,7,9,null,7,4, 2,null,4,7,4,null,2,null,
-             -7,null,-3,0,2,null,4,null, 7,4,2,0,-3,null,0,null],
-    bassLine: [0,0,null,7,0,null,7,null],
+  // 通常モード入口: 採用曲ベル・ドライブ（2026-12-29候補C、テンポ128、Am→F→C→G）
+  // ベルのまばらな旋律＋プラックの高速アルペジオ＋4つ打ち。電子的に速い
+  'entrance-beginner': { tempo: 128, volume: 0.4, lead: 'bell',
+    melodyRoot: 69,
+    melody: [12,null,7,null,3,null,7,null, 8,null,12,null,15,null,12,null,
+             15,null,12,null,7,null,3,null, 10,null,14,null,10,null,7,null],
+    arp: { inst: 'pluck', pattern: [0,1,2,1,0,1,2,1], octave: 12 },
+    bassLine: [0,0,null,0,7,null,0,null],
     drumPattern: { kick: [0,2,4,6], snare: [2,6], hat: [1,3,5,7] },
-    chords: [[62,66,69],[59,62,66],[55,59,62],[57,61,64]] }, // D Bm G A
+    chords: [[57,60,64],[53,57,60],[60,64,67],[55,59,62]] }, // Am F C G
 
   // 地政学モード入口: 採用曲3-C 弦オスティナート（テンポ88、Cm→Ab→Eb→G）
   // 弦の刻みが追い立てる。緊張感と推進力
