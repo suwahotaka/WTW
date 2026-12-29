@@ -2414,13 +2414,13 @@ window.WTW_TTS_LABEL_PREFIX = '読み: ';
 window.WTW_CANDIDATE_SELECT_LOG = '対戦開始！ 候補カードをタップして攻める国を選んでください';
 window.WTW_ON_ONLINE_ATTACK = () => { delete document.getElementById('candidates').dataset.renderSig; };
 </script>
-<script src="shared/analytics.js?v=2026.12.29.8"></script>
-<script src="shared/data.js?v=2026.12.29.8"></script>
-<script src="shared/core.js?v=2026.12.29.8"></script>
+<script src="shared/analytics.js?v=2026.12.29.9"></script>
+<script src="shared/data.js?v=2026.12.29.9"></script>
+<script src="shared/core.js?v=2026.12.29.9"></script>
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'スマホ版 v2026.12.29.8';
+const APP_VERSION = 'スマホ版 v2026.12.29.9';
 // スマホ用マップ（2026-12-27ユーザー承認の試作8配置）:
 // 一番上に南アメリカ、右中段に北アメリカ、中央にユーラシア
 // （世界島を他の大陸が囲む構造）、一番下にオーストラリア。
@@ -2891,7 +2891,7 @@ function tapSelectCandidate(cand) {
 }
 
 </script>
-<script src="shared/audio.js?v=2026.12.29.8"></script>
+<script src="shared/audio.js?v=2026.12.29.9"></script>
 <script>// 入力方式はスマホのキーボードのみ（スマホ版 v2026.12.28.6 で
 // 自作フリックキーボードと切替ボタンを廃止）。保存済み設定が
 // フリック（'flick'／'on'）でもスマホKBで開き、保存値も
@@ -5175,15 +5175,15 @@ const TUT_STEPS_BEGINNER = [
     advisor: '参謀「ここは文字の速さで領地が決まる架空の世界。国を集めて、国力1位を目指しましょう」' },
   { kind: 'message', instruction: '今回、あなたの国は日本です', highlight: 'Japan',
     advisor: '参謀「全員がライバルで、どの国もねらえます」' },
-  { kind: 'select', instruction: '3つの候補から、韓国を選んでください',
+  { kind: 'select', instruction: '3つの候補から、フィリピンを選んでください',
     advisor: '参謀「近い国2つと、ランダム1つです」',
-    highlight: 'SouthKorea', targetId: 'SouthKorea',
-    candidates: [{ countryId: 'SouthKorea', digit: 3 }, { countryId: 'Mongolia', digit: 5 }, { countryId: 'Indonesia', digit: 8, expedition: true, seaKm: 4600 }] },
-  { kind: 'type', instruction: '韓国を打ってください',
+    highlight: 'Philippines', targetId: 'Philippines',
+    candidates: [{ countryId: 'Philippines', digit: 3 }, { countryId: 'Mongolia', digit: 5 }, { countryId: 'Indonesia', digit: 8, expedition: true, seaKm: 4600 }] },
+  { kind: 'type', instruction: 'フィリピンを打ってください',
     advisor: '参謀「表示どおりに打てば獲得できます。明るい色の重要地域は、首都も必要です」',
-    highlight: 'SouthKorea', targetId: 'SouthKorea',
-    phaseInstructions: ['韓国を打ってください', '首都も打ってください'] },
-  { kind: 'message', instruction: '獲得しました！ 国力が増えました', highlight: 'SouthKorea', gauge: true,
+    highlight: 'Philippines', targetId: 'Philippines',
+    phaseInstructions: ['フィリピンを打ってください', '首都も打ってください'] },
+  { kind: 'message', instruction: '獲得しました！ 国力が増えました', highlight: 'Philippines', gauge: true,
     advisor: '参謀「棒グラフの黄色い枠があなたです。1〜3位の名前も表示されます」' },
   { kind: 'type', instruction: '次は内陸国モンゴルを打ってください',
     advisor: '参謀「島国は内陸が苦手なので、首都も必要です」',
@@ -5262,7 +5262,9 @@ function startTutorial(variant) {
   const owner = {};
   COUNTRY_DATA.forEach(c => { owner[c.id] = null; });
   owner.Japan = 0;
-  owner.USA = 2; owner.Philippines = 2; // アメリカ（空色・斜線）。通常モードではライバル。フィリピンは奪還イベントの対象
+  owner.USA = 2; // アメリカ（空色・斜線）。通常モードではライバル
+  // フィリピンは通常モードでは中立から始める（コマ4は国名＋首都のみ。コマ7でライバルの手に落ちて奪還）。地政学モードは従来どおりアメリカ所有
+  owner.Philippines = variant === 'intermediate' ? 2 : null;
   owner.Russia = 1; owner.Siberia = 1; owner.Germany = 1; // 敵ランドパワー（赤）
   // 中国は通常モードではライバル（赤い中国）。地政学モード（チーム戦）では沿岸国を国名のみで取る練習のため中立にする
   owner.China = variant === 'intermediate' ? null : 1;
@@ -5753,7 +5755,7 @@ $('btn-tutorial-scheduled').addEventListener('click', () => exitTutorial('schedu
 $('btn-tutorial-title').addEventListener('click', () => exitTutorial());
 
 </script>
-<script src="shared/online.js?v=2026.12.29.8"></script>
+<script src="shared/online.js?v=2026.12.29.9"></script>
 <script>// ロビーの開始国ラベル位置（90度回転マップ座標）。
 // タイトル画面の縦向きラベル位置 (x,y) を回転した (y, 730-x) を
 // 基本に、ユーラシア中央の混み合うラベルだけ少しずらす。
@@ -5896,7 +5898,7 @@ function updateLobbyMap() {
     `開始国を地図で選んでください（あなた：${byId[my.startCountry] ? byId[my.startCountry].name : my.startCountry} ●）`;
 }
 </script>
-<script src="shared/lobby.js?v=2026.12.29.8"></script>
+<script src="shared/lobby.js?v=2026.12.29.9"></script>
 <script>// ===== ロビーチャット（暗号通信＝自陣専用／ホットライン＝全体用） =====
 // ロビー中のみ。サーバーが state.capabilities.chat で対応を示したときだけ表示・送信する。
 // 暗号通信はサーバー側で同陣営の人間にだけ配られる（敵には届かない）。履歴は保存しない。
@@ -5951,7 +5953,7 @@ function renderLobbyChat() {
   });
 }
 </script>
-<script src="shared/ui-common.js?v=2026.12.29.8"></script>
+<script src="shared/ui-common.js?v=2026.12.29.9"></script>
 <script>function syncTitleMapWide(wide) {
   $('setup-screen').classList.toggle('rot-map', !!wide);
   if (!!wide !== titleMapWide) { titleMapWide = !!wide; buildTitleMap(); }
