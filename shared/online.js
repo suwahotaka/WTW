@@ -706,7 +706,7 @@ function finishOnline(state) {
   G.playing = false;
   G.pendingAttack = false;
   const result = state.result || { winners: [], draw: true, standings: [], reason: '' };
-  // 勝敗は地政学モードがリムランド34カ国のGPシェア（陣営）、通常モードが
+  // 勝敗は地政学モードがリムランド59カ国・地域のGPシェア（陣営）、通常モードが
   // 個人GP最大（自国GP最大化）で判定する。サーバーresultに依存しすぎず、
   // ownersから判定を計算して表示する。サーバー側も同じ判定に合わせる
   // 必要がある（未対応サーバーでは終了タイミング・勝者がずれる）。
@@ -745,7 +745,7 @@ function finishOnline(state) {
   }
   const reasonMap = {
     time_up: G.mode === 'beginner' ? '時間切れ判定（国力）' : '時間切れ判定（リムランドGPシェア）',
-    keypoints_complete: '★ありリムランド20カ国を勢力で全制圧',
+    keypoints_complete: '地政学モード勝利',
     last_survivor: G.mode === 'beginner' ? '生き残り1人' : '相手陣営の全滅',
   };
   const reasonText = reasonMap[result.reason] || result.reason || '';

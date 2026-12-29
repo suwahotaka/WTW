@@ -2414,13 +2414,13 @@ window.WTW_TTS_LABEL_PREFIX = '読み: ';
 window.WTW_CANDIDATE_SELECT_LOG = '対戦開始！ 候補カードをタップして攻める国を選んでください';
 window.WTW_ON_ONLINE_ATTACK = () => { delete document.getElementById('candidates').dataset.renderSig; };
 </script>
-<script src="shared/analytics.js?v=2026.12.29.5"></script>
-<script src="shared/data.js?v=2026.12.29.5"></script>
-<script src="shared/core.js?v=2026.12.29.5"></script>
+<script src="shared/analytics.js?v=2026.12.29.6"></script>
+<script src="shared/data.js?v=2026.12.29.6"></script>
+<script src="shared/core.js?v=2026.12.29.6"></script>
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'スマホ版 v2026.12.29.5';
+const APP_VERSION = 'スマホ版 v2026.12.29.6';
 // スマホ用マップ（2026-12-27ユーザー承認の試作8配置）:
 // 一番上に南アメリカ、右中段に北アメリカ、中央にユーラシア
 // （世界島を他の大陸が囲む構造）、一番下にオーストラリア。
@@ -2882,7 +2882,7 @@ function tapSelectCandidate(cand) {
 }
 
 </script>
-<script src="shared/audio.js?v=2026.12.29.5"></script>
+<script src="shared/audio.js?v=2026.12.29.6"></script>
 <script>// 入力方式はスマホのキーボードのみ（スマホ版 v2026.12.28.6 で
 // 自作フリックキーボードと切替ボタンを廃止）。保存済み設定が
 // フリック（'flick'／'on'）でもスマホKBで開き、保存値も
@@ -3517,7 +3517,7 @@ function buildTitleMap() {
     path.setAttribute('id', 'title-map-' + c.id);
     path.setAttribute('transform', mapTransformFor(c, wide));
     path.setAttribute('class', 'title-country' + (faction ? ' title-start-country ' + faction : ''));
-    path.setAttribute('fill', KEY_RIMLAND.includes(c.id) ? NEUTRAL_KEY_FILL : (RIMLAND_PLAIN.includes(c.id) ? NEUTRAL_RIMLAND_FILL : '#5d6d7e'));
+    path.setAttribute('fill', ALL_RIMLAND.includes(c.id) ? NEUTRAL_KEY_FILL : '#5d6d7e');
     if (c.id === 'Antarctica') path.style.display = 'none'; // 南極は表示しない
     if (faction) {
       const title = document.createElementNS(NS, 'title');
@@ -3536,7 +3536,7 @@ function buildTitleMap() {
     path.setAttribute('d', c.path);
     path.setAttribute('id', 'title-map-' + id + '-wrap');
     path.setAttribute('class', 'title-country title-country-wrap');
-    path.setAttribute('fill', KEY_RIMLAND.includes(id) ? NEUTRAL_KEY_FILL : (RIMLAND_PLAIN.includes(id) ? NEUTRAL_RIMLAND_FILL : '#5d6d7e'));
+    path.setAttribute('fill', ALL_RIMLAND.includes(id) ? NEUTRAL_KEY_FILL : '#5d6d7e');
     path.setAttribute('transform', mapTransformFor(c, wide));
     path.style.display = 'none'; // 正位置は本体パス側で描画済み
     svg.appendChild(path);
@@ -3596,7 +3596,7 @@ function updateTitleStartSelection() {
       const selected = setup.faction === faction && setup.startId === id;
       const path = document.getElementById('title-map-' + id);
       if (path) {
-        path.setAttribute('fill', KEY_RIMLAND.includes(id) ? NEUTRAL_KEY_FILL : (RIMLAND_PLAIN.includes(id) ? NEUTRAL_RIMLAND_FILL : '#5d6d7e'));
+        path.setAttribute('fill', ALL_RIMLAND.includes(id) ? NEUTRAL_KEY_FILL : '#5d6d7e');
         path.style.stroke = selected ? '#ffffff' : '';
         path.style.strokeWidth = selected ? '3.4' : '';
       }
@@ -4120,7 +4120,7 @@ function finishGame(winnerFaction, reason) {
   clearInterval(G.timer);
   const myFaction = me() ? me().faction : null;
   const reasonText = reason === 'keypoints_complete'
-    ? '★ありリムランド20カ国を勢力で全制圧'
+    ? '地政学モード勝利'
     : reason === 'last_survivor' ? (G.mode === 'beginner' ? '生き残り1人' : '相手陣営の全滅')
     : G.mode === 'beginner' ? '時間切れ判定（国力）'
     : '時間切れ判定（リムランドGPシェア）';
@@ -4162,7 +4162,7 @@ function buildResultSvg() {
   {
     COUNTRY_DATA.forEach(c => {
       const [ax, ay] = mapCountryPoint(c);
-      if (KEY_RIMLAND.includes(c.id)) {
+      if (ALL_RIMLAND.includes(c.id)) {
         anchors += `<text x="${ax.toFixed(1)}" y="${(ay + 4).toFixed(1)}" font-size="13" font-weight="bold" fill="#ffffff" stroke="#1a252f" stroke-width="0.7" text-anchor="middle">★</text>`;
       }
       if (CHOKEPOINTS[c.id]) {
@@ -4607,7 +4607,7 @@ function renderResultCanvas(done) {
     {
       ctx.font = '24px sans-serif';
       ctx.fillStyle = '#ffffff';
-      ctx.fillText(G.mode === 'beginner' ? '★＝リムランド　明るい国＝★なしリムランド　⚓＝チョークポイント' : '★＝リムランド（GP＋20）　明るい国＝★なしリムランド　⚓＝チョークポイント', 90, y + 6, 1420);
+      ctx.fillText('★＝リムランド　⚓＝チョークポイント', 90, y + 6, 1420);
     }
     // QRは地図右側の空きスペース下部に置く（地図に重ねない）
     drawResultQr(ctx, 40, 240, W - 80, mapH);
@@ -4692,7 +4692,7 @@ function initMap() {
   });
   // リムランドの★とチョークポイントの⚓表示（両モードで表示）
   COUNTRY_DATA.forEach(c => {
-    if (KEY_RIMLAND.includes(c.id)) {
+    if (ALL_RIMLAND.includes(c.id)) {
       const star = document.createElementNS('http://www.w3.org/2000/svg', 'text');
       const [starX, starY] = mapCountryPoint(c, wide);
       star.setAttribute('x', starX); star.setAttribute('y', starY + (wide ? 9 : 4));
@@ -4978,11 +4978,11 @@ function renderCandidates() {
   G.candidates.forEach(cand => {
     const c = byId[cand.countryId];
     const div = document.createElement('div');
-    div.className = 'candidate-card' + (G.mode !== 'beginner' && KEY_RIMLAND.includes(c.id) ? ' rimland-star' : G.mode !== 'beginner' && RIMLAND_PLAIN.includes(c.id) ? ' rimland-plain' : '');
+    div.className = 'candidate-card' + (G.mode !== 'beginner' && ALL_RIMLAND.includes(c.id) ? ' rimland-star' : '');
     div.dataset.countryId = cand.countryId;
     div.setAttribute('role', 'button');
     const candValue = G.mode === 'beginner' ? `国力 ${countryValue(c.id)}`
-      : isRimland(c.id) ? (KEY_RIMLAND.includes(c.id) ? `★GP${rimlandValue(c.id)}` : `リムランドGP${rimlandValue(c.id)}`) : `GP${countryValue(c.id)}`;
+      : isRimland(c.id) ? `★GP${rimlandValue(c.id)}` : `GP${countryValue(c.id)}`;
     const candExp = cand.expedition ? `<span class="candidate-expedition">⚓遠征 海路約${(cand.seaKm || 0).toLocaleString()}km</span>` : '';
     div.innerHTML =
       `<span class="candidate-name">${escHtml(c.name)}${candExp}</span>` +
@@ -5218,19 +5218,19 @@ const TUT_STEPS_INTERMEDIATE = [
       { at: 0, regionGlow: 'rimland' },
       { at: 2600, regionGlow: 'rimland', rimlandArrows: true },
     ],
-    advisor: '参謀「ランドパワー陣営もシーパワー陣営も、ここをねらいます。リムランドは34カ国、★ありの国はGPに20ポイント上乗せされます」' },
+    advisor: '参謀「ランドパワー陣営もシーパワー陣営も、ここをねらいます。リムランドは59カ国・地域で、明るい色と★が目印です」' },
   { kind: 'message', instruction: '陣営の勝利はリムランドシェアで決まります', gpCard: true,
     effectStages: [
       { at: 0, gauge: 'faction' },
       { at: 3200, gauge: 'players' },
     ],
-    advisor: '参謀「上のバーで情勢が分かります。個人成績はリムランド獲得GP順です」' },
+    advisor: '参謀「リムランドのGPを多く持つ陣営の勝ちです。上のバーで情勢が分かります。個人成績はリムランド獲得GP順です」' },
   { kind: 'select', instruction: '候補3択から、中国をタップして選んでください', gpCard: true,
-    advisor: '参謀「金枠と★はリムランドです。水色枠もリムランドで、こちらは上乗せなしです」',
+    advisor: '参謀「金枠と★はリムランドです。中国はリムランドのすぐ内側、ランドパワーの要です」',
     highlight: 'China', targetId: 'China',
     candidates: [{ countryId: 'China', digit: 3 }, { countryId: 'Taiwan', digit: 5 }, { countryId: 'Siberia', digit: 8 }] },
   { kind: 'type', instruction: '中国と打ってください',
-    advisor: '参謀「沿岸の中国はシーパワーなら国名だけです。ランドパワーは沿岸が苦手で首都も必要です。首都なしの樺太・カムチャッカは★でも国名のみです」',
+    advisor: '参謀「沿岸の中国はシーパワーなら国名だけです。ランドパワーは沿岸が苦手で首都も必要です。リムランドは両陣営とも首都も必要です。首都なしの樺太・カムチャッカ・沿海州は国名のみです」',
     highlight: 'China', targetId: 'China',
     phaseInstructions: ['中国と打ってください'] },
   { kind: 'selectType', instruction: '遠いインドネシアへ遠征しましょう → 国名 → 首都 → 主要産業', expedition: true,
@@ -5461,7 +5461,7 @@ function tutRender() {
   // 対象国の強調と矢印
   document.querySelectorAll('.tutorial-target').forEach(el => el.classList.remove('tutorial-target'));
   const svg = $('world-map');
-  KEY_RIMLAND.forEach(id => {
+  ALL_RIMLAND.forEach(id => {
     const star = document.getElementById('key-star-' + id);
     if (star) star.style.fontSize = (step.highlight === id) ? (playMapWide ? '40px' : '26px') : '';
   });
@@ -5741,7 +5741,7 @@ $('btn-tutorial-scheduled').addEventListener('click', () => exitTutorial('schedu
 $('btn-tutorial-title').addEventListener('click', () => exitTutorial());
 
 </script>
-<script src="shared/online.js?v=2026.12.29.5"></script>
+<script src="shared/online.js?v=2026.12.29.6"></script>
 <script>// ロビーの開始国ラベル位置（90度回転マップ座標）。
 // タイトル画面の縦向きラベル位置 (x,y) を回転した (y, 730-x) を
 // 基本に、ユーラシア中央の混み合うラベルだけ少しずらす。
@@ -5763,7 +5763,7 @@ function buildLobbyMap() {
     path.setAttribute('id', 'lobby-map-' + c.id);
     path.setAttribute('transform', mapTransformFor(c, true));
     path.setAttribute('class', 'lobby-country' + (faction ? ' lobby-start-country' : ''));
-    path.setAttribute('fill', faction ? TITLE_FACTION_FILL[faction] : (KEY_RIMLAND.includes(c.id) ? NEUTRAL_KEY_FILL : (RIMLAND_PLAIN.includes(c.id) ? NEUTRAL_RIMLAND_FILL : '#5d6d7e')));
+    path.setAttribute('fill', faction ? TITLE_FACTION_FILL[faction] : (ALL_RIMLAND.includes(c.id) ? NEUTRAL_KEY_FILL : '#5d6d7e'));
     if (c.id === 'Antarctica') path.style.display = 'none'; // 南極は表示しない
     if (faction) {
       const title = document.createElementNS(NS, 'title');
@@ -5781,7 +5781,7 @@ function buildLobbyMap() {
     path.setAttribute('d', c.path);
     path.setAttribute('id', 'lobby-map-' + id + '-wrap');
     path.setAttribute('class', 'lobby-country');
-    path.setAttribute('fill', KEY_RIMLAND.includes(id) ? NEUTRAL_KEY_FILL : (RIMLAND_PLAIN.includes(id) ? NEUTRAL_RIMLAND_FILL : '#5d6d7e'));
+    path.setAttribute('fill', ALL_RIMLAND.includes(id) ? NEUTRAL_KEY_FILL : '#5d6d7e');
     path.setAttribute('transform', mapTransformFor(c, true));
     path.style.display = 'none'; // 正位置は本体パス側で描画済み
     svg.appendChild(path);
@@ -5884,7 +5884,7 @@ function updateLobbyMap() {
     `開始国を地図で選んでください（あなた：${byId[my.startCountry] ? byId[my.startCountry].name : my.startCountry} ●）`;
 }
 </script>
-<script src="shared/lobby.js?v=2026.12.29.5"></script>
+<script src="shared/lobby.js?v=2026.12.29.6"></script>
 <script>// ===== ロビーチャット（暗号通信＝自陣専用／ホットライン＝全体用） =====
 // ロビー中のみ。サーバーが state.capabilities.chat で対応を示したときだけ表示・送信する。
 // 暗号通信はサーバー側で同陣営の人間にだけ配られる（敵には届かない）。履歴は保存しない。
@@ -5939,7 +5939,7 @@ function renderLobbyChat() {
   });
 }
 </script>
-<script src="shared/ui-common.js?v=2026.12.29.5"></script>
+<script src="shared/ui-common.js?v=2026.12.29.6"></script>
 <script>function syncTitleMapWide(wide) {
   $('setup-screen').classList.toggle('rot-map', !!wide);
   if (!!wide !== titleMapWide) { titleMapWide = !!wide; buildTitleMap(); }
