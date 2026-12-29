@@ -574,11 +574,27 @@ html:fullscreen #setup-screen[data-view="mode"] #title-map-panel{
 /* 通常モードのロビーは陣営色（赤／青）で表示しない */
 #lobby-screen[data-mode="beginner"] .lobby-col.land,#lobby-screen[data-mode="beginner"] .lobby-col.sea{border-color:#5d6d7e;background:rgba(0,0,0,.22)}
 #lobby-screen[data-mode="beginner"] .lobby-col.land .lobby-col-head h2,#lobby-screen[data-mode="beginner"] .lobby-col.sea .lobby-col-head h2{color:#d6dbdf}
-/* チュートリアルの戻る／次へは入力ボックス（#typed）の上 */
-#tutorial-nav{display:none;gap:8px;justify-content:center;margin:4px 0 6px;pointer-events:auto}
+/* ===== v2026.12.29.13 チュートリアルの戻る／次へは
+   「通常モードチュートリアル／地政学モードチュートリアル」
+   と書いてあるボックスの右端（両モード共通）。
+   ボックス自体が候補欄と同じ右下の位置にあり、候補カード・
+   攻撃中ヒントはその上に積む。入力ボックスの上には置かない。 */
+#tutorial-nav{display:none;position:absolute;right:14px;bottom:118px;z-index:55;
+  width:min(390px,28vw);min-height:42px;align-items:center;gap:6px;
+  padding:4px 6px 4px 14px;background:rgba(10,18,26,.65);border-radius:10px;
+  pointer-events:auto}
 #map-area:has(#tutorial-overlay:not(.hidden)) #tutorial-nav{display:flex}
-#tutorial-nav .big-btn{margin:0;min-width:104px;min-height:46px;padding:8px 20px;font-size:1rem}
-#tutorial-nav #btn-tutorial-next{min-width:140px}
+#map-area:has(#tutorial-overlay:not(.hidden)) #candidates{bottom:170px}
+#tutorial-nav-label{flex:1 1 auto;min-width:0;color:var(--hl);font-weight:bold;font-size:.92rem;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tutorial-nav .big-btn{margin:0;flex:none;min-width:56px;min-height:34px;
+  padding:5px 8px;font-size:.95rem}
+#tutorial-nav #btn-tutorial-next{min-width:56px}
+.tutorial-country-bar .gp-onerow-seg.mine{box-shadow:none}
+.country.tutorial-defense-target{stroke:#ff3b30!important;stroke-width:3}
+@media (max-width:760px){
+  #tutorial-nav{right:8px;width:min(300px,48vw)}
+}
 </style>
 <!-- Google tag (gtag.js) GA4 -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-0C0CQDSMHV"></script>
@@ -609,14 +625,15 @@ gtag('config', 'G-0C0CQDSMHV', { send_page_view: false });
   <div id="map-area"><svg id="world-map" viewBox="45.5 -2 1000 437" preserveAspectRatio="xMidYMid meet"></svg>
     <div id="mini-keyboard" aria-label="次に打つキーを示す小さいキーボード"></div>
     <div id="candidates"></div>
+    <div id="tutorial-nav">
+      <span id="tutorial-nav-label"></span>
+      <button id="btn-tutorial-back" class="big-btn sub" type="button">戻る</button>
+      <button id="btn-tutorial-next" class="big-btn hidden" type="button">次へ</button>
+    </div>
     <div id="control">
       <div><span id="phase-badge" class="hidden"></span></div>
       <div id="target-jp">タイピング地政学</div>
       <div id="target-hint"></div>
-      <div id="tutorial-nav">
-        <button id="btn-tutorial-back" class="big-btn sub" type="button">戻る</button>
-        <button id="btn-tutorial-next" class="big-btn hidden" type="button">次へ</button>
-      </div>
       <div id="typed"></div>
       <div id="cpu-progress-wrap" class="hidden">
         <div id="cpu-progress-label"></div>
@@ -881,13 +898,13 @@ window.WTW_PLATFORM = 'pc';
 window.WTW_TTS_LABEL_PREFIX = '読み上げ: ';
 window.WTW_CANDIDATE_SELECT_LOG = '対戦開始！ 数字キーで攻める国を選んでください';
 </script>
-<script src="shared/analytics.js?v=2026.12.29.12"></script>
-<script src="shared/data.js?v=2026.12.29.12"></script>
-<script src="shared/core.js?v=2026.12.29.12"></script>
+<script src="shared/analytics.js?v=2026.12.29.13"></script>
+<script src="shared/data.js?v=2026.12.29.13"></script>
+<script src="shared/core.js?v=2026.12.29.13"></script>
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'v2026.12.29.12';
+const APP_VERSION = 'v2026.12.29.13';
 // 世界地図の表示範囲は全画面共通。左端 x=45.5 は南米北端（コロンビア北岸）、
 // 右端 x=1045.5 は +1000 ずらしたパナマの東端に合わせる。
 const MAP_X_MIN = 45.5;
@@ -902,7 +919,7 @@ $('app-version').textContent = APP_VERSION;
 const setup = { mode: 'geopolitics', durationMin: 3, cpuCount: 1, cpuStrength: 'normal', faction: 'sea', startId: 'Japan' };
 let G = null; // ゲーム状態
 </script>
-<script src="shared/audio.js?v=2026.12.29.12"></script>
+<script src="shared/audio.js?v=2026.12.29.13"></script>
 <script>// ---- 小さいキーボード（次に打つキーを光らせる） ----
 const KB_ROWS = ['1234567890-', 'qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
 let keyboardEnabled = true;
@@ -2387,7 +2404,7 @@ function renderMap() {
     ['map-' + c.id, 'map-' + c.id + '-wrap'].forEach(elementId => {
       const el = document.getElementById(elementId);
       if (!el) return;
-      el.setAttribute('fill', ownerPlayer ? ownerPlayer.color : neutralFill(c));
+      el.setAttribute('fill', ownerPlayer ? ownerPlayer.color : ownerId === -1 ? '#566573' : neutralFill(c));
       el.classList.toggle('attacked', !!attacking[c.id]);
       // 自分の攻撃対象は白枠を優先し、敵の攻撃中表示（色枠）と競合させない
       el.style.stroke = isMyTarget ? '#ffffff'
@@ -2532,7 +2549,7 @@ function renderPlayers() {
     // 地図の大きさは変えない）＋下の各国カードは一国一行・順位なし。
     // カードはGP降順、自国カードは黄色枠。1位までの差は出さない。
     $('players').classList.toggle('many', G.players.length > 4);
-    $('players').innerHTML = beginnerBarHtml(G) + sortedResultPlayers(G).map(p => {
+    $('players').innerHTML = (G.tutorial ? tutorialCountryBarHtml(G) : beginnerBarHtml(G)) + sortedResultPlayers(G).map(p => {
       const gp = playerGp(G, p);
       const mine = p.id === G.myId;
       return `<div class="player-card oneline${mine ? ' mine' : ''}${p.alive ? '' : ' dead'}">` +
@@ -2595,7 +2612,7 @@ const TUT_STEPS_BEGINNER = [
   { kind: 'message', instruction: 'すべてがタイピングで決まる世界へようこそ',
     advisor: '参謀「ここは文字の速さで領地が決まる架空の世界。国を集めて、国力1位を目指しましょう」' },
   { kind: 'message', instruction: '今回、あなたの国は日本です', highlight: 'Japan',
-    advisor: '参謀「全員がライバルで、どの国もねらえます」' },
+    advisor: '参謀「どの国もねらえます」' },
   { kind: 'select', instruction: '3つの候補から、フィリピンを選んでください',
     advisor: '参謀「近い国2つと、ランダム1つです」',
     highlight: 'Philippines', targetId: 'Philippines',
@@ -2605,24 +2622,24 @@ const TUT_STEPS_BEGINNER = [
     highlight: 'Philippines', targetId: 'Philippines',
     phaseInstructions: ['フィリピンを打ってください', '首都も打ってください'] },
   { kind: 'message', instruction: '獲得しました！ 国力が増えました', highlight: 'Philippines', gauge: true,
-    advisor: '参謀「棒グラフの黄色い枠があなたです。1〜3位の名前も表示されます」' },
+    advisor: '参謀「棒グラフの青い区間があなたです。国力が増えるほど伸びます」' },
   { kind: 'type', instruction: '次は内陸国モンゴルを打ってください',
     advisor: '参謀「島国は内陸が苦手なので、首都も必要です」',
     highlight: 'Mongolia', targetId: 'Mongolia',
     phaseInstructions: ['次は内陸国モンゴルを打ってください', '首都も打ってください'],
     successInstruction: 'モンゴルを獲得しました' },
-  { kind: 'type', instruction: 'フィリピンがライバルの手に。取り戻しましょう',
-    advisor: '参謀「ほかの人の国をねらうときは、主食も打ちます」',
+  { kind: 'type', instruction: 'フィリピンが取られました。取り戻しましょう',
+    advisor: '参謀「取られた国を取り戻すときは、主食も打ちます」',
     highlight: 'Philippines', targetId: 'Philippines',
-    phaseInstructions: ['フィリピンがライバルの手に。取り戻しましょう', '首都も打ってください', '主食も打ってください'],
+    phaseInstructions: ['フィリピンが取られました。取り戻しましょう', '首都も打ってください', '主食も打ってください'],
     successInstruction: 'フィリピンを取り戻しました',
-    onEnter: () => { G.owner.Philippines = 1; sfx.warn(); setTimeout(() => sfx.lose(), 250); logMsg('フィリピンがライバルの手に'); } },
+    onEnter: () => { G.owner.Philippines = -1; sfx.warn(); setTimeout(() => sfx.lose(), 250); logMsg('フィリピンが取られました'); } },
   { kind: 'defense', instruction: '母国日本がねらわれています！ 守ってください',
     advisor: '参謀「守れるのは自分の母国だけです。先に打ち終えれば防げます」',
     highlight: 'Japan',
     phaseInstructions: ['母国日本がねらわれています！ 守ってください', '日本と打ってください'],
     successInstruction: '日本を守りました',
-    onEnter: () => { const enemy = G.players.find(p => p.id === 1); if (enemy) enemy.targetId = 'Japan'; sfx.homelandAlert(); logMsg('母国日本がねらわれています！'); } },
+    onEnter: () => { sfx.homelandAlert(); logMsg('母国日本がねらわれています！'); } },
   { kind: 'finish', instruction: '1試合は3分です。まずはCPU対戦へ',
     advisor: '参謀「定期試合は15分ごとに始まります」' },
 ];
@@ -2684,18 +2701,25 @@ function startTutorial(variant) {
   const owner = {};
   COUNTRY_DATA.forEach(c => { owner[c.id] = null; });
   owner.Japan = 0;
-  owner.USA = 2; // アメリカ（空色・斜線）。通常モードではライバル
-  // フィリピンは通常モードでは中立から始める（コマ4は国名＋首都のみ。コマ7でライバルの手に落ちて奪還）。地政学モードは従来どおりアメリカ所有
-  owner.Philippines = variant === 'intermediate' ? 2 : null;
-  owner.Russia = 1; owner.Siberia = 1; owner.Germany = 1; // ライバル所有
-  // 中国は通常モードではライバル所有。地政学モード（チーム戦）では沿岸国を国名のみで取る練習のため中立にする
-  owner.China = variant === 'intermediate' ? null : 1;
+  if (variant === 'intermediate') {
+    owner.USA = 2; // アメリカ（空色・斜線）
+    owner.Philippines = 2;
+    owner.Russia = 1; owner.Siberia = 1; owner.Germany = 1; // ランドパワー所有
+    // 中国は地政学モード（チーム戦）では沿岸国を国名のみで取る練習のため中立にする
+    owner.China = null;
+  }
+  // 通常モードチュートリアルは登場者は「あなた」だけ。
+  // ライバルもアメリカも登場させず、日本以外はすべて未所有から始める。
+  // フィリピンは中立から始める（コマ4は国名＋首都のみ。
+  // コマ7で所有者なしの「取られた国」になり主食付きで取り戻す）。
   G = {
     mode: (TUT_VARIANTS[variant] || TUT_VARIANTS.beginner).mode, durationMin: 3, tutorial: true, online: false, myId: 0,
-    players: [
-      { id: 0, name: 'あなた', faction: 'sea', startCountry: 'Japan', color: playerColor((TUT_VARIANTS[variant] || TUT_VARIANTS.beginner).mode, 'sea', 0, 0), pattern: playerPattern((TUT_VARIANTS[variant] || TUT_VARIANTS.beginner).mode, 0, 0), isCpu: false, alive: true, targetId: null, progress: 0, captures: 0 },
-      { id: 1, name: variant === 'intermediate' ? 'ランドパワー' : 'ライバル', faction: 'land', startCountry: 'Russia', color: playerColor((TUT_VARIANTS[variant] || TUT_VARIANTS.beginner).mode, 'land', 0, 1), pattern: playerPattern((TUT_VARIANTS[variant] || TUT_VARIANTS.beginner).mode, 0, 1), isCpu: true, alive: true, targetId: null, progress: 0, progressTotal: 1, captures: 0 },
-      { id: 2, name: 'アメリカ', faction: 'sea', startCountry: 'USA', color: playerColor((TUT_VARIANTS[variant] || TUT_VARIANTS.beginner).mode, 'sea', 1, 2), pattern: playerPattern((TUT_VARIANTS[variant] || TUT_VARIANTS.beginner).mode, 1, 2), isCpu: true, alive: true, targetId: null, progress: 0, progressTotal: 1, captures: 0 },
+    players: variant === 'intermediate' ? [
+      { id: 0, name: 'あなた', faction: 'sea', startCountry: 'Japan', color: playerColor('geopolitics', 'sea', 0, 0), pattern: playerPattern('geopolitics', 0, 0), isCpu: false, alive: true, targetId: null, progress: 0, captures: 0 },
+      { id: 1, name: 'ランドパワー', faction: 'land', startCountry: 'Russia', color: playerColor('geopolitics', 'land', 0, 1), pattern: playerPattern('geopolitics', 0, 1), isCpu: true, alive: true, targetId: null, progress: 0, progressTotal: 1, captures: 0 },
+      { id: 2, name: 'アメリカ', faction: 'sea', startCountry: 'USA', color: playerColor('geopolitics', 'sea', 1, 2), pattern: playerPattern('geopolitics', 1, 2), isCpu: true, alive: true, targetId: null, progress: 0, progressTotal: 1, captures: 0 },
+    ] : [
+      { id: 0, name: 'あなた', faction: 'sea', startCountry: 'Japan', color: playerColor('beginner', 'sea', 0, 0), pattern: playerPattern('beginner', 0, 0), isCpu: false, alive: true, targetId: null, progress: 0, captures: 0 },
     ],
     owner, timeLeft: 180, playing: true, finished: false,
     candidates: [], target: null, typed: '', phaseIndex: 0,
@@ -2797,8 +2821,7 @@ function tutRender() {
   renderCandidates();
   renderTarget();
   if (step.kind === 'message' || step.kind === 'finish' || (step.successInstruction && TUT.stepSucceeded)) {
-    $('candidates').innerHTML =
-        `<div class="hint">チュートリアル（${TUT_VARIANTS[TUT.variant].label}） ${TUT.stepIndex + 1} / ${TUT.steps.length}</div>`;
+    $('candidates').innerHTML = ''; // 進捗は戻る／次へと同じボックス（#tutorial-nav-label）に出す
     $('target-jp').textContent = 'チュートリアル';
     $('target-hint').textContent = '';
     $('typed').textContent = '';
@@ -2822,6 +2845,8 @@ function tutRender() {
   $('tutorial-instruction').classList.toggle('hidden', !phaseInstruction);
   $('tutorial-advisor').textContent = tutAdvisorText(step);
   $('tutorial-advisor').classList.toggle('hidden', !tutAdvisorText(step));
+  $('tutorial-nav-label').textContent =
+    `${TUT.variant === 'beginner' ? '通常モード' : '地政学モード'}チュートリアル ${TUT.stepIndex + 1} / ${TUT.steps.length}`;
   $('btn-tutorial-next').classList.toggle('hidden',
     !(step.kind === 'message' || (step.successInstruction && TUT.stepSucceeded)));
   $('btn-tutorial-back').disabled = TUT.stepIndex <= 0;
@@ -2839,7 +2864,7 @@ function tutRender() {
   // 段階エフェクト（地政学コマ2〜5）は現在の段階を適用する
   tutApplyEffectStage(step, TUT.effectStage || 0);
   // 対象国の強調と矢印
-  document.querySelectorAll('.tutorial-target').forEach(el => el.classList.remove('tutorial-target'));
+  document.querySelectorAll('.tutorial-target').forEach(el => el.classList.remove('tutorial-target', 'tutorial-defense-target'));
   const svg = $('world-map');
   ALL_RIMLAND.forEach(id => {
     const star = document.getElementById('key-star-' + id);
@@ -2851,7 +2876,10 @@ function tutRender() {
     // 矢印の役割を果たす。
     ['map-' + step.highlight, 'map-' + step.highlight + '-wrap'].forEach(elementId => {
       const el = document.getElementById(elementId);
-      if (el) el.classList.add('tutorial-target');
+      if (el) {
+        el.classList.add('tutorial-target');
+        if (step.kind === 'defense' && !TUT.stepSucceeded) el.classList.add('tutorial-defense-target');
+      }
     });
   }
 }
@@ -3039,7 +3067,7 @@ function exitTutorial(next) {
   TUT.step = null;
   $('tutorial-overlay').classList.add('hidden');
   $('players').classList.remove('tutorial-gauge-highlight');
-  document.querySelectorAll('.tutorial-target').forEach(el => el.classList.remove('tutorial-target'));
+  document.querySelectorAll('.tutorial-target').forEach(el => el.classList.remove('tutorial-target', 'tutorial-defense-target'));
   const regionGlow = document.getElementById('tutorial-region-glow');
   if (regionGlow) regionGlow.remove();
   const gpCard = document.getElementById('tutorial-gp-card');
@@ -3166,8 +3194,6 @@ document.addEventListener('keydown', e => {
     if (step.kind === 'defense') {
       // 成功フェーズ: 台本の成功文（例「日本を守りました」）を表示し、次へで進む
       // （自動で即次コマへ行かない。2026-12-27ユーザー指示）
-      const enemy = G.players.find(p => p.id === 1);
-      if (enemy) enemy.targetId = null;
       G.target = null; G.typed = ''; G.phaseIndex = 0; G.candidates = [];
       TUT.stepSucceeded = true;
       sfx.capture();
@@ -3204,7 +3230,7 @@ $('btn-tutorial-scheduled').addEventListener('click', () => exitTutorial('schedu
 $('btn-tutorial-title').addEventListener('click', () => exitTutorial());
 
 </script>
-<script src="shared/online.js?v=2026.12.29.12"></script>
+<script src="shared/online.js?v=2026.12.29.13"></script>
 <script>function buildLobbyMap() {
   const svg = $('lobby-map');
   if (!svg || svg.childElementCount) return;
@@ -3335,8 +3361,8 @@ function updateLobbyMap() {
     `開始国を地図で選んでください（あなた：${byId[my.startCountry] ? byId[my.startCountry].name : my.startCountry} ●）`;
 }
 </script>
-<script src="shared/lobby.js?v=2026.12.29.12"></script>
-<script src="shared/ui-common.js?v=2026.12.29.12"></script>
+<script src="shared/lobby.js?v=2026.12.29.13"></script>
+<script src="shared/ui-common.js?v=2026.12.29.13"></script>
 <script>function setTitleView(view, mode) {
   if (mode) setup.mode = mode;
   updateTitleStartSelection(); // 通常モードは開始国を陣営色で表示しない
