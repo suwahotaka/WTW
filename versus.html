@@ -590,16 +590,17 @@ html:fullscreen #setup-screen[data-view="mode"] #title-map-panel{
 #tutorial-nav .big-btn{margin:0;flex:none;min-width:56px;min-height:34px;
   padding:5px 8px;font-size:.95rem}
 #tutorial-nav #btn-tutorial-next{min-width:56px}
-/* v2026.12.29.18 各国GP積み上げの境界線は、区間の内側右端に
-   1pxの影として描く。borderにすると小さい区間が最低1pxになり
-   GP比例の幅がずれるため、レイアウト幅には影響させない。
+/* v2026.12.29.19 各国GP積み上げの境界線は、区間の内側右端に
+   2pxの影として描く。濃い紺色を少し透かし、案の不透明な
+   #0b1620より少し薄くする。borderにすると小さい区間が最低1pxに
+   なりGP比例の幅がずれるため、レイアウト幅には影響させない。
    対戦では自国区間に黄色枠も付け、チュートリアルでは付けない。 */
 .country-stack-bar .gp-onerow-seg{border-right:none;
-  box-shadow:inset -1px 0 0 rgba(44,62,80,.75)}
+  box-shadow:inset -2px 0 0 rgba(11,22,32,.72)}
 .country-stack-bar .gp-onerow-seg.mine{
-  box-shadow:inset 0 0 0 3px var(--hl),inset -1px 0 0 rgba(44,62,80,.75)}
+  box-shadow:inset 0 0 0 3px var(--hl),inset -2px 0 0 rgba(11,22,32,.72)}
 .tutorial-country-bar .gp-onerow-seg.mine{
-  box-shadow:inset -1px 0 0 rgba(44,62,80,.75)}
+  box-shadow:inset -2px 0 0 rgba(11,22,32,.72)}
 .country-stack-bar .gp-onerow-seg:last-child:not(.mine){box-shadow:none}
 .tutorial-country-bar .gp-onerow-seg.mine:last-child{box-shadow:none}
 .country.tutorial-defense-target{stroke:#ff3b30!important;stroke-width:3}
@@ -909,13 +910,13 @@ window.WTW_PLATFORM = 'pc';
 window.WTW_TTS_LABEL_PREFIX = '読み上げ: ';
 window.WTW_CANDIDATE_SELECT_LOG = '対戦開始！ 数字キーで攻める国を選んでください';
 </script>
-<script src="shared/analytics.js?v=2026.12.29.18"></script>
-<script src="shared/data.js?v=2026.12.29.18"></script>
-<script src="shared/core.js?v=2026.12.29.18"></script>
+<script src="shared/analytics.js?v=2026.12.29.19"></script>
+<script src="shared/data.js?v=2026.12.29.19"></script>
+<script src="shared/core.js?v=2026.12.29.19"></script>
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'v2026.12.29.18';
+const APP_VERSION = 'v2026.12.29.19';
 // 世界地図の表示範囲は全画面共通。左端 x=45.5 は南米北端（コロンビア北岸）、
 // 右端 x=1045.5 は +1000 ずらしたパナマの東端に合わせる。
 const MAP_X_MIN = 45.5;
@@ -930,7 +931,7 @@ $('app-version').textContent = APP_VERSION;
 const setup = { mode: 'geopolitics', durationMin: 3, cpuCount: 1, cpuStrength: 'normal', faction: 'sea', startId: 'Japan' };
 let G = null; // ゲーム状態
 </script>
-<script src="shared/audio.js?v=2026.12.29.18"></script>
+<script src="shared/audio.js?v=2026.12.29.19"></script>
 <script>// ---- 小さいキーボード（次に打つキーを光らせる） ----
 const KB_ROWS = ['1234567890-', 'qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
 let keyboardEnabled = true;
@@ -2047,8 +2048,8 @@ function renderResultCanvas(done) {
           }
           ctx.restore();
           if (itemIndex < stack.items.length - 1) {
-            const boundaryW = Math.min(1, segW);
-            ctx.fillStyle = 'rgba(44,62,80,.75)';
+            const boundaryW = Math.min(2, segW);
+            ctx.fillStyle = 'rgba(11,22,32,.72)';
             ctx.fillRect(segX + segW - boundaryW, y, boundaryW, barH);
           }
           if (pl && pl.id === G.myId) {
@@ -3243,7 +3244,7 @@ $('btn-tutorial-scheduled').addEventListener('click', () => exitTutorial('schedu
 $('btn-tutorial-title').addEventListener('click', () => exitTutorial());
 
 </script>
-<script src="shared/online.js?v=2026.12.29.18"></script>
+<script src="shared/online.js?v=2026.12.29.19"></script>
 <script>function buildLobbyMap() {
   const svg = $('lobby-map');
   if (!svg || svg.childElementCount) return;
@@ -3374,8 +3375,8 @@ function updateLobbyMap() {
     `開始国を地図で選んでください（あなた：${byId[my.startCountry] ? byId[my.startCountry].name : my.startCountry} ●）`;
 }
 </script>
-<script src="shared/lobby.js?v=2026.12.29.18"></script>
-<script src="shared/ui-common.js?v=2026.12.29.18"></script>
+<script src="shared/lobby.js?v=2026.12.29.19"></script>
+<script src="shared/ui-common.js?v=2026.12.29.19"></script>
 <script>function setTitleView(view, mode) {
   if (mode) setup.mode = mode;
   updateTitleStartSelection(); // 通常モードは開始国を陣営色で表示しない

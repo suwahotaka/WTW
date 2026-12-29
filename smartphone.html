@@ -2104,16 +2104,17 @@ html:fullscreen #entrance-groups,html:fullscreen #title-back-bar{max-width:none}
 #game-container:has(#tutorial-overlay:not(.hidden)) #tutorial-nav #btn-tutorial-next{
   flex:none;min-width:56px;min-height:32px;margin:0}
 #control:has(#tutorial-nav #btn-tutorial-next:not(.hidden)) #target-jp{font-size:.85rem}
-/* v2026.12.29.18 各国GP積み上げの境界線は、区間の内側右端に
-   1pxの影として描く。borderにすると小さい区間が最低1pxになり
-   GP比例の幅がずれるため、レイアウト幅には影響させない。
+/* v2026.12.29.19 各国GP積み上げの境界線は、区間の内側右端に
+   1pxの影として描く。濃い紺色を少し透かし、案の不透明な
+   #0b1620より少し薄くする。borderにすると小さい区間が最低1pxに
+   なりGP比例の幅がずれるため、レイアウト幅には影響させない。
    対戦では自国区間に黄色枠も付け、チュートリアルでは付けない。 */
 .country-stack-bar .gp-onerow-seg{border-right:none;
-  box-shadow:inset -1px 0 0 rgba(44,62,80,.75)}
+  box-shadow:inset -1px 0 0 rgba(11,22,32,.72)}
 .country-stack-bar .gp-onerow-seg.mine{
-  box-shadow:inset 0 0 0 3px var(--hl),inset -1px 0 0 rgba(44,62,80,.75)}
+  box-shadow:inset 0 0 0 3px var(--hl),inset -1px 0 0 rgba(11,22,32,.72)}
 .tutorial-country-bar .gp-onerow-seg.mine{
-  box-shadow:inset -1px 0 0 rgba(44,62,80,.75)}
+  box-shadow:inset -1px 0 0 rgba(11,22,32,.72)}
 .country-stack-bar .gp-onerow-seg:last-child:not(.mine){box-shadow:none}
 .tutorial-country-bar .gp-onerow-seg.mine:last-child{box-shadow:none}
 .country.tutorial-defense-target{stroke:#ff3b30!important;stroke-width:3}
@@ -2434,13 +2435,13 @@ window.WTW_TTS_LABEL_PREFIX = '読み: ';
 window.WTW_CANDIDATE_SELECT_LOG = '対戦開始！ 候補カードをタップして攻める国を選んでください';
 window.WTW_ON_ONLINE_ATTACK = () => { delete document.getElementById('candidates').dataset.renderSig; };
 </script>
-<script src="shared/analytics.js?v=2026.12.29.18"></script>
-<script src="shared/data.js?v=2026.12.29.18"></script>
-<script src="shared/core.js?v=2026.12.29.18"></script>
+<script src="shared/analytics.js?v=2026.12.29.19"></script>
+<script src="shared/data.js?v=2026.12.29.19"></script>
+<script src="shared/core.js?v=2026.12.29.19"></script>
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'スマホ版 v2026.12.29.18';
+const APP_VERSION = 'スマホ版 v2026.12.29.19';
 // スマホ用マップ（2026-12-27ユーザー承認の試作8配置）:
 // 一番上に南アメリカ、右中段に北アメリカ、中央にユーラシア
 // （世界島を他の大陸が囲む構造）、一番下にオーストラリア。
@@ -2909,7 +2910,7 @@ function tapSelectCandidate(cand) {
 }
 
 </script>
-<script src="shared/audio.js?v=2026.12.29.18"></script>
+<script src="shared/audio.js?v=2026.12.29.19"></script>
 <script>// 入力方式はスマホのキーボードのみ（スマホ版 v2026.12.28.6 で
 // 自作フリックキーボードと切替ボタンを廃止）。保存済み設定が
 // フリック（'flick'／'on'）でもスマホKBで開き、保存値も
@@ -4527,8 +4528,8 @@ function renderResultCanvas(done) {
           }
           ctx.restore();
           if (itemIndex < stack.items.length - 1) {
-            const boundaryW = Math.min(1, segW);
-            ctx.fillStyle = 'rgba(44,62,80,.75)';
+            const boundaryW = Math.min(2, segW);
+            ctx.fillStyle = 'rgba(11,22,32,.72)';
             ctx.fillRect(segX + segW - boundaryW, y, boundaryW, barH);
           }
           if (pl && pl.id === G.myId) {
@@ -5833,7 +5834,7 @@ $('btn-tutorial-scheduled').addEventListener('click', () => exitTutorial('schedu
 $('btn-tutorial-title').addEventListener('click', () => exitTutorial());
 
 </script>
-<script src="shared/online.js?v=2026.12.29.18"></script>
+<script src="shared/online.js?v=2026.12.29.19"></script>
 <script>// ロビーの開始国ラベル位置（90度回転マップ座標）。
 // タイトル画面の縦向きラベル位置 (x,y) を回転した (y, 730-x) を
 // 基本に、ユーラシア中央の混み合うラベルだけ少しずらす。
@@ -5978,8 +5979,8 @@ function updateLobbyMap() {
     `開始国を地図で選んでください（あなた：${byId[my.startCountry] ? byId[my.startCountry].name : my.startCountry} ●）`;
 }
 </script>
-<script src="shared/lobby.js?v=2026.12.29.18"></script>
-<script src="shared/ui-common.js?v=2026.12.29.18"></script>
+<script src="shared/lobby.js?v=2026.12.29.19"></script>
+<script src="shared/ui-common.js?v=2026.12.29.19"></script>
 <script>function syncTitleMapWide(wide) {
   $('setup-screen').classList.toggle('rot-map', !!wide);
   if (!!wide !== titleMapWide) { titleMapWide = !!wide; buildTitleMap(); }
