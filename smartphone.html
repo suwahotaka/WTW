@@ -2224,7 +2224,7 @@ body:has(#result-screen:not(.hidden)) #map-timer{display:none}
    「通常モードチュートリアル」は出さない。進捗の数字
    （1 / 9 等）と戻る／次へボタンは残す。 */
 
-/* ===== スマホ版 v2026.12.30.7 指揮官機能（音声入力） =====
+/* ===== スマホ版 v2026.12.30.8 指揮官機能（音声入力） =====
    タイトル下部パネルは地政学モードボタンと同じ高さ・同程度の文字。
    パネル分だけタイトル地図の高さ計算を差し引く。 */
 #setup-screen[data-view="mode"]{--sp-title-map-w:min(var(--sp-map-w),calc((100dvh - 302px)*730/1140))}
@@ -2588,13 +2588,13 @@ window.WTW_TTS_LABEL_PREFIX = '読み: ';
 window.WTW_CANDIDATE_SELECT_LOG = '対戦開始！ 候補カードをタップして攻める国を選んでください';
 window.WTW_ON_ONLINE_ATTACK = () => { delete document.getElementById('candidates').dataset.renderSig; };
 </script>
-<script src="shared/analytics.js?v=2026.12.30.7"></script>
-<script src="shared/data.js?v=2026.12.30.7"></script>
-<script src="shared/core.js?v=2026.12.30.7"></script>
+<script src="shared/analytics.js?v=2026.12.30.8"></script>
+<script src="shared/data.js?v=2026.12.30.8"></script>
+<script src="shared/core.js?v=2026.12.30.8"></script>
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'スマホ版 v2026.12.30.7';
+const APP_VERSION = 'スマホ版 v2026.12.30.8';
 // スマホ用マップ（2026-12-27ユーザー承認の試作8配置）:
 // 一番上に南アメリカ、右中段に北アメリカ、中央にユーラシア
 // （世界島を他の大陸が囲む構造）、一番下にオーストラリア。
@@ -2986,7 +2986,7 @@ function tutKanaInput(token) {
     sfx.key();
     logMsg(`母国${c.name}の防衛に入った！ 国名を打って守り切れ`);
     tutRender();
-    narrate(step.phaseInstructions[1] + '。', { priority: true });
+    narrate(voiceTutText(step.phaseInstructions[1]) + '。', { priority: true });
     return;
   }
   if (step.kind === 'type' || step.kind === 'defense' || step.kind === 'selectType') {
@@ -3003,7 +3003,7 @@ function tutKanaInput(token) {
       const nextInstruction = step.phaseInstructions
         ? step.phaseInstructions[Math.min(G.phaseIndex + phaseOffset, step.phaseInstructions.length - 1)]
         : step.instruction;
-      narrate(nextInstruction + '。', { priority: true });
+      narrate(voiceTutText(nextInstruction) + '。', { priority: true });
       return;
     }
     const countryId = G.target.countryId;
@@ -3057,8 +3057,12 @@ function tapSelectCandidate(cand) {
         G.phaseIndex = 0; G.typed = ''; G.kanaPending = '';
       }
       tutRender();
-      narrate(step.phaseInstructions[1] + '。', { priority: true });
-      focusNativeInput();
+      narrate(voiceTutText(step.phaseInstructions[1]) + '。', { priority: true });
+      if (typeof voiceEnabled !== 'undefined' && voiceEnabled) {
+        scheduleVoiceAutoStart();
+      } else {
+        focusNativeInput();
+      }
       return;
     }
     tutNext();
@@ -3074,9 +3078,9 @@ function tapSelectCandidate(cand) {
 }
 
 </script>
-<script src="shared/audio.js?v=2026.12.30.7"></script>
+<script src="shared/audio.js?v=2026.12.30.8"></script>
 <script>
-// ===== 指揮官機能（音声入力）スマホ版 v2026.12.30.7 =====
+// ===== 指揮官機能（音声入力）スマホ版 v2026.12.30.8 =====
 // タイピングできない子ども・機械慣れしていない祖父母が、オンライン対戦に
 // 声で参加するための機能。攻略ルールはタイピング版と変えず、国名だけでなく
 // 条件に応じて首都・主食・主要産業もフェーズごとに声で言う。
@@ -3087,7 +3091,7 @@ let voiceEnabled = false;
 try { voiceEnabled = localStorage.getItem('wtw-commander-voice') === 'on'; } catch (e) {}
 const voiceState = { rec: null, listening: false, targetId: null, phaseIndex: null,
   timer: null, restartTimer: null, mutedTts: false, status: '', message: '',
-  messageTargetId: null, messagePhaseIndex: null };
+  messageTargetId: null, messagePhaseIndex: null, autoTimer: null, autoKey: '' };
 function voiceRecognitionCtor() {
   return window.SpeechRecognition || window.webkitSpeechRecognition || null;
 }
@@ -3126,6 +3130,43 @@ function setVoiceStatus(text) {
   const el = $('voice-status');
   if (el) el.textContent = text;
 }
+// チュートリアル状態を安全に読む（TUT 定義前の初期化時にも呼ばれるため try で守る）
+function voiceTutInfo() {
+  try {
+    if (!TUT.active || !TUT.step) return null;
+    return { kind: TUT.step.kind, stepIndex: TUT.stepIndex,
+      succeeded: !!TUT.stepSucceeded,
+      hasSuccess: !!TUT.step.successInstruction };
+  } catch (e) { return null; }
+}
+// 音声ON時のチュートリアル表示だけ「打って」を「言って」に置き換える
+// （台本そのもの・タイピング時の表示は変えない）
+function voiceTutText(text) {
+  if (!voiceEnabled || !text) return text;
+  return String(text)
+    .replace(/打ち終えれば/g, '言い終えれば')
+    .replace(/打ってください/g, '言ってください')
+    .replace(/打てば/g, '言えば')
+    .replace(/打ちます/g, '言います');
+}
+function voiceIdleStatus() {
+  const tut = voiceTutInfo();
+  if (tut) {
+    if (G && G.target) return voicePromptText() + '（🎤を押してね）';
+    if (tut.kind === 'defense' && !tut.succeeded) {
+      return '「まもる！」ボタンをタップしてね';
+    }
+    if (tut.kind === 'select' || tut.kind === 'selectType') {
+      return '候補カードをタップしてね';
+    }
+    if (tut.kind === 'finish') return 'ボタンをタップしてね';
+    return '次へを押す';
+  }
+  const inBattle = G && G.playing && !G.finished;
+  if (!inBattle) return '候補カードをタップしてね';
+  return G.target ? voicePromptText() + '（🎤を押してね）'
+    : '候補カードをタップしてね';
+}
 function syncVoiceUi() {
   document.body.classList.toggle('voice-on', voiceEnabled);
   const onBtn = $('btn-commander-on'), offBtn = $('btn-commander-off');
@@ -3144,23 +3185,28 @@ function syncVoiceUi() {
     cancelBtn.classList.toggle('hidden', !canCancel);
   }
   // 対象が消えた・変わった・対戦終了なら聞き取りを止める
+  // （チュートリアルも対象。コマ移動・戻る・スキップで対象が消えれば止まる）
   if (voiceState.listening &&
       (!G || !G.playing || G.finished || !G.target ||
        G.target.countryId !== voiceState.targetId ||
        G.phaseIndex !== voiceState.phaseIndex)) {
     stopVoiceListening();
   }
+  if (voiceState.autoTimer &&
+      (!voiceEnabled || !G || !G.target ||
+       voiceAutoKey() !== voiceState.autoKey)) {
+    cancelVoiceAutoStart();
+  }
   if (voiceEnabled && !voiceState.listening) {
-    const inBattle = G && G.playing && !G.finished && !tutIsActive();
-    if (inBattle && G.target && voiceState.message &&
+    const active = G && G.playing && !G.finished;
+    if (active && G.target && voiceState.message &&
         voiceState.messageTargetId === G.target.countryId &&
         voiceState.messagePhaseIndex === G.phaseIndex) {
       setVoiceStatus(voiceState.message);
     } else {
       voiceState.message = ''; voiceState.messageTargetId = null;
       voiceState.messagePhaseIndex = null;
-      setVoiceStatus(inBattle ? (G.target ? voicePromptText() + '（🎤を押してね）'
-        : '候補カードをタップしてね') : '候補カードをタップしてね');
+      setVoiceStatus(voiceIdleStatus());
     }
   }
 }
@@ -3192,7 +3238,46 @@ function voiceRestoreAudio() {
   }
   if (typeof bgmStart === 'function') bgmStart(); // BGMがONのときだけ再開する
 }
+function cancelVoiceAutoStart() {
+  if (voiceState.autoTimer) {
+    clearTimeout(voiceState.autoTimer); voiceState.autoTimer = null;
+  }
+  voiceState.autoKey = '';
+}
+function voiceAutoKey() {
+  if (!G || !G.target) return '';
+  const tut = voiceTutInfo();
+  return [G.target.countryId, G.phaseIndex,
+    tut ? 'tut' + tut.stepIndex : 'battle'].join(':');
+}
+// チュートリアルで対象が出たとき用。指示・参謀の読み上げが終わってから
+// 自動で聞き取りを始める（読み上げを途中で止めない・誤認識しない）。
+// 待っている間に🎤を押せばすぐ始まり、コマ移動・戻る・スキップでは止まる。
+function scheduleVoiceAutoStart() {
+  if (!voiceEnabled || !G || !G.target || G.finished) return;
+  cancelVoiceAutoStart();
+  const key = voiceAutoKey();
+  voiceState.autoKey = key;
+  const startedAt = Date.now();
+  const tick = () => {
+    voiceState.autoTimer = null;
+    if (!voiceEnabled || voiceState.listening || voiceAutoKey() !== key) {
+      voiceState.autoKey = '';
+      return;
+    }
+    const speaking = typeof TTS !== 'undefined' && TTS.enabled &&
+      (TTS.speaking || (TTS.queue && TTS.queue.length > 0));
+    if (speaking && Date.now() - startedAt < 20000) {
+      voiceState.autoTimer = setTimeout(tick, 300);
+      return;
+    }
+    voiceState.autoKey = '';
+    startVoiceListening();
+  };
+  voiceState.autoTimer = setTimeout(tick, 400);
+}
 function stopVoiceListening() {
+  cancelVoiceAutoStart();
   if (voiceState.timer) { clearTimeout(voiceState.timer); voiceState.timer = null; }
   if (voiceState.restartTimer) {
     clearTimeout(voiceState.restartTimer); voiceState.restartTimer = null;
@@ -3221,7 +3306,6 @@ function voiceFail(message) {
 }
 function startVoiceListening() {
   if (!voiceEnabled || !G || !G.target || G.finished) return;
-  if (tutIsActive()) return; // チュートリアルは台本どおりタイピング
   const Ctor = voiceRecognitionCtor();
   if (!Ctor) {
     setVoiceStatus('この端末では音声入力が使えません（大人の方へ）');
@@ -3277,18 +3361,23 @@ function startVoiceListening() {
       // 最終フェーズ完了・オンライン送信待ち・防衛成功では再開しない。
       if (voiceEnabled && G && G.playing && !G.finished && G.target &&
           G.target.countryId === country.id && G.phaseIndex !== phaseIndex &&
-          !G.pendingAttack && !tutIsActive()) {
-        const nextPhaseIndex = G.phaseIndex;
-        voiceState.restartTimer = setTimeout(() => {
-          voiceState.restartTimer = null;
-          if (voiceEnabled && G && G.playing && !G.finished && G.target &&
-              G.target.countryId === country.id &&
-              G.phaseIndex === nextPhaseIndex && !G.pendingAttack) {
-            startVoiceListening();
-          } else {
-            syncVoiceUi();
-          }
-        }, 300);
+          !G.pendingAttack) {
+        if (tutIsActive()) {
+          // 次フェーズの指示読み上げが終わってから聞き取りを再開する
+          scheduleVoiceAutoStart();
+        } else {
+          const nextPhaseIndex = G.phaseIndex;
+          voiceState.restartTimer = setTimeout(() => {
+            voiceState.restartTimer = null;
+            if (voiceEnabled && G && G.playing && !G.finished && G.target &&
+                G.target.countryId === country.id &&
+                G.phaseIndex === nextPhaseIndex && !G.pendingAttack) {
+              startVoiceListening();
+            } else {
+              syncVoiceUi();
+            }
+          }, 300);
+        }
       }
       syncVoiceUi();
     } else {
@@ -3916,10 +4005,13 @@ function nativeCompositionDiffInner(data) {
     input.addEventListener(evName, () => focusNativeInput()));
   const defBtn = $('btn-native-defense');
   if (defBtn) defBtn.addEventListener('click', () => {
-    if (typeof voiceEnabled !== 'undefined' && voiceEnabled && !tutIsActive()) {
+    if (typeof voiceEnabled !== 'undefined' && voiceEnabled) {
       stopVoiceListening();
       kanaInput('defense');
-      if (G && G.target && G.target.defense) startVoiceListening();
+      if (G && G.target && G.target.defense) {
+        if (tutIsActive()) scheduleVoiceAutoStart();
+        else startVoiceListening();
+      }
       return;
     }
     kanaInput('defense');
@@ -3927,10 +4019,13 @@ function nativeCompositionDiffInner(data) {
   });
   const commonDefBtn = $('btn-defense-common');
   if (commonDefBtn) commonDefBtn.addEventListener('click', () => {
-    if (typeof voiceEnabled !== 'undefined' && voiceEnabled && !tutIsActive()) {
+    if (typeof voiceEnabled !== 'undefined' && voiceEnabled) {
       stopVoiceListening();
       kanaInput('defense');
-      if (G && G.target && G.target.defense) startVoiceListening();
+      if (G && G.target && G.target.defense) {
+        if (tutIsActive()) scheduleVoiceAutoStart();
+        else startVoiceListening();
+      }
       return;
     }
     kanaInput('defense');
@@ -5534,7 +5629,8 @@ function renderTarget() {
       ? `<span class="typed-pending">${escHtml(G.kanaPending)}→${escHtml(kanaExp ? kanaExp.ch : '')}</span>` : '') +
     (errCh ? `<span class="typed-error">${escHtml(errCh)}</span>` : '');
   const badge = $('phase-badge');
-  badge.textContent = phase.label + 'を入力' +
+  badge.textContent = phase.label +
+    ((typeof voiceEnabled !== 'undefined' && voiceEnabled) ? 'を言う' : 'を入力') +
     `（${G.phaseIndex + 1}/${G.target.phases.length}）` +
     (G.mode === 'beginner' && !G.target.defense ? `／${c.name} 国力${countryValue(c.id)}` : '');
   badge.classList.remove('hidden');
@@ -5871,8 +5967,9 @@ function tutShowStep(index, opts) {
   // 操作ボタンを見せる（対戦時の候補選択待ちと同じ考え方）。
   // 候補タップ・母国防衛ボタンタップでもフォーカスする（既存）。
   if (inputMode === 'native') {
-    if (G.target) focusNativeInput();
-    else { const input = $('native-input'); if (input) input.blur(); }
+    if (G.target && !(typeof voiceEnabled !== 'undefined' && voiceEnabled)) {
+      focusNativeInput();
+    } else { const input = $('native-input'); if (input) input.blur(); }
   }
   tutScheduleEffectStages(step);
   // 指示文が空のステップ（ステップ3）は参謀セリフだけ読み上げる
@@ -5880,7 +5977,16 @@ function tutShowStep(index, opts) {
     tutAdvisorText(step).replace(/^参謀「/, '').replace(/」$/, '')].filter(Boolean);
   const narration = narrationParts.reduce((acc, part) =>
     acc ? acc + (/[。！？]$/.test(acc) ? '' : '。') + part : part, '');
-  narrate(narration, { priority: true });
+  narrate(typeof voiceTutText === 'function' ? voiceTutText(narration) : narration,
+    { priority: true });
+  // 音声ONで対象が出ているコマ（type）は、読み上げ後に自動で聞き取り開始。
+  // 対象がないコマでは待機中の自動開始を止める（戻る・次へ・スキップ対策）。
+  if (typeof voiceEnabled !== 'undefined' && voiceEnabled &&
+      typeof scheduleVoiceAutoStart === 'function') {
+    if (G.target) scheduleVoiceAutoStart();
+    else if (typeof stopVoiceListening === 'function') stopVoiceListening();
+    if (typeof syncVoiceUi === 'function') syncVoiceUi();
+  }
 }
 function tutBack() {
   if (!TUT.active || TUT.stepIndex <= 0) return;
@@ -5932,11 +6038,13 @@ function tutRender() {
     const homelandName = byId[me().startCountry].name;
     const defenseJp = `母国${homelandName}が攻められています`;
     if ($('target-jp').textContent !== defenseJp) $('target-jp').textContent = defenseJp;
-    const defenseHint = 'マップ右上の母国防衛ボタンをタップ';
+    const defenseHint = (typeof voiceEnabled !== 'undefined' && voiceEnabled)
+      ? 'マップ右上の「まもる！」ボタンをタップ'
+      : 'マップ右上の母国防衛ボタンをタップ';
     if ($('target-hint').textContent !== defenseHint) $('target-hint').textContent = defenseHint;
     if ($('typed').textContent !== '') $('typed').textContent = '';
     const defenseCandHtml =
-      `<div class="hint">⚠ 母国${escHtml(homelandName)}が攻撃中！ 母国防衛ボタンで防衛</div>`;
+      `<div class="hint">⚠ 母国${escHtml(homelandName)}が攻撃中！ ${(typeof voiceEnabled !== 'undefined' && voiceEnabled) ? '「まもる！」ボタン' : '母国防衛ボタン'}で防衛</div>`;
     if ($('candidates').innerHTML !== defenseCandHtml) {
       $('candidates').innerHTML = defenseCandHtml;
       delete $('candidates').dataset.renderSig;
@@ -5968,9 +6076,11 @@ function tutRender() {
     : step.phaseInstructions
     ? step.phaseInstructions[Math.min(G.phaseIndex, step.phaseInstructions.length - 1)]
     : step.instruction;
-  const advisorText = tutAdvisorText(step);
+  const advisorText = typeof voiceTutText === 'function'
+    ? voiceTutText(tutAdvisorText(step)) : tutAdvisorText(step);
   const tutSig = [TUT.variant, TUT.stepIndex, step.kind, phaseInstruction,
-    advisorText, TUT.stepSucceeded, step.highlight || ''].join('|');
+    advisorText, TUT.stepSucceeded, step.highlight || '',
+    (typeof voiceEnabled !== 'undefined' && voiceEnabled) ? 'voice' : ''].join('|');
   const tutStaticChanged = RENDER_CACHE.tut !== tutSig ||
     $('tutorial-instruction').textContent !== (phaseInstruction || '') ||
     $('tutorial-advisor').textContent !== advisorText;
@@ -5980,7 +6090,9 @@ function tutRender() {
     return;
   }
   RENDER_CACHE.tut = tutSig;
-  $('tutorial-instruction').textContent = phaseInstruction;
+  $('tutorial-instruction').textContent =
+    typeof voiceTutText === 'function' ? voiceTutText(phaseInstruction)
+      : phaseInstruction;
   // 指示文が空のステップは大きな指示文の行自体を隠し、参謀セリフだけ出す
   $('tutorial-instruction').classList.toggle('hidden', !phaseInstruction);
   $('tutorial-advisor').textContent = advisorText;
@@ -6218,6 +6330,7 @@ function tutRenderGpCard(svg, show) {
 }
 function tutNext() { tutShowStep(TUT.stepIndex + 1); }
 function exitTutorial(next) {
+  if (typeof stopVoiceListening === 'function') stopVoiceListening();
   tutClearEffectTimers();
   TUT.effectStage = 0;
   TUT.stepSucceeded = false;
@@ -6289,7 +6402,7 @@ $('btn-tutorial-online').addEventListener('click', () => exitTutorial('online'))
 $('btn-tutorial-scheduled').addEventListener('click', () => exitTutorial('scheduled'));
 
 </script>
-<script src="shared/online.js?v=2026.12.30.7"></script>
+<script src="shared/online.js?v=2026.12.30.8"></script>
 <script>// ロビーの開始国ラベル位置（90度回転マップ座標）。
 // タイトル画面の縦向きラベル位置 (x,y) を回転した (y, 730-x) を
 // 基本に、ユーラシア中央の混み合うラベルだけ少しずらす。
@@ -6434,8 +6547,8 @@ function updateLobbyMap() {
     `開始国を地図で選んでください（あなた：${byId[my.startCountry] ? byId[my.startCountry].name : my.startCountry} ●）`;
 }
 </script>
-<script src="shared/lobby.js?v=2026.12.30.7"></script>
-<script src="shared/ui-common.js?v=2026.12.30.7"></script>
+<script src="shared/lobby.js?v=2026.12.30.8"></script>
+<script src="shared/ui-common.js?v=2026.12.30.8"></script>
 <script>function syncTitleMapWide(wide) {
   $('setup-screen').classList.toggle('rot-map', !!wide);
   if (!!wide !== titleMapWide) { titleMapWide = !!wide; buildTitleMap(); }
