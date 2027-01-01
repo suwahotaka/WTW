@@ -115,7 +115,7 @@ svg{width:100%;height:100%;display:block}
 .result-country-name{position:absolute;left:6px;bottom:4px;background:rgba(0,0,0,.5);padding:1px 6px;font-weight:bold;font-size:clamp(.7rem,1.15vw,1rem);white-space:nowrap;pointer-events:none}
 .result-player-label{position:absolute;left:0;top:0;z-index:3;background:rgba(0,0,0,.5);color:#fff;padding:4px 10px 5px;font-weight:bold;line-height:1.3;max-width:100%;pointer-events:none}
 .result-player-label .rpl-name{font-size:clamp(.85rem,1.7vw,1.45rem);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.result-player-label .rpl-delta{font-size:clamp(.75rem,1.35vw,1.15rem);white-space:nowrap}
+.result-player-label .rpl-delta{font-size:clamp(.6rem,1vw,.95rem);white-space:nowrap}
 .result-player-label .rpl-delta .neg{color:#ff9a8a}
 #result-actions{width:100%;flex:none;gap:6px;padding:6px;background:#1a252f;flex-wrap:nowrap}
 #result-actions .big-btn{margin-top:0;flex:1 1 0;padding:11px 6px;font-size:clamp(.85rem,1.5vw,1.15rem);white-space:nowrap;border-radius:8px}
@@ -999,13 +999,13 @@ window.WTW_PLATFORM = 'pc';
 window.WTW_TTS_LABEL_PREFIX = '読み: ';
 window.WTW_CANDIDATE_SELECT_LOG = '対戦開始！ 数字キーで攻める国を選んでください';
 </script>
-<script src="shared/analytics.js?v=2026.12.30.5"></script>
-<script src="shared/data.js?v=2026.12.30.5"></script>
-<script src="shared/core.js?v=2026.12.30.5"></script>
+<script src="shared/analytics.js?v=2027.01.01.1"></script>
+<script src="shared/data.js?v=2027.01.01.1"></script>
+<script src="shared/core.js?v=2027.01.01.1"></script>
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'v2026.12.30.5';
+const APP_VERSION = 'v2027.01.01.1';
 // 世界地図の表示範囲は全画面共通。左端 x=45.5 は南米北端（コロンビア北岸）、
 // 右端 x=1045.5 は +1000 ずらしたパナマの東端に合わせる。
 const MAP_X_MIN = 45.5;
@@ -1020,7 +1020,7 @@ $('app-version').innerHTML = APP_VERSION.replace(/^v(\d+)\./, 'v$1<br>');
 const setup = { mode: 'geopolitics', durationMin: 3, cpuCount: 1, cpuStrength: 'normal', faction: 'sea', startId: 'Japan' };
 let G = null; // ゲーム状態
 </script>
-<script src="shared/audio.js?v=2026.12.30.5"></script>
+<script src="shared/audio.js?v=2027.01.01.1"></script>
 <script>// ---- 小さいキーボード（次に打つキーを光らせる） ----
 const KB_ROWS = ['1234567890-', 'qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
 let keyboardEnabled = true;
@@ -1285,7 +1285,8 @@ function startGame() {
     mode: setup.mode, durationMin: setup.durationMin, players, owner,
     timeLeft: setup.durationMin * 60, playing: true, finished: false,
     candidates: [], target: null, typed: '', phaseIndex: 0,
-    keystrokes: 0, errors: 0, lastWarnAt: 0, log: [], online: false, myId: 0, resultFinishedAt: null,
+    keystrokes: 0, errors: 0, voiceAttempts: 0, voiceSuccesses: 0, voiceChars: 0,
+    lastWarnAt: 0, log: [], online: false, myId: 0, resultFinishedAt: null,
     announced60: false, announced30: false, advantageSign: undefined, leaderId: undefined,
     homelandWarned: new Set(),
   };
@@ -1584,7 +1585,23 @@ function showWarning(msg) {
   clearTimeout(showWarning.t);
   showWarning.t = setTimeout(() => w.classList.add('hidden'), 3000);
 }
-// 各プレイヤーのタイピング速度（打/分）。自分は実測（打鍵数÷経過分）、
+// 入力別（結果画面・結果保存画像の表示用）。自分はこのクライアントの
+// 入力方法、オンラインの他プレイヤーはサーバー経由の申告値
+// （typing_stats の inputType）。旧クライアント等で不明な人間は null（「―」表示）。
+function myInputType() { return 'pc'; }
+function playerInputType(p) {
+  if (!p) return null;
+  if (p.isCpu) return 'cpu';
+  if (p.id === G.myId) return myInputType();
+  return ['pc', 'smartphone', 'voice'].includes(p.inputType) ? p.inputType : null;
+}
+function inputTypeLabel(p) {
+  return { pc: 'PC', smartphone: 'スマホ', voice: '音声', cpu: 'CPU' }[playerInputType(p)] || '―';
+}
+function speedUnitText(p) {
+  return playerInputType(p) === 'voice' ? '字/分' : '打/分';
+}
+// 各プレイヤーの速度。タイピングは打/分、音声入力は字/分。自分は実測、
 // オンラインの他プレイヤーはサーバー経由で受け取った申告値、
 // オフラインCPUは設定速度（弱50／普通132／強210打/分）。不明な場合は null。
 function playerTypingSpeed(p) {
@@ -1594,23 +1611,29 @@ function playerTypingSpeed(p) {
   if (p.isCpu && !G.online && p.speed) return Math.round(p.speed * 60);
   return null;
 }
+// 結果保存画像のプレイヤー行の既存の速度欄に、正確性＋速度を出す
 function typingSpeedText(p) {
+  const acc = playerAccuracy(p);
   const v = playerTypingSpeed(p);
-  return (v === null ? '―' : v) + '打/分';
+  return `${acc === null ? '―' : acc}%・${v === null ? '―' : v}${speedUnitText(p)}`;
 }
-// 各プレイヤーのタイピング精度（%）。自分は実測、オフラインCPUは
-// ミスなしで打つため100%、オンラインの他プレイヤーはサーバー経由の
-// 申告値（typing_stats の accuracy）。未申告・旧サーバーでは null。
+// 各プレイヤーの正確性（%）。タイピングはミス率、音声入力は聞き取り
+// 成功率。自分は実測、オフラインCPUはミスなしで打つため100%、
+// オンラインの他プレイヤーはサーバー経由の申告値（typing_stats の
+// accuracy）。未申告・旧サーバーでは null。
 function playerAccuracy(p) {
   if (p.id === G.myId) return G.keystrokes ? Math.round((1 - G.errors / G.keystrokes) * 100) : 100;
   if (typeof p.accuracy === 'number') return Math.round(p.accuracy);
   if (p.isCpu && !G.online) return 100;
   return null;
 }
+// 結果画面タイルの既存表示「（98%,178打/分）」の末尾に入力別を足す。
+// CPUは名前側に「CPU」と出るため重ねて出さない。不明な人間は「・―」。
 function accuracySpeedText(p) {
   const acc = playerAccuracy(p);
   const spd = playerTypingSpeed(p);
-  return `（${acc === null ? '―' : acc}%, ${spd === null ? '―' : spd}打/分）`;
+  const input = p.isCpu ? '' : `・${inputTypeLabel(p)}`;
+  return `（${acc === null ? '―' : acc}%,${spd === null ? '―' : spd}${speedUnitText(p)}${input}）`;
 }
 // ツリーマップ配置（squarified treemap）。items は {value, ...} の配列で、
 // 戻り値は各要素に x/y/w/h（%）を付けた配列。面積は value に厳密に比例する
@@ -1672,11 +1695,12 @@ function treemapLayout(items, aspect) {
 // （母国はタイルに入れない）。タイル内は制圧した国ごとの小タイル
 // （面積はその国のGP比例、大きい国は国名、小さい国は色だけ）。
 // 黒背景（プレイヤー情報・国名・陣営名）は透明度50%。
-// 精度と速度は各プレイヤーのΔGPのとなりに「（98%, 178打/分）」形式。
+// 正確性・速度・入力別は各プレイヤーのΔGPのとなりに
+// 「（98%,178打/分・PC）」形式（音声は字/分・音声、不明は・―、CPUは入力別なし）。
 // タイルが小さくて見えないプレイヤーと、ΔGPが0以下で面積比例の
 // タイルを持てないプレイヤーの情報は、マップ右下に表示する。
 // 通常モードは陣営バー・陣営区切りなしで、帯は個人1位表示にする。
-// 結果保存画像（renderResultCanvas）は従来どおりで変更しない。
+// 結果保存画像（renderResultCanvas）も既存レイアウトのまま文字だけ追加する。
 function resultScreenHtml(title) {
   const sorted = sortedResultPlayers(G);
   const metric = pl => G.mode === 'beginner' ? playerGp(G, pl) : playerRimlandGp(G, pl);
@@ -2044,7 +2068,8 @@ function resultCanvasKey() {
   if (!G) return '';
   return [G.resultTitle, G.resultReason, G.mode, G.durationMin, G.keystrokes, G.errors,
     G.resultFinishedAt || '',
-    G.players.map(p => p.id + ':' + playerGp(G, p) + ':' + (p.alive ? 1 : 0) + ':' + (playerTypingSpeed(p) ?? '')).join(','),
+    G.players.map(p => p.id + ':' + playerGp(G, p) + ':' + (p.alive ? 1 : 0) + ':' +
+      (playerTypingSpeed(p) ?? '') + ':' + (playerAccuracy(p) ?? '') + ':' + (playerInputType(p) || '')).join(','),
   ].join('|');
 }
 function renderResultCanvas(done) {
@@ -2088,7 +2113,7 @@ function renderResultCanvas(done) {
   ctx.fillStyle = '#bdc3c7';
   const elapsedSec = Math.max(1, G.durationMin * 60 - Math.max(0, G.timeLeft || 0));
   const typingSpeed = Math.round(G.keystrokes / (elapsedSec / 60));
-  ctx.fillText(`あなたの正確さ ${accuracy}%（${G.keystrokes}打中ミス${G.errors}） ／ タイピング速度 ${typingSpeed}打/分`, W / 2, 218);
+  ctx.fillText(`あなたの正確性 ${accuracy}%（${G.keystrokes}打中ミス${G.errors}） ／ タイピング速度 ${typingSpeed}打/分 ／ PC`, W / 2, 218);
   const img = new Image();
   img.onload = () => {
     // 地図（1000x437）を横幅いっぱいに描く
@@ -2235,7 +2260,7 @@ function renderResultCanvas(done) {
       ctx.fill();
       ctx.fillStyle = '#ecf0f1';
       ctx.font = 'bold 30px sans-serif';
-      ctx.fillText(`${displayName(pl)}${pl.isCpu ? '（CPU）' : ''}`, contentX + 56, baseY, 300);
+      ctx.fillText(`${displayName(pl)}${pl.isCpu ? '（CPU）' : '・' + inputTypeLabel(pl)}`, contentX + 56, baseY, 300);
       if (!pl.alive) {
         ctx.font = 'bold 20px sans-serif';
         ctx.fillStyle = '#ff6b5e';
@@ -2268,9 +2293,9 @@ function renderResultCanvas(done) {
       ctx.font = 'bold 30px sans-serif';
       ctx.fillStyle = delta < 0 ? '#ff6b5e' : (mine ? '#f1c40f' : '#ecf0f1');
       ctx.fillText(deltaValueText(G.mode, delta), barX + barW + 24, baseY, 160);
-      ctx.font = '26px sans-serif';
+      ctx.font = '24px sans-serif';
       ctx.fillStyle = '#bdc3c7';
-      ctx.fillText(typingSpeedText(pl), barX + barW + 196, baseY, 180);
+      ctx.fillText(typingSpeedText(pl), barX + barW + 196, baseY, 160);
       ctx.restore();
       y += rowH + 4;
     });
@@ -2829,7 +2854,8 @@ function startTutorial(variant) {
     ],
     owner, timeLeft: 180, playing: true, finished: false,
     candidates: [], target: null, typed: '', phaseIndex: 0,
-    keystrokes: 0, errors: 0, lastWarnAt: 0, log: [],
+    keystrokes: 0, errors: 0, voiceAttempts: 0, voiceSuccesses: 0, voiceChars: 0,
+    lastWarnAt: 0, log: [],
     announced60: true, announced30: true, advantageSign: undefined, leaderId: undefined,
     homelandWarned: new Set(),
   };
@@ -3348,7 +3374,7 @@ $('btn-tutorial-online').addEventListener('click', () => exitTutorial('online'))
 $('btn-tutorial-scheduled').addEventListener('click', () => exitTutorial('scheduled'));
 
 </script>
-<script src="shared/online.js?v=2026.12.30.5"></script>
+<script src="shared/online.js?v=2027.01.01.1"></script>
 <script>function buildLobbyMap() {
   const svg = $('lobby-map');
   if (!svg || svg.childElementCount) return;
@@ -3479,8 +3505,8 @@ function updateLobbyMap() {
     `開始国を地図で選んでください（あなた：${byId[my.startCountry] ? byId[my.startCountry].name : my.startCountry} ●）`;
 }
 </script>
-<script src="shared/lobby.js?v=2026.12.30.5"></script>
-<script src="shared/ui-common.js?v=2026.12.30.5"></script>
+<script src="shared/lobby.js?v=2027.01.01.1"></script>
+<script src="shared/ui-common.js?v=2027.01.01.1"></script>
 <script>function setTitleView(view, mode) {
   if (mode) setup.mode = mode;
   updateTitleStartSelection(); // 通常モードは開始国を陣営色で表示しない

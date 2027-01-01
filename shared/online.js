@@ -388,6 +388,7 @@ function syncOnlineState(state, event) {
       speed: CPU_SPEEDS[online.cpuStrengthById[sp.id] || online.cpuStrength], captures: prev.captures || 0,
       typingSpeed: (typeof sp.typingSpeed === 'number' ? sp.typingSpeed : (prev.typingSpeed ?? null)),
       accuracy: (typeof sp.accuracy === 'number' ? sp.accuracy : (prev.accuracy ?? null)),
+      inputType: (['pc', 'smartphone', 'voice', 'cpu'].includes(sp.inputType) ? sp.inputType : (prev.inputType ?? null)),
     };
   });
   const owner = {};
@@ -401,6 +402,9 @@ function syncOnlineState(state, event) {
     candidates: keep ? keep.candidates : [], target: keep ? keep.target : null,
     typed: keep ? keep.typed : '', phaseIndex: keep ? keep.phaseIndex : 0,
     keystrokes: keep ? keep.keystrokes : 0, errors: keep ? keep.errors : 0,
+    voiceAttempts: keep ? (keep.voiceAttempts || 0) : 0,
+    voiceSuccesses: keep ? (keep.voiceSuccesses || 0) : 0,
+    voiceChars: keep ? (keep.voiceChars || 0) : 0,
     lastWarnAt: keep ? keep.lastWarnAt : 0, log: keep ? keep.log : [],
     online: true, myId: online.myId, pendingAttack: keep ? !!keep.pendingAttack : false,
     resultTitle: keep ? keep.resultTitle : null, resultReason: keep ? keep.resultReason : null,
@@ -638,9 +642,11 @@ function handleDefenseMessage(msg) {
   renderAll();
   renderCandidates();
 }
-// 結果画面で各プレイヤーのタイピング速度を出すため、対戦中に自分の速度
-// （ホストはCPU分も）をサーバーへ申告する。サーバーが capabilities.typingStats
-// を示す場合だけ送る（未対応サーバーでは他プレイヤーは「―打/分」表示）。
+// 結果画面・結果保存画像で各プレイヤーの正確性・速度・入力別
+// （PC／スマホ／音声）を出すため、対戦中に自分の分（ホストはCPU分も）を
+// サーバーへ申告する。音声入力の正確性は聞き取り成功率、速度は字/分。
+// サーバーが capabilities.typingStats を示す場合だけ送る（未対応サーバー・
+// 旧クライアントの他プレイヤーは正確性・速度・入力別とも「―」表示）。
 function onlineTypingStatsSupported() {
   const st = online.state;
   return !!(st && st.capabilities && st.capabilities.typingStats);
@@ -651,12 +657,13 @@ function onlineReportTypingStats() {
   if (now - (online.lastTypingStatsAt || 0) < 5000) return;
   online.lastTypingStatsAt = now;
   onlineSend({ type: 'typing_stats', typingSpeed: playerTypingSpeed(me()),
-    accuracy: playerAccuracy(me()) });
+    accuracy: playerAccuracy(me()), inputType: playerInputType(me()) });
   if (isOnlineHost()) {
     for (const cpu of G.players.filter(pl => pl.isCpu)) {
       // CPUはミスなしで打つため精度100%として申告する
       onlineSend({ type: 'typing_stats', asPlayerId: cpu.id,
-        typingSpeed: Math.round((cpu.speed || 2.2) * 60), accuracy: 100 });
+        typingSpeed: Math.round((cpu.speed || 2.2) * 60), accuracy: 100,
+        inputType: 'cpu' });
     }
   }
 }
@@ -776,11 +783,12 @@ function finishOnline(state) {
     last_survivor: G.mode === 'beginner' ? '生き残り1人' : '相手陣営の全滅',
   };
   const reasonText = reasonMap[result.reason] || result.reason || '';
-  // サーバーstandingsのタイピング速度・精度を取り込む（結果画面の各プレイヤー表示用）
+  // サーバーstandingsの正確性・速度・入力別を取り込む（結果表示用）
   (result.standings || []).forEach(st => {
     const pl = playerById(G, st.playerId);
     if (pl && typeof st.typingSpeed === 'number') pl.typingSpeed = st.typingSpeed;
     if (pl && typeof st.accuracy === 'number') pl.accuracy = st.accuracy;
+    if (pl && ['pc', 'smartphone', 'voice', 'cpu'].includes(st.inputType)) pl.inputType = st.inputType;
   });
   if (beginnerTop) {
     showFactionResult(null, reasonText,
