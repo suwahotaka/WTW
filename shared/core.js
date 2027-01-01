@@ -324,7 +324,10 @@ const INDUSTRIES = {
   diamond: { name: 'ダイヤモンド', keys: ["daiyamondo"] },
   electronics: { name: '電子部品', keys: ["denshibuhin"] },
   fashion: { name: 'ファッション', keys: ["fasshon"] },
-  finance: { name: '金融', keys: ["kinyuu", "kinyu-u"] },
+  // 金融は「きんゆう」（ん＋ゆ）。kinyuu と書くとスマホ版のかな変換が
+  // 「きにゅう」になるため、んを明示した kinnyuu を正表記にする
+  // （判定側は n／nn 両対応なので kinyuu・kinyu-u 等も従来どおり通る）。
+  finance: { name: '金融', keys: ["kinnyuu"] },
   fishery: { name: '漁業', keys: ["gyogyou"] },
   flowers: { name: '花卉', keys: ["kaki"] },
   forestry: { name: '林業', keys: ["ringyou"] },
@@ -1151,7 +1154,9 @@ function romajiSmallForms(s) {
   if ((m = s.match(/^ts([aieo])$/))) for (const p of ['x', 'l']) out.push('tsu' + p + m[1]);
   if ((m = s.match(/^([kg])wa$/))) for (const p of ['x', 'l']) out.push(m[1] + 'u' + p + 'wa');
   if (s === 'ye') for (const p of ['x', 'l']) out.push('i' + p + 'e');
-  // にゃ行は「ん＋や行」とも打てる（平壌 pyonnyan、金融 kinnyuu）
+  // にゃ行は「ん＋や行」とも打てる（ヴィリニュス virinnyusu）。
+  // 逆に「ん＋や行」が正しい読み（金融 kinnyuu、平壌 pyonnyan）は
+  // データ側のキー自体を nn 表記にして、かな変換で「にゃ行」に化けないようにする
   if ((m = s.match(/^ny([auo])$/))) out.push('nny' + m[1]);
   return out;
 }
@@ -1189,6 +1194,13 @@ function romajiTokens(key) {
   while (i < key.length) {
     const rest = key.slice(i);
     if (key[i] === '-') { raw.push({ kind:'hyphen', text:'-' }); i++; continue; }
+    // nn＋y・nn＋子音は「ん＋や行／子音行」（金融 kinnyuu＝きんゆう、
+    // 平壌 pyonnyan＝ぴょんやん）。nn をまとめて「ん」とし、次を
+    // にゃ行にしない。判定側は n／nn 両対応なので kinyuu・pyonyan も通る。
+    // nn＋母音は「ん＋な行」（天然 tennengasu）なので下の通常処理に任せる。
+    if (key.startsWith('nn', i) && !'aiueo'.includes(key[i + 2] || '')) {
+      raw.push({ kind:'n', text:'n' }); i += 2; continue;
+    }
     // ん: 母音・y が続かない n（nn の1文字目も含む）
     if (key[i] === 'n' && (i + 1 >= key.length || !'aiueoy'.includes(key[i + 1]) ||
         (key[i + 1] === 'n' && i + 2 < key.length && 'aiueoy'.includes(key[i + 2])))) {

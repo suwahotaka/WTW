@@ -277,3 +277,82 @@ $('btn-logo-title').addEventListener('click', () => {
 // 定期対戦は両モード別スロット。
 // view: 'mode'（モード選択）/ 'entrance'（入口）/ 'cpu'（開始国マップ＋設定）/ 'room'（部屋対戦）/ 'scheduled'（定期対戦）
 let titleView = 'mode';
+
+// ---- マップ自動ズーム（攻撃中は対象国周辺、候補選択・制圧後は全体） ----
+// viewBox をアニメーションする。base: 全体表示 {x,y,w,h}、
+// center: ズーム中心 [x,y]（null なら全体へ戻す）、zoom: 倍率。
+const mapAutoZoomState = { raf: 0, key: '', finishedKey: '' };
+function mapAutoZoomView(base, center, zoom) {
+  if (!center || !zoom || zoom <= 1) return { ...base };
+  const w = base.w / zoom, h = base.h / zoom;
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  return {
+    x: clamp(center[0] - w / 2, base.x, base.x + base.w - w),
+    y: clamp(center[1] - h / 2, base.y, base.y + base.h - h),
+    w, h,
+  };
+}
+function setMapViewBox(svg, v) {
+  svg.setAttribute('viewBox',
+    `${v.x.toFixed(1)} ${v.y.toFixed(1)} ${v.w.toFixed(1)} ${v.h.toFixed(1)}`);
+}
+function currentMapView(svg, base) {
+  const parts = (svg.getAttribute('viewBox') || '').split(/\s+/).map(Number);
+  return parts.length === 4 && parts.every(Number.isFinite)
+    ? { x: parts[0], y: parts[1], w: parts[2], h: parts[3] } : { ...base };
+}
+function updateMapAutoZoom(svg, base, center, zoom, key) {
+  if (!svg) return;
+  const target = mapAutoZoomView(base, center, zoom);
+  const zoomed = !!center && zoom > 1;
+  svg.classList.toggle('map-zoomed', zoomed);
+  svg.dataset.zoomTarget = zoomed ? (key || '') : '';
+  const sig = [base.x, base.y, base.w, base.h,
+    target.x.toFixed(1), target.y.toFixed(1),
+    target.w.toFixed(1), target.h.toFixed(1)].join('|');
+  if (mapAutoZoomState.key === sig) return;
+  mapAutoZoomState.key = sig;
+  mapAutoZoomState.finishedKey = '';
+  if (mapAutoZoomState.raf) cancelAnimationFrame(mapAutoZoomState.raf);
+  const from = currentMapView(svg, base);
+  const reduce = window.matchMedia &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce || typeof requestAnimationFrame !== 'function') {
+    setMapViewBox(svg, target);
+    return;
+  }
+  let start = null; const dur = 350;
+  const step = now => {
+    if (mapAutoZoomState.key !== sig ||
+        mapAutoZoomState.finishedKey === sig) return;
+    if (start === null) start = now;
+    const t = Math.max(0, Math.min(1, (now - start) / dur));
+    const e = 1 - Math.pow(1 - t, 3);
+    setMapViewBox(svg, {
+      x: from.x + (target.x - from.x) * e,
+      y: from.y + (target.y - from.y) * e,
+      w: from.w + (target.w - from.w) * e,
+      h: from.h + (target.h - from.h) * e,
+    });
+    mapAutoZoomState.raf = t < 1 ? requestAnimationFrame(step) : 0;
+  };
+  mapAutoZoomState.raf = requestAnimationFrame(step);
+  // rAFが止まる環境（背面タブ等）でも最終表示に到達させる
+  setTimeout(() => {
+    if (mapAutoZoomState.key !== sig) return;
+    mapAutoZoomState.finishedKey = sig;
+    if (mapAutoZoomState.raf) cancelAnimationFrame(mapAutoZoomState.raf);
+    mapAutoZoomState.raf = 0;
+    setMapViewBox(svg, target);
+  }, dur + 60);
+}
+function resetMapAutoZoom(svg, base) {
+  if (!svg) return;
+  if (mapAutoZoomState.raf) cancelAnimationFrame(mapAutoZoomState.raf);
+  mapAutoZoomState.raf = 0;
+  mapAutoZoomState.key = '';
+  mapAutoZoomState.finishedKey = '';
+  svg.classList.remove('map-zoomed');
+  svg.dataset.zoomTarget = '';
+  setMapViewBox(svg, base);
+}

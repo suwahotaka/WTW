@@ -54,6 +54,14 @@ svg{width:100%;height:100%;display:block}
 .country.my-target{stroke:#fff;stroke-width:3;filter:brightness(1.35) drop-shadow(0 0 5px rgba(255,255,255,.9))}
 #my-target-label,#candidate-map-labels{pointer-events:none}
 .my-target-label-text{font-size:15px;font-weight:bold;fill:#ffffff;text-anchor:middle}
+/* 自動ズーム中はラベル・記号が拡大されすぎないよう小さくする */
+#world-map.map-zoomed .country{stroke-width:.25}
+#world-map.map-zoomed .key-star-label{font-size:6px;stroke-width:.35}
+#world-map.map-zoomed .choke-label{font-size:5px;stroke-width:.3}
+#world-map.map-zoomed .my-target-label-text{font-size:7px}
+#world-map.map-zoomed .attack-arrow{stroke-width:1.4}
+#world-map.map-zoomed .attack-arrow.mine{stroke-width:2.2}
+#world-map.map-zoomed .attack-target-ring{r:7px}
 .candidate-map-badge{fill:var(--hl);stroke:#1a252f;stroke-width:1.2}
 .candidate-map-digit{font-size:12px;font-weight:bold;fill:#2c3e50;text-anchor:middle}
 .country.attacked{stroke-width:2;animation:blink .6s infinite alternate}
@@ -999,13 +1007,13 @@ window.WTW_PLATFORM = 'pc';
 window.WTW_TTS_LABEL_PREFIX = '読み: ';
 window.WTW_CANDIDATE_SELECT_LOG = '対戦開始！ 数字キーで攻める国を選んでください';
 </script>
-<script src="shared/analytics.js?v=2027.01.01.1"></script>
-<script src="shared/data.js?v=2027.01.01.1"></script>
-<script src="shared/core.js?v=2027.01.01.1"></script>
+<script src="shared/analytics.js?v=2027.01.01.3"></script>
+<script src="shared/data.js?v=2027.01.01.3"></script>
+<script src="shared/core.js?v=2027.01.01.3"></script>
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'v2027.01.01.1';
+const APP_VERSION = 'v2027.01.01.3';
 // 世界地図の表示範囲は全画面共通。左端 x=45.5 は南米北端（コロンビア北岸）、
 // 右端 x=1045.5 は +1000 ずらしたパナマの東端に合わせる。
 const MAP_X_MIN = 45.5;
@@ -1020,7 +1028,7 @@ $('app-version').innerHTML = APP_VERSION.replace(/^v(\d+)\./, 'v$1<br>');
 const setup = { mode: 'geopolitics', durationMin: 3, cpuCount: 1, cpuStrength: 'normal', faction: 'sea', startId: 'Japan' };
 let G = null; // ゲーム状態
 </script>
-<script src="shared/audio.js?v=2027.01.01.1"></script>
+<script src="shared/audio.js?v=2027.01.01.3"></script>
 <script>// ---- 小さいキーボード（次に打つキーを光らせる） ----
 const KB_ROWS = ['1234567890-', 'qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
 let keyboardEnabled = true;
@@ -2339,6 +2347,8 @@ function saveResultImage() {
 // ---- 描画 ----
 function initMap() {
   const svg = $('world-map');
+  if (typeof resetMapAutoZoom === 'function')
+    resetMapAutoZoom(svg, { x: MAP_X_MIN, y: -2, w: 1000, h: 437 });
   svg.innerHTML = svgPatternDefs();
   COUNTRY_DATA.forEach(c => {
     const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
@@ -2519,6 +2529,15 @@ function renderAttackArrows() {
 }
 function renderMap() {
   if (!G) return;
+  // 自動ズーム: 攻撃中は対象国周辺、母国防衛中は母国中心。
+  // 候補選択中・制圧後は全体表示に戻す。チュートリアルは台本どおり全体表示。
+  if (typeof updateMapAutoZoom === 'function') {
+    const zoomCountry = (!G.tutorial && G.target && byId[G.target.countryId])
+      ? byId[G.target.countryId] : null;
+    updateMapAutoZoom($('world-map'), { x: MAP_X_MIN, y: -2, w: 1000, h: 437 },
+      zoomCountry ? [mapDisplayX(zoomCountry), zoomCountry.y] : null,
+      2.2, zoomCountry ? zoomCountry.id : '');
+  }
   ALL_RIMLAND.forEach(id => {
     const star = document.getElementById('key-star-' + id);
     if (star) star.style.display = '';
@@ -2566,20 +2585,26 @@ function renderMapTargetLabels() {
   if (G.target && byId[G.target.countryId]) {
     const c = byId[G.target.countryId];
     const label = G.target.defense ? `防衛中：${c.name}` : `攻撃中：${c.name}`;
-    const w = label.length * 16 + 20, h = 26;
-    const x = Math.max(MAP_X_MIN + 4, Math.min(MAP_X_MAX - w - 4, mapDisplayX(c) - w / 2));
-    const y = c.y - 44 >= 4 ? c.y - 44 : Math.min(433 - h - 4, c.y + 18);
+    const zs = G.tutorial ? 1 : 2.0; // ズーム中はラベルを小さく
+    const w = (label.length * 16 + 20) / zs, h = 26 / zs;
+    const view = (!G.tutorial && typeof mapAutoZoomView === 'function')
+      ? mapAutoZoomView({ x: MAP_X_MIN, y: -2, w: 1000, h: 437 },
+          [mapDisplayX(c), c.y], 2.2)
+      : { x: MAP_X_MIN, y: -2, w: 1000, h: 437 };
+    const x = Math.max(view.x + 4, Math.min(view.x + view.w - w - 4, mapDisplayX(c) - w / 2));
+    const y = c.y - 44 / zs >= view.y + 4 ? c.y - 44 / zs
+      : Math.min(view.y + view.h - h - 4, c.y + 18 / zs);
     const g = document.createElementNS(NS, 'g');
     g.setAttribute('id', 'my-target-label');
     g.dataset.countryId = c.id;
     const rect = document.createElementNS(NS, 'rect');
     rect.setAttribute('x', x); rect.setAttribute('y', y);
     rect.setAttribute('width', w); rect.setAttribute('height', h);
-    rect.setAttribute('rx', '7');
+    rect.setAttribute('rx', String(7 / zs));
     rect.setAttribute('fill', 'rgba(17,24,32,0.88)');
-    rect.setAttribute('stroke', '#ffffff'); rect.setAttribute('stroke-width', '1.6');
+    rect.setAttribute('stroke', '#ffffff'); rect.setAttribute('stroke-width', String(1.6 / zs));
     const text = document.createElementNS(NS, 'text');
-    text.setAttribute('x', x + w / 2); text.setAttribute('y', y + 18);
+    text.setAttribute('x', x + w / 2); text.setAttribute('y', y + 18 / zs);
     text.setAttribute('class', 'my-target-label-text');
     text.textContent = label;
     g.appendChild(rect); g.appendChild(text);
@@ -3374,7 +3399,7 @@ $('btn-tutorial-online').addEventListener('click', () => exitTutorial('online'))
 $('btn-tutorial-scheduled').addEventListener('click', () => exitTutorial('scheduled'));
 
 </script>
-<script src="shared/online.js?v=2027.01.01.1"></script>
+<script src="shared/online.js?v=2027.01.01.3"></script>
 <script>function buildLobbyMap() {
   const svg = $('lobby-map');
   if (!svg || svg.childElementCount) return;
@@ -3505,8 +3530,8 @@ function updateLobbyMap() {
     `開始国を地図で選んでください（あなた：${byId[my.startCountry] ? byId[my.startCountry].name : my.startCountry} ●）`;
 }
 </script>
-<script src="shared/lobby.js?v=2027.01.01.1"></script>
-<script src="shared/ui-common.js?v=2027.01.01.1"></script>
+<script src="shared/lobby.js?v=2027.01.01.3"></script>
+<script src="shared/ui-common.js?v=2027.01.01.3"></script>
 <script>function setTitleView(view, mode) {
   if (mode) setup.mode = mode;
   updateTitleStartSelection(); // 通常モードは開始国を陣営色で表示しない
