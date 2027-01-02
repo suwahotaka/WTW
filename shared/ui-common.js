@@ -184,9 +184,11 @@ $('btn-rematch').addEventListener('click', () => {
 });
 $('btn-bgm').addEventListener('click', bgmToggle);
 $('btn-bgm-setup').addEventListener('click', bgmToggle);
+$('btn-bgm-collection').addEventListener('click', bgmToggle);
 bgmSyncButtons();
 $('btn-tts').addEventListener('click', ttsToggle);
 $('btn-tts-setup').addEventListener('click', ttsToggle);
+$('btn-tts-collection').addEventListener('click', ttsToggle);
 ttsSyncButtons();
 // ---- 全画面（Blogger iframe内でも大きく遊べるように） ----
 // iframe側に allowfullscreen がない等で拒否されても、エラーで落ちず通常表示のままにする。

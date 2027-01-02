@@ -466,7 +466,7 @@ function bgmToggle() {
 }
 function bgmSyncButtons() {
   const label = 'BGM: ' + (BGM.enabled ? 'ON' : 'OFF');
-  ['btn-bgm', 'btn-bgm-setup'].forEach(id => {
+  ['btn-bgm', 'btn-bgm-setup', 'btn-bgm-collection'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.textContent = label;
   });
@@ -578,7 +578,7 @@ const TTS_ASSET_BASE = (() => {
 })();
 function ttsSyncButtons() {
   const label = (window.WTW_TTS_LABEL_PREFIX || '読み: ') + (TTS.enabled ? 'ON' : 'OFF');
-  ['btn-tts', 'btn-tts-setup'].forEach(id => {
+  ['btn-tts', 'btn-tts-setup', 'btn-tts-collection'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.textContent = label;
   });

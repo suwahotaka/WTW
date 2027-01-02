@@ -784,7 +784,12 @@ function collectionInjectStyles() {
 .collection-inner{width:min(980px,100%);margin:0 auto;display:flex;flex-direction:column;gap:8px;min-height:0}
 .collection-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .collection-head h1{margin:0;font-size:clamp(1.05rem,2.6vw,1.5rem);white-space:nowrap}
-#btn-collection-title{padding:7px 16px;font-weight:bold}
+/* 最上段は他画面と統一: 左ロゴ＋バージョン（タイトルボタンなし、
+   ロゴがタイトルリンク）、右は読み／キーボード(PC)／BGM＋全画面。
+   配置はセットアップ画面の corner-btns と同じ（PC top6・
+   全画面の左隣、スマホはロゴの下の段 top34・右端）。 */
+.collection-corner-btns{position:fixed;top:6px;right:118px;z-index:201;display:flex;gap:6px}
+.collection-corner-btns .small-btn{height:29px;flex:none}
 #collection-slots{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
 .collection-slot{padding:8px 14px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.25);color:#fff;border-radius:8px;cursor:pointer;font-size:.95rem;font-family:inherit}
 .collection-slot.sel{background:var(--hl);color:#2c3e50;font-weight:bold;border-color:var(--hl)}
@@ -851,19 +856,15 @@ function collectionInjectStyles() {
 .collection-dialog-btns{display:flex;gap:10px;margin-top:14px}
 .collection-dialog-btns .big-btn{flex:1;margin:0;padding:13px 8px;font-size:1rem}
 #collection-toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:160;background:rgba(0,0,0,.55);border:1.5px solid var(--hl);color:var(--hl);border-radius:9px;padding:8px 18px;font-weight:bold;max-width:92vw;text-align:center}
-#collection-battle-note{position:absolute;left:6px;bottom:6px;z-index:56;background:rgba(0,0,0,.45);border-radius:7px;padding:4px 8px;color:#ecf0f1;font-size:.72rem;font-weight:bold;line-height:1.3;pointer-events:none;max-width:calc(100% - 12px);box-sizing:border-box}
-#collection-battle-note.hidden{display:none}
-#collection-battle-note .cbn-row{display:flex;align-items:center;gap:8px;white-space:nowrap}
-#collection-battle-note .cbn-row + .cbn-row{margin-top:2px}
-#collection-battle-note .cbn-name{min-width:3.2em}
-#collection-battle-note .cbn-num{min-width:3.6em;font-variant-numeric:tabular-nums}
-#collection-battle-note .cbn-bar{display:block;flex:0 1 auto;min-width:20px;height:6px;background:rgba(255,255,255,.22);border-radius:2px;overflow:hidden}
-#collection-battle-note .cbn-bar span{display:block;height:100%;background:var(--hl,#f1c40f)}
-#collection-battle-note .cbn-src{color:#d5dbdb}
-/* ゲージはマップ最下段。PCの小さいキーボードと重ならないよう、
-   ゲージ表示中だけキーボードをその分だけ上げる */
-#mini-keyboard{transition:bottom .2s}
-#map-area:has(#collection-battle-note:not(.hidden)) #mini-keyboard{bottom:58px}
+.collection-battle-note{position:absolute;left:6px;bottom:6px;z-index:56;background:rgba(0,0,0,.45);border-radius:7px;padding:4px 8px;color:#ecf0f1;font-size:.72rem;font-weight:bold;line-height:1.3;pointer-events:none;max-width:calc(100% - 12px);box-sizing:border-box}
+.collection-battle-note.hidden{display:none}
+.collection-battle-note .cbn-row{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.collection-battle-note .cbn-row + .cbn-row{margin-top:2px}
+.collection-battle-note .cbn-name{min-width:3.2em}
+.collection-battle-note .cbn-num{min-width:3.6em;font-variant-numeric:tabular-nums}
+.collection-battle-note .cbn-bar{display:block;flex:0 1 auto;min-width:20px;height:6px;background:rgba(255,255,255,.22);border-radius:2px;overflow:hidden}
+.collection-battle-note .cbn-bar span{display:block;height:100%;background:var(--hl,#f1c40f)}
+.collection-battle-note .cbn-src{color:#d5dbdb}
 #collection-map-zoom{position:absolute;right:10px;top:10px;display:flex;gap:6px;z-index:3}
 #collection-map-zoom button{padding:6px 13px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.55);color:#fff;border-radius:8px;cursor:pointer;font-size:1rem;font-weight:bold;font-family:inherit}
 #collection-map{touch-action:none;cursor:grab}
@@ -877,7 +878,9 @@ body:has(#collection-screen:not(.hidden)) #btn-fullscreen-setup{display:none}
 ${sp ? `
 #entrance-beginner .entrance-btns{grid-template-columns:1fr 1fr;height:auto}
 #setup-screen[data-view="entrance"] #entrance-beginner .entrance-btns{height:118px}
-#collection-screen{padding:52px 10px 16px}
+#collection-screen{padding:62px 10px 16px}
+.collection-corner-btns{top:34px;right:6px;gap:3px}
+.collection-corner-btns .small-btn{height:22px;padding:0 4px;font-size:.60rem}
 #btn-fullscreen-collection{right:6px;height:22px}
 #collection-slots{margin-left:0}
 .collection-actions{margin-left:0;width:100%}
@@ -895,11 +898,6 @@ function collectionInit() {
   if (entranceBtn && !entranceBtn.dataset.collectionWired) {
     entranceBtn.dataset.collectionWired = '1';
     entranceBtn.addEventListener('click', () => collectionOpen('entrance'));
-  }
-  const titleBtn = document.getElementById('btn-collection-title');
-  if (titleBtn && !titleBtn.dataset.collectionWired) {
-    titleBtn.dataset.collectionWired = '1';
-    titleBtn.addEventListener('click', collectionCloseToTitle);
   }
   const sortie = document.getElementById('btn-collection-sortie');
   if (sortie && !sortie.dataset.collectionWired) {
@@ -1108,21 +1106,30 @@ function collectionCounterTick(state, dt) {
   return { lostSource: src, defeated };
 }
 function collectionRenderBattleNote() {
-  let el = document.getElementById('collection-battle-note');
-  if (!el) {
-    el = document.createElement('div');
-    el.id = 'collection-battle-note';
-  }
-  // GPゲージはマップ最下段に二段で置く（国名・残りGP・棒グラフ）。
-  // スマホは #map-area が display:contents のため、CSSの bottom では
-  // マップ下端に合わない。マップSVGの実位置から配置する。
+  const ensure = id => {
+    let el = document.getElementById(id);
+    if (!el) {
+      el = document.createElement('div');
+      el.id = id;
+      el.className = 'collection-battle-note hidden';
+    }
+    return el;
+  };
+  const el = ensure('collection-battle-note');
+  const srcEl = ensure('collection-battle-src-note');
+  // GPゲージ配置: スマホはマップ最下段に二段（相手国・攻撃元）。
+  // PCは相手国を「攻撃中：国名」ボックスの直下、攻撃元（母国）を
+  // マップ右下に分けて置く。スマホは #map-area が display:contents の
+  // ため、CSSの bottom ではマップ下端に合わない。マップSVGの実位置
+  // から配置する。
   const mapArea = document.getElementById('map-area');
   const parent = mapArea || document.body;
   if (el.parentNode !== parent) parent.appendChild(el);
+  if (srcEl.parentNode !== parent) parent.appendChild(srcEl);
   const show = typeof G !== 'undefined' && G && G.collectionMatch
     && G.playing && !G.finished && G.target && !G.target.defense;
   el.classList.toggle('hidden', !show);
-  if (!show) return;
+  if (!show) { srcEl.classList.add('hidden'); return; }
   // 棒グラフの長さは最大GPに比例させる（例: 台湾43より日本57が長い）。
   const row = (id, cls) => {
     const max = countryValue(id);
@@ -1136,22 +1143,57 @@ function collectionRenderBattleNote() {
       + `<span style="width:${fill}%"></span></span></div>`;
   };
   const src = G.target.collectionSource;
+  const srcRow = src && G.owner[src] === G.myId ? row(src, 'cbn-src') : '';
+  const isPc = window.WTW_PLATFORM === 'pc';
   el.innerHTML = row(G.target.countryId, 'cbn-target')
-    + (src && G.owner[src] === G.myId ? row(src, 'cbn-src') : '');
+    + (isPc ? '' : srcRow);
+  srcEl.innerHTML = isPc ? srcRow : '';
+  srcEl.classList.toggle('hidden', !(isPc && srcRow));
   const svg = document.getElementById('world-map');
   const offsetParent = el.offsetParent;
-  if (svg && offsetParent) {
-    const sr = svg.getBoundingClientRect();
-    const pr = offsetParent.getBoundingClientRect();
-    const left = Math.round(sr.left - pr.left + 6);
-    const top = Math.round(sr.bottom - pr.top - el.offsetHeight - 6);
+  if (!svg || !offsetParent) return;
+  const sr = svg.getBoundingClientRect();
+  const pr = offsetParent.getBoundingClientRect();
+  const place = (node, left, top) => {
+    left = Math.round(left); top = Math.round(top);
     const posKey = `${left},${top}`;
-    if (el.dataset.posKey !== posKey) {
-      el.dataset.posKey = posKey;
-      el.style.left = `${left}px`;
-      el.style.top = `${top}px`;
-      el.style.bottom = 'auto';
+    if (node.dataset.posKey !== posKey) {
+      node.dataset.posKey = posKey;
+      node.style.left = `${left}px`;
+      node.style.top = `${top}px`;
+      node.style.bottom = 'auto';
     }
+  };
+  if (!isPc) {
+    place(el, sr.left - pr.left + 6,
+      sr.bottom - pr.top - el.offsetHeight - 6);
+    return;
+  }
+  // 相手国: 「攻撃中：国名」ボックスの直下に中央合わせ（マップ内に収める）
+  const label = document.getElementById('my-target-label');
+  if (label) {
+    const lr = label.getBoundingClientRect();
+    const left = Math.max(sr.left + 6,
+      Math.min(sr.right - el.offsetWidth - 6,
+        lr.left + lr.width / 2 - el.offsetWidth / 2));
+    const top = Math.min(sr.bottom - el.offsetHeight - 6, lr.bottom + 3);
+    place(el, left - pr.left, top - pr.top);
+  } else {
+    place(el, sr.left - pr.left + 6,
+      sr.bottom - pr.top - el.offsetHeight - 6);
+  }
+  // 攻撃元（母国）: マップ右下（右下の「攻撃中」ヒントと重ならない
+  // よう、そのボックスの上に置く）
+  if (srcRow) {
+    let top = sr.bottom - srcEl.offsetHeight - 6;
+    const cand = document.getElementById('candidates');
+    if (cand && cand.offsetHeight > 0) {
+      const cr = cand.getBoundingClientRect();
+      if (cr.top > sr.top && cr.bottom > sr.bottom - 60) {
+        top = Math.min(top, cr.top - srcEl.offsetHeight - 6);
+      }
+    }
+    place(srcEl, sr.right - pr.left - srcEl.offsetWidth - 6, top - pr.top);
   }
 }
 
