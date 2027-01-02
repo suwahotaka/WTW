@@ -248,7 +248,10 @@ function resultScreenHtml(title) {
     `<div class="result-band-left"><div class="result-band-mode">${modeLabelText}・${G.durationMin}分</div>` +
     `<div class="result-band-meta">${dateText}　${APP_VERSION}</div></div>` +
     `<div class="result-band-center"><div class="result-band-title">${escHtml(title)}</div>` +
-    `<div class="result-band-sub">${bandSub}</div></div>` +
+    `<div class="result-band-sub">${bandSub}</div>`
+    + (typeof collectionResultText === 'function' && collectionResultText()
+      ? `<div class="result-collection-line">${collectionEsc(collectionResultText())}</div>` : '')
+    + '</div>' +
     `<div class="result-band-right">${bandRight}</div></div>`;
   const hiddenBox = hiddenInfos.length
     ? `<div class="result-hidden-players">` + hiddenInfos

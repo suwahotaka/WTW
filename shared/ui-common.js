@@ -178,6 +178,8 @@ $('btn-result-ranking').addEventListener('click', () => {
 });
 $('btn-rematch').addEventListener('click', () => {
   if (G && G.online) { if (isOnlineHost()) onlineSend({ type: 'rematch' }); return; }
+  if (G && G.collectionMatch && typeof startCollectionMatch === 'function'
+      && startCollectionMatch()) return;
   startGame();
 });
 $('btn-bgm').addEventListener('click', bgmToggle);
@@ -236,6 +238,11 @@ if (fullscreenSupported()) {
 // ロゴがタイトル画面リンク（もとのタイトルボタンは削除）。
 // 画面ごとに、もとのタイトルボタンと同じ戻り方をする。
 $('btn-logo-title').addEventListener('click', () => {
+  const collectionScreen = document.getElementById('collection-screen');
+  if (collectionScreen && !collectionScreen.classList.contains('hidden')) {
+    if (typeof collectionCloseToTitle === 'function') collectionCloseToTitle();
+    return;
+  }
   if (!$('lobby-screen').classList.contains('hidden')) {
     if (confirm('部屋から退出してタイトルに戻りますか？')) leaveOnline();
     return;

@@ -843,6 +843,11 @@ function finishOnline(state) {
     if (pl && typeof st.accuracy === 'number') pl.accuracy = st.accuracy;
     if (pl && ['pc', 'smartphone', 'voice', 'cpu'].includes(st.inputType)) pl.inputType = st.inputType;
   });
+  if (state.kind === 'scheduled' && typeof collectionRewardScheduled === 'function') {
+    collectionRewardScheduled(state, result, beginnerTop, winnerFaction);
+  } else if (typeof collectionClearResultText === 'function') {
+    collectionClearResultText();
+  }
   if (beginnerTop) {
     showFactionResult(null, reasonText,
       beginnerTop.length === 1 ? `${displayName(beginnerTop[0])}の勝利` : '引き分け');

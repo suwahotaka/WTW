@@ -503,6 +503,18 @@ function needsCapital(country, faction) {
 // 制圧に必要な入力フェーズ列を返す
 function phasesFor(country, faction, ownerId, playerId, opts) {
   const phases = [{ kind: 'name', label: '国名', jp: country.name, keys: country.keys }];
+  // コレクション戦（collectionFull）は地形・所有状況によらず
+  // 国名→首都（首都なし地域は省略）→主食→主要産業の全フェーズ。
+  if (opts && opts.collectionFull) {
+    if (!country.noCapital) {
+      phases.push({ kind: 'capital', label: '首都', jp: country.capitalName, keys: country.capitalKeys });
+    }
+    const st = STAPLES[STAPLE_OF[country.id]];
+    phases.push({ kind: 'staple', label: '主食', jp: st.name, keys: st.keys });
+    const ind = INDUSTRIES[INDUSTRY_OF[country.id]];
+    phases.push({ kind: 'industry', label: '主要産業', jp: ind.name, keys: ind.keys });
+    return phases;
+  }
   if (needsCapital(country, faction)) {
     phases.push({ kind: 'capital', label: '首都', jp: country.capitalName, keys: country.capitalKeys });
   }
@@ -522,6 +534,11 @@ function costFor(country, faction, ownerId, playerId, opts) {
 }
 function costBreakdown(country, faction, ownerId, playerId, opts) {
   const parts = ['国名'];
+  if (opts && opts.collectionFull) {
+    if (!country.noCapital) parts.push('首都');
+    parts.push('主食', '主要産業');
+    return parts.join('＋');
+  }
   if (needsCapital(country, faction)) parts.push('首都');
   if (ownerId !== null && ownerId !== undefined && ownerId !== playerId) parts.push('主食');
   if (opts && opts.expedition) parts.push('主要産業');
@@ -942,6 +959,10 @@ function capture(state, player, countryId) {
   const prevOwner = state.owner[countryId];
   state.owner[countryId] = player.id;
   player.captures = (player.captures || 0) + 1;
+  if (state.collectionMatch && player.id === state.myId) {
+    state.collectionCapturedGp = (state.collectionCapturedGp || 0) + countryValue(countryId);
+    state.collectionCaptures = (state.collectionCaptures || 0) + 1;
+  }
   const events = [{ type: 'capture', playerId: player.id, countryId, prevOwner }];
   state.players.forEach(p => {
     if (p.alive && territoryOf(state, p.id).length === 0) {
@@ -1047,7 +1068,7 @@ function chooseCpuTarget(state, cpu, rng) {
     ...expeditions.map(e => ({ id: e.id, expedition: true })),
   ].map(f => {
     const c = byId[f.id];
-    let score = costFor(c, cpu.faction, state.owner[f.id], cpu.id, { expedition: f.expedition });
+    let score = costFor(c, cpu.faction, state.owner[f.id], cpu.id, { expedition: f.expedition, collectionFull: !!(state.collectionFull || cpu.collectionFull) });
     if (keySet.has(f.id)) score -= 4 + rimlandValue(f.id) * 0.08; // リムランドはGPが大きいほど優先
     score -= countryValue(f.id) * 0.06; // 地政学スコアの高い国を狙いやすく（最大で約-5）
     if (state.owner[f.id] !== null && state.owner[f.id] !== undefined) score += 3; // 奪還は後回し気味
@@ -1073,7 +1094,7 @@ function tickCpu(state, cpu, dt, rng) {
   }
   if (!cpu.targetId) return events;
   const target = byId[cpu.targetId];
-  const total = costFor(target, cpu.faction, state.owner[cpu.targetId], cpu.id, { expedition: !!cpu.targetExpedition });
+  const total = costFor(target, cpu.faction, state.owner[cpu.targetId], cpu.id, { expedition: !!cpu.targetExpedition, collectionFull: !!(state.collectionFull || cpu.collectionFull) });
   cpu.progress += cpu.speed * dt * (0.85 + (rng ? rng() : Math.random()) * 0.3);
   cpu.progressTotal = total;
   if (cpu.progress >= total) {
@@ -1103,7 +1124,7 @@ function tickCpuOnline(state, cpu, dt, rng) {
   }
   if (!cpu.targetId || cpu.pendingAttack) return events;
   const target = byId[cpu.targetId];
-  const total = costFor(target, cpu.faction, cpu.expectedOwner, cpu.id, { expedition: !!cpu.targetExpedition });
+  const total = costFor(target, cpu.faction, cpu.expectedOwner, cpu.id, { expedition: !!cpu.targetExpedition, collectionFull: !!(state.collectionFull || cpu.collectionFull) });
   cpu.progress += cpu.speed * dt * (0.85 + (rng ? rng() : Math.random()) * 0.3);
   cpu.progressTotal = total;
   if (cpu.progress >= total) {

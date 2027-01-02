@@ -801,7 +801,12 @@ gtag('config', 'G-0C0CQDSMHV', { send_page_view: false });
             <span class="btn-main">チュートリアル</span>
           </button>
           <button id="btn-cpu-beginner" type="button">
-            <span class="btn-main">CPU対戦</span>
+            <span class="btn-main">模擬戦</span>
+            <span class="btn-sub">CPU対戦</span>
+          </button>
+          <button id="btn-collection-entrance" type="button">
+            <span class="btn-main">コレクション戦</span>
+            <span class="btn-sub" id="collection-entrance-sub">世界を集めよう</span>
           </button>
           <div class="entrance-online-wrap">
             <button id="btn-online-beginner-main" type="button">
@@ -857,6 +862,7 @@ gtag('config', 'G-0C0CQDSMHV', { send_page_view: false });
     </div>
     <div id="title-map-panel">
       <svg id="title-map" viewBox="45.5 -2 1000 437" preserveAspectRatio="xMidYMin meet" role="group" aria-label="開始国を選ぶ世界地図"></svg>
+      <div id="collection-title-legend" class="hidden"><span class="sw" style="background:#f1c40f"></span>保有済み<span class="sw" style="background:#aeb6bf"></span>購入可能</div>
       <div class="faction-sign land">
         <div class="sign-name">ランドパワー（大陸国家）</div>
         <div class="sign-strong">大陸を進むのが得意</div>
@@ -988,6 +994,50 @@ gtag('config', 'G-0C0CQDSMHV', { send_page_view: false });
     <div id="lobby-error"></div>
   </div>
 
+  <div id="collection-screen" class="overlay hidden">
+    <div class="collection-inner">
+      <div class="collection-head">
+        <button id="btn-collection-title" class="small-btn" type="button">タイトル</button>
+        <h1>コレクション</h1>
+        <div id="collection-slots"></div>
+      </div>
+      <div id="collection-create" class="hidden">
+        <h2>母国を選んでください</h2>
+        <p>母国1国から始まります。GPを貯めて、隣の国や遠征先を買って世界を集めよう。</p>
+        <div id="collection-create-grid"></div>
+      </div>
+      <div class="collection-main-row">
+        <div id="collection-stats"></div>
+        <div class="collection-actions">
+          <button id="btn-collection-sortie" class="big-btn" type="button">コレクション戦へ出撃<small>CPU 3体・3分・全フェーズ入力</small></button>
+        </div>
+      </div>
+      <div class="collection-main-row">
+        <div class="collection-strength seg"><span class="label">CPUの強さ</span>
+          <button type="button" data-collection-strength="weak">弱</button>
+          <button type="button" data-collection-strength="normal">普通</button>
+          <button type="button" data-collection-strength="strong">強</button>
+        </div>
+        <div class="collection-tabs seg">
+          <button type="button" data-collection-tab="map">地図</button>
+          <button type="button" data-collection-tab="list">一覧</button>
+        </div>
+      </div>
+      <div id="collection-sortie" class="hidden"></div>
+      <div id="collection-map-panel">
+        <svg id="collection-map" viewBox="45.5 -2 1000 437" preserveAspectRatio="xMidYMid meet" role="group" aria-label="コレクション世界地図"></svg>
+        <div class="collection-map-legend"><span class="sw" style="background:#f1c40f"></span>保有済み<span class="sw" style="background:#aeb6bf"></span>購入可能<span class="sw" style="background:#3d4a57"></span>未保有</div>
+        <div class="collection-map-hint">国をタップで詳細・購入</div>
+      </div>
+      <div id="collection-list-panel" class="hidden">
+        <div id="collection-filters"></div>
+        <div id="collection-list"></div>
+      </div>
+    </div>
+  </div>
+  <div id="collection-dialog" class="hidden"><div id="collection-dialog-body"></div></div>
+  <div id="collection-toast" class="hidden"></div>
+
   <div id="result-screen" class="overlay hidden">
     <button id="btn-fullscreen-result" class="small-btn" type="button" aria-pressed="false">全画面</button>
     <h1 id="result-title">結果</h1>
@@ -995,9 +1045,11 @@ gtag('config', 'G-0C0CQDSMHV', { send_page_view: false });
     <div id="result-table"></div>
     <p class="note" id="result-score-note"></p>
     <p class="note hidden" id="result-ranking-note">この定期試合のリムランド獲得GP上位3か国は<a href="https://geopoliticaltyping.blogspot.com/p/ranking.html" target="_top" rel="noopener">ランキング掲示板</a>に載ります（過去24回分）。</p>
+    <p class="note hidden" id="result-collection-note"></p>
     <div id="result-actions">
       <button id="btn-save-image" class="big-btn">結果を画像で保存</button>
       <button id="btn-rematch" class="big-btn sub">再戦（同じ設定）</button>
+      <button id="btn-result-collection" class="big-btn sub hidden">コレクションを見る</button>
       <button id="btn-result-ranking" class="big-btn sub hidden">ランキング</button>
     </div>
   </div>
@@ -1008,14 +1060,15 @@ window.WTW_TTS_LABEL_PREFIX = '読み: ';
 window.WTW_CANDIDATE_SELECT_LOG = '対戦開始！ 数字キーで攻める国を選んでください';
 window.WTW_ON_ONLINE_ATTACK = () => { delete document.getElementById('candidates').dataset.renderSig; };
 </script>
-<script src="shared/analytics.js?v=2027.01.02.3"></script>
-<script src="shared/data.js?v=2027.01.02.3"></script>
-<script src="shared/core.js?v=2027.01.02.3"></script>
-<script src="shared/common.js?v=2027.01.02.3"></script>
+<script src="shared/analytics.js?v=2027.01.02.6"></script>
+<script src="shared/data.js?v=2027.01.02.6"></script>
+<script src="shared/core.js?v=2027.01.02.6"></script>
+<script src="shared/collection.js?v=2027.01.02.6"></script>
+<script src="shared/common.js?v=2027.01.02.6"></script>
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'v2027.01.02.3';
+const APP_VERSION = 'v2027.01.02.6';
 // 世界地図の表示範囲は全画面共通。左端 x=45.5 は南米北端（コロンビア北岸）、
 // 右端 x=1045.5 は +1000 ずらしたパナマの東端に合わせる。
 const MAP_X_MIN = 45.5;
@@ -1052,7 +1105,7 @@ function resetRenderCache() {
     RENDER_CACHE.keyboard = RENDER_CACHE.timer = RENDER_CACHE.modeLabel = null;
 }
 </script>
-<script src="shared/audio.js?v=2027.01.02.3"></script>
+<script src="shared/audio.js?v=2027.01.02.6"></script>
 <script>// ---- 小さいキーボード（次に打つキーを光らせる） ----
 const KB_ROWS = ['1234567890-', 'qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
 let keyboardEnabled = true;
@@ -1249,11 +1302,13 @@ function updateTitleStartSelection() {
       if (path) path.style.stroke = setup.mode === 'beginner' ? '#ecf0f1' : '';
       if (path) {
         path.setAttribute('fill', ALL_RIMLAND.includes(id) ? NEUTRAL_KEY_FILL : '#5d6d7e');
-        path.style.stroke = selected ? '#ffffff' : '';
+        path.style.stroke = selected ? '#ffffff'
+          : (setup.mode === 'beginner' ? '#ecf0f1' : '');
         path.style.strokeWidth = selected ? '3.2' : '';
       }
       const label = document.getElementById('title-label-' + id);
       if (!label) return;
+      label.classList.toggle('sel', selected);
       const pos = TITLE_START_LABEL_POS[id] || [byId[id].x, byId[id].y];
       const nameLen = byId[id].name.length;
       const width = nameLen * 18 + 20 + (selected ? 76 : 0);
@@ -1267,61 +1322,111 @@ function updateTitleStartSelection() {
       if (mark) mark.style.display = selected ? '' : 'none';
     });
   });
+  if (typeof collectionRefreshTitleMap === 'function') collectionRefreshTitleMap();
 }
 buildTitleMap();
 // ---- ゲーム開始 ----
-function startGame() {
+function startGame(opts) {
+  const collection = opts && opts.collection ? opts : null;
+  const mode = collection ? 'beginner' : setup.mode;
+  const durationMin = collection ? 3 : setup.durationMin;
+  const cpuCount = collection ? 3 : setup.cpuCount;
+  const cpuStrength = collection ? (collection.strength || 'normal') : setup.cpuStrength;
+  const startId0 = collection ? collection.homeland : setup.startId;
+  const faction0 = collection
+    ? (START_COUNTRIES.sea.includes(startId0) ? 'sea' : 'land') : setup.faction;
+  if (typeof collectionClearResultText === 'function') collectionClearResultText();
   const players = [{
-    id: 0, name: 'あなた', faction: setup.faction, startCountry: setup.startId,
-    color: playerColor(setup.mode, setup.faction, 0, 0),
-    pattern: playerPattern(setup.mode, 0, 0), isCpu: false, alive: true, targetId: null, progress: 0, captures: 0,
+    id: 0, name: 'あなた', faction: faction0, startCountry: startId0,
+    color: playerColor(mode, faction0, 0, 0),
+    pattern: playerPattern(mode, 0, 0), isCpu: false, alive: true, targetId: null, progress: 0, captures: 0,
   }];
-  const usedStarts = new Set([setup.startId]);
+  const usedStarts = new Set([startId0]);
   const factionCount = { sea: 0, land: 0 };
-  factionCount[setup.faction]++;
+  factionCount[faction0]++;
   const owner = {};
   COUNTRY_DATA.forEach(c => { owner[c.id] = null; });
-  owner[setup.startId] = 0;
-  for (let i = 0; i < setup.cpuCount; i++) {
-    // 1体目は反対勢力、以降は同勢力最大5人の範囲で交互に（合計最大10人）
-    let faction = i % 2 === 0 ? (setup.faction === 'sea' ? 'land' : 'sea') : setup.faction;
-    if (factionCount[faction] >= MAX_PER_FACTION) faction = faction === 'sea' ? 'land' : 'sea';
-    const color = playerColor(setup.mode, faction, factionCount[faction], i + 1);
-    const pattern = playerPattern(setup.mode, factionCount[faction], i + 1);
+  owner[startId0] = 0;
+  // コレクション戦の初期領土: 母国1国＋参戦国最大2カ国（保有国から選択）
+  const initialTerritory = collection && Array.isArray(collection.initialTerritory)
+    ? collection.initialTerritory.filter(id => byId[id]).slice(0, 3)
+    : [startId0];
+  if (!initialTerritory.includes(startId0)) initialTerritory.unshift(startId0);
+  initialTerritory.forEach(id => { owner[id] = 0; });
+  // コレクション戦のCPU初期配置: プレイヤーが選ばなかった開始国から各1国
+  // （足りなければ中立国）。将来、保有数でCPU初期領土を増やす余地あり。
+  let collectionCpuPool = [];
+  if (collection) {
+    const ownedSet = new Set(collection.owned || [startId0]);
+    const chosenSet = new Set(initialTerritory);
+    const shuffle = arr => arr.map(v => [Math.random(), v])
+      .sort((a, b) => a[0] - b[0]).map(v => v[1]);
+    // CPUはプレイヤーが選ばなかった開始国から各1国（足りなければ中立国）
+    collectionCpuPool = shuffle([...START_COUNTRIES.sea, ...START_COUNTRIES.land]
+      .filter(id => !chosenSet.has(id)));
+    if (collectionCpuPool.length < cpuCount) {
+      collectionCpuPool = collectionCpuPool.concat(shuffle(COUNTRY_DATA
+        .map(c => c.id)
+        .filter(id => !ownedSet.has(id) && !chosenSet.has(id)
+          && !collectionCpuPool.includes(id))));
+    }
+  }
+  for (let i = 0; i < cpuCount; i++) {
+    let faction, startId;
+    if (collection) {
+      startId = collectionCpuPool[i];
+      faction = START_COUNTRIES.sea.includes(startId) ? 'sea'
+        : START_COUNTRIES.land.includes(startId) ? 'land'
+        : (byId[startId].type === 'land' ? 'land' : 'sea');
+    } else {
+      // 1体目は反対勢力、以降は同勢力最大5人の範囲で交互に（合計最大10人）
+      faction = i % 2 === 0 ? (faction0 === 'sea' ? 'land' : 'sea') : faction0;
+      if (factionCount[faction] >= MAX_PER_FACTION) faction = faction === 'sea' ? 'land' : 'sea';
+      const pool = START_COUNTRIES[faction].filter(id => !usedStarts.has(id));
+      startId = pool[Math.floor(Math.random() * pool.length)];
+    }
+    const color = playerColor(mode, faction, factionCount[faction], i + 1);
+    const pattern = playerPattern(mode, factionCount[faction], i + 1);
     factionCount[faction]++;
-    const pool = START_COUNTRIES[faction].filter(id => !usedStarts.has(id));
-    const startId = pool[Math.floor(Math.random() * pool.length)];
     usedStarts.add(startId);
     const cpu = {
       id: i + 1, name: byId[startId].name, faction, startCountry: startId, color, pattern,
       isCpu: true, alive: true, targetId: null, progress: 0, progressTotal: 1, captures: 0,
-      speed: CPU_SPEEDS[setup.cpuStrength],
+      speed: CPU_SPEEDS[cpuStrength], collectionFull: !!collection,
     };
     players.push(cpu);
     owner[startId] = cpu.id;
   }
   G = {
-    mode: setup.mode, durationMin: setup.durationMin, players, owner,
-    timeLeft: setup.durationMin * 60, playing: true, finished: false,
+    mode, durationMin, players, owner,
+    timeLeft: durationMin * 60, playing: true, finished: false,
     candidates: [], target: null, typed: '', phaseIndex: 0,
     keystrokes: 0, errors: 0, voiceAttempts: 0, voiceSuccesses: 0, voiceChars: 0,
     lastWarnAt: 0, log: [], online: false, myId: 0, resultFinishedAt: null,
     announced60: false, announced30: false, advantageSign: undefined, leaderId: undefined,
     homelandWarned: new Set(),
+    collectionMatch: !!collection, collectionFull: !!collection,
+    collectionSlotId: collection ? collection.slotId : null,
+    collectionCapturedGp: 0, collectionCaptures: 0,
+    collectionRewardGranted: false, collectionResultText: '',
   };
   $('setup-screen').classList.add('hidden');
   $('result-screen').classList.add('hidden');
+  const collectionScreen = document.getElementById('collection-screen');
+  if (collectionScreen) collectionScreen.classList.add('hidden');
   $('warning').classList.add('hidden');
   $('spectate').classList.add('hidden');
-  bgmSetScene(setup.mode === 'beginner' ? 'play-beginner' : 'play-geopolitics');
-  trackEvent('match_start', { mode: setup.mode, match_type: 'cpu', duration_min: setup.durationMin });
-  setAnalyticsScreen('match', { mode: setup.mode, match_type: 'cpu' });
+  bgmSetScene(mode === 'beginner' ? 'play-beginner' : 'play-geopolitics');
+  trackEvent('match_start', { mode, match_type: collection ? 'collection' : 'cpu', duration_min: durationMin });
+  setAnalyticsScreen('match', { mode, match_type: collection ? 'collection' : 'cpu' });
   initMap();
   newCandidates();
   renderAll();
-  logMsg('対戦開始！ 数字キーで攻める国を選んでください');
+  logMsg(collection
+    ? `コレクション戦開始！ 初期領土${initialTerritory.length}カ国。制圧した国のGPが財布に入ります（全フェーズ入力）`
+    : window.WTW_CANDIDATE_SELECT_LOG);
   narrateAdvantage();
-  narrate(G.mode === 'beginner' ? '対戦開始。国力1位を目指してください。' : '対戦開始。シーパワー対ランドパワーです。', { priority: true });
+  narrate(mode === 'beginner' ? '対戦開始。国力1位を目指してください。' : '対戦開始。シーパワー対ランドパワーです。', { priority: true });
   G.lastTickAt = Date.now(); // tick の経過時間（dt）計測の起点
   G.timer = setInterval(tick, 100);
 }
@@ -1400,7 +1505,7 @@ function selectCandidate(cand) {
     expectedOwner: G.owner[cand.countryId] ?? null,
     expedition: info.expedition,
     seaKm: info.seaKm,
-    phases: phasesFor(country, me().faction, G.owner[cand.countryId], G.myId, { expedition: info.expedition }),
+    phases: phasesFor(country, me().faction, G.owner[cand.countryId], G.myId, { expedition: info.expedition, collectionFull: !!G.collectionFull }),
   };
   if (info.expedition) logMsg(`遠征！ ${country.name} まで海路約${info.seaKm.toLocaleString()}km。主要産業も入力してください`);
   onlineNotifyAttackStarted(cand.countryId);
@@ -1543,6 +1648,7 @@ function showFactionResult(winnerFaction, reasonText, titleOverride) {
   G.resultReason = reasonText;
   G.winnerFaction = winnerFaction;
   if (!G.resultFinishedAt) G.resultFinishedAt = Date.now();
+  if (typeof collectionRenderResultNote === 'function') collectionRenderResultNote();
   return title;
 }
 function finishGame(winnerFaction, reason) {
@@ -1553,6 +1659,9 @@ function finishGame(winnerFaction, reason) {
   G.finished = true;
   G.playing = false;
   clearInterval(G.timer);
+  if (G.collectionMatch && typeof collectionFinishMatch === 'function') {
+    collectionFinishMatch(G);
+  }
   const myFaction = me() ? me().faction : null;
   const reasonText = reason === 'keypoints_complete'
     ? '地政学モード勝利'
@@ -2363,7 +2472,7 @@ function tutShowStep(index, opts) {
   TUT.stepIndex = index;
   const step = TUT.steps[index];
   TUT.step = step;
-  if (step && step.kind === 'finish' && !TUT._gaComplete) { TUT._gaComplete = true; trackEvent('tutorial_complete', { mode: TUT.variant }); }
+  if (step && step.kind === 'finish' && !TUT._gaComplete) { TUT._gaComplete = true; trackEvent('tutorial_complete', { mode: TUT.variant }); if (typeof collectionTutorialBonus === 'function') collectionTutorialBonus(); }
   if (!step) { exitTutorial(); return; }
   if (opts && opts.restore && TUT.snapshots[index]) {
     tutRestoreSnapshot(TUT.snapshots[index]);
@@ -2795,7 +2904,7 @@ $('btn-tutorial-online').addEventListener('click', () => exitTutorial('online'))
 $('btn-tutorial-scheduled').addEventListener('click', () => exitTutorial('scheduled'));
 
 </script>
-<script src="shared/online.js?v=2027.01.02.3"></script>
+<script src="shared/online.js?v=2027.01.02.6"></script>
 <script>function buildLobbyMap() {
   const svg = $('lobby-map');
   if (!svg || svg.childElementCount) return;
@@ -2925,8 +3034,8 @@ function updateLobbyMap() {
     `開始国を地図で選んでください（あなた：${byId[my.startCountry] ? byId[my.startCountry].name : my.startCountry} ●）`;
 }
 </script>
-<script src="shared/lobby.js?v=2027.01.02.3"></script>
-<script src="shared/ui-common.js?v=2027.01.02.3"></script>
+<script src="shared/lobby.js?v=2027.01.02.6"></script>
+<script src="shared/ui-common.js?v=2027.01.02.6"></script>
 <script>function setTitleView(view, mode) {
   if (mode) setup.mode = mode;
   updateTitleStartSelection(); // 通常モードは開始国を陣営色で表示しない
@@ -2934,6 +3043,9 @@ function updateLobbyMap() {
   if (mode && view === 'entrance') trackEvent('mode_select', { mode: mode });
   setAnalyticsScreen('title_' + view, { mode: setup.mode });
   $('setup-screen').dataset.view = view;
+  $('setup-screen').dataset.mode = setup.mode;
+  if (typeof collectionRefreshTitleMap === 'function') collectionRefreshTitleMap(view);
+  if (typeof collectionRefreshEntrance === 'function') collectionRefreshEntrance();
   const modeLabelText = modeLabel(setup.mode);
   $('mode-select').classList.toggle('hidden', view !== 'mode');
   $('mode-select-geo').classList.toggle('hidden', view !== 'mode');

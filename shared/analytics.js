@@ -4,6 +4,9 @@
 // ページビューと二重に数えない）。
 // イベント: app_start / mode_select / tutorial_start / tutorial_complete /
 // match_start / match_finish / screen_view / screen_exit（離脱画面）。
+// コレクション: collection_slot_create / collection_open /
+// collection_match_start / collection_match_finish / collection_buy_country /
+// collection_reward_scheduled / collection_tutorial_bonus。
 // 共通パラメータ: platform（pc|smartphone）、app_version。
 let wtwCurrentScreen = 'title';
 let wtwExitSent = false;
