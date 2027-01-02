@@ -981,15 +981,16 @@ if (document.readyState === 'loading') {
 function collectionStatRows(countryId) {
   if (typeof collectionStats !== 'function') return '';
   const st = collectionStats(countryId);
-  const food = collectionSelfSufficiencyLabel(st.food);
+  const grain = collectionSelfSufficiencyLabel(st.grain);
   const energy = collectionSelfSufficiencyLabel(st.energy);
   const military = collectionMilitaryLabel(st.militaryRank, st.militaryOku);
   const row = (label, value) =>
     `<tr><th>${label}</th><td>${value}</td></tr>`;
-  return row('食料自給率', food
-      ? `${food.jp}（${st.food}%・FAO 2021-2023年平均）` : 'データなし')
+  return row('穀物自給率', grain
+      ? `${grain.jp}（実数${st.grain}%・${countryId === 'Japan'
+        ? '農林水産省 2024年度' : 'FAO 2021-2023年平均'}）` : 'データなし')
     + row('エネルギー自給率', energy
-      ? `${energy.jp}（${st.energy}%・IEA/世界銀行 ${st.energyYear}年）` : 'データなし')
+      ? `${energy.jp}（実数${st.energy}%・IEA/世界銀行 ${st.energyYear}年）` : 'データなし')
     + row('軍事費', military
       ? `${military.jp}（${military.rank === 0 ? '非武装' : `世界${military.rank}位`}・SIPRI/世界銀行 ${st.militaryYear}年）` : 'データなし');
 }
@@ -997,7 +998,7 @@ function collectionStatRows(countryId) {
 // ===== GP削りバトル（コレクション戦限定） =====
 // 相手国のGPをそのまま削る（表示「残りGP ○ / 最大GP」）。撃破報酬・
 // 購入価格は元の最大GPで計算する。カードは最大7項目
-// （国名・首都・主食・主要産業・食料自給率・エネルギー自給率・軍事費）
+// （国名・首都・主食・主要産業・穀物自給率・エネルギー自給率・軍事費）
 // から出題する。攻撃開始時の1枚目は必ず国名、2枚目以降はランダムで
 // 直前と同じ項目は連続しにくくする。
 function collectionInitBattle(state) {
@@ -1302,7 +1303,7 @@ function collectionShowIntroGuide(slot, onDone) {
   }
   body.innerHTML = '<h2>コレクション戦のルール</h2>'
     + '<p>相手国の情報を打ってGPを0にすると、その国のGPが財布に貯まります。</p>'
-    + '<p>自給4割以下や軍事費が小さい国は、弱点ヒットで大ダメージです。</p>'
+    + '<p>自給率45%未満や軍事費が小さい国は、弱点ヒットで大ダメージです。</p>'
     + '<p>貯めたGPで隣の国をGP×10で買えます（定期試合でも報酬GPがもらえます）。</p>'
     + '<div class="collection-dialog-btns">'
     + '<button type="button" id="btn-collection-intro-ok" class="big-btn">OK</button></div>';

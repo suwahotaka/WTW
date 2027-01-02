@@ -2669,16 +2669,16 @@ window.WTW_TTS_LABEL_PREFIX = '読み: ';
 window.WTW_CANDIDATE_SELECT_LOG = '対戦開始！ 候補カードをタップして攻める国を選んでください';
 window.WTW_ON_ONLINE_ATTACK = () => { delete document.getElementById('candidates').dataset.renderSig; };
 </script>
-<script src="shared/analytics.js?v=2027.01.02.19"></script>
-<script src="shared/data.js?v=2027.01.02.19"></script>
-<script src="shared/core.js?v=2027.01.02.19"></script>
-<script src="shared/collection-data.js?v=2027.01.02.19"></script>
-<script src="shared/collection.js?v=2027.01.02.19"></script>
-<script src="shared/common.js?v=2027.01.02.19"></script>
+<script src="shared/analytics.js?v=2027.01.03.2"></script>
+<script src="shared/data.js?v=2027.01.03.2"></script>
+<script src="shared/core.js?v=2027.01.03.2"></script>
+<script src="shared/collection-data.js?v=2027.01.03.2"></script>
+<script src="shared/collection.js?v=2027.01.03.2"></script>
+<script src="shared/common.js?v=2027.01.03.2"></script>
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'スマホ版 v2027.01.02.19';
+const APP_VERSION = 'スマホ版 v2027.01.03.2';
 // スマホ用マップ（2026-12-27ユーザー承認の試作8配置）:
 // 一番上に南アメリカ、右中段に北アメリカ、中央にユーラシア
 // （世界島を他の大陸が囲む構造）、一番下にオーストラリア。
@@ -2903,6 +2903,8 @@ function romajiToKana(key) {
 }
 function kanaForPhase(phase) {
   if (!phase) return '';
+  // 自給率（37pa-asento）は指定かな（37ぱーせんと）を使う
+  if (phase.kana) return phase.kana;
   // 数字だけのキー（軍事費 622・0.1）はかな変換しない（622→6っ2に化けるため）
   if (/^[0-9.]+$/.test(phase.keys[0])) return phase.keys[0];
   return romajiToKana(phase.keys[0]);
@@ -2957,7 +2959,7 @@ function kanaJudge(token) {
     G.errors++; sfx.error(); kanaErrorFlash();
     return 'error';
   }
-  // 数字入りラベル（4割など）: 数字キーでも受け付ける。
+  // 数字入りラベル（自給率 37%など）: 数字キーでも受け付ける。
   // 数字部分が全部そろったら対応するかなに置き換えて確定する。
   if (/^[0-9]$/.test(token)) {
     const phase = currentPhase();
@@ -2968,8 +2970,9 @@ function kanaJudge(token) {
       const m = digitKey.match(/^(.*?)(\d+)(.*)$/);
       const prefixKana = romajiToKana(m[1]);
       const suffixKana = romajiToKana(m[3]);
-      const numberKana = kana.slice(prefixKana.length,
-        kana.length - suffixKana.length);
+      const numberKana = phase.kana
+        ? (kana.match(/^\d+/) || [''])[0]
+        : kana.slice(prefixKana.length, kana.length - suffixKana.length);
       if (G.typed === prefixKana) {
         G.digitBuffer = (G.digitBuffer || '') + token;
         if (G.digitBuffer === m[2]) {
@@ -3243,7 +3246,7 @@ function tapSelectCandidate(cand) {
 }
 
 </script>
-<script src="shared/audio.js?v=2027.01.02.19"></script>
+<script src="shared/audio.js?v=2027.01.03.2"></script>
 <script>
 // ===== 指揮官機能（音声入力）スマホ版 v2026.12.30.8 =====
 // タイピングできない子ども・機械慣れしていない祖父母が、オンライン対戦に
@@ -6004,7 +6007,7 @@ $('btn-tutorial-online').addEventListener('click', () => exitTutorial('online'))
 $('btn-tutorial-scheduled').addEventListener('click', () => exitTutorial('scheduled'));
 
 </script>
-<script src="shared/online.js?v=2027.01.02.19"></script>
+<script src="shared/online.js?v=2027.01.03.2"></script>
 <script>// ロビーの開始国ラベル位置（90度回転マップ座標）。
 // タイトル画面の縦向きラベル位置 (x,y) を回転した (y, 730-x) を
 // 基本に、ユーラシア中央の混み合うラベルだけ少しずらす。
@@ -6148,8 +6151,8 @@ function updateLobbyMap() {
     `開始国を地図で選んでください（あなた：${byId[my.startCountry] ? byId[my.startCountry].name : my.startCountry} ●）`;
 }
 </script>
-<script src="shared/lobby.js?v=2027.01.02.19"></script>
-<script src="shared/ui-common.js?v=2027.01.02.19"></script>
+<script src="shared/lobby.js?v=2027.01.03.2"></script>
+<script src="shared/ui-common.js?v=2027.01.03.2"></script>
 <script>function syncTitleMapWide(wide) {
   $('setup-screen').classList.toggle('rot-map', !!wide);
   if (!!wide !== titleMapWide) { titleMapWide = !!wide; buildTitleMap(); }
