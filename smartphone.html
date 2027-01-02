@@ -2604,7 +2604,7 @@ gtag('config', 'G-0C0CQDSMHV', { send_page_view: false });
       <div class="collection-main-row">
         <div id="collection-stats"></div>
         <div class="collection-actions">
-          <button id="btn-collection-sortie" class="big-btn" type="button">コレクション戦へ出撃<small>CPU 3体・3分・全フェーズ入力</small></button>
+          <button id="btn-collection-sortie" class="big-btn" type="button">コレクション戦へ出撃<small>CPU 3体・3分・GP削り</small></button>
         </div>
       </div>
       <div class="collection-main-row">
@@ -2619,6 +2619,18 @@ gtag('config', 'G-0C0CQDSMHV', { send_page_view: false });
         </div>
       </div>
       <div id="collection-sortie" class="hidden"></div>
+      <div id="collection-backup">
+        <div class="collection-backup-title">バックアップ</div>
+        <div class="collection-backup-btns">
+          <button id="btn-collection-backup-download" type="button">ファイル保存</button>
+          <button id="btn-collection-backup-copy" type="button">テキストをコピー</button>
+          <button id="btn-collection-backup-restore-file" type="button">ファイルから復元</button>
+          <button id="btn-collection-backup-restore-text" type="button">テキスト貼り付けで復元</button>
+          <button id="btn-collection-overwrite" type="button">スロットを上書きして新規作成</button>
+        </div>
+        <input id="collection-backup-file" type="file" accept=".json,application/json" class="hidden">
+        <textarea id="collection-backup-text" class="hidden" aria-label="バックアップテキスト"></textarea>
+      </div>
       <div id="collection-map-panel">
         <svg id="collection-map" viewBox="45.5 -2 1000 437" preserveAspectRatio="xMidYMid meet" role="group" aria-label="コレクション世界地図"></svg>
         <div class="collection-map-legend"><span class="sw" style="background:#f1c40f"></span>保有済み<span class="sw" style="background:#aeb6bf"></span>購入可能<span class="sw" style="background:#3d4a57"></span>未保有</div>
@@ -2656,15 +2668,16 @@ window.WTW_TTS_LABEL_PREFIX = '読み: ';
 window.WTW_CANDIDATE_SELECT_LOG = '対戦開始！ 候補カードをタップして攻める国を選んでください';
 window.WTW_ON_ONLINE_ATTACK = () => { delete document.getElementById('candidates').dataset.renderSig; };
 </script>
-<script src="shared/analytics.js?v=2027.01.02.6"></script>
-<script src="shared/data.js?v=2027.01.02.6"></script>
-<script src="shared/core.js?v=2027.01.02.6"></script>
-<script src="shared/collection.js?v=2027.01.02.6"></script>
-<script src="shared/common.js?v=2027.01.02.6"></script>
+<script src="shared/analytics.js?v=2027.01.02.10"></script>
+<script src="shared/data.js?v=2027.01.02.10"></script>
+<script src="shared/core.js?v=2027.01.02.10"></script>
+<script src="shared/collection-data.js?v=2027.01.02.10"></script>
+<script src="shared/collection.js?v=2027.01.02.10"></script>
+<script src="shared/common.js?v=2027.01.02.10"></script>
 <script>
 // ===== WTW CPU対戦試作 UI =====
 // バージョン名はここ1か所で管理する。アップのたびに連番を上げる（日付が変わったら連番は1から）。
-const APP_VERSION = 'スマホ版 v2027.01.02.6';
+const APP_VERSION = 'スマホ版 v2027.01.02.10';
 // スマホ用マップ（2026-12-27ユーザー承認の試作8配置）:
 // 一番上に南アメリカ、右中段に北アメリカ、中央にユーラシア
 // （世界島を他の大陸が囲む構造）、一番下にオーストラリア。
@@ -2918,9 +2931,41 @@ function kanaJudge(token) {
   if (!exp) return 'ignore';
   if (token === 'backspace') {
     G.kanaError = '';
-    if (G.kanaPending) G.kanaPending = '';
+    if (G.digitBuffer) G.digitBuffer = '';
+    else if (G.kanaPending) G.kanaPending = '';
     else if (G.typed.length) G.typed = G.typed.slice(0, -1);
     return 'back';
+  }
+  // 数字入りラベル（4割・世界1位など）: 数字キーでも受け付ける。
+  // 数字部分が全部そろったら対応するかなに置き換えて確定する。
+  if (/^[0-9]$/.test(token)) {
+    const phase = currentPhase();
+    const kana = kanaForPhase(phase);
+    const digitKey = (phase.keys || []).find(k => /\d/.test(k));
+    G.keystrokes++;
+    if (digitKey) {
+      const m = digitKey.match(/^(.*?)(\d+)(.*)$/);
+      const prefixKana = romajiToKana(m[1]);
+      const suffixKana = romajiToKana(m[3]);
+      const numberKana = kana.slice(prefixKana.length,
+        kana.length - suffixKana.length);
+      if (G.typed === prefixKana) {
+        G.digitBuffer = (G.digitBuffer || '') + token;
+        if (G.digitBuffer === m[2]) {
+          G.digitBuffer = '';
+          G.kanaError = ''; G.kanaPending = '';
+          G.typed += numberKana;
+          sfx.key();
+          return 'ok';
+        }
+        if (m[2].startsWith(G.digitBuffer)) return 'pending';
+        G.digitBuffer = '';
+      }
+    }
+    G.kanaError = token;
+    G.kanaErrorKey = G.target.countryId + ':' + G.phaseIndex;
+    G.errors++; sfx.error(); kanaErrorFlash();
+    return 'error';
   }
   G.keystrokes++;
   // スマホのキーボードでは濁音・半濁音・小書きが1文字で届く
@@ -3035,6 +3080,29 @@ function kanaInput(token) {
     return;
   }
   if (G.online) { onlineSendAttack(countryId, G.target.expectedOwner); return; }
+  if (G.collectionMatch) {
+    const card = currentPhase();
+    const applied = collectionApplyCard(G, me(), countryId, card);
+    if (!applied.captured) {
+      G.target.phases = [collectionDrawCard(G, G.myId, countryId)];
+      G.phaseIndex = 0;
+      G.typed = ''; G.kanaPending = '';
+      if (card.weaknessKind) sfx.capture();
+      collectionRenderBattleNote();
+      renderTarget();
+      renderMap();
+      return;
+    }
+    const prevOwnerC = G.owner[countryId];
+    sfx.capture();
+    logMsg(`${byId[countryId].name} を撃破！`);
+    narrateCapture(me(), countryId, prevOwnerC);
+    handleEvents(applied.events);
+    if (!G.finished) newCandidates();
+    renderAll();
+    collectionRenderBattleNote();
+    return;
+  }
   const prevOwner = G.owner[countryId];
   const events = capture(G, me(), countryId);
   sfx.capture();
@@ -3154,7 +3222,7 @@ function tapSelectCandidate(cand) {
 }
 
 </script>
-<script src="shared/audio.js?v=2027.01.02.6"></script>
+<script src="shared/audio.js?v=2027.01.02.10"></script>
 <script>
 // ===== 指揮官機能（音声入力）スマホ版 v2026.12.30.8 =====
 // タイピングできない子ども・機械慣れしていない祖父母が、オンライン対戦に
@@ -3555,6 +3623,8 @@ function focusNativeInput() {
 function normalizeNativeText(text) {
   return [...String(text || '')].map(ch => {
     const code = ch.codePointAt(0);
+    // 全角数字→半角数字（コレクション戦の数字入りラベル用）
+    if (code >= 0xff10 && code <= 0xff19) return String.fromCodePoint(code - 0xfee0);
     // カタカナ→ひらがな（長音ーはそのまま）
     if (code >= 0x30a1 && code <= 0x30f6) return String.fromCodePoint(code - 0x60);
     return ch;
@@ -3570,12 +3640,12 @@ function nativeKanaEquivalent(text) {
   const normalized = normalizeNativeText(text);
   const jp = normalizeNativeText(phase.jp);
   if (normalized === kana || normalized === jp) return kana;
-  if (/^[ぁ-んゔー]+$/.test(normalized)) return normalized;
+  if (/^[ぁ-んゔー0-9０-９]+$/.test(normalized)) return normalized;
   // 先頭が漢字などに変換され、残りがかな（台ぺい）
-  const lead = normalized.match(/^[^ぁ-んゔー]+/);
+  const lead = normalized.match(/^[^ぁ-んゔー0-9０-９]+/);
   if (lead && jp.startsWith(lead[0]) && lead[0].length < jp.length) {
     const rest = normalized.slice(lead[0].length);
-    if (rest && /^[ぁ-んゔー]+$/.test(rest)) {
+    if (rest && /^[ぁ-んゔー0-9０-９]+$/.test(rest)) {
       const positions = [];
       for (let i = 1; i + rest.length <= kana.length; i++) {
         if (kana.startsWith(rest, i)) positions.push(i);
@@ -3587,10 +3657,10 @@ function nativeKanaEquivalent(text) {
     return null;
   }
   // かなの後に漢字などが付いた形（たい台北・たい北）
-  const trail = normalized.match(/[^ぁ-んゔー]+$/);
+  const trail = normalized.match(/[^ぁ-んゔー0-9０-９]+$/);
   if (trail) {
     const head = normalized.slice(0, normalized.length - trail[0].length);
-    if (head && /^[ぁ-んゔー]+$/.test(head) && kana.startsWith(head) &&
+    if (head && /^[ぁ-んゔー0-9０-９]+$/.test(head) && kana.startsWith(head) &&
         (trail[0] === jp || (jp.endsWith(trail[0]) && trail[0].length < jp.length))) {
       return kana;
     }
@@ -3731,7 +3801,7 @@ function nativeFeedText(text) {
   let splitSeq = 0; // その時点のクリア要求番号
   nativeSyncDepth++;
   try {
-    if (/^[ぁ-んゔー]+$/.test(normalized)) {
+    if (/^[ぁ-んゔー0-9０-９]+$/.test(normalized)) {
       [...normalized].forEach((ch, i) => {
         snapshots.push(nativeSnapshot());
         const identityBefore = nativeIdentity();
@@ -3857,17 +3927,17 @@ function nativeCompReset() {
 // まとまり（台北・台ぺい・台北市）は1単位として扱う。
 function nativeSegments(effective) {
   if (!effective) return [];
-  if (/^[ぁ-んゔー]+$/.test(effective)) return [...effective];
-  if (!/^[ぁ-んゔー]/.test(effective)) return [effective];
+  if (/^[ぁ-んゔー0-9０-９]+$/.test(effective)) return [...effective];
+  if (!/^[ぁ-んゔー0-9０-９]/.test(effective)) return [effective];
   const segments = [];
   let i = 0;
   while (i < effective.length) {
-    if (/[ぁ-んゔー]/.test(effective[i])) {
+    if (/[ぁ-んゔー0-9０-９]/.test(effective[i])) {
       segments.push(effective[i]);
       i++;
     } else {
       let j = i;
-      while (j < effective.length && !/[ぁ-んゔー]/.test(effective[j])) j++;
+      while (j < effective.length && !/[ぁ-んゔー0-9０-９]/.test(effective[j])) j++;
       segments.push(effective.slice(i, j));
       i = j;
     }
@@ -3962,7 +4032,7 @@ function nativeCompositionDiffInner(data) {
     const segment = segments[i];
     const before = nativeSnapshot();
     const identityBefore = nativeIdentity();
-    if (/^[ぁ-んゔー]$/.test(segment)) {
+    if (/^[ぁ-んゔー0-9０-９]$/.test(segment)) {
       kanaInput(segment);
     } else {
       const equivalent = nativeKanaEquivalent(segment) ||
@@ -4369,6 +4439,9 @@ function startGame(opts) {
     collectionCapturedGp: 0, collectionCaptures: 0,
     collectionRewardGranted: false, collectionResultText: '',
   };
+  if (collection && typeof collectionInitBattle === 'function') {
+    collectionInitBattle(G);
+  }
   $('setup-screen').classList.add('hidden');
   $('result-screen').classList.add('hidden');
   const collectionScreen = document.getElementById('collection-screen');
@@ -4382,7 +4455,7 @@ function startGame(opts) {
   newCandidates();
   renderAll();
   logMsg(collection
-    ? `コレクション戦開始！ 初期領土${initialTerritory.length}カ国。制圧した国のGPが財布に入ります（全フェーズ入力）`
+    ? `コレクション戦開始！ 初期領土${initialTerritory.length}カ国。相手国のGPを削って撃破すると、その国のGPが財布に入ります`
     : window.WTW_CANDIDATE_SELECT_LOG);
   narrateAdvantage();
   narrate(mode === 'beginner' ? '対戦開始。国力1位を目指してください。' : '対戦開始。シーパワー対ランドパワーです。', { priority: true });
@@ -4468,7 +4541,12 @@ function selectCandidate(cand) {
     expectedOwner: G.owner[cand.countryId] ?? null,
     expedition: info.expedition,
     seaKm: info.seaKm,
-    phases: phasesFor(country, me().faction, G.owner[cand.countryId], G.myId, { expedition: info.expedition, collectionFull: !!G.collectionFull }),
+    phases: G.collectionMatch && typeof collectionDrawCard === 'function'
+      ? [collectionDrawCard(G, G.myId, cand.countryId)]
+      : phasesFor(country, me().faction, G.owner[cand.countryId], G.myId, { expedition: info.expedition, collectionFull: !!G.collectionFull }),
+    collectionSource: G.collectionMatch
+      && typeof collectionAttackSource === 'function'
+      ? collectionAttackSource(G, me(), cand.countryId) : null,
   };
   if (info.expedition) logMsg(`遠征！ ${country.name} まで海路約${info.seaKm.toLocaleString()}km。${(typeof voiceEnabled !== 'undefined' && voiceEnabled) ? '表示された言葉を順に声で言ってください' : '主要産業も入力してください'}`);
   onlineNotifyAttackStarted(cand.countryId);
@@ -5275,7 +5353,9 @@ function renderTarget() {
       ? `<span class="typed-pending">${escHtml(G.kanaPending)}→${escHtml(kanaExp ? kanaExp.ch : '')}</span>` : '') +
     (errCh ? `<span class="typed-error">${escHtml(errCh)}</span>` : '');
   const badge = $('phase-badge');
-  badge.textContent = phase.label +
+  badge.textContent = G.collectionMatch && !G.target.defense
+    ? `${phase.label}${(typeof voiceEnabled !== 'undefined' && voiceEnabled) ? 'を言う' : 'を入力'}／${c.name} 残りGP ${Math.max(0, Math.ceil(collectionRemainingGp(G, c.id)))} / ${countryValue(c.id)}`
+    : phase.label +
     ((typeof voiceEnabled !== 'undefined' && voiceEnabled) ? 'を言う' : 'を入力') +
     `（${G.phaseIndex + 1}/${G.target.phases.length}）` +
     (G.mode === 'beginner' && !G.target.defense ? `／${c.name} 国力${countryValue(c.id)}` : '');
@@ -5899,7 +5979,7 @@ $('btn-tutorial-online').addEventListener('click', () => exitTutorial('online'))
 $('btn-tutorial-scheduled').addEventListener('click', () => exitTutorial('scheduled'));
 
 </script>
-<script src="shared/online.js?v=2027.01.02.6"></script>
+<script src="shared/online.js?v=2027.01.02.10"></script>
 <script>// ロビーの開始国ラベル位置（90度回転マップ座標）。
 // タイトル画面の縦向きラベル位置 (x,y) を回転した (y, 730-x) を
 // 基本に、ユーラシア中央の混み合うラベルだけ少しずらす。
@@ -6043,8 +6123,8 @@ function updateLobbyMap() {
     `開始国を地図で選んでください（あなた：${byId[my.startCountry] ? byId[my.startCountry].name : my.startCountry} ●）`;
 }
 </script>
-<script src="shared/lobby.js?v=2027.01.02.6"></script>
-<script src="shared/ui-common.js?v=2027.01.02.6"></script>
+<script src="shared/lobby.js?v=2027.01.02.10"></script>
+<script src="shared/ui-common.js?v=2027.01.02.10"></script>
 <script>function syncTitleMapWide(wide) {
   $('setup-screen').classList.toggle('rot-map', !!wide);
   if (!!wide !== titleMapWide) { titleMapWide = !!wide; buildTitleMap(); }

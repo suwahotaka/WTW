@@ -644,8 +644,24 @@ function tick() {
     if (G.target) logMsg(`${byId[G.target.countryId].name} は母国保護中なので選び直し`);
     newCandidates();
   }
+  // コレクション戦の反撃（攻撃元が0になるとその試合ではその国を失う）
+  if (G.collectionMatch && typeof collectionCounterTick === 'function') {
+    const counter = collectionCounterTick(G, dt);
+    if (counter) {
+      logMsg(`${byId[counter.lostSource].name} を反撃で失った`);
+      if (counter.defeated) {
+        renderAll();
+        finishGame(null, 'last_survivor');
+        return;
+      }
+      newCandidates();
+    }
+  }
   checkHomelandWarning();
   renderAll();
+  if (typeof collectionRenderBattleNote === 'function') {
+    collectionRenderBattleNote();
+  }
 }
 
 // ===== 攻撃矢印 =====

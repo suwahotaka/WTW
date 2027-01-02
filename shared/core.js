@@ -1094,6 +1094,34 @@ function tickCpu(state, cpu, dt, rng) {
   }
   if (!cpu.targetId) return events;
   const target = byId[cpu.targetId];
+  // コレクション戦: CPUも同じカードプールで1枚ずつ打ち、GPを削る。
+  if (state.collectionMatch && typeof collectionDrawCard === 'function') {
+    if (!cpu.collectionCard || cpu.collectionCardCountry !== cpu.targetId) {
+      cpu.collectionCard = collectionDrawCard(state, cpu.id, cpu.targetId);
+      cpu.collectionCardCountry = cpu.targetId;
+      cpu.progress = 0;
+    }
+    const total = shortest(cpu.collectionCard.keys);
+    cpu.progress += cpu.speed * dt * (0.85 + (rng ? rng() : Math.random()) * 0.3);
+    cpu.progressTotal = total;
+    if (cpu.progress >= total) {
+      if (isAllyOwner(state, cpu, state.owner[cpu.targetId]) ||
+          isProtectedHomeland(state, cpu.targetId, cpu)) {
+        cpu.targetId = null; cpu.progress = 0; cpu.collectionCard = null;
+        return events;
+      }
+      const id = cpu.targetId;
+      const card = cpu.collectionCard;
+      cpu.progress = 0;
+      cpu.collectionCard = null;
+      const applied = collectionApplyCard(state, cpu, id, card);
+      if (applied.captured) {
+        cpu.targetId = null;
+        events.push(...applied.events);
+      }
+    }
+    return events;
+  }
   const total = costFor(target, cpu.faction, state.owner[cpu.targetId], cpu.id, { expedition: !!cpu.targetExpedition, collectionFull: !!(state.collectionFull || cpu.collectionFull) });
   cpu.progress += cpu.speed * dt * (0.85 + (rng ? rng() : Math.random()) * 0.3);
   cpu.progressTotal = total;
