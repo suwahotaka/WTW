@@ -485,7 +485,7 @@ const byId = {};
 COUNTRY_DATA.forEach(c => { byId[c.id] = c; });
 const shortest = keys => Math.min(...keys.map(k => k.length));
 // モード表示名（内部IDは互換性のため beginner / geopolitics のまま。2026-12-29再定義）
-function modeLabel(mode) { return mode === 'beginner' ? '通常モード（個人戦）' : '地政学モード（チーム戦）'; }
+function modeLabel(mode, collectionMatch) { return collectionMatch ? '通常モード（コレクション戦）' : mode === 'beginner' ? '通常モード（個人戦）' : '地政学モード（チーム戦）'; }
 function modeShortLabel(mode) { return mode === 'beginner' ? '通常モード' : '地政学モード'; }
 function isNormalMode(stateOrMode) { return (typeof stateOrMode === 'string' ? stateOrMode : stateOrMode && stateOrMode.mode) === 'beginner'; }
 // 国の価値の表示名: 通常モードは「国力」、地政学モードは「GP」

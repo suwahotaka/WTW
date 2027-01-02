@@ -224,7 +224,7 @@ function resultScreenHtml(title) {
   const d = new Date(G.resultFinishedAt || Date.now());
   const pad = n => String(n).padStart(2, '0');
   const dateText = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
-  const modeLabelText = modeLabel(G.mode);
+  const modeLabelText = modeLabel(G.mode, G.collectionMatch);
   let bandRight, bandSub;
   if (G.mode === 'beginner') {
     const top = beginnerTopPlayers(G);

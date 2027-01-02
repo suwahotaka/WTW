@@ -48,7 +48,7 @@ function collectionStats(countryId) {
 }
 // 自給率ラベル。表示は整数%（四捨五入、負値は0%）。輸出国も
 // 100%で頭打ちにせず、250%のように実割合のまま表示・出題する。入力は
-// 「37pa-asento」形式（37pa-sento・37paasento も受け付ける）。
+// 「37pa-asento」形式（37pa-sento・37paasento・37% も受け付ける）。
 // スマホ版のかなは kana（37ぱーせんと）を使い、音声入力は
 // 「さんじゅうななぱーせんと」「37ぱーせんと」でも受け付ける。
 // 弱点・耐性の倍率は従来どおり実数で判定する
@@ -59,7 +59,7 @@ function collectionSelfSufficiencyLabel(pct) {
   const kana = collectionNumberKana(String(num));
   return {
     jp: `${num}%`,
-    keys: [`${num}pa-asento`, `${num}pa-sento`, `${num}paasento`],
+    keys: [`${num}pa-asento`, `${num}pa-sento`, `${num}paasento`, `${num}%`],
     kana: `${num}ぱーせんと`,
     voice: [kana + 'ぱーせんと', `${num}ぱーせんと`],
     mult: pct < 45 ? 2.0 : pct >= 95 ? 0.8 : 1.0,
