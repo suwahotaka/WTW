@@ -417,30 +417,19 @@ function collectionRefreshTitleMap(view) {
     || (v === 'entrance' && setupEl && setupEl.dataset.mode === 'beginner');
   const data = collectionLoad();
   const slot = collectionActiveSlot(data);
-  const buyable = slot && showCollection ? new Set(collectionBuyableIds(slot)) : new Set();
   const owned = slot && showCollection ? new Set(slot.owned) : new Set();
   COUNTRY_DATA.forEach(c => {
     [document.getElementById('title-map-' + c.id),
      document.getElementById('title-map-' + c.id + '-wrap')].forEach(path => {
       if (!path) return;
-      if (slot && showCollection) {
-        if (owned.has(c.id)) {
-          path.setAttribute('fill', COLLECTION_GOLD);
-          path.style.stroke = '#ffffff';
-          path.style.strokeWidth = '1.2';
-          path.style.strokeDasharray = '';
-        } else if (buyable.has(c.id)) {
-          path.setAttribute('fill', COLLECTION_BUYABLE_FILL);
-          path.style.stroke = '#ecf0f1';
-          path.style.strokeWidth = '1.2';
-          path.style.strokeDasharray = '4 3';
-        } else {
-          path.setAttribute('fill', COLLECTION_UNOWNED_FILL);
-          path.style.stroke = '#1a252f';
-          path.style.strokeWidth = '.5';
-          path.style.strokeDasharray = '';
-        }
+      if (owned.has(c.id)) {
+        // 自分の国（保有国）だけ金色
+        path.setAttribute('fill', COLLECTION_GOLD);
+        path.style.stroke = '#ffffff';
+        path.style.strokeWidth = '1.2';
+        path.style.strokeDasharray = '';
       } else {
+        // それ以外は元の色（リムランド白・他灰色）。凡例・購入可能表示は出さない
         path.setAttribute('fill',
           ALL_RIMLAND.includes(c.id) ? NEUTRAL_KEY_FILL : '#5d6d7e');
         path.style.stroke = '';
@@ -449,16 +438,11 @@ function collectionRefreshTitleMap(view) {
       }
     });
   });
-  const legend = document.getElementById('collection-title-legend');
-  if (legend) legend.classList.toggle('hidden', !(slot && showCollection));
 }
 function collectionRefreshEntrance() {
   const sub = document.getElementById('collection-entrance-sub');
   if (!sub) return;
-  const slot = collectionActiveSlot();
-  sub.textContent = slot
-    ? `${slot.owned.length}/181・${collectionFmt(slot.gpWallet)} GP`
-    : '世界を集めよう';
+  sub.textContent = '世界を塗りつぶせ';
 }
 function collectionRefreshAll() {
   collectionRefreshEntrance();
@@ -796,9 +780,6 @@ function collectionInjectStyles() {
 #setup-screen[data-view="entrance"][data-mode="beginner"] .title-start-label:not(.sel){display:none}
 #setup-screen[data-view="mode"] .title-start-label rect{stroke:#ecf0f1}
 #setup-screen[data-view="mode"] .title-label-name{fill:#ffffff}
-#collection-title-legend{position:absolute;left:10px;top:10px;z-index:5;background:rgba(0,0,0,.55);border-radius:9px;padding:5px 10px;color:#ecf0f1;font-size:.78rem;font-weight:bold;pointer-events:none}
-#collection-title-legend .sw{display:inline-block;width:14px;height:10px;border-radius:2px;margin:0 4px 0 8px;vertical-align:-1px}
-#collection-title-legend .sw:first-child{margin-left:0}
 #collection-screen{z-index:120;justify-content:flex-start;align-items:stretch;padding:58px 16px 20px;overflow-y:auto;background:var(--bg)}
 .collection-inner{width:min(980px,100%);margin:0 auto;display:flex;flex-direction:column;gap:8px;min-height:0}
 .collection-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -886,17 +867,18 @@ function collectionInjectStyles() {
 #collection-map-zoom{position:absolute;right:10px;top:10px;display:flex;gap:6px;z-index:3}
 #collection-map-zoom button{padding:6px 13px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.55);color:#fff;border-radius:8px;cursor:pointer;font-size:1rem;font-weight:bold;font-family:inherit}
 #collection-map{touch-action:none;cursor:grab}
-#collection-backup{background:rgba(0,0,0,.22);border:1px solid #34495e;border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
-#collection-backup .collection-backup-title{font-weight:bold}
-#collection-backup .collection-backup-btns{display:flex;gap:6px;flex-wrap:wrap}
-#collection-backup button{padding:7px 14px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.25);color:#fff;border-radius:8px;cursor:pointer;font-size:.92rem;font-family:inherit}
-#collection-backup-text{width:100%;min-height:90px;background:rgba(0,0,0,.3);color:#ecf0f1;border:1px solid #34495e;border-radius:8px;font-family:monospace;font-size:.78rem}
+#btn-fullscreen-collection{position:fixed;top:6px;right:14px;z-index:201;height:29px}
+body:has(#collection-screen:not(.hidden)) #btn-fullscreen-setup{display:none}
+#collection-backup{display:flex;gap:6px;align-items:center}
+.collection-backup-label{font-size:.85rem;font-weight:bold}
+#collection-backup button{padding:4px 16px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.25);color:#fff;border-radius:8px;cursor:pointer;font-size:.85rem;font-family:inherit}
 #result-collection-note{flex:none;margin:0;padding:8px 12px;background:rgba(0,0,0,.22);color:#f9e79f;font-weight:bold;text-align:center}
 .result-collection-line{color:#f9e79f;font-weight:bold;margin-top:4px}
 ${sp ? `
 #entrance-beginner .entrance-btns{grid-template-columns:1fr 1fr;height:auto}
 #setup-screen[data-view="entrance"] #entrance-beginner .entrance-btns{height:118px}
 #collection-screen{padding:52px 10px 16px}
+#btn-fullscreen-collection{right:6px;height:22px}
 #collection-slots{margin-left:0}
 .collection-actions{margin-left:0;width:100%}
 .collection-actions button{flex:1}
@@ -948,20 +930,6 @@ function collectionInit() {
     }
   };
   wire('btn-collection-backup-download', collectionBackupDownload);
-  wire('btn-collection-backup-copy', collectionBackupCopy);
-  wire('btn-collection-overwrite', collectionStartOverwrite);
-  wire('btn-collection-backup-restore-text', () => {
-    const area = document.getElementById('collection-backup-text');
-    if (!area) return;
-    if (area.classList.contains('hidden') || !area.value.trim()) {
-      area.classList.remove('hidden');
-      area.value = '';
-      area.placeholder = 'バックアップのテキストを貼り付けて、もう一度押してください';
-      area.focus();
-      return;
-    }
-    collectionRestoreFromText(area.value);
-  });
   const fileInput = document.getElementById('collection-backup-file');
   wire('btn-collection-backup-restore-file', () => { if (fileInput) fileInput.click(); });
   if (fileInput && !fileInput.dataset.collectionWired) {
@@ -1204,43 +1172,6 @@ function collectionConfirmDialog(title, bodyText, okLabel, onOk) {
   document.getElementById('btn-collection-dialog-ok')
     .addEventListener('click', () => { dialog.classList.add('hidden'); onOk(); });
 }
-function collectionWarnOverwrite(slotId, onOk) {
-  const slot = collectionLoad().slots[slotId];
-  if (!slot) { onOk(); return; }
-  collectionConfirmDialog(`スロット${slotId + 1}を上書きしますか？`,
-    `${collectionSlotSummary(slot)}。この記録は消えます。`
-    + '事前にバックアップを取ることをおすすめします。',
-    '上書きして新規作成', onOk);
-}
-// 上書き新規作成: 対象スロットを選ばせ、警告後に母国選択へ進む。
-function collectionStartOverwrite() {
-  const data = collectionLoad();
-  const occupied = data.slots.map((s, i) => s ? i : -1).filter(i => i >= 0);
-  if (!occupied.length) return;
-  const dialog = document.getElementById('collection-dialog');
-  const body = document.getElementById('collection-dialog-body');
-  if (!dialog || !body) return;
-  body.innerHTML = '<h2>上書きするスロットを選んでください</h2>'
-    + '<div class="collection-dialog-btns" style="flex-direction:column">'
-    + occupied.map(i => `<button type="button" class="big-btn sub" `
-      + `data-collection-overwrite="${i}">スロット${i + 1}（${collectionEsc(collectionSlotSummary(data.slots[i]))}）</button>`).join('')
-    + '<button type="button" id="btn-collection-dialog-close" class="big-btn sub">やめる</button></div>';
-  dialog.classList.remove('hidden');
-  document.getElementById('btn-collection-dialog-close')
-    .addEventListener('click', () => dialog.classList.add('hidden'));
-  body.querySelectorAll('[data-collection-overwrite]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const i = Number(btn.dataset.collectionOverwrite);
-      dialog.classList.add('hidden');
-      collectionWarnOverwrite(i, () => {
-        collectionUi.createSlotId = i;
-        collectionUi.overwriteSlotId = i;
-        collectionRender();
-      });
-    });
-  });
-}
-
 // ===== バックアップ書き出し・復元 =====
 function collectionBackupJson() {
   return JSON.stringify(collectionLoad(), null, 2);
@@ -1258,23 +1189,6 @@ function collectionBackupDownload() {
   a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   collectionToast('バックアップをダウンロードしました');
-}
-function collectionBackupCopy() {
-  const text = collectionBackupJson();
-  const done = () => collectionToast('バックアップをコピーしました');
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(text).then(done, () => {
-      collectionShowBackupText(text);
-    });
-  } else collectionShowBackupText(text);
-}
-function collectionShowBackupText(text) {
-  const area = document.getElementById('collection-backup-text');
-  if (!area) return;
-  area.classList.remove('hidden');
-  area.value = text;
-  area.select();
-  collectionToast('テキストを選択しました。コピーしてください');
 }
 // 復元データの検証。不正なら null（現在データは変更しない）。
 function collectionValidateBackup(parsed) {

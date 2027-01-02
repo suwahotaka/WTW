@@ -199,7 +199,7 @@ function fullscreenSupported() {
 }
 function fullscreenSyncButtons() {
   const active = !!fullscreenElement();
-  ['btn-fullscreen', 'btn-fullscreen-setup', 'btn-fullscreen-lobby', 'btn-fullscreen-result', 'btn-fullscreen-tutorial'].forEach(id => {
+  ['btn-fullscreen', 'btn-fullscreen-setup', 'btn-fullscreen-lobby', 'btn-fullscreen-result', 'btn-fullscreen-tutorial', 'btn-fullscreen-collection'].forEach(id => {
     const b = $(id);
     if (!b) return;
     b.textContent = active ? '全画面解除' : '全画面';
@@ -225,6 +225,7 @@ if (fullscreenSupported()) {
   $('btn-fullscreen-lobby').addEventListener('click', fullscreenToggle);
   $('btn-fullscreen-result').addEventListener('click', fullscreenToggle);
   $('btn-fullscreen-tutorial').addEventListener('click', fullscreenToggle);
+  $('btn-fullscreen-collection').addEventListener('click', fullscreenToggle);
   document.addEventListener('fullscreenchange', fullscreenSyncButtons);
   document.addEventListener('webkitfullscreenchange', fullscreenSyncButtons);
   fullscreenSyncButtons();
@@ -234,6 +235,7 @@ if (fullscreenSupported()) {
   $('btn-fullscreen-lobby').classList.add('hidden');
   $('btn-fullscreen-result').classList.add('hidden');
   $('btn-fullscreen-tutorial').classList.add('hidden');
+  $('btn-fullscreen-collection').classList.add('hidden');
 }
 // ロゴがタイトル画面リンク（もとのタイトルボタンは削除）。
 // 画面ごとに、もとのタイトルボタンと同じ戻り方をする。
