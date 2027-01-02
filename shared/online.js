@@ -15,6 +15,8 @@ const online = {
   // ロビー: CPUごとの強さ（ホストのクライアント内のみ）、追加直後に陣営・開始国を
   // set_profile（asPlayerId）で指定するための待ち行列、空き枠での選択状態
   cpuStrengthById: {}, pendingCpuAdds: [], remoteAttacks: {},
+  // チート対策の too_fast 再送用: 自分の送信中制圧と、ホスト代理CPU分の送信中制圧
+  pendingAttackInfo: null, pendingCpuAttacks: {},
   lobbyCpuChoice: { land: { country: null, strength: 'normal' }, sea: { country: null, strength: 'normal' } },
   // ロビーチャット: 公開回線/ホットライン（hotline）と暗号通信（team）。
   // マップ上を流れる表示のみで履歴は保存しない
@@ -541,9 +543,56 @@ function handleAttackFailed(msg) {
   if (!G || !G.online) return;
   if (msg.asPlayerId && msg.asPlayerId !== G.myId) {
     const cpu = playerById(G, msg.asPlayerId);
+    // チート対策の経過時間下限（too_fast）: サーバーが示す待ち時間だけ待って再送する
+    // （通信ゆらぎ等で僅かに下回った場合にCPUの制圧が消えないため。最大3回）
+    const pendingCpu = online.pendingCpuAttacks[msg.asPlayerId];
+    if (msg.reason === 'too_fast' && cpu && pendingCpu
+        && pendingCpu.countryId === msg.countryId && pendingCpu.retries < 3
+        && Number.isFinite(msg.retryAfterMs) && msg.retryAfterMs >= 0 && msg.retryAfterMs <= 3000) {
+      pendingCpu.retries++;
+      cpu.pendingAttack = true;
+      cpu.pendingSince = Date.now();
+      setTimeout(() => {
+        if (G && G.online && G.playing) {
+          onlineSend({ type: 'attack', countryId: pendingCpu.countryId,
+            expectedOwner: pendingCpu.expectedOwner, asPlayerId: msg.asPlayerId });
+        }
+      }, msg.retryAfterMs + 50);
+      return;
+    }
+    delete online.pendingCpuAttacks[msg.asPlayerId];
     if (cpu) { cpu.pendingAttack = false; cpu.targetId = null; cpu.progress = 0; }
     return;
   }
+  // 自分の制圧が経過時間下限（too_fast）で拒否された場合も、待ち時間後に再送する
+  if (msg.reason === 'too_fast' && online.pendingAttackInfo
+      && online.pendingAttackInfo.countryId === msg.countryId
+      && online.pendingAttackInfo.retries < 3
+      && Number.isFinite(msg.retryAfterMs) && msg.retryAfterMs >= 0 && msg.retryAfterMs <= 3000) {
+    const pending = online.pendingAttackInfo;
+    pending.retries++;
+    logMsg('制圧の確認を待っています…');
+    clearTimeout(online.pendingTimer);
+    setTimeout(() => {
+      if (G && G.online && G.playing && G.pendingAttack) {
+        onlineSend({ type: 'attack', countryId: pending.countryId,
+          expectedOwner: pending.expectedOwner });
+        clearTimeout(online.pendingTimer);
+        online.pendingTimer = setTimeout(() => {
+          if (G && G.online && G.pendingAttack) {
+            G.pendingAttack = false;
+            online.pendingAttackInfo = null;
+            logMsg('制圧の応答がありません。選び直し');
+            if (G.playing && me().alive) newCandidates();
+            renderAll();
+          }
+        }, 4000);
+      }
+    }, msg.retryAfterMs + 50);
+    renderAll();
+    return;
+  }
+  online.pendingAttackInfo = null;
   G.pendingAttack = false;
   clearTimeout(online.pendingTimer);
   const cname = byId[msg.countryId] ? byId[msg.countryId].name : msg.countryId;
@@ -669,6 +718,7 @@ function onlineReportTypingStats() {
 }
 function onlineSendAttack(countryId, expectedOwner) {
   G.pendingAttack = true;
+  online.pendingAttackInfo = { countryId, expectedOwner: expectedOwner ?? null, retries: 0 };
   $('candidates').innerHTML = `<div class="hint">${byId[countryId].name} の制圧を送信中…</div>`;
   if (window.WTW_ON_ONLINE_ATTACK) window.WTW_ON_ONLINE_ATTACK();
   onlineSend({ type: 'attack', countryId, expectedOwner: expectedOwner ?? null });
@@ -676,6 +726,7 @@ function onlineSendAttack(countryId, expectedOwner) {
   online.pendingTimer = setTimeout(() => {
     if (G && G.online && G.pendingAttack) {
       G.pendingAttack = false;
+      online.pendingAttackInfo = null;
       logMsg('制圧の応答がありません。選び直し');
       if (G.playing && me().alive) newCandidates();
       renderAll();
@@ -722,6 +773,8 @@ function startOnlineTick() {
             }
           }
           if (ev.type === 'cpuAttack') {
+            online.pendingCpuAttacks[cpu.id] = { countryId: ev.countryId,
+              expectedOwner: ev.expectedOwner ?? null, retries: 0 };
             onlineSend({ type: 'attack', countryId: ev.countryId, expectedOwner: ev.expectedOwner, asPlayerId: cpu.id });
           }
         }
