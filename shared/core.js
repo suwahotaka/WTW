@@ -1097,7 +1097,9 @@ function tickCpu(state, cpu, dt, rng) {
   // コレクション戦: CPUも同じカードプールで1枚ずつ打ち、GPを削る。
   if (state.collectionMatch && typeof collectionDrawCard === 'function') {
     if (!cpu.collectionCard || cpu.collectionCardCountry !== cpu.targetId) {
-      cpu.collectionCard = collectionDrawCard(state, cpu.id, cpu.targetId);
+      // 対象が変わった直後（攻撃開始時）は必ず国名カード
+      cpu.collectionCard = collectionDrawCard(state, cpu.id, cpu.targetId,
+        { first: cpu.collectionCardCountry !== cpu.targetId });
       cpu.collectionCardCountry = cpu.targetId;
       cpu.progress = 0;
     }

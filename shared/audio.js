@@ -486,6 +486,42 @@ const sfx = {
   lose: () => { beep(392, 0.2, 'triangle'); setTimeout(() => beep(262, 0.35, 'triangle'), 160); },
   warn: () => { beep(1175, 0.12, 'square'); setTimeout(() => beep(1175, 0.12, 'square'), 160); },
   win: () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, 0.25), i * 140)),
+  // 攻撃効果音（コレクション戦で1単語打ち終えたとき）: 砲撃の「ドン」。
+  // ノイズの破裂音＋低い正弦波のピッチ落下。弱点ヒット時は強め・長め。
+  attack: (strong) => {
+    try {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const t = ctx.currentTime;
+      const dur = strong ? 0.42 : 0.28;
+      const vol = strong ? 0.5 : 0.34;
+      // 破裂音（ノイズ＋ローパス）
+      const buf = ctx.createBuffer(1, ctx.sampleRate * dur, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < data.length; i++) {
+        data[i] = (Math.random() * 2 - 1) * (1 - i / data.length);
+      }
+      const src = ctx.createBufferSource(); src.buffer = buf;
+      const f = ctx.createBiquadFilter();
+      f.type = 'lowpass';
+      f.frequency.setValueAtTime(strong ? 2600 : 1800, t);
+      f.frequency.exponentialRampToValueAtTime(220, t + dur);
+      const ng = ctx.createGain();
+      ng.gain.setValueAtTime(vol, t);
+      ng.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      src.connect(f); f.connect(ng); ng.connect(ctx.destination);
+      src.start(t);
+      // 低い衝撃音
+      const o = ctx.createOscillator(), og = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(strong ? 190 : 160, t);
+      o.frequency.exponentialRampToValueAtTime(48, t + dur);
+      og.gain.setValueAtTime(vol, t);
+      og.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      o.connect(og); og.connect(ctx.destination);
+      o.start(t); o.stop(t + dur + 0.05);
+    } catch (e) { /* 音が出なくても続行 */ }
+  },
 };
 // 母国攻撃アラート音: A案の2音サイレン（880Hz/660Hzを交互に3回、ゲイン0.5）。効果音なので
 // BGM OFF・読み上げOFFでも鳴る。攻撃開始時と攻撃者が増えたときだけ鳴らし、

@@ -985,7 +985,7 @@ function collectionStatRows(countryId) {
   const st = collectionStats(countryId);
   const food = collectionSelfSufficiencyLabel(st.food);
   const energy = collectionSelfSufficiencyLabel(st.energy);
-  const military = collectionMilitaryLabel(st.militaryRank);
+  const military = collectionMilitaryLabel(st.militaryRank, st.militaryOku);
   const row = (label, value) =>
     `<tr><th>${label}</th><td>${value}</td></tr>`;
   return row('食料自給率', food
@@ -993,14 +993,15 @@ function collectionStatRows(countryId) {
     + row('エネルギー自給率', energy
       ? `${energy.jp}（${st.energy}%・IEA/世界銀行 ${st.energyYear}年）` : 'データなし')
     + row('軍事費', military
-      ? `${military.jp}（SIPRI/世界銀行 ${st.militaryYear}年・絶対額順位）` : 'データなし');
+      ? `${military.jp}（${military.rank === 0 ? '非武装' : `世界${military.rank}位`}・SIPRI/世界銀行 ${st.militaryYear}年）` : 'データなし');
 }
 
 // ===== GP削りバトル（コレクション戦限定） =====
 // 相手国のGPをそのまま削る（表示「残りGP ○ / 最大GP」）。撃破報酬・
 // 購入価格は元の最大GPで計算する。カードは最大7項目
 // （国名・首都・主食・主要産業・食料自給率・エネルギー自給率・軍事費）
-// からランダム出題し、直前と同じ項目は連続しにくくする。
+// から出題する。攻撃開始時の1枚目は必ず国名、2枚目以降はランダムで
+// 直前と同じ項目は連続しにくくする。
 function collectionInitBattle(state) {
   state.collectionGp = {};
   COUNTRY_DATA.forEach(c => { state.collectionGp[c.id] = countryValue(c.id); });
@@ -1020,11 +1021,14 @@ function collectionCardPool(countryId) {
   }
   return pool;
 }
-function collectionDrawCard(state, playerId, countryId) {
+function collectionDrawCard(state, playerId, countryId, opts) {
   const pool = collectionCardPool(countryId);
   const last = state.collectionLastCardKind
     ? state.collectionLastCardKind[playerId] : null;
-  const choices = pool.length > 1 ? pool.filter(p => p.kind !== last) : pool;
+  // 攻撃開始時（opts.first）は必ず国名カード
+  const choices = opts && opts.first
+    ? pool.filter(p => p.kind === 'name')
+    : pool.length > 1 ? pool.filter(p => p.kind !== last) : pool;
   const card = choices[Math.floor(Math.random() * choices.length)];
   if (!state.collectionLastCardKind) state.collectionLastCardKind = {};
   state.collectionLastCardKind[playerId] = card.kind;
@@ -1256,7 +1260,7 @@ function collectionShowIntroGuide(slot, onDone) {
   }
   body.innerHTML = '<h2>コレクション戦のルール</h2>'
     + '<p>相手国の情報を打ってGPを0にすると、その国のGPが財布に貯まります。</p>'
-    + '<p>自給4割以下や軍事小規模の国は、弱点ヒットで大ダメージです。</p>'
+    + '<p>自給4割以下や軍事費が小さい国は、弱点ヒットで大ダメージです。</p>'
     + '<p>貯めたGPで隣の国をGP×10で買えます（定期試合でも報酬GPがもらえます）。</p>'
     + '<div class="collection-dialog-btns">'
     + '<button type="button" id="btn-collection-intro-ok" class="big-btn">OK</button></div>';
